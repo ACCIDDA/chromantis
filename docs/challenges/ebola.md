@@ -18,9 +18,9 @@ a scoring rule.
 | Item | Value |
 |---|---|
 | Public model | ACCIDDA-Chromantis |
-| Submitted | 31 October, 7, 14 (and a resubmission), 21 and 28 November 2026 |
+| Submitted | 31 October, 7, 14 (and a resubmission), 21 and 28 November, 5 December 2026 |
 | Current model | Nowcast mixing a daily-delay model and a release-pair model, then three neural recipes × four seeds (12 fits) trained with artificial nowcast noise |
-| Latest file | 28 November 2026, [PR 150](https://github.com/InsightNet-US/BDBV-Modeling-Hub/pull/150), opened 24 November, validation passed |
+| Latest file | 5 December 2026, [PR 171](https://github.com/InsightNet-US/BDBV-Modeling-Hub/pull/171), opened 1 December |
 | What we submit | 76 locations (country, 8 provinces, the 67 health zones with at least one reported case), the five newest onset weeks (nowcast) and four weeks ahead, 100 trajectories, with `forecast_date` |
 
 ## Current model
@@ -147,6 +147,54 @@ release) and `scripts/plot_ebola_performance.py data/ebola/hub-scores-<release>.
 ## Submission log
 
 Newest first.
+
+### Reference date 5 December 2026
+
+[PR 171](https://github.com/InsightNet-US/BDBV-Modeling-Hub/pull/171) was opened on 1 December 2026 at
+22:00 UTC (23:00 in Kinshasa, last day of the window) from branch `ACCIDDA-Chromantis-2026-12-05` of
+`jcblemai/BDBV-Modeling-Hub` (commit `092561f`), based on the Hub's `main` at `04703df`, with
+`forecast_date` 2026-12-01.
+
+- **Model:** no code change, only the round dates. The same three recipes × four seeds (42–45),
+  retrained with nowcast noise 0.5 on West Africa 2014–15, Kivu 2018–20 and BDBV weeks through
+  24 October 2026, latest values, labels 1–4 weeks ahead. Nowcast half daily-delay, half release-pair
+  draws, as on 28 November. Fitted on the jlessler GPUs (jobs 11556804–06) from
+  `/hickory/proj/jlessler/projects/tapestry-all/ebola-20261205`, merged there.
+- **Operational inputs:** Hub release of 29 November. The Hub's first commit of it (`3ce22e9`,
+  30 November) held only the auxiliary data; the target counts came in `0568ae5` on 1 December, and
+  this run used both (Hub `main` at `04703df`). `BDBV_INCOMPLETE_FROM` 14 November. Panel SHA256
+  `ec6096e5aabf4b29faefaee7951a012b2809d9ca7813a5f5131c86a9bfc81694`. Nowcast for the weeks ending
+  31 October to 28 November.
+- **The release:** nothing unusual. It added 599 cases (287–650 in earlier release pairs), 106, 27
+  and 16 to the weeks 1, 2 and 3 weeks old, the newest week at 149 (68–150 before); 5 zone-weeks went
+  down by 5 cases in all; no new health zone. Largest single change: CD-NK-03 +56 for the week ending
+  21 November. National counts for the weeks ending 31 October to 14 November are 484, 445 and 467:
+  the 15 November dip was reporting.
+- **File:** `data/ebola/ensemble-2026-12-05/hub/model-output/ACCIDDA-Chromantis/2026-12-05-ACCIDDA-Chromantis.csv`,
+  SHA256 `d68e71efbdc718525bc795f9bfc3149a5a2cc69f3f422abc18ef2d4134dc2c9b`, 68,400 sample rows
+  (100 × 76 locations × 9 weeks); country = sum of provinces = sum of health zones in every trajectory.
+- **This forecast (country):** reported 484, 445, 467, 407 and 149 for the weeks ending 31 October to
+  28 November; nowcast medians 485, 459, 510, 544 and 563. Forecast medians for 5 to 26 December 530,
+  532, 526 and 514; 5–95% for 5 December 329–757. On the submission day OHTJHU-BM was nearly the
+  same (532–546), MOBS-GLEAM 500–512, ACCIDDA-insightcast 540–576, UQPSU-SEIHRD_CTMC 416–454,
+  pedro-zonemix 584–665, NTUCPH-LLM 690–715, the baseline flat at 361.
+- **Last round's check:** the 28 November file scored against the 29 November release on its nowcast
+  weeks ending 24 October to 21 November (mean WIS, 23 sample quantiles, natural scale, lower is
+  better; the week ending 21 November is one week old and will still grow). National medians 530,
+  481, 456, 470 and 457 against 539, 484, 445, 467 and 407, all inside the 90% interval; WIS 10.7,
+  best of 11 files (seabbs-rwnowcast 11.9, OHTJHU-BM 14.9, MOBS-GLEAM 17.3, ACCIDDA-insightcast 30.7).
+  Health zones 0.48 on 335 zone-weeks, against 0.70–0.82 for NAU-EpiPathsty, ACCIDDA-insightcast,
+  OHTJHU-BM and both seabbs models on the same zone-weeks.
+- **All rounds so far** (`scripts/score_ebola_hub.py` on the 29 November release, weeks at least two
+  weeks old, latest file per team and round, each team compared with us on the location-weeks both
+  submitted; `data/ebola/hub-scores-2026-11-29.csv`, figures in `data/ebola/performance-2026-11-29/`):
+  health-zone nowcasts our WIS 0.82 over 1,588 zone-weeks, better than every team on shared weeks
+  (ours 0.64–0.96 of theirs); health-zone forecasts 2.44 over 396 zone-weeks, level with the baseline
+  and seabbs-renewal, 20–30% better than OHTJHU-BM, ACCIDDA-insightcast and seabbs-rwnowcast, 90%
+  intervals covering 97.5%; national nowcasts 24.9 over 24 weeks, level with OHTJHU-BM, 1.3× ACCIDDA-insightcast;
+  national forecasts only 6 weeks scorable, 80.8 against 29–46 for MOBS-GLEAM, ACCIDDA-insightcast and
+  OHTJHU-BM, from the 7 November nowcast overshoot (forecast 647–686, observed 445–467) and the
+  31 October file being low (363–392, observed 445–484).
 
 ### Reference date 28 November 2026
 
