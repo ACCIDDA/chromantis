@@ -20,7 +20,7 @@ a scoring rule.
 | Public model | ACCIDDA-Chromantis |
 | Submitted | 31 October, 7, 14 (and a resubmission), 21 and 28 November, 5 December 2026 |
 | Current model | Nowcast mixing a daily-delay model and a release-pair model, then three neural recipes × four seeds (12 fits) trained with artificial nowcast noise |
-| Latest file | 5 December 2026, [PR 171](https://github.com/InsightNet-US/BDBV-Modeling-Hub/pull/171), opened 1 December |
+| Latest file | 5 December 2026, [PR 171](https://github.com/InsightNet-US/BDBV-Modeling-Hub/pull/171), opened 1 December, validation passed |
 | What we submit | 76 locations (country, 8 provinces, the 67 health zones with at least one reported case), the five newest onset weeks (nowcast) and four weeks ahead, 100 trajectories, with `forecast_date` |
 
 ## Current model
@@ -153,7 +153,7 @@ Newest first.
 [PR 171](https://github.com/InsightNet-US/BDBV-Modeling-Hub/pull/171) was opened on 1 December 2026 at
 22:00 UTC (23:00 in Kinshasa, last day of the window) from branch `ACCIDDA-Chromantis-2026-12-05` of
 `jcblemai/BDBV-Modeling-Hub` (commit `092561f`), based on the Hub's `main` at `04703df`, with
-`forecast_date` 2026-12-01.
+`forecast_date` 2026-12-01. Hub validation passed.
 
 - **Model:** no code change, only the round dates. The same three recipes × four seeds (42–45),
   retrained with nowcast noise 0.5 on West Africa 2014–15, Kivu 2018–20 and BDBV weeks through
