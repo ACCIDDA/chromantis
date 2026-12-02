@@ -15,9 +15,9 @@ admissions or log admissions ([Respiratory hub rules](../reference/hub-scoring-2
 | Item | Value |
 |---|---|
 | Public model | ACCIDDA-Chromantis |
-| Submitted | 17, 24 and 31 October, 7, 14, 21 and 28 November 2026 |
+| Submitted | 17, 24 and 31 October, 7, 14, 21 and 28 November, 5 December 2026 |
 | Current model | The same 40 fits with the tree correction at half strength, release `production/releases/rsv-four-cs050.json` (from 14 November; `rsv-four-20261014.json`, full strength, before) |
-| Latest file | 28 November 2026, [PR 766](https://github.com/CDCgov/rsv-forecast-hub/pull/766), merged 26 November |
+| Latest file | 5 December 2026, [PR 782](https://github.com/CDCgov/rsv-forecast-hub/pull/782), opened 2 December |
 | What we submit | 52 locations (no Puerto Rico), horizons 0–3, both targets, quantiles and 200 samples |
 
 Submissions by `jcblemai`, `emprzy` and `jlessler` merge automatically once Hub validation
@@ -90,6 +90,16 @@ archived 2024–25 and 2025–26 reports. There is no report page for this searc
 
 Newest first. The shared data pulls of each Wednesday are on
 [Weekly data pulls](weekly-inputs.md).
+
+### Reference date 5 December 2026
+
+**Same 40 fits, tree correction at half strength.** [PR 782](https://github.com/CDCgov/rsv-forecast-hub/pull/782) was opened at 17:55 EST on Wednesday 2 December from branch `submit-2026-12-05` of the fork (commit `8b8dcf0`, "ACCIDDA-Chromantis 2026-12-05", no PR description), based on the Hub's `main` at `419abb5`.
+
+- **Choice of model.** The user kept `rsv-four-cs050` on 2 December. In the same post-selection replay as COVID (see the [COVID entry](covid.md#reference-date-5-december-2026)), the `covid-rsv-search-20261124` RSV blend did not beat the submitted fits on admissions (states/DC relative WIS 0.632 against 0.630 at full strength; 0.650 for the submitted fits at half strength; RSVHub-ensemble 0.607).
+- **Model:** release `production/releases/rsv-four-cs050.json`, issuance 2 December, view `corrected`.
+- **Operational inputs:** [2 December root](weekly-inputs.md#operational-inputs-issuance-2-december-2026-reference-date-5-december), RSV panel `panel-rsv.npz` (built 2 December with `datasets/respiratory-us-weekly-rsv.json`, NHSN RSV admissions before 2024-11-02 masked), SHA256 `7549841ee264f62a436d0543306f9a05fcc9d2cebfb1f793899d8b437a7a99de`.
+- **File:** `production/submissions/2026-12-05/rsv/2026-12-05-ACCIDDA-Chromantis.parquet`, SHA256 `44a70a1d926c46f1d312b75380e662a07b23a90ade5e50339834caea69db1786`; the CSV beside it has the same rows. 9,568 quantile and 83,200 sample rows: 52 locations, horizons 0-3, admissions and ED share. US admissions medians 3,050; 3,569; 4,121; 4,726 after 2,243 reported for the week ending 28 November (1,714 and 1,902 the two weeks before). The 10 Hub models merged when it was run (baseline included) had horizon-0 US medians of 2,242-3,356.
+- **Record:** interval PDFs and the peer comparison (Hub clone `419abb5`, drawn without the Hub's open pull requests) in `production/submissions/2026-12-05/rsv/`.
 
 ### Reference date 28 November 2026
 

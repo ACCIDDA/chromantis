@@ -19,6 +19,12 @@ forecast is [PR 2018](https://github.com/CDCgov/covid19-forecast-hub/pull/2018),
 
 ## Current model
 
+From 5 December the release is `production/releases/covid-blend-20261202.json` (user decision of
+2 December): the four recipes below, each refit with 80 seeds (42–121) on the coverage panel,
+plus `T` and `S` from the `covid-rsv-search-20261124` search, six recipes in equal weight, tree
+correction at full strength. Its description gives the held-out and replay scores; the text below
+describes the release submitted until 28 November.
+
 From 28 November the same 40 fits are issued with the tree correction at half strength
 (`production/releases/covid-gru-four-cs050.json`); before, at full strength.
 
@@ -94,6 +100,17 @@ There is no report page for these searches yet.
 
 Newest first. The shared data pulls of each Wednesday are on
 [Weekly data pulls](weekly-inputs.md).
+
+### Reference date 5 December 2026
+
+**New model: the six-recipe blend of `covid-rsv-search-20261124`, trees at full strength.** [PR 2123](https://github.com/CDCgov/covid19-forecast-hub/pull/2123) was opened at 17:55 EST on Wednesday 2 December from branch `submit-2026-12-05` of the fork (commit `9989981`, "ACCIDDA-Chromantis 2026-12-05", no PR description), based on the Hub's `main` at `21c6ae8`.
+
+- **Choice of model.** The user switched COVID to the draft blend on 2 December after a post-selection replay (`scripts/crs_live_rank.py`, `experiments/covid-rsv-search-20261124/live-rank.sh`): every model's saved fits run on the 14 October–25 November reports, scored against the Hub's 2 December truth. Over 17 October–28 November, states/DC relative WIS of log(1 + admissions) against CovidHub-baseline (lower is better): blend at full strength 0.373, the submitted fits at full strength 0.383 and at half strength 0.397, CovidHub-ensemble 0.388. On the weeks submitted (7–28 November), the files actually submitted scored 0.351, the blend 0.357 at full strength and 0.351 at half. ED share: 0.745 for the blend against 0.816 for the submitted fits at half strength. Full strength was kept because the blend was selected and checked at full strength.
+- **Model:** release `production/releases/covid-blend-20261202.json` (480 fits, checkpoints in the Longleaf campaign folder `nowcast-20261113`), issuance 2 December, view `corrected`, coverage panel.
+- **Operational inputs:** [2 December root](weekly-inputs.md#operational-inputs-issuance-2-december-2026-reference-date-5-december), panel `panel-coverage.npz`, SHA256 `a70fbbdcb4cd97092228d6f70363a3a057d7430318964a91bd06b493a3eda4a4`.
+- **File:** `production/submissions/2026-12-05/covid/2026-12-05-ACCIDDA-Chromantis.parquet`, SHA256 `df9571874b1f3c661e8ab38dc830ffdb16b0d3b9f73c748055270c68e9465b47`; the CSV beside it has the same rows. 9,568 quantile and 83,200 sample rows: 52 locations, horizons 0-3, admissions and ED share. US admissions medians 8,792; 10,025; 11,077; 11,642 after 6,493 reported for the week ending 28 November (5,138 and 5,743 the two weeks before). The 12 Hub models merged when it was run (baseline included) had horizon-0 US medians of 6,343-8,729, so this file is again the highest.
+- **Run:** on Longleaf, `production/scripts/crs-20261202.sbatch` (general partition; the jlessler nodes were full). The peer comparison was drawn without the Hub's open pull requests (`gh` is not installed on Longleaf).
+- **Record:** interval PDFs and the peer comparison (Hub clone `0f81537`) in `production/submissions/2026-12-05/covid/`.
 
 ### Reference date 28 November 2026
 
