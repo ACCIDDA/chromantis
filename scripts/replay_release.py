@@ -1,7 +1,7 @@
 """Replay a submitted release's saved fits on past 2026-27 reports, as a pseudo-experiment (19 November 2026).
 
 Production (`production/forecast.py`) refuses issuances whose outcomes are already known; this replay does the
-same computation (saved network, saved trees times the release's correction_strength, `corrected` view, 512
+same computation (saved network, saved trees times the release's correction_strength or --strength, `corrected` view, 512
 members, seed + 1000) on every requested Wednesday report of a research panel, without that check. Output:
 data/experiments/<NAME>/runs.csv and <recipe>/s<seed>/eval_2026-2027/corrected/forecasts.npz, so
 scripts/score_gate_hub_truth.py scores the release's members and mixture on exactly the same tasks as research fits.
@@ -35,15 +35,19 @@ def main():
     a.add_argument('--hub', required=True)
     a.add_argument('--name', required=True)
     a.add_argument('--issuances', nargs='+', default=['2026-10-14', '2026-10-21', '2026-10-28', '2026-11-04', '2026-11-11'])
+    a.add_argument('--recipes', nargs='+', help='replay only these recipes of the release (to split the work across jobs)')
+    a.add_argument('--strength', type=float, help="tree correction strength, replacing the release's correction_strength")
     args = a.parse_args()
     release = json.loads(Path(args.release).read_text())
     problem = Problem.load(release['problem'])
     panel = for_hub(load(args.panel), args.hub)
-    strength = release.get('correction_strength', 1.0)
+    strength = args.strength if args.strength is not None else release.get('correction_strength', 1.0)
     out = Path('data/experiments') / args.name
     out.mkdir(parents=True, exist_ok=True)
     rows, cache = [], {}
     for recipe, members in release['recipes'].items():
+        if args.recipes and recipe not in args.recipes:
+            continue
         for member in members:
             path = ROOT / args.campaign / member['checkpoint'].replace('data/production-fits/', 'data/experiments/')
             meta = json.loads((path / 'manifest.json').read_text())
