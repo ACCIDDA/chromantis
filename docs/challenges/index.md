@@ -5,8 +5,8 @@ Hub's rules, the model currently submitted, how it was chosen and its submission
 
 | Challenge | Target | Status | Latest submission |
 |---|---|---|---|
-| [FluSight weekly](flusight-weekly.md) | Flu admissions and ED share, states/DC/US, horizons 0–3 | Submitting | 7 November 2026, Bes with half-strength correction trees, PR 4011 open |
-| [FluSight season peak](flusight-peak.md) | Flu peak size and peak week, states/DC/US | Submitting | 7 November 2026, Peak8, same file |
+| [FluSight weekly](flusight-weekly.md) | Flu admissions and ED share, states/DC/US, horizons 0–3 | Submitting | 28 November 2026, masked A amended by hand toward the other Hub models, PR 4244 merged |
+| [FluSight season peak](flusight-peak.md) | Flu peak size and peak week, states/DC/US | Submitting | 28 November 2026, Peak8, same file |
 | [RSV Forecast Hub](rsv.md) | RSV admissions and ED share, states/DC/US, horizons 0–3 | Submitting | 21 November 2026, four-recipe mixture with half-strength correction trees, PR 738 merged |
 | [Flu MetroCast](metrocast.md) | Local flu ED percentage, 103 locations, horizons 0–3 plus full season | Submitting | 7 November 2026, spliced 4-week and full-season models, PR 645 open |
 | [COVID-19 Forecast Hub](covid.md) | COVID admissions and ED share, states/DC/US, horizons 0–3 | Submitting | 21 November 2026, four-recipe mixture, PR 2068 merged |
@@ -40,6 +40,9 @@ round folders on Longleaf (until 28 November 2026) carry a copy of the Hub's `ta
 
 | Hub | Reference date | Recipe | Recorded status |
 | --- | --- | --- | --- |
+| FluSight | 28 November 2026 | Masked A `masked-a-20261122` (3 recipes x 80 fits), amended by hand toward the other Hub models in 24 states, + Peak8 season-peak targets | PR 4244 merged 27 November |
+| FluSight | 21 November 2026 | B7 refit with correction trees at half strength `b7-cs050` (30 fits) + Peak8 season-peak targets (6 fits) | PR 4140 merged 18 November |
+| FluSight | 14 November 2026 | B7 refit `b7-20261009`, trees at full strength (30 fits) + Peak8 season-peak targets (6 fits) | PR 4090 merged 12 November |
 | FluSight | 7 November 2026 | Bes with correction trees at half strength `bes-cs050` (the 10 fits of `bes-20261010`) weekly targets + Peak8 season-peak targets (6 fits) | PR 4011 opened 4 November with full-strength Bes, file replaced before the deadline |
 | FluSight | 31 October 2026 | B7 refit `b7-20261009` weekly targets (30 fits) + Peak8 season-peak targets (6 fits) | PR 3943 merged 28 October |
 | FluSight | 24 October 2026 | B7 refit `b7-20261009` weekly targets (30 fits) + Peak8 season-peak targets (6 fits) | PR 3895 merged 21 October |

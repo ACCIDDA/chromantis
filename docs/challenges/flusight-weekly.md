@@ -16,12 +16,15 @@ the same file and have their own page, [Season peak](flusight-peak.md).
 | Item | Value |
 |---|---|
 | Public model | ACCIDDA-Chromantis (the 10 October file was submitted as ACCIDDA-EpiLoom and renamed on the Hub on 8 October) |
-| Submitted | 10, 17, 24 and 31 October and 7 November 2026 |
-| Current model | Bes with its correction trees at half strength, release `production/releases/bes-cs050.json` (the 10 fits of `bes-20261010`), from 7 November; B7 refit (`b7-20261009`, 30 fits) on 24 and 31 October |
-| Latest file | 7 November 2026, [PR 4011](https://github.com/cdcepi/FluSight-forecast-hub/pull/4011), opened 4 November |
+| Submitted | 10, 17, 24 and 31 October, 7, 14, 21 and 28 November 2026 |
+| Models used | 10 Oct B7; 17 Oct Bes; 24 and 31 Oct B7 refit (`b7-20261009`, 30 fits); 7 Nov Bes, trees at half strength (`bes-cs050`); 14 Nov B7 refit, trees at full strength; 21 Nov B7 refit, trees at half strength (`b7-cs050`); 28 Nov masked A (`masked-a-20261122`, 3 recipes x 80 fits), then amended by hand toward the other Hub models |
+| Latest file | 28 November 2026, [PR 4244](https://github.com/cdcepi/FluSight-forecast-hub/pull/4244), opened 26 November, merged 27 November |
 | What we submit | 52 locations (no Puerto Rico), horizons 0–3, both targets, quantiles only |
 
 ## Current model
+
+This section describes Bes, the model of 7 November. The models used since then (B7 on
+14 and 21 November, masked A on 28 November) are described in their submission-log entries.
 
 Bes: one neural-network recipe, `B_width256`, ten seeds (42–51), mixed with equal weight per
 seed. It is a width-256 MLP that predicts 23 quantiles directly and exchanges information
@@ -138,6 +141,38 @@ of each Wednesday are on [Weekly data pulls](weekly-inputs.md).
 - **Record:**
   - The interval and peer PDFs.
   - `amended/`: the evidence table, the per-state decisions, the stand-in median of the other models, and `2026-11-28-flusight-amended-vs-not-vs-other-models.pdf` (three lines per location).
+- **Merged** by the Hub on 27 November at 07:42 EST.
+
+### Reference date 21 November 2026
+
+**B7 refit with its correction trees at half strength**, chosen by the user on 18 November over B7 at full strength; Bes was dropped. [PR 4140](https://github.com/cdcepi/FluSight-forecast-hub/pull/4140) was opened at 16:35 EST on 18 November from branch `submit-2026-11-21` of the fork (commit `c1e8511d`, "ACCIDDA-Chromantis 2026-11-21", no PR description), based on the Hub's `main` of that afternoon (`788b6a76`). Hub validation passed; merged at 19:13 EST the same day.
+
+- **Weekly model:** release `production/releases/b7-cs050.json`, a copy of `b7-20261009` (the B7 three recipes, 30 fits, trained on 2022-23 through 2025-26 with the prescribed 2025-26 reporting errors, labels latest finalized future flu admissions and ED share; see the 24 October entry) with `correction_strength` 0.5. No refit: the saved fits were run on the 18 November reports, with the newest two admission and ED weeks corrected by each fit's saved trees, their log-correction halved (`corrected` view).
+- **Why:** the 7 and 14 November files over-forecast as growth slowed (US admissions about 1.29 times a week in October, then 8,711, 10,112 and 11,513 first reported for the weeks ending 31 October, 7 and 14 November). The same saved fits were rerun on all seven Wednesday issuances (7 October to 18 November) with only the correction changed, and scored on every observed task (horizons 0-3, 50 states and DC) against the Hub's target data of 18 November, which is not final. Pairwise relative WIS among about 83 Hub models (FluSight-baseline = 1, lower is better), log admissions / counts / ED share:
+
+  | Same saved fits, different correction | Whole season | 7 and 14 November files only | Median ÷ observed, 7 and 14 Nov |
+  |---|---|---|---|
+  | B7, trees at full strength | 0.469 / 0.540 / 0.603 | 0.684 / 0.709 / 0.706 | 1.09 |
+  | B7, trees at half strength (submitted) | 0.478 / 0.540 / 0.604 | 0.658 / 0.654 / 0.700 | 1.04 |
+  | Bes, trees at half strength | 0.459 / 0.593 / 0.662 | 0.806 / 0.989 / 0.983 | 1.22 |
+  | Bes, no trees | 0.456 / 0.557 / 0.648 | 0.745 / 0.845 / 0.952 | 1.15 |
+
+  Over the season the two B7 versions tie on counts and ED share, and full strength is about 2% better on log admissions (half strength was too low in October, median ÷ observed 0.86). On the last two files half strength ranks 11th of 83 on log admissions against 25th for full strength; every Bes version ranks 43rd to 71st. The 14 November week was still being revised up, which narrows half strength's lead. Our submitted files over the season scored 0.473 (14th), 0.580 (22nd) and 0.641 (10th of 26) against FluSight-ensemble's 0.471, 0.530 and 0.565; the 7 and 14 November files ranked 47th and 41st of 76 on log admissions.
+- **Season-peak targets:** the same Peak8 release (`production/releases/peak-20261014.json`), run on the 18 November panel with 6,000 season paths. US peak size median 31,330 admissions (5-95%: 20,409-48,688), down from 34,589 on 14 November; most likely peak week 19 December (18%), with 12% on the week ending 21 November.
+- **Operational inputs:** [18 November pulls](weekly-inputs.md#operational-inputs-issuance-18-november-2026-reference-date-21-november).
+- **File:** `production/submissions/2026-11-21/2026-11-21-ACCIDDA-Chromantis.csv`, SHA256 `40930e3973426fd25b8d5223a9f9a309b979f9b2846944040019a7119b173b1d`, 12,532 rows: 9,568 weekly quantile rows (52 locations, no Puerto Rico; horizons 0-3; admissions and ED share) followed by 2,964 peak rows. US admissions medians 14,272; 15,912; 18,111; 20,001 (full strength: 14,898; 16,533; 18,674; 20,467); US ED share medians 2.87%, 3.21%, 3.51%, 3.68%. The 10 Hub models merged when it was run had a US horizon-0 median of 14,005. The week ending 21 November was first reported at 13,668. Local checks passed: no quantile crossing, integer weekly counts, correct target dates, peak-week probabilities summing to one, no duplicate tasks.
+- **Record:** interval PDFs, the peer comparison and the season-peak PDF in `production/submissions/2026-11-21/` (also in `shared-pdfs/`). The full-strength alternative is in `production/output/2026-11-18/combined-b7-20261009/` (SHA256 `c680228a...`); scores in `production/output/2026-11-18/flu-scores*.txt`.
+
+### Reference date 14 November 2026
+
+**B7 refit, trees at full strength, submitted instead of Bes.** [PR 4090](https://github.com/cdcepi/FluSight-forecast-hub/pull/4090) was opened at 17:26 EST on Thursday 12 November from branch `submit-2026-11-14` of the fork (commit `ac4e65ff`, "ACCIDDA-Chromantis 2026-11-14", no PR description), based on the Hub's `main` (`7cf88ab9`). The Hub moved this round's deadline to Thursday for Veterans Day (added to the holiday table in `src/chromantis/dataset/build.py`, so the panel includes Thursday's data). Hub validation passed; merged at 19:34 EST the same day.
+
+- **Weekly model:** release `production/releases/b7-20261009.json`, the B7 three recipes as in the 24 October entry (30 fits, trained on 2022-23 through 2025-26 with the prescribed 2025-26 reporting errors, labels latest finalized future flu admissions and ED share). No refit: the saved fits were run on the 11 November reports, with the newest two admission and ED weeks corrected by each fit's saved trees at full strength (`corrected` view).
+- **Why:** four candidates were run on the same panel: B7, and Bes with its trees at strength 1, 0.5 and 0. The 7 November file (Bes, half strength) had overshot: 12,796 forecast at horizon 0 against 9,395 then reported, as growth slowed to about 1.10-1.15 a week. NHSN's count of hospitals reporting predicts each state's revision of the newest week (about x1.18 at 70-80% of the usual hospitals, x1.02 at 95-100%); B7's trees raised the newest week x1.105, closest to that prediction (x1.113). Every Bes version sat at the 95th-100th percentile of the Hub models. This is one week's judgement, not a scored comparison.
+- **Season-peak targets:** the same Peak8 release, run on the 11 November panel. US peak size median 34,589 admissions.
+- **Operational inputs:** [11 November pulls](weekly-inputs.md#operational-inputs-issuance-11-november-2026-reference-date-14-november).
+- **File:** `production/submissions/2026-11-14/2026-11-14-ACCIDDA-Chromantis.csv`, SHA256 `f001e29371ea65412d2b8e36187fbefe751d501c477f78367754aa3500b43851`, 12,532 rows: 9,568 weekly quantile rows (52 locations, no Puerto Rico; horizons 0-3; admissions and ED share) followed by 2,964 peak rows. US admissions medians 13,079; 15,229; 17,934; 20,562; US ED share medians 2.73%, 3.19%, 3.63%, 3.94%. The week ending 14 November was first reported at 11,513, so horizon 0 was about 14% high.
+- **Record:** interval PDFs, the peer comparison and the season-peak PDF in `production/submissions/2026-11-14/` (also in `shared-pdfs/`).
 
 ### Reference date 7 November 2026
 
