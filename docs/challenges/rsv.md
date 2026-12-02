@@ -93,7 +93,7 @@ Newest first. The shared data pulls of each Wednesday are on
 
 ### Reference date 5 December 2026
 
-**Same 40 fits, tree correction at half strength.** [PR 782](https://github.com/CDCgov/rsv-forecast-hub/pull/782) was opened at 17:55 EST on Wednesday 2 December from branch `submit-2026-12-05` of the fork (commit `8b8dcf0`, "ACCIDDA-Chromantis 2026-12-05", no PR description), based on the Hub's `main` at `419abb5`.
+**Same 40 fits, tree correction at half strength.** [PR 782](https://github.com/CDCgov/rsv-forecast-hub/pull/782) was opened at 17:55 EST on Wednesday 2 December from branch `submit-2026-12-05` of the fork (commit `8b8dcf0`, "ACCIDDA-Chromantis 2026-12-05", no PR description), based on the Hub's `main` at `419abb5`. Every check passed, including validation; not yet merged at 18:14 EST.
 
 - **Choice of model.** The user kept `rsv-four-cs050` on 2 December. In the same post-selection replay as COVID (see the [COVID entry](covid.md#reference-date-5-december-2026)), the `covid-rsv-search-20261124` RSV blend did not beat the submitted fits on admissions (states/DC relative WIS 0.632 against 0.630 at full strength; 0.650 for the submitted fits at half strength; RSVHub-ensemble 0.607).
 - **Model:** release `production/releases/rsv-four-cs050.json`, issuance 2 December, view `corrected`.
