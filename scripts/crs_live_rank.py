@@ -32,13 +32,14 @@ def main():
     ap.add_argument('--candidate', action='append', required=True, help='LABEL=exp1+exp2:recipe,recipe,...')
     ap.add_argument('--target', choices=list(TARGETS), default='hosp')
     ap.add_argument('--out', default='output/crs-live-rank')
+    ap.add_argument('--since', default='2026-10-01', help='first reference date scored (e.g. our first submission)')
     a = ap.parse_args()
     hub, prefix = Path(HUBS[a.pathogen][0]), HUBS[a.pathogen][1]
     hub_target, channel = (s.format(p=a.pathogen) for s in TARGETS[a.target])
     loc = pd.read_csv(hub / 'auxiliary-data/locations.csv', dtype=str)
     to_fips = dict(zip(loc.abbreviation, loc.location))
     cands = pd.concat([candidate(c, channel, to_fips) for c in a.candidate])
-    cands = cands[cands.reference_date >= '2026-10-01']
+    cands = cands[cands.reference_date >= a.since]
     refs = sorted(cands.reference_date.unique())
     hubdf = []
     for ref in refs:
@@ -67,7 +68,7 @@ def main():
     else:
         allf['value'], allf['truth'] = allf.value * 1e4, allf.truth * 1e4
     scores = wis_long(allf)
-    out = Path(a.out) / a.pathogen
+    out = Path(a.out) / (a.pathogen if a.since == '2026-10-01' else f'{a.pathogen}-since-{a.since}')
     out.mkdir(parents=True, exist_ok=True)
     print(f'Truth: oracle-output to {truth.index.get_level_values(0).max()}; reference dates {refs[0]}..{refs[-1]}; '
           f'{scores.model.nunique()} models; {"WIS of log(1+admissions)" if a.target == "hosp" else "WIS of ED share x 1e4"}')
