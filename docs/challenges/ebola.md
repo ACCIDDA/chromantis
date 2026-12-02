@@ -20,7 +20,7 @@ a scoring rule.
 | Public model | ACCIDDA-Chromantis |
 | Submitted | 31 October, 7, 14 (and a resubmission), 21 and 28 November, 5 December 2026 |
 | Current model | Nowcast mixing a daily-delay model and a release-pair model, then three neural recipes × four seeds (12 fits) trained with artificial nowcast noise |
-| Latest file | 5 December 2026, [PR 171](https://github.com/InsightNet-US/BDBV-Modeling-Hub/pull/171), opened 1 December, validation passed |
+| Latest file | 5 December 2026, [PR 171](https://github.com/InsightNet-US/BDBV-Modeling-Hub/pull/171), opened 1 December, merged 1 December |
 | What we submit | 76 locations (country, 8 provinces, the 67 health zones with at least one reported case), the five newest onset weeks (nowcast) and four weeks ahead, 100 trajectories, with `forecast_date` |
 
 ## Current model
@@ -153,7 +153,7 @@ Newest first.
 [PR 171](https://github.com/InsightNet-US/BDBV-Modeling-Hub/pull/171) was opened on 1 December 2026 at
 22:00 UTC (23:00 in Kinshasa, last day of the window) from branch `ACCIDDA-Chromantis-2026-12-05` of
 `jcblemai/BDBV-Modeling-Hub` (commit `092561f`), based on the Hub's `main` at `04703df`, with
-`forecast_date` 2026-12-01. Hub validation passed.
+`forecast_date` 2026-12-01. Hub validation passed; merged on 1 December at 22:04 UTC.
 
 - **Model:** no code change, only the round dates. The same three recipes × four seeds (42–45),
   retrained with nowcast noise 0.5 on West Africa 2014–15, Kivu 2018–20 and BDBV weeks through
@@ -200,7 +200,7 @@ Newest first.
 
 [PR 150](https://github.com/InsightNet-US/BDBV-Modeling-Hub/pull/150) was opened on 24 November 2026 at
 16:25 UTC from branch `ACCIDDA-Chromantis-2026-11-28` of `jcblemai/BDBV-Modeling-Hub` (commit `dbc7a0c`),
-based on the Hub's `main` at `4eace09`, with `forecast_date` 2026-11-24. Hub validation passed.
+based on the Hub's `main` at `4eace09`, with `forecast_date` 2026-11-24. Hub validation passed; merged on 24 November at 18:55 UTC.
 
 - **Model:** new nowcast, half daily-delay and half release-pair draws (see Current model). The
   same three recipes × four seeds (42–45), retrained with nowcast noise 0.5 on West Africa
@@ -416,7 +416,8 @@ evening. The local Hub clone was `../hubs/BDBV-Modeling-Hub` (moved to `producti
   26 September to 24 October.
 - **File:** `data/ebola/ensemble-2026-10-31/hub/model-output/ACCIDDA-Chromantis/2026-10-31-ACCIDDA-Chromantis.csv`,
   SHA256 `6ddf74aae31244a7a750b079c4581a1132fe65a2a867ca2a626c3a14cc7c33a2`, identical to the
-  merged Hub file. 67,500 sample rows: 100 trajectories × 75 locations × 9 weeks. In every
+  merged Hub file at merge. On 30 October the Hub added a `forecast_date` column to every 31 October
+  file (Hub commit `e86288c`), so the file now on the Hub's `main` differs from ours by that column. 67,500 sample rows: 100 trajectories × 75 locations × 9 weeks. In every
   trajectory the country equals the sum of provinces and of health zones.
 - **This forecast (country):** reported cases in the 24 October release for the weeks ending
   26 September to 24 October were 420, 478, 413, 262 and 91; the nowcast medians are 430,

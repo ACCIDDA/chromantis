@@ -10,7 +10,7 @@ Hub's rules, the model currently submitted, how it was chosen and its submission
 | [RSV Forecast Hub](rsv.md) | RSV admissions and ED share, states/DC/US, horizons 0–3 | Submitting | 21 November 2026, four-recipe mixture with half-strength correction trees, PR 738 merged |
 | [Flu MetroCast](metrocast.md) | Local flu ED percentage, 103 locations, horizons 0–3 plus full season | Submitting | 7 November 2026, spliced 4-week and full-season models, PR 645 open |
 | [COVID-19 Forecast Hub](covid.md) | COVID admissions and ED share, states/DC/US, horizons 0–3 | Submitting | 21 November 2026, four-recipe mixture, PR 2068 merged |
-| [BDBV Modeling Hub (Ebola)](ebola.md) | DRC confirmed Ebola cases by onset week, country/provinces/health zones | Submitting | 28 November 2026, daily-delay + release-pair nowcast and 12-fit ensemble, PR 150 open |
+| [BDBV Modeling Hub (Ebola)](ebola.md) | DRC confirmed Ebola cases by onset week, country/provinces/health zones | Submitting | 5 December 2026, daily-delay + release-pair nowcast and 12-fit ensemble, PR 171 merged |
 
 The public model name is **ACCIDDA-Chromantis** on every Hub. It was submitted as
 ACCIDDA-EpiLoom for the 10 October 2026 FluSight round and renamed on the Hub on 8 October
@@ -57,7 +57,8 @@ round folders on Longleaf (until 28 November 2026) carry a copy of the Hub's `ta
 | RSV | 31 October 2026 | Four-recipe mixture rsv-four-20261014, 40 fits | PR 673 merged 28 October |
 | RSV | 24 October 2026 | Four-recipe mixture rsv-four-20261014, 40 fits | PR 657 merged 21 October |
 | RSV | 17 October 2026 | Four-recipe mixture rsv-four-20261014, 40 fits | First RSV submission; PR 641 merged 15 October |
-| BDBV (Ebola) | 28 November 2026 | Nowcast half daily-delay, half release-pair; three recipes × four seeds with nowcast noise 0.5, trained through 17 October, 22 November release | PR 150 opened 24 November, validation passed |
+| BDBV (Ebola) | 5 December 2026 | Same nowcast and three recipes × four seeds with nowcast noise 0.5, trained through 24 October, 29 November release | PR 171 merged 1 December |
+| BDBV (Ebola) | 28 November 2026 | Nowcast half daily-delay, half release-pair; three recipes × four seeds with nowcast noise 0.5, trained through 17 October, 22 November release | PR 150 merged 24 November |
 | BDBV (Ebola) | 21 November 2026 | Release-pair nowcast on the two latest pairs; three recipes × four seeds with nowcast noise 0.5, trained through 10 October, 15 November release | PR 134 merged 17 November |
 | BDBV (Ebola) | 14 November 2026, resubmission | Same nowcast; the 12 fits retrained with nowcast noise 0.5 | PR 122 merged 11 November (validation failed only on the closed window) |
 | BDBV (Ebola) | 14 November 2026 | Same nowcast code and three recipes × four seeds, trained through 3 October, 8 November release | PR 117 merged 10 November |
