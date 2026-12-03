@@ -16,9 +16,9 @@ the same file and have their own page, [Season peak](flusight-peak.md).
 | Item | Value |
 |---|---|
 | Public model | ACCIDDA-Chromantis (the 10 October file was submitted as ACCIDDA-EpiLoom and renamed on the Hub on 8 October) |
-| Submitted | 10, 17, 24 and 31 October, 7, 14, 21 and 28 November 2026 |
-| Models used | 10 Oct B7; 17 Oct Bes; 24 and 31 Oct B7 refit (`b7-20261009`, 30 fits); 7 Nov Bes, trees at half strength (`bes-cs050`); 14 Nov B7 refit, trees at full strength; 21 Nov B7 refit, trees at half strength (`b7-cs050`); 28 Nov masked A (`masked-a-20261122`, 3 recipes x 80 fits), then amended by hand toward the other Hub models |
-| Latest file | 28 November 2026, [PR 4244](https://github.com/cdcepi/FluSight-forecast-hub/pull/4244), opened 26 November, merged 27 November |
+| Submitted | 10, 17, 24 and 31 October, 7, 14, 21 and 28 November, 5 December 2026 |
+| Models used | 10 Oct B7; 17 Oct Bes; 24 and 31 Oct B7 refit (`b7-20261009`, 30 fits); 7 Nov Bes, trees at half strength (`bes-cs050`); 14 Nov B7 refit, trees at full strength; 21 Nov B7 refit, trees at half strength (`b7-cs050`); 28 Nov masked A (`masked-a-20261122`, 3 recipes x 80 fits), then amended by hand toward the other Hub models; 5 Dec masked A without calendar inputs, trees at half strength (`masked-a-cal0-cs050-20261202`, 3 recipes x 29 fits) |
+| Latest file | 5 December 2026, [PR 4307](https://github.com/cdcepi/FluSight-forecast-hub/pull/4307), opened 2 December |
 | What we submit | 52 locations (no Puerto Rico), horizons 0–3, both targets, quantiles only |
 
 ## Current model
@@ -102,6 +102,44 @@ model reads them. Bes reads no covariates.
 Newest first. Each entry states the fitted checkpoints, training seasons and treatments,
 prediction labels, operational inputs, file hash and Hub PR record. The shared data pulls
 of each Wednesday are on [Weekly data pulls](weekly-inputs.md).
+
+### Reference date 5 December 2026
+
+**Masked A retrained without its calendar inputs, trees at half strength**, chosen on the user's decision of 2 December after every trained network forecast a turn in mid-December that this week's signals contradicted. [PR 4307](https://github.com/cdcepi/FluSight-forecast-hub/pull/4307) was opened on Wednesday 2 December 2026 at 21:06 EST from branch `submit-2026-12-05` of the fork (commit `84787cf2`, "ACCIDDA-Chromantis 2026-12-05", no PR description). The model metadata was not changed.
+
+- **Model.** Release `production/releases/masked-a-cal0-cs050-20261202.json`: masked A's three recipes (`Bq.smp.ll1.nm10`, `ref.B.nm10`, `Ar.peak.nokinsa.nm10`, equal mixture) with `annual_calendar=0`, so the networks no longer read the annual sine/cosine or the weeks-from-Christmas inputs. Each recipe was refit on all of 2022-23 through 2025-26, with finalized future flu admissions and ED share as labels, seeds 42-70 (29 per recipe, the seeds complete in all three; experiment `flu-s-cal0-release` in the Longleaf campaign folder `nowcast-20261113`). The correction trees ran at half strength. The peak targets are Peak8 as before (`peak-production-20261014`), which still reads the calendar.
+- **Operational inputs:** the 2 December reports (root `data/operational-20261202` on Longleaf, [weekly pulls](weekly-inputs.md)). This week, wastewater, ILINet and clinical-lab positivity were pulled before the panels were built. Coverage panel `panel-coverage.npz`, SHA256 `a70fbbdcb4cd97092228d6f70363a3a057d7430318964a91bd06b493a3eda4a4`; panel `panel.npz` (Peak8, B7), SHA256 `fb9d91617c532964007a503dd95ccf970bb30de893a1ed3225e649b655bbaae8`.
+  - The newest week (ending 28 November, Thanksgiving) had about 10% fewer hospitals reporting than the week before.
+  - US admissions were 17,955 (+21%), and +35% per reporting hospital. Flu ED share rose in 49 of 52 locations (US +24%), US wastewater rose 41%, and ILINet and lab positivity were mostly rising through 21 November.
+  - The previous week's first report (13,668) had been revised to 14,824 (+8.5%).
+- **Why masked A as installed was not submitted.** Run on these reports, masked A (with calendar) forecast the week-3 admissions median (week ending 26 December) below the week-0 median in 37 locations. The median of the 45 other Hub models with complete quantiles fell in 4. 27 of masked A's falls were in states where more than 60% of the newest-week signals rose by more than 5%.
+- **What was tried, all on the 2 December reports** (sanity table `production/submissions/2026-12-05/candidates/sanity-20261202.csv`).
+  - **Every trained model in the library, run alone:** B7's three members, Bes, the flu-search release fits with and without masking, mixtures A and B. Each fell by week 3 in 16-40 locations. The 8 system2 members from October no longer run on the current code.
+  - **Masked A retrained without 2022-23** (2023-24 through 2025-26): 33 falls. On past seasons it was 7-11% worse per recipe: 2024-25 and 2025-26 held out in turn, archived Wednesday reports, WIS of log admissions over the states and DC, seed-paired against round 19 of the flu search.
+  - **Masked A with ILI pretraining:** Bq fell more; Ar fell less but was worse on past seasons in round 1. Stopped.
+  - **Masked A with the trees at half strength or off:** the starting level drops, and the turn stays.
+- **Cause found: the calendar inputs.** The same 240 masked A fits, run on the same reports with the trees off, forecast a steep fall when told the date was 4 October or 4 November (sum of the states at week 3 x0.56 and x0.68 of week 0). Told the true date, they turn after 19 December (x0.87). Told 30 December, they rise (x1.06). The networks learned the typical timing of the four training seasons, and this season is early. Plot: `production/submissions/2026-12-05/diagnosis/calendar-shift-us.png`.
+- **Past-season cost of removing the calendar** (`flu-s-cal0-main`): main problem, 2024-25 and 2025-26 held out in turn, trained on the other seasons of 2022-23 through 2025-26, archived Wednesday reports, seeds 44-51, seed-paired against the same recipes with the calendar (round 19). WIS of log admissions over the states and DC, lower is better:
+  - Bq 0.3065 vs 0.2971 (+3.2%), ref.B 0.3110 vs 0.2946 (+5.6%), Ar 0.3276 vs 0.3117 (+5.3%).
+  - Almost all of the cost is in 2024-25, a late season (Bq 0.323 vs 0.300). In 2025-26 Bq and ref.B were slightly better without the calendar (0.290 vs 0.294, 0.287 vs 0.291).
+  - The calendar helps when a season keeps the usual timing and fails when it is early. This choice uses 2026-27 data. It is a production decision for this week, not a model selection.
+- **Forecast, 2 December reports.**
+  - US admissions medians, weeks ending 5-26 December: 24,395 at week 0 and 27,270 at week 3. The other models' median is 21,433 and 25,585.
+  - Sum of the states, week 3 over week 0: x1.09, against x1.23 for the other models and x0.81 for masked A.
+  - 12 locations fall by week 3, 5 of them against the signals. Florida, Hawaii and Louisiana are the falls the signals support, and the other models fall there too.
+  - At horizon 0 the median is above 90% of the other models in 11 fast-rising states: AZ, DC, MD, NJ, NM, NY, NC, PA, SC, TN, WV. This comes from the coverage-based correction of the Thanksgiving week.
+  - In the bottom 10% at some horizon: 1 location.
+  - Interval widths are 0.9-1.1 times the other models' median width (1.3 at horizon 0 for ED share).
+  - Peak8 gives the US a 41% chance of peaking in the week ending 5 December, which is inconsistent with the weekly forecast.
+- **Seed count** (`experiments/flu-search-20261120/seed_count_specs.py`): masked A mixtures with N seeds per recipe on the main problem, from the existing fold fits. Mean of 2024-25 and 2025-26:
+  - N = 1: 0.2848; N = 8: 0.2841; N = 16: 0.2818; N = 32: 0.2810; N = 96: 0.2809.
+  - 16 seeds per recipe are within noise of 96.
+- **File:** `production/submissions/2026-12-05/2026-12-05-ACCIDDA-Chromantis.csv`, SHA256 `8ea94d997d011ff57e907c66e9ec79b0fc781fe398cf129614315107a46bc618`, 12,532 rows. Horizons were written as integers (last week's validation failure).
+- **Record:**
+  - The interval, peer and peak PDFs.
+  - `candidates/`: the sanity table, the scripts and the three-line comparison per location.
+  - `diagnosis/`: the calendar shift and the past-season turn bias against the FluSight-ensemble.
+  - `amendment-not-submitted/`: last week's rule applied to masked A, built and not used.
 
 ### Reference date 28 November 2026
 

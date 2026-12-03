@@ -1,0 +1,588 @@
+{
+  "created_at": "2026-12-03T02:07:00.301590+00:00",
+  "reference_date": "2026-12-05",
+  "hub_commit": "214ecd3ca3e13877ab6bd8b530b124181688d953",
+  "hub": "/Users/chadi/Research/chromantis/production/hubs/FluSight-forecast-hub",
+  "local_labels": [
+    "ACCIDDA-Chromantis"
+  ],
+  "locations": [
+    "US",
+    "06",
+    "48",
+    "36",
+    "37",
+    "19"
+  ],
+  "featured_peers": [
+    "BFrimpong-baseline",
+    "BFrimpong-sirs",
+    "BFrimpong-sirs_hol",
+    "BFrimpong-trend",
+    "BYFlu-STMGGP",
+    "CADPH-FluCAT_Ensemble",
+    "CCC_and_Tom-ARX23",
+    "CEPH-Rtrend_dyn",
+    "CEPH-Rtrend_fluH",
+    "CFA-NowcastAutoGP",
+    "CFA-PyRenew_E",
+    "CFA-PyRenew_H",
+    "CFA-PyRenew_HE",
+    "CMU-TimeSeries",
+    "CMU-TimeSeries_Cal",
+    "CU-STS_Residual",
+    "CU-STS_base",
+    "Cornell_JHU-SCARCHhierarSIR",
+    "Cornell_JHU-hierarchSIR",
+    "DMAPRIME-HYB",
+    "Emory-EpiRSI",
+    "FluSight-baseline",
+    "GT_Influencers-ensemble",
+    "Gatech-ensemble_prob",
+    "Google_SAI-FluEns",
+    "HallAI-FluTrend",
+    "LUcompUncertLab-puca",
+    "MIGHTE-Base",
+    "MIGHTE-Linear",
+    "MIGHTE-Nsemble",
+    "MOBS-EpyStrain_Flu",
+    "MOBS-GLEAM_NCB_FLUH (PR #4294)",
+    "MOBS-GLEAM_PONG",
+    "MTsim-FluCast (PR #4251)",
+    "Miutrix-Draft_01",
+    "NAU-ABERT",
+    "NAU-FourCAT",
+    "NAU-epymorph",
+    "NAU-vulPES",
+    "NAU_PyBNF-GroundHogCGR",
+    "NAU_PyBNF-OracleSIHRS",
+    "NEU_ISI-AdaptiveEnsemble",
+    "NEU_ISI-FluBcast",
+    "NU-EMBERS",
+    "NU_Baselines-logrw",
+    "NU_Baselines-naive",
+    "OHTJHU-BM",
+    "OHTJHU-FLUFFHEAD",
+    "OHT_JHU-nbxd",
+    "PLANET_NEU-ClaudeScience",
+    "PSI-PROF",
+    "PSI-PROF_MOA",
+    "SahilLab-Trio",
+    "Sentinel-Ens",
+    "UGA_flucast-Copycat",
+    "UGA_flucast-INFLAenza",
+    "UGA_flucast-Scenariocast",
+    "UMass-AR2",
+    "UMass-axial_r2",
+    "UMass-flusion",
+    "UMass-trends_ensemble",
+    "UVAFluX-Ensemble",
+    "VTSanghani-PRIME",
+    "bayvaxbio-CountCast",
+    "docxology-panelqr",
+    "reasonspire-lagQR"
+  ],
+  "missing_featured_peers": [],
+  "peer_models": [
+    "BFrimpong-baseline",
+    "BFrimpong-sirs",
+    "BFrimpong-sirs_hol",
+    "BFrimpong-trend",
+    "BYFlu-STMGGP",
+    "CADPH-FluCAT_Ensemble",
+    "CCC_and_Tom-ARX23",
+    "CEPH-Rtrend_dyn",
+    "CEPH-Rtrend_fluH",
+    "CFA-NowcastAutoGP",
+    "CFA-PyRenew_E",
+    "CFA-PyRenew_H",
+    "CFA-PyRenew_HE",
+    "CMU-TimeSeries",
+    "CMU-TimeSeries_Cal",
+    "CU-STS_Residual",
+    "CU-STS_base",
+    "Cornell_JHU-SCARCHhierarSIR",
+    "Cornell_JHU-hierarchSIR",
+    "DMAPRIME-HYB",
+    "Emory-EpiRSI",
+    "FluSight-baseline",
+    "GT_Influencers-ensemble",
+    "Gatech-ensemble_prob",
+    "Google_SAI-FluEns",
+    "HallAI-FluTrend",
+    "LUcompUncertLab-puca",
+    "MIGHTE-Base",
+    "MIGHTE-Linear",
+    "MIGHTE-Nsemble",
+    "MOBS-EpyStrain_Flu",
+    "MOBS-GLEAM_NCB_FLUH (PR #4294)",
+    "MOBS-GLEAM_PONG",
+    "MTsim-FluCast (PR #4251)",
+    "Miutrix-Draft_01",
+    "NAU-ABERT",
+    "NAU-FourCAT",
+    "NAU-epymorph",
+    "NAU-vulPES",
+    "NAU_PyBNF-GroundHogCGR",
+    "NAU_PyBNF-OracleSIHRS",
+    "NEU_ISI-AdaptiveEnsemble",
+    "NEU_ISI-FluBcast",
+    "NU-EMBERS",
+    "NU_Baselines-logrw",
+    "NU_Baselines-naive",
+    "OHTJHU-BM",
+    "OHTJHU-FLUFFHEAD",
+    "OHT_JHU-nbxd",
+    "PLANET_NEU-ClaudeScience",
+    "PSI-PROF",
+    "PSI-PROF_MOA",
+    "SahilLab-Trio",
+    "Sentinel-Ens",
+    "UGA_flucast-Copycat",
+    "UGA_flucast-INFLAenza",
+    "UGA_flucast-Scenariocast",
+    "UMass-AR2",
+    "UMass-axial_r2",
+    "UMass-flusion",
+    "UMass-trends_ensemble",
+    "UVAFluX-Ensemble",
+    "VTSanghani-PRIME",
+    "bayvaxbio-CountCast",
+    "docxology-panelqr",
+    "reasonspire-lagQR"
+  ],
+  "warnings": [],
+  "sources": [
+    {
+      "path": "/Users/chadi/Research/chromantis/production/submissions/2026-12-05/2026-12-05-ACCIDDA-Chromantis.csv",
+      "sha256": "8ea94d997d011ff57e907c66e9ec79b0fc781fe398cf129614315107a46bc618",
+      "role": "local",
+      "model": "ACCIDDA-Chromantis"
+    },
+    {
+      "path": "model-output/BFrimpong-baseline/2026-12-05-BFrimpong-baseline.csv",
+      "sha256": "1bb30522e8a00b34b213ef96e88e15dcc4dd851e05e578411d23bfa8b5d59737",
+      "role": "peer",
+      "model": "BFrimpong-baseline"
+    },
+    {
+      "path": "model-output/BFrimpong-sirs/2026-12-05-BFrimpong-sirs.csv",
+      "sha256": "c40e1bfd514555551c6d3737597c9849db32a7f8e0fe0ac08b3047ad9284b278",
+      "role": "peer",
+      "model": "BFrimpong-sirs"
+    },
+    {
+      "path": "model-output/BFrimpong-sirs_hol/2026-12-05-BFrimpong-sirs_hol.csv",
+      "sha256": "0ed6b7801e3fc2f5e36b6e0fc9371baa58c2931c10842eaf5152d3e52dafce32",
+      "role": "peer",
+      "model": "BFrimpong-sirs_hol"
+    },
+    {
+      "path": "model-output/BFrimpong-trend/2026-12-05-BFrimpong-trend.csv",
+      "sha256": "373c8a3ef3cc8adff78da468ff7c4c8544f6625e0fab1e9f6aa06538d9dfaa5a",
+      "role": "peer",
+      "model": "BFrimpong-trend"
+    },
+    {
+      "path": "model-output/BYFlu-STMGGP/2026-12-05-BYFlu-STMGGP.csv",
+      "sha256": "9884867ae50a1f6052747ec67e27a3b52235f3caa7fe2d65a609d00e300d3df0",
+      "role": "peer",
+      "model": "BYFlu-STMGGP"
+    },
+    {
+      "path": "model-output/CADPH-FluCAT_Ensemble/2026-12-05-CADPH-FluCAT_Ensemble.csv",
+      "sha256": "9e5a15929174003f890720c649dec67e47b90527c6227144528e1e3e42c00535",
+      "role": "peer",
+      "model": "CADPH-FluCAT_Ensemble"
+    },
+    {
+      "path": "model-output/CCC_and_Tom-ARX23/2026-12-05-CCC_and_Tom-ARX23.csv",
+      "sha256": "4f4a10c38b1e08a8a694cfe598fb81ab637a93a5494d56149cbb37b5c7610d2c",
+      "role": "peer",
+      "model": "CCC_and_Tom-ARX23"
+    },
+    {
+      "path": "model-output/CEPH-Rtrend_dyn/2026-12-05-CEPH-Rtrend_dyn.csv",
+      "sha256": "2d2b13ce7443932180a1dc798bec877e8527357ad39918e479c1a26a46a89737",
+      "role": "peer",
+      "model": "CEPH-Rtrend_dyn"
+    },
+    {
+      "path": "model-output/CEPH-Rtrend_fluH/2026-12-05-CEPH-Rtrend_fluH.csv",
+      "sha256": "cf523dd7a1437f5c124a8491aac89ed091fdce006592c17b3a2034366787dfff",
+      "role": "peer",
+      "model": "CEPH-Rtrend_fluH"
+    },
+    {
+      "path": "model-output/CFA-NowcastAutoGP/2026-12-05-CFA-NowcastAutoGP.csv",
+      "sha256": "39a57c28abeeccd7b063e5ee0953e9626702221bc3d7c9c49734341bb02b5cca",
+      "role": "peer",
+      "model": "CFA-NowcastAutoGP"
+    },
+    {
+      "path": "model-output/CFA-PyRenew_E/2026-12-05-CFA-PyRenew_E.csv",
+      "sha256": "1c34230439a9edbd08884bcca3d4d1c96ee591bdfd48fc3158678e11d8d17d4c",
+      "role": "peer",
+      "model": "CFA-PyRenew_E"
+    },
+    {
+      "path": "model-output/CFA-PyRenew_H/2026-12-05-CFA-PyRenew_H.csv",
+      "sha256": "04c11cad79fdbb40a6f5a7541afe5cb420790b0c057fcc460dc0d25b00ff68af",
+      "role": "peer",
+      "model": "CFA-PyRenew_H"
+    },
+    {
+      "path": "model-output/CFA-PyRenew_HE/2026-12-05-CFA-PyRenew_HE.csv",
+      "sha256": "3e161e9ea0b80f738d820c4e8fbb6806cb4e34c11b8b71368e42cc54564e66e0",
+      "role": "peer",
+      "model": "CFA-PyRenew_HE"
+    },
+    {
+      "path": "model-output/CMU-TimeSeries/2026-12-05-CMU-TimeSeries.csv",
+      "sha256": "1fe848230ec6605158a9fcf17ca2346609ac250856bd8acdb7ac4e515a3a4af4",
+      "role": "peer",
+      "model": "CMU-TimeSeries"
+    },
+    {
+      "path": "model-output/CMU-TimeSeries_Cal/2026-12-05-CMU-TimeSeries_Cal.csv",
+      "sha256": "f6dde2b013e7c723a332ec1c1d81f1cde0410f0c2301d8e15b40314e68ee7c8f",
+      "role": "peer",
+      "model": "CMU-TimeSeries_Cal"
+    },
+    {
+      "path": "model-output/CU-STS_Residual/2026-12-05-CU-STS_Residual.csv",
+      "sha256": "4731b4b372b1db889b4c57e9df3360bd53fadece244e6f6fcd4493dfb1698d4b",
+      "role": "peer",
+      "model": "CU-STS_Residual"
+    },
+    {
+      "path": "model-output/CU-STS_base/2026-12-05-CU-STS_base.csv",
+      "sha256": "06c9aa093eacc491e6162e9e04651987c9073fa6b808f999d15a1ab59c9e0158",
+      "role": "peer",
+      "model": "CU-STS_base"
+    },
+    {
+      "path": "model-output/Cornell_JHU-SCARCHhierarSIR/2026-12-05-Cornell_JHU-SCARCHhierarSIR.csv",
+      "sha256": "a2ab1236e94aa20adb99940efd8c04162581b36ce9d34bc59d0ea6196f2a2407",
+      "role": "peer",
+      "model": "Cornell_JHU-SCARCHhierarSIR"
+    },
+    {
+      "path": "model-output/Cornell_JHU-hierarchSIR/2026-12-05-Cornell_JHU-hierarchSIR.csv",
+      "sha256": "3a8540db8b34d6718a0bfb1c89c47dfd5891ad2998b707fee65409c53782bff2",
+      "role": "peer",
+      "model": "Cornell_JHU-hierarchSIR"
+    },
+    {
+      "path": "model-output/DMAPRIME-HYB/2026-12-05-DMAPRIME-HYB.csv",
+      "sha256": "ae8772e9224a312ebab2f57552dd5b6922c12f1fc9eb944edf6b78557f9e6bc3",
+      "role": "peer",
+      "model": "DMAPRIME-HYB"
+    },
+    {
+      "path": "model-output/Emory-EpiRSI/2026-12-05-Emory-EpiRSI.csv",
+      "sha256": "e3e7cb39f2e95dd34ec5508a8c31dbccfcae5088a257af681b9e2de84234176d",
+      "role": "peer",
+      "model": "Emory-EpiRSI"
+    },
+    {
+      "path": "model-output/FluSight-baseline/2026-12-05-FluSight-baseline.csv",
+      "sha256": "cf4414926828d9bc41558d740da4d01f62124df75f61f899f2dc5b1092119d27",
+      "role": "peer",
+      "model": "FluSight-baseline"
+    },
+    {
+      "path": "model-output/GT_Influencers-ensemble/2026-12-05-GT_Influencers-ensemble.csv",
+      "sha256": "2d78dcc4c43a07bd11f971773205c48e4f53fcf350dcd15237fa4ca6135d6cc0",
+      "role": "peer",
+      "model": "GT_Influencers-ensemble"
+    },
+    {
+      "path": "model-output/Gatech-ensemble_prob/2026-12-05-Gatech-ensemble_prob.csv",
+      "sha256": "199b8b98ae2a9733d38587010f7f146206ca1d3cf9faf1898f4461b69531a29a",
+      "role": "peer",
+      "model": "Gatech-ensemble_prob"
+    },
+    {
+      "path": "model-output/Google_SAI-FluEns/2026-12-05-Google_SAI-FluEns.csv",
+      "sha256": "34cf35d619c46b6a13204057ec7c44cc390b46d28da404621e3e0712eab3712b",
+      "role": "peer",
+      "model": "Google_SAI-FluEns"
+    },
+    {
+      "path": "model-output/HallAI-FluTrend/2026-12-05-HallAI-FluTrend.csv",
+      "sha256": "4cc65c09b03a159375bec9b2925870b8c00f4f9d67ef564684ca3f53742df853",
+      "role": "peer",
+      "model": "HallAI-FluTrend"
+    },
+    {
+      "path": "model-output/LUcompUncertLab-puca/2026-12-05-LUcompUncertLab-puca.csv",
+      "sha256": "12ace581f369574f5a3a316e50f88995ccf68d15261a7650393dc2452de3cd13",
+      "role": "peer",
+      "model": "LUcompUncertLab-puca"
+    },
+    {
+      "path": "model-output/MIGHTE-Base/2026-12-05-MIGHTE-Base.csv",
+      "sha256": "8c8c559d238be6ba428b9991d74c7dc5808f32224632ced45138968c04a605db",
+      "role": "peer",
+      "model": "MIGHTE-Base"
+    },
+    {
+      "path": "model-output/MIGHTE-Linear/2026-12-05-MIGHTE-Linear.csv",
+      "sha256": "468ae90014717a9c24215cb8d0906a5ed446377c453ba47250a3b6bcf598d443",
+      "role": "peer",
+      "model": "MIGHTE-Linear"
+    },
+    {
+      "path": "model-output/MIGHTE-Nsemble/2026-12-05-MIGHTE-Nsemble.csv",
+      "sha256": "829f0e58ea3ee172a165266f0473fac3ac5b4fd08254d2123066d948a18472ce",
+      "role": "peer",
+      "model": "MIGHTE-Nsemble"
+    },
+    {
+      "path": "model-output/MOBS-EpyStrain_Flu/2026-12-05-MOBS-EpyStrain_Flu.parquet",
+      "sha256": "44f3c4accb2b2215c5f3704c4752f3afd7d2af734e8b3c12006d6c24f58f11a8",
+      "role": "peer",
+      "model": "MOBS-EpyStrain_Flu"
+    },
+    {
+      "path": "model-output/MOBS-GLEAM_PONG/2026-12-05-MOBS-GLEAM_PONG.csv",
+      "sha256": "f5919e416e2bfa0c29c9c445dd5bf1887c4cd922617607a67f4e2d8a8dec2ca4",
+      "role": "peer",
+      "model": "MOBS-GLEAM_PONG"
+    },
+    {
+      "path": "model-output/Miutrix-Draft_01/2026-12-05-Miutrix-Draft_01.csv",
+      "sha256": "8196ac4257a4582ea31ce8f6f097fe9789b968218c1c07e4022db626d8b6e795",
+      "role": "peer",
+      "model": "Miutrix-Draft_01"
+    },
+    {
+      "path": "model-output/NAU-ABERT/2026-12-05-NAU-ABERT.csv",
+      "sha256": "e3506974c0bd3425da9b63bbe7501aa58c08b77a5007bc584d74bf9cbe35b323",
+      "role": "peer",
+      "model": "NAU-ABERT"
+    },
+    {
+      "path": "model-output/NAU-FourCAT/2026-12-05-NAU-FourCAT.csv",
+      "sha256": "a7c36a35851b5bcb953bc41bd81ddf0edebb52647afb071b4d8a7c2a59fbf8e0",
+      "role": "peer",
+      "model": "NAU-FourCAT"
+    },
+    {
+      "path": "model-output/NAU-epymorph/2026-12-05-NAU-epymorph.csv",
+      "sha256": "af1d6b2a206fa188ff70413a50e96c229b447d92a2cbba5622e2ea4db1c19ca5",
+      "role": "peer",
+      "model": "NAU-epymorph"
+    },
+    {
+      "path": "model-output/NAU-vulPES/2026-12-05-NAU-vulPES.csv",
+      "sha256": "b1a1f4b508795fd2eb9d56e2e494179bbb8f417a3a1689162a14054ca2951193",
+      "role": "peer",
+      "model": "NAU-vulPES"
+    },
+    {
+      "path": "model-output/NAU_PyBNF-GroundHogCGR/2026-12-05-NAU_PyBNF-GroundHogCGR.csv",
+      "sha256": "71bc6a01adfd47b2a2766918d5dfda1619377746a435fae86d4081201f24dad8",
+      "role": "peer",
+      "model": "NAU_PyBNF-GroundHogCGR"
+    },
+    {
+      "path": "model-output/NAU_PyBNF-OracleSIHRS/2026-12-05-NAU_PyBNF-OracleSIHRS.csv",
+      "sha256": "f6f5247a4b6e9953a117387af680d1d2c0b2d4456c02b18e4e180c6dbc3697b1",
+      "role": "peer",
+      "model": "NAU_PyBNF-OracleSIHRS"
+    },
+    {
+      "path": "model-output/NEU_ISI-AdaptiveEnsemble/2026-12-05-NEU_ISI-AdaptiveEnsemble.csv",
+      "sha256": "7eecacc6d00efa30482a500892bd6a048e35d02bbd0db7fb93799b22fa819146",
+      "role": "peer",
+      "model": "NEU_ISI-AdaptiveEnsemble"
+    },
+    {
+      "path": "model-output/NEU_ISI-FluBcast/2026-12-05-NEU_ISI-FluBcast.csv",
+      "sha256": "9aed46e77d8c9892d2eebe1f310b57f4db1e3f1aa6057f3d91f2272bed186e09",
+      "role": "peer",
+      "model": "NEU_ISI-FluBcast"
+    },
+    {
+      "path": "model-output/NU-EMBERS/2026-12-05-NU-EMBERS.csv",
+      "sha256": "832f495475c763b1262ca9fbbb9d728273108947304cc4298e0e751b56b382f2",
+      "role": "peer",
+      "model": "NU-EMBERS"
+    },
+    {
+      "path": "model-output/NU_Baselines-logrw/2026-12-05-NU_Baselines-logrw.parquet",
+      "sha256": "d3b0d535d82365750f965d3782ca6295ff75b631c86f1def0365ff6af3d9f030",
+      "role": "peer",
+      "model": "NU_Baselines-logrw"
+    },
+    {
+      "path": "model-output/NU_Baselines-naive/2026-12-05-NU_Baselines-naive.parquet",
+      "sha256": "ef690b0b3f804ea4c8a8a256c1cf26d4b3fe46d98bddf49db7d720c5d28b7a96",
+      "role": "peer",
+      "model": "NU_Baselines-naive"
+    },
+    {
+      "path": "model-output/OHTJHU-BM/2026-12-05-OHTJHU-BM.csv",
+      "sha256": "15b50c4b8eb3160450a1654d9d7868b812fda01d9ff64194c12d1170f0823909",
+      "role": "peer",
+      "model": "OHTJHU-BM"
+    },
+    {
+      "path": "model-output/OHTJHU-FLUFFHEAD/2026-12-05-OHTJHU-FLUFFHEAD.csv",
+      "sha256": "38b2a60289987a35bf73a8cd0356a4135010b30c2b07d9e83844f6f52006adf5",
+      "role": "peer",
+      "model": "OHTJHU-FLUFFHEAD"
+    },
+    {
+      "path": "model-output/OHT_JHU-nbxd/2026-12-05-OHT_JHU-nbxd.csv",
+      "sha256": "76068f1523a3fe29b7123aeac486b050cca8ff8ae80f31b6b58854afce6be314",
+      "role": "peer",
+      "model": "OHT_JHU-nbxd"
+    },
+    {
+      "path": "model-output/PLANET_NEU-ClaudeScience/2026-12-05-PLANET_NEU-ClaudeScience.csv",
+      "sha256": "5a54b9ba910cd8190e77d0db084fc1d1e796c5373567a7b04aaa8a74155acf0b",
+      "role": "peer",
+      "model": "PLANET_NEU-ClaudeScience"
+    },
+    {
+      "path": "model-output/PSI-PROF/2026-12-05-PSI-PROF.parquet",
+      "sha256": "5abdc7f006af7cec7c76d142afe6dc1cbabc7948a1a1c09e0f30945cf3f8fc2e",
+      "role": "peer",
+      "model": "PSI-PROF"
+    },
+    {
+      "path": "model-output/PSI-PROF_MOA/2026-12-05-PSI-PROF_MOA.parquet",
+      "sha256": "ac02e860d2be3bc07b1f48ea7833b64954dd2618c9a83cd90653862a836f8089",
+      "role": "peer",
+      "model": "PSI-PROF_MOA"
+    },
+    {
+      "path": "model-output/SahilLab-Trio/2026-12-05-SahilLab-Trio.csv",
+      "sha256": "8b6f6696320c1fb68b338e55a190e5b6ecc667a7721c76a79f6fa82eb08370d7",
+      "role": "peer",
+      "model": "SahilLab-Trio"
+    },
+    {
+      "path": "model-output/Sentinel-Ens/2026-12-05-Sentinel-Ens.csv",
+      "sha256": "7997b079294d314b0a52fcbae447682c7e0daa3be4a3a3cf6cb930f404faaa88",
+      "role": "peer",
+      "model": "Sentinel-Ens"
+    },
+    {
+      "path": "model-output/UGA_flucast-Copycat/2026-12-05-UGA_flucast-Copycat.csv",
+      "sha256": "9ce6a9029c89185f399d9edf167aa308f8b78552c8da50947c4eb700f18d9553",
+      "role": "peer",
+      "model": "UGA_flucast-Copycat"
+    },
+    {
+      "path": "model-output/UGA_flucast-INFLAenza/2026-12-05-UGA_flucast-INFLAenza.csv",
+      "sha256": "c4bf55a8a78fd9db4425484ad90bf0b3c574e49c213c4b0ea787ebf22d151570",
+      "role": "peer",
+      "model": "UGA_flucast-INFLAenza"
+    },
+    {
+      "path": "model-output/UGA_flucast-Scenariocast/2026-12-05-UGA_flucast-Scenariocast.csv",
+      "sha256": "99c20f5572ba2b378697b648f2f662b49459bc60f906b9e39a591d3598eb7c24",
+      "role": "peer",
+      "model": "UGA_flucast-Scenariocast"
+    },
+    {
+      "path": "model-output/UMass-AR2/2026-12-05-UMass-AR2.csv",
+      "sha256": "d7a4c08e635f62b85f13a1f81b4111aa2a958a33d619260b5dd965c8e1819c4a",
+      "role": "peer",
+      "model": "UMass-AR2"
+    },
+    {
+      "path": "model-output/UMass-axial_r2/2026-12-05-UMass-axial_r2.csv",
+      "sha256": "4dd4264fbb0b92d48c4ede2e73dfb3cb98a8dce397964a4789672fa85e293b61",
+      "role": "peer",
+      "model": "UMass-axial_r2"
+    },
+    {
+      "path": "model-output/UMass-flusion/2026-12-05-UMass-flusion.csv",
+      "sha256": "d21f335e268530964e467a63677a3703e4fe90c4debc4e896a92fcef8db5eb66",
+      "role": "peer",
+      "model": "UMass-flusion"
+    },
+    {
+      "path": "model-output/UMass-trends_ensemble/2026-12-05-UMass-trends_ensemble.parquet",
+      "sha256": "1d0b54b1a0b119e4d65dc78e5d91c6d51b5a52d3af104be4f8bdd3c4183e09e5",
+      "role": "peer",
+      "model": "UMass-trends_ensemble"
+    },
+    {
+      "path": "model-output/UVAFluX-Ensemble/2026-12-05-UVAFluX-Ensemble.csv",
+      "sha256": "c1e84e8c2064eb7b316f3dcc7bb11384ddb429ca3cd9f3d4007ecde1c64065a0",
+      "role": "peer",
+      "model": "UVAFluX-Ensemble"
+    },
+    {
+      "path": "model-output/VTSanghani-PRIME/2026-12-05-VTSanghani-PRIME.csv",
+      "sha256": "ad85298d8f9008a21124133abbcf646f1141ce86e6ee2e4a9bee4ea4ecd43ec4",
+      "role": "peer",
+      "model": "VTSanghani-PRIME"
+    },
+    {
+      "path": "model-output/bayvaxbio-CountCast/2026-12-05-bayvaxbio-CountCast.csv",
+      "sha256": "2e0324bcbfcb3cccf39dcc6317386d509a031709bb193ba2282eeb5de0011e44",
+      "role": "peer",
+      "model": "bayvaxbio-CountCast"
+    },
+    {
+      "path": "model-output/docxology-panelqr/2026-12-05-docxology-panelqr.csv",
+      "sha256": "654919d2dbe8cac42a69f67f9beff16f69806ba5bdc22b98928120782c0f3db3",
+      "role": "peer",
+      "model": "docxology-panelqr"
+    },
+    {
+      "path": "model-output/reasonspire-lagQR/2026-12-05-reasonspire-lagQR.csv",
+      "sha256": "746440e74a6caea1ee99acfef9e58c2963a24084620c9ae4347a949611930259",
+      "role": "peer",
+      "model": "reasonspire-lagQR"
+    },
+    {
+      "path": "https://raw.githubusercontent.com/saraventurini/FluSight-forecast-hub/fceaa53e1d81de90632e4be3f8a2b1e6f78fc577/model-output/MOBS-GLEAM_NCB_FLUH/2026-12-05-MOBS-GLEAM_NCB_FLUH.csv",
+      "sha256": "f9cde242e9847fd9a7674a6567c15338cb58ce81461a1cf20549c3b2096d03e0",
+      "role": "peer",
+      "model": "MOBS-GLEAM_NCB_FLUH (PR #4294)"
+    },
+    {
+      "path": "https://raw.githubusercontent.com/matthewtsim/FluSight-forecast-hub/26ec2571250dd6ab48e4194c5f6bd75fbd495847/model-output/MTsim-FluCast/2026-12-05-MTsim-FluCast.csv",
+      "sha256": "69009b89402c08227770a5d831fe66bb4a8084625f42b866ee2ddc0441905628",
+      "role": "peer",
+      "model": "MTsim-FluCast (PR #4251)"
+    },
+    {
+      "path": "auxiliary-data/locations.csv",
+      "sha256": "80aaa24750044a837e063812a1d0a22339c8b3a92513f71a23dac613eaaa29e0",
+      "role": "locations",
+      "model": null
+    },
+    {
+      "path": "target-data/target-hospital-admissions.csv",
+      "sha256": "abaf6ad9b3aee1951edd1c3eeb820c166d1352bc29d71da700122efcafba1b35",
+      "role": "history",
+      "model": null
+    },
+    {
+      "path": "target-data/target-ed-visits-prop.csv",
+      "sha256": "cbda6e644677c8449978fc5ac46a30e844f597675f93ade1fc32ccdc3042a5c4",
+      "role": "history",
+      "model": null
+    }
+  ],
+  "history_cutoff": "2026-11-28",
+  "zoom_weeks": 8,
+  "assumptions": [
+    "Descriptive forecast comparison, not accuracy scoring.",
+    "Latest target values at the pinned Hub commit, not reconstructed issuance-time truth.",
+    "No history dated after reference minus seven days is shown as current observations.",
+    "Prior season aligned by CDC week; unmatched week 53 omitted, no value rescaling.",
+    "Peer bands weight each available model median equally; local candidates are excluded.",
+    "Partial peer coverage is retained; no missing forecasts or history are imputed.",
+    "Training details are copied only from matching local export metadata; peer training is not inferred."
+  ]
+}

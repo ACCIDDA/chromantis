@@ -1,0 +1,379 @@
+{
+ "name": "masked-a-no2223-20261202",
+ "model_abbr": "Chromantis",
+ "hub": "flusight",
+ "problem": "problems/us-flu-production-coverage-no2223.json",
+ "rule": "mixture",
+ "view": "corrected",
+ "description": "Masked candidate A without the 2022-23 season (user request, 2 December 2026): the same three recipes as masked-a-20261122 (Bq.smp.ll1.nm10, ref.B.nm10, Ar.peak.nokinsa.nm10, equal mixture), refit on 2023-24 through 2025-26 only, with finalized future flu admissions and ED share as labels, seeds 42-81 ({'Bq.smp.ll1.nm10': 30, 'ref.B.nm10': 30, 'Ar.peak.nokinsa.nm10': 30} fits per recipe). Reason: 2022-23 peaked in early December after a fast November rise, and on the 2 December 2026 reports every model trained with it forecast a turn within 1-3 weeks while every signal still rose. Seeds used: those complete in all three recipes (42-81, 30). Deployment uses tree-corrected Wednesday reports. Checkpoints in the Longleaf campaign folder nowcast-20261113, data/experiments/flu-s-d23-release.",
+ "training_design": "experiments/flu-search-20261120/d23-release.json",
+ "checkpoints_from": "longleaf:/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release",
+ "recipes": {
+  "Bq.smp.ll1.nm10": [
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s42/attempt-001/eval_2026-2027",
+    "sha256": "590f78d94ea5077f4699b576500160013e9479537f802a7166bd7e09ca66fcfd"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s43/attempt-001/eval_2026-2027",
+    "sha256": "d78c9401486446d7252474acfa9dea9cadeb5e36e19f9e5dc0b6760d61f2cc95"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s44/attempt-001/eval_2026-2027",
+    "sha256": "0613e708d203f8a1390608d672b9432c79ea225ab5130060318d26c973d8b4f4"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s45/attempt-001/eval_2026-2027",
+    "sha256": "35b249e11756891cd89ba2a3fce3da638e5706ac1a4a3a0ed590aa4182ff8ffc"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s46/attempt-001/eval_2026-2027",
+    "sha256": "e52d63b4053468d0ceaf11bd7868cce038eae7af210feafd769ef00aa5ac1aa4"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s47/attempt-001/eval_2026-2027",
+    "sha256": "1953ce47f09b4643caba555dafad00234582cbdaea4abbef6435f41fa81613a8"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s48/attempt-001/eval_2026-2027",
+    "sha256": "a9afc821dc35be9601c29f7ab35bc4b9b484f3739b188bcde6ed71720be95d2c"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s49/attempt-001/eval_2026-2027",
+    "sha256": "fae1662ad07a789ff524722f13ffb5d44dafb660402da1fe7da7f90090869f52"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s50/attempt-001/eval_2026-2027",
+    "sha256": "4b5f1b6a1ef7e3b0156e3c41cb3fd919d9003253faba2b0be030232af4ba9ff7"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s51/attempt-001/eval_2026-2027",
+    "sha256": "bbf87f3148b71b31241a4da02eaf06a80a54eec2e5cfc594718b56bd08b5c510"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s52/attempt-001/eval_2026-2027",
+    "sha256": "21988e43e0d99b29a5dffea412577abe0ba7dc5bd2257b4cf967d7e8dff94be7"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s53/attempt-001/eval_2026-2027",
+    "sha256": "1d2dcc8bb1b883a538ed7936c9cf0d0169b38acb1e610ab96062ab39b170c685"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s54/attempt-001/eval_2026-2027",
+    "sha256": "296c4b5b89d99b4b6f7cf0a2b23da97915a4ddda7587ce209610b9bac5333caf"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s55/attempt-001/eval_2026-2027",
+    "sha256": "fe60989831623e8ed9bd3ff14e428ccfc8b284d2e62fa4be4a0bb8762a6cc1c6"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s66/attempt-001/eval_2026-2027",
+    "sha256": "8e14bc43aa315eb74515b8c4c77c48f73263e7e50472df0aa0c1decf154ebd8e"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s67/attempt-001/eval_2026-2027",
+    "sha256": "0a8edb971edaab2e1bcb47164a1c5b8180643e01793d9347838c9d45f39282a3"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s68/attempt-001/eval_2026-2027",
+    "sha256": "83eb8e4560371191b5d64d94138b8bb0a88cd4fb1862f90723afa43512487d61"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s69/attempt-001/eval_2026-2027",
+    "sha256": "007998a733251c572dd9e414a480a79c7fafaf9aa2a64a1f1a852176307abcd0"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s70/attempt-001/eval_2026-2027",
+    "sha256": "1d3049590d545bb2a0282fc5bfb9c90205d1b1dff091490fb58fa4a81eeb9561"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s71/attempt-001/eval_2026-2027",
+    "sha256": "276e702dbc6ef32e743685db0d59c74e3c380f1316a1c2ac0c2d5beb7b1980f1"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s72/attempt-001/eval_2026-2027",
+    "sha256": "8fcba8ba60b1b969f72273b65786588f33da5b2dab847c4da62ec85909fd757a"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s73/attempt-001/eval_2026-2027",
+    "sha256": "2f7c5da2f69c0d7fce3084f40250d22e91de7ad92f9d43d4a571892726d20146"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s74/attempt-001/eval_2026-2027",
+    "sha256": "2e7fa7c04b1327947dc8d664e153dd8ab1b3a15da12868d5dacd70d4d325b489"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s75/attempt-001/eval_2026-2027",
+    "sha256": "1f4425a5212e1b820a4b17a8268aeb172c11a4b277ebebc7528e8be0f2d9c441"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s76/attempt-001/eval_2026-2027",
+    "sha256": "28f4bec4bede0cb50469a8913d60d0f68471ccc45dcf4be17db3fd1595cef370"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s77/attempt-001/eval_2026-2027",
+    "sha256": "d50bc02db0c4e79e90c5c74ed96b4a3ecaee0c6909c707e7da43eeddbfb52089"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s78/attempt-001/eval_2026-2027",
+    "sha256": "68c9e9b8b727fb076543c3532c24a1c7dfc8fd39b0511db151135cb6795308c7"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s79/attempt-001/eval_2026-2027",
+    "sha256": "cfe88c590ed9f8cf0f681ae5de7dad3037c66f2e7c7ba503fb5a386921f5c6c6"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s80/attempt-001/eval_2026-2027",
+    "sha256": "4d32992c850634a036e55f571b64b8bc8077f04b0e5c1b022d38f85a686cbb7d"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-f9d3e47ef2ff/s81/attempt-001/eval_2026-2027",
+    "sha256": "24f694ebaa70b6be05096c4d453ef392e52b098db8c96fa165dbf1e17bcd8bae"
+   }
+  ],
+  "ref.B.nm10": [
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s42/attempt-001/eval_2026-2027",
+    "sha256": "ed02d8f6ddcef6b5bcd635dd69a6e27d29c387d56d2472da64848f3532b913f2"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s43/attempt-001/eval_2026-2027",
+    "sha256": "a0b14401ddeb2a03668972beda1cdbbb261c95e99d1edac12f96bbd3a7816e57"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s44/attempt-001/eval_2026-2027",
+    "sha256": "d6aab137e096f64c71db92fc03ee9e09df6e04066eb6c2b329f37c5b7d23870d"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s45/attempt-001/eval_2026-2027",
+    "sha256": "ed4f6789cdb4ca0bd926c1ab3f41f5cca97156f94b9b17b4ae1fd15cc2b76f54"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s46/attempt-001/eval_2026-2027",
+    "sha256": "d36e2194925df23c5e9dd47cea1dadb96755f2e15496c533bde69b447b3e697f"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s47/attempt-001/eval_2026-2027",
+    "sha256": "619d5222108ba2238c7ca6f2ad65097bc304af6171bc3a1d53ac37fd4a75ae0a"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s48/attempt-001/eval_2026-2027",
+    "sha256": "70ff5b38a428d3980793ac8259c7d2fd1df16c8157b1ad3722460f9bc77ce408"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s49/attempt-001/eval_2026-2027",
+    "sha256": "3a02b83eef9d4a60d8d344c62e35d91c6ab76b82b557b76a2a73a4e599396e0d"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s50/attempt-001/eval_2026-2027",
+    "sha256": "581a7fdd094c46279de163b4fd369a8acd0f2c6a7045c56b341b5ecdacf1f7d1"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s51/attempt-001/eval_2026-2027",
+    "sha256": "c24d9574b3cab53dcd7a8f1eed0d6c3d893de0b4028d0a2accdf40af6ceea501"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s52/attempt-001/eval_2026-2027",
+    "sha256": "b8443691d2224c5c9df49dd6d6728b2eea89efc8ce47e59a65ffc3052d393b62"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s53/attempt-001/eval_2026-2027",
+    "sha256": "b82b5d352149c611ad1c2fedbed19fb9cc6ca251c736a6d040f02ecdb95cc27d"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s54/attempt-001/eval_2026-2027",
+    "sha256": "cee60cbb137659975878e73d694d3f7ee151763db27b7a13ae2a1691d309edfd"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s55/attempt-001/eval_2026-2027",
+    "sha256": "7a832e3acdddaa9d7454ab45145ebe30a6d40c9b6c330051129d2621ab935ba4"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s66/attempt-001/eval_2026-2027",
+    "sha256": "97565e438d3be849642bea23f2b467ddbf3a13f17c83073441f1a77e199f1ec5"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s67/attempt-001/eval_2026-2027",
+    "sha256": "5538a13eb03da4cecd90dec95c0d926c76d0caa13b3ea12d900ef0683d59d1cd"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s68/attempt-001/eval_2026-2027",
+    "sha256": "da4105b8cc4e8be096221bb9f8d6b84456ee233e7e56f89ed7dbe12934e51cad"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s69/attempt-001/eval_2026-2027",
+    "sha256": "2e293c6b82b57e4cb8b38305617f93ca2c4d5339976d87883ff7d1485dc4dfbb"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s70/attempt-001/eval_2026-2027",
+    "sha256": "1b30bd5ecec822a8a659091062e61ab12c23c256a0e2f54e089f2ffb6f9d5e94"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s71/attempt-001/eval_2026-2027",
+    "sha256": "41b36afa8016430ba209678f505989b712ca45d9295cd3b7dd73ac37edb261f3"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s72/attempt-001/eval_2026-2027",
+    "sha256": "18a09384257f8171bfa553ffcd1f8f86303351f2fb13e094aeca8a33eaa97604"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s73/attempt-001/eval_2026-2027",
+    "sha256": "ba78f03e696c7d769b79a7ab5d4c5924a1e0ed1a2ac8e7cf692281d1b14a562c"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s74/attempt-001/eval_2026-2027",
+    "sha256": "f2fcee76bdf0648e272d4950fb289ea114d4c0caedfc454e05df3a9d826edaef"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s75/attempt-001/eval_2026-2027",
+    "sha256": "221029da7f3f3ad985990290e398f6bf51c8cb0b52468cafe392b435f0c37bb4"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s76/attempt-001/eval_2026-2027",
+    "sha256": "08dbb577b75f8bd46e25b8a6b7f21c09d3a4b61800517d29bbc542c9bbddf42d"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s77/attempt-001/eval_2026-2027",
+    "sha256": "baec37618d297b493424d55a16d963805e3f5d6bd2ec3f95dbf319b0e30b9563"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s78/attempt-001/eval_2026-2027",
+    "sha256": "40658a94c18a9c9f426cdda42be4f08a5602b51b09c64d7f85371ea8b68e432b"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s79/attempt-001/eval_2026-2027",
+    "sha256": "2576c76f66751096ce3be455059c6565c3e9870a47ad873c3a640970c8120bdd"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s80/attempt-001/eval_2026-2027",
+    "sha256": "ae7b330215d7803381690a7e6f9a20cf5c636360ae8c04f7f8f6df1b9d9645ac"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-ee0e9214cf6b/s81/attempt-001/eval_2026-2027",
+    "sha256": "e5bcb2afb9e41195d1bdd1f550f435c6f16983f914548e7b1030ce2f2b534dd1"
+   }
+  ],
+  "Ar.peak.nokinsa.nm10": [
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s42/attempt-001/eval_2026-2027",
+    "sha256": "f2d52fc0c9d4e25e3ef588208e6de20ebd6a5fb41a240ec9dbece9ee012eca17"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s43/attempt-001/eval_2026-2027",
+    "sha256": "44ab6139e100d6cfedc09dcc1c854f1cb2615e53e4d32dbed05beec76c24e3b1"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s44/attempt-001/eval_2026-2027",
+    "sha256": "c255c5d3af1f0029c3aac5b9e3e633c81f22d5d0f945b2f55b407e40f3ece279"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s45/attempt-001/eval_2026-2027",
+    "sha256": "f65f9fbddb56924236e325310f5a67ccc37df30ba7d29e50d32bad55c46209d5"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s46/attempt-001/eval_2026-2027",
+    "sha256": "8932b4a9533bf7d154345140055b12e053cc4e8d2003af36053dc9c9d67d0131"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s47/attempt-001/eval_2026-2027",
+    "sha256": "38873df272a8c4cbc32b0f3dd2408b94ca7b7e94e7457378f8fc6b5908dd5712"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s48/attempt-001/eval_2026-2027",
+    "sha256": "83df8ad6d9c0044bbd6b04a2976bcb9dab9df5be191efaf0c4d3defeee04bc01"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s49/attempt-001/eval_2026-2027",
+    "sha256": "00db3a073588919996ddbb3c14567e543dd5d86057b54c85ac3fbfb0176a148b"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s50/attempt-001/eval_2026-2027",
+    "sha256": "ede26e2953a8c341b70c5eaa2710173cf8505fcd56f214d30519ba15f1657a63"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s51/attempt-001/eval_2026-2027",
+    "sha256": "28e9be02030cf76404978a2e03872c8d76375d710115615b08548a3843891ce3"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s52/attempt-001/eval_2026-2027",
+    "sha256": "853c0482ac99595ed7d640c1fc0876e1e69047c9850de997e09407eb4706a61a"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s53/attempt-001/eval_2026-2027",
+    "sha256": "b06428175e5d34b2a41c11b3445373a4d771befbbe00c1b54541f4569885e957"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s54/attempt-001/eval_2026-2027",
+    "sha256": "723ad57e844d1b39e7ca03e28e363e8de3fe5b84e16d21014c15c6caf508d0e6"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s55/attempt-001/eval_2026-2027",
+    "sha256": "3fe8d36215740269a5cdb52ae732681bcdd60c8ad4a44a9b2dd8105e0fc8716d"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s66/attempt-001/eval_2026-2027",
+    "sha256": "78af9426576f726a6a4a7e51d50d00368cd4fbefd63bcdd2197d0489165884b0"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s67/attempt-001/eval_2026-2027",
+    "sha256": "7ca158f88781c1c45a17abfd24ca3e870692b9d0a1e7ba9ae64d285e6de7bd8a"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s68/attempt-001/eval_2026-2027",
+    "sha256": "523063c6828d814a289a08a4efedec1d5a41cbe97c6dc8b838663390e6a0f840"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s69/attempt-001/eval_2026-2027",
+    "sha256": "3fc75e6cefc775e491ce884ed34baa79e96502f4bf28142aae9b3cc4a1a81085"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s70/attempt-001/eval_2026-2027",
+    "sha256": "1a702b087bed83725e7bd2f3356063ca0a0c687def87ecfd5e7028f5af79d239"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s71/attempt-001/eval_2026-2027",
+    "sha256": "68d18f1463bdaf28314f1bfdf056d08316662973f5030cbfccedef38c4885ab6"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s72/attempt-001/eval_2026-2027",
+    "sha256": "7ae9ca1d772282c582ba9b93519b40cb6150a32541b27b9c069d190821a9c6a7"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s73/attempt-001/eval_2026-2027",
+    "sha256": "b52bb95de51afa83082f902e2f1b3b759e4dc8e5270913f98f13a047257fb6e0"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s74/attempt-001/eval_2026-2027",
+    "sha256": "435d7d13970a9e90121484fbc253240c65d9c0238be7d0b9fa32c9a2f079e416"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s75/attempt-001/eval_2026-2027",
+    "sha256": "c15dd4cedb1b04b519377b2b044548d4176a10d922dfb2079069e2ae87965db6"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s76/attempt-001/eval_2026-2027",
+    "sha256": "f59acc3ff0e6d072ce608be10653a371a4837bcae64e89b348638f47abec35d6"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s77/attempt-001/eval_2026-2027",
+    "sha256": "3fb5b58e28230e92c6fe71620cecc871e767bc03ed44cb566a962c6196c89513"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s78/attempt-001/eval_2026-2027",
+    "sha256": "88f203b0cd3c021f23e476bee042f3b028f33361f2669969c9fb63d2f48fe937"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s79/attempt-001/eval_2026-2027",
+    "sha256": "c195dff7ab61fbfc434db438199c691cedf340b998457abec981278c06fd4918"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s80/attempt-001/eval_2026-2027",
+    "sha256": "58cc2230b412cb6fa1075355e2aaa644e031846004510d49bfb24f18981c8c0a"
+   },
+   {
+    "checkpoint": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113/data/experiments/flu-s-d23-release/mlp-pathogen-scheduled_final-cb2161ade1a1/s81/attempt-001/eval_2026-2027",
+    "sha256": "2fe819081e6406c13b6b208a19d55d1ab0eb7af8a028f8b9835b87fa416df813"
+   }
+  ]
+ }
+}
