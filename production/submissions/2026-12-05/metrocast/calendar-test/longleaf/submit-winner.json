@@ -1,0 +1,2 @@
+{"seeds": [42, 43, 44, 45, 46], "candidates": {"cv_winner_r010_c08_cal0": "ed_transform=logit,decoder=residual2,decoder_blocks=2,noise=local,latent=32,width=128,epochs=160,members=32,weight_decay=0.001,covariate_encoder=growth,covariate_set=state,input_normalization=b0,covariate_dropout=0.25,forecast_view=raw,annual_calendar=0"},
+ "purpose": "2 Dec 2026: production refit of the 4-week winner without the calendar input; training 2022-23..2025-26."}

@@ -1,0 +1,13 @@
+model,ours,locations,falls_by_week3,falls_where_newest_week_rose_5pct,locations_newest_week_rose_5pct,week3_below_last_obs,median_week3_over_last_obs
+A as run (4wk then full),True,103,71,60,87,55,0.94
+B full-season only,True,103,26,20,87,16,1.69
+C 50/50 mix,True,103,40,31,87,32,1.37
+D last-week rules,True,103,29,21,87,15,1.37
+CU-NeuralWalkODE,False,103,59,47,87,45,1.13
+DMAPRIME-ObsHYB,False,103,19,13,87,7,1.65
+UMass-SAR,False,82,2,1,70,0,1.46
+UMass-axial_r2,False,103,3,1,87,3,2.15
+VTSanghani-PRIME,False,103,1,1,87,1,1.67
+epiENGAGE-baseline,False,103,14,12,87,14,1.0
+epiENGAGE-renewal_rt,False,103,3,2,87,2,1.55
+epiforecasts-dyngam,False,103,6,4,87,3,1.71

@@ -15,9 +15,9 @@ the end of the season.
 | Item | Value |
 |---|---|
 | Public model | ACCIDDA-Chromantis |
-| Submitted | 24 and 31 October, 7, 14 and 21 November 2026 |
+| Submitted | 24 and 31 October, 7, 14, 21 and 28 November, 5 December 2026 |
 | Current model | 4-week model `r010_c08` (5 fits) spliced with full-season model `full_season_finalist_1` (5 fits) |
-| Latest file | 21 November 2026, [PR 683](https://github.com/reichlab/flu-metrocast/pull/683), opened 18 November |
+| Latest file | 5 December 2026, [PR 735](https://github.com/reichlab/flu-metrocast/pull/735), opened 2 December (late), manually amended |
 | What we submit | Flu ED %: 103 locations; California flu admissions: 7 locations (from 14 November). 100 trajectories to 12 June 2027 |
 
 ## Current model
@@ -251,6 +251,25 @@ gh pr create --repo reichlab/flu-metrocast --head jcblemai:submit-$REF --title "
 ## Submission log
 
 Newest first.
+
+### Reference date 5 December 2026
+
+**Manually amended with the 28 November rules; the calendar input was tested and kept.** [PR 735](https://github.com/reichlab/flu-metrocast/pull/735) was opened on 2 December 2026 at 21:43 EST, after the 8 PM ET deadline, from branch `submit-2026-12-05` of the fork (commit `d6abad6`, "ACCIDDA-Chromantis 2026-12-05", no PR description), based on the Hub's `main` at `45a9ee0` (after the "Weekly target-data update for 2026-12-02"). It adds the forecast file only; Hub validation passed. The laptop reached Longleaf at `longleaf.unc.edu` (there is no `longleaf` ssh alias on this laptop).
+
+- **Data:** Hub target data of 2 December. Panel `data/metrocast-20261202/panel.npz` (`--truth-day 2026-12-02`, SHA256 `cd551bf7fedf21ed1b78dd06180ed8e81c1da9bbc701910dfded3cce63b9acde`): 102 of 103 locations through 28 November, NYC through 21 November. The newest week rose more than 5% in 87 of 101 locations (median growth 1.29).
+- **ED models:** unchanged (`r010_c08` for weeks 0-3, `full_season_finalist_1` after, five seeds each, trained on 2022-23 through 2025-26 local flu ED %, labels the future local flu ED %), spliced at the week ending 26 December. As run, the 4-week model's median fell from 5 to 26 December in 71 of 103 locations (median week-3 level 0.94 times the last observation). The 7 other teams with open PRs at about 18:00 EST fell in 1-59 locations each, and their median in 3 (median week-3 level 1.46-2.15 times the last observation). FluSight showed the same turn this week (`flusight-weekly.md`).
+- **Calendar test** (`calendar-test/`, experiments `metrocast-cal0-*` in `metrocast-20261019`). FluSight traced its turn to the calendar input, so the same was checked here. MetroCast networks read three calendar features: annual sine and cosine, and weeks to Christmas.
+  - Saved fits, calendar moved by -8 to +2 weeks, nothing refit (`metrocast_calendar_shift.py`): the 4-week model fell in more locations when told it was earlier (99 at -8 weeks, 61 at +2), the full-season model in fewer (10 at -4 weeks, 26 as run). The two fits use the date in opposite directions.
+  - Both recipes refit without the calendar (`annual_calendar=0`), same training seasons and labels, five seeds each: on 2 December data the 4-week model then fell in 53 locations and the full-season model in 45 (26 with the calendar).
+  - Leave-one-season-out over 2022-23..2025-26 (4 seeds, revised inputs in every held-out season, identical cells, weeks 0-3, seed-averaged quantiles): without the calendar the 4-week model's WIS was 1.2%, 1.0%, 1.4% and 6.6% higher in the four held-out seasons (lower is better). Not adopted.
+- **Manual amendment, same rules as 28 November** (`amend_ed.py` with the FluSight evidence table of 2 December, `../amendment-not-submitted/evidence-20261202.csv`, then `amend_low.py` against the 7 open-PR files saved in `production/output/2026-12-02/metrocast/others/`). The user chose this file over an equal mixture of the two models at every location (`candidates/`). The leave-one-season-out comparison of the two models and their mixture at weeks 0-3 was still running at submission.
+  - Where the 4-week model fell by week 3 (71 locations): full-season model for all weeks in 58, 50 trajectories from each model in 13 (`ed-decision.csv`).
+  - Bottom 10% of the other teams' medians at weeks 0-3: half the trajectories pooled from the other teams in 11 ED locations, then all of them in Waco (`low-amendments.csv`). California was not in the bottom 10%.
+  - Result: falls by 26 December in 29 of 103 locations; median week-3 level 1.37 times the last observation.
+- **California:** the same 9 recipes x 5 seeds, data through 21 November (CDPH dashboard of 2 December, panel SHA256 `78fc8054f20c2259bc811742a1fc99a4fd898d3f62ac3bf3dd766e0256404473`), `--growth 1.0`. NHSN California was 1,772 on 21 November and 1,706 on 28 November (first report), a raw growth of 0.963; the 21 November first report was later revised up 3.6%, so 1.0 was kept as on 28 November (the 0.963 run is in `california-nhsn/`). Statewide median 1,687 at -1 (10-90%: 1,003-2,741), 1,676 at week 0, 1,030 at +3. The fall is the models' own shape; NHSN and the Hub series both turned down after 14 November.
+- **File:** `production/submissions/2026-12-05/metrocast/2026-12-05-ACCIDDA-Chromantis.parquet`, SHA256 `5139c4356db37f883beb9507b81a36a063c27f34ee6a233a84dc3cbc3e6dc920`. 308,700 sample rows: ED, 103 locations, 28 weeks (5 December 2026 to 12 June 2027), IDs S1-S100; California, 7 locations, 29 weeks (28 November 2026 to 12 June 2027), IDs S101-S200.
+- **Past files, scored** (`score_metrocast.py`, against the 2 December data; pairwise relative WIS, 1 = epiENGAGE-baseline, lower is better). ED, six files 24 October-28 November: 0.626, rank 7 of 17 (DMAPRIME-ObsHYB 0.561, epiENGAGE-ensemble_short 0.617). By file: 0.602, 0.548, 0.589, 0.711, 0.692, 0.642. By week: 0.735, 0.669, 0.599, 0.500; our medians were below the observations at weeks 1-3 (median forecast/observed 0.79, 0.74, 0.77). California, 14 November-28 November files: 0.825, rank 5 of 9. In-season context only (`inseason_models.py`): at weeks 0-3 the 4-week model scored better than the full-season model on the five past files (mean WIS 0.38-0.78 against 0.45-0.83 ED percentage points), and both were about 25% too low.
+- **Record:** `2026-12-05-ACCIDDA-Chromantis-metrocast-forecasts.pdf` (first page lists the amendment), `shape_check.py` (figures in `candidates/` and `calendar-test/`), `perf.txt`, `perf-*.csv`, `candidates/`, `calendar-test/`, in the same folder.
 
 ### Reference date 28 November 2026
 

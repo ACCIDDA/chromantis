@@ -1,0 +1,13 @@
+iteration,target,location,pooled_share,models_pooled
+0,Flu ED visits pct,bryan,0.5,7
+0,Flu ED visits pct,central,0.5,6
+0,Flu ED visits pct,corpus-christi,0.5,7
+0,Flu ED visits pct,dallas,0.5,7
+0,Flu ED visits pct,hall,0.5,7
+0,Flu ED visits pct,houston,0.5,7
+0,Flu ED visits pct,macon,0.5,7
+0,Flu ED visits pct,portland-or,0.5,7
+0,Flu ED visits pct,salt-lake,0.5,6
+0,Flu ED visits pct,south-augusta,0.5,7
+0,Flu ED visits pct,waco,0.5,7
+1,Flu ED visits pct,waco,1.0,7

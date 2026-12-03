@@ -1,0 +1,512 @@
+{
+  "reference_date": "2026-12-05",
+  "weeks": [
+    "2026-11-28",
+    "2026-12-05",
+    "2026-12-12",
+    "2026-12-19",
+    "2026-12-26",
+    "2027-01-02",
+    "2027-01-09",
+    "2027-01-16",
+    "2027-01-23",
+    "2027-01-30",
+    "2027-02-06",
+    "2027-02-13",
+    "2027-02-20",
+    "2027-02-27",
+    "2027-03-06",
+    "2027-03-13",
+    "2027-03-20",
+    "2027-03-27",
+    "2027-04-03",
+    "2027-04-10",
+    "2027-04-17",
+    "2027-04-24",
+    "2027-05-01",
+    "2027-05-08",
+    "2027-05-15",
+    "2027-05-22",
+    "2027-05-29",
+    "2027-06-05",
+    "2027-06-12"
+  ],
+  "recipes": [
+    "wide_cov_tp_state_ed_raw",
+    "ref_wide",
+    "wide_path",
+    "ref_log1p",
+    "ref_path",
+    "ref_ili",
+    "log1p_cov_tp_state",
+    "cov_tp_growth_drop0.25",
+    "wide_log1p"
+  ],
+  "anchor": 1.0,
+  "growth": 1.0,
+  "fits": [
+    {
+      "recipe": "cov_tp_growth_drop0.25",
+      "seed": 42,
+      "scenario": "geography=0,decoder=residual2,noise=local,epochs=160,batch_size=2,members=16,covariate_encoder=growth,covariate_set=tp,covariate_dropout=0.25,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-04c79b2a42cc/s42/attempt-001"
+    },
+    {
+      "recipe": "cov_tp_growth_drop0.25",
+      "seed": 43,
+      "scenario": "geography=0,decoder=residual2,noise=local,epochs=160,batch_size=2,members=16,covariate_encoder=growth,covariate_set=tp,covariate_dropout=0.25,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-04c79b2a42cc/s43/attempt-001"
+    },
+    {
+      "recipe": "cov_tp_growth_drop0.25",
+      "seed": 44,
+      "scenario": "geography=0,decoder=residual2,noise=local,epochs=160,batch_size=2,members=16,covariate_encoder=growth,covariate_set=tp,covariate_dropout=0.25,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-04c79b2a42cc/s44/attempt-001"
+    },
+    {
+      "recipe": "cov_tp_growth_drop0.25",
+      "seed": 45,
+      "scenario": "geography=0,decoder=residual2,noise=local,epochs=160,batch_size=2,members=16,covariate_encoder=growth,covariate_set=tp,covariate_dropout=0.25,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-04c79b2a42cc/s45/attempt-001"
+    },
+    {
+      "recipe": "cov_tp_growth_drop0.25",
+      "seed": 46,
+      "scenario": "geography=0,decoder=residual2,noise=local,epochs=160,batch_size=2,members=16,covariate_encoder=growth,covariate_set=tp,covariate_dropout=0.25,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-04c79b2a42cc/s46/attempt-001"
+    },
+    {
+      "recipe": "log1p_cov_tp_state",
+      "seed": 42,
+      "scenario": "count_transform=log1p,geography=0,decoder=residual2,noise=local,epochs=160,batch_size=2,members=16,covariate_encoder=growth,covariate_set=tp+state,covariate_dropout=0.25,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-971663ee2169/s42/attempt-001"
+    },
+    {
+      "recipe": "log1p_cov_tp_state",
+      "seed": 43,
+      "scenario": "count_transform=log1p,geography=0,decoder=residual2,noise=local,epochs=160,batch_size=2,members=16,covariate_encoder=growth,covariate_set=tp+state,covariate_dropout=0.25,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-971663ee2169/s43/attempt-001"
+    },
+    {
+      "recipe": "log1p_cov_tp_state",
+      "seed": 44,
+      "scenario": "count_transform=log1p,geography=0,decoder=residual2,noise=local,epochs=160,batch_size=2,members=16,covariate_encoder=growth,covariate_set=tp+state,covariate_dropout=0.25,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-971663ee2169/s44/attempt-001"
+    },
+    {
+      "recipe": "log1p_cov_tp_state",
+      "seed": 45,
+      "scenario": "count_transform=log1p,geography=0,decoder=residual2,noise=local,epochs=160,batch_size=2,members=16,covariate_encoder=growth,covariate_set=tp+state,covariate_dropout=0.25,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-971663ee2169/s45/attempt-001"
+    },
+    {
+      "recipe": "log1p_cov_tp_state",
+      "seed": 46,
+      "scenario": "count_transform=log1p,geography=0,decoder=residual2,noise=local,epochs=160,batch_size=2,members=16,covariate_encoder=growth,covariate_set=tp+state,covariate_dropout=0.25,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-971663ee2169/s46/attempt-001"
+    },
+    {
+      "recipe": "ref_ili",
+      "seed": 42,
+      "scenario": "ili_units=flu_scaled,ili_steps=600,ili_training=pretrain,ili_path=data/metrocast-california/historical_ili.npz,geography=0,decoder=residual2,noise=local,epochs=160,batch_size=2,members=16,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-063e9a63dee9/s42/attempt-001"
+    },
+    {
+      "recipe": "ref_ili",
+      "seed": 43,
+      "scenario": "ili_units=flu_scaled,ili_steps=600,ili_training=pretrain,ili_path=data/metrocast-california/historical_ili.npz,geography=0,decoder=residual2,noise=local,epochs=160,batch_size=2,members=16,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-063e9a63dee9/s43/attempt-001"
+    },
+    {
+      "recipe": "ref_ili",
+      "seed": 44,
+      "scenario": "ili_units=flu_scaled,ili_steps=600,ili_training=pretrain,ili_path=data/metrocast-california/historical_ili.npz,geography=0,decoder=residual2,noise=local,epochs=160,batch_size=2,members=16,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-063e9a63dee9/s44/attempt-001"
+    },
+    {
+      "recipe": "ref_ili",
+      "seed": 45,
+      "scenario": "ili_units=flu_scaled,ili_steps=600,ili_training=pretrain,ili_path=data/metrocast-california/historical_ili.npz,geography=0,decoder=residual2,noise=local,epochs=160,batch_size=2,members=16,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-063e9a63dee9/s45/attempt-001"
+    },
+    {
+      "recipe": "ref_ili",
+      "seed": 46,
+      "scenario": "ili_units=flu_scaled,ili_steps=600,ili_training=pretrain,ili_path=data/metrocast-california/historical_ili.npz,geography=0,decoder=residual2,noise=local,epochs=160,batch_size=2,members=16,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-063e9a63dee9/s46/attempt-001"
+    },
+    {
+      "recipe": "ref_log1p",
+      "seed": 42,
+      "scenario": "count_transform=log1p,geography=0,decoder=residual2,noise=local,epochs=160,batch_size=2,members=16,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-d437e6f239d6/s42/attempt-001"
+    },
+    {
+      "recipe": "ref_log1p",
+      "seed": 43,
+      "scenario": "count_transform=log1p,geography=0,decoder=residual2,noise=local,epochs=160,batch_size=2,members=16,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-d437e6f239d6/s43/attempt-001"
+    },
+    {
+      "recipe": "ref_log1p",
+      "seed": 44,
+      "scenario": "count_transform=log1p,geography=0,decoder=residual2,noise=local,epochs=160,batch_size=2,members=16,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-d437e6f239d6/s44/attempt-001"
+    },
+    {
+      "recipe": "ref_log1p",
+      "seed": 45,
+      "scenario": "count_transform=log1p,geography=0,decoder=residual2,noise=local,epochs=160,batch_size=2,members=16,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-d437e6f239d6/s45/attempt-001"
+    },
+    {
+      "recipe": "ref_log1p",
+      "seed": 46,
+      "scenario": "count_transform=log1p,geography=0,decoder=residual2,noise=local,epochs=160,batch_size=2,members=16,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-d437e6f239d6/s46/attempt-001"
+    },
+    {
+      "recipe": "ref_path",
+      "seed": 42,
+      "scenario": "geography=0,decoder=residual2,noise=local,epochs=160,batch_size=2,members=16,path_loss_weight=0.25,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-a3842f889f61/s42/attempt-001"
+    },
+    {
+      "recipe": "ref_path",
+      "seed": 43,
+      "scenario": "geography=0,decoder=residual2,noise=local,epochs=160,batch_size=2,members=16,path_loss_weight=0.25,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-a3842f889f61/s43/attempt-001"
+    },
+    {
+      "recipe": "ref_path",
+      "seed": 44,
+      "scenario": "geography=0,decoder=residual2,noise=local,epochs=160,batch_size=2,members=16,path_loss_weight=0.25,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-a3842f889f61/s44/attempt-001"
+    },
+    {
+      "recipe": "ref_path",
+      "seed": 45,
+      "scenario": "geography=0,decoder=residual2,noise=local,epochs=160,batch_size=2,members=16,path_loss_weight=0.25,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-a3842f889f61/s45/attempt-001"
+    },
+    {
+      "recipe": "ref_path",
+      "seed": 46,
+      "scenario": "geography=0,decoder=residual2,noise=local,epochs=160,batch_size=2,members=16,path_loss_weight=0.25,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-a3842f889f61/s46/attempt-001"
+    },
+    {
+      "recipe": "ref_wide",
+      "seed": 42,
+      "scenario": "geography=0,decoder=residual2,decoder_blocks=2,noise=local,latent=32,width=128,epochs=160,batch_size=2,members=16,weight_decay=0.001,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-4545f171efaf/s42/attempt-001"
+    },
+    {
+      "recipe": "ref_wide",
+      "seed": 43,
+      "scenario": "geography=0,decoder=residual2,decoder_blocks=2,noise=local,latent=32,width=128,epochs=160,batch_size=2,members=16,weight_decay=0.001,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-4545f171efaf/s43/attempt-001"
+    },
+    {
+      "recipe": "ref_wide",
+      "seed": 44,
+      "scenario": "geography=0,decoder=residual2,decoder_blocks=2,noise=local,latent=32,width=128,epochs=160,batch_size=2,members=16,weight_decay=0.001,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-4545f171efaf/s44/attempt-001"
+    },
+    {
+      "recipe": "ref_wide",
+      "seed": 45,
+      "scenario": "geography=0,decoder=residual2,decoder_blocks=2,noise=local,latent=32,width=128,epochs=160,batch_size=2,members=16,weight_decay=0.001,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-4545f171efaf/s45/attempt-001"
+    },
+    {
+      "recipe": "ref_wide",
+      "seed": 46,
+      "scenario": "geography=0,decoder=residual2,decoder_blocks=2,noise=local,latent=32,width=128,epochs=160,batch_size=2,members=16,weight_decay=0.001,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-4545f171efaf/s46/attempt-001"
+    },
+    {
+      "recipe": "wide_cov_tp_state_ed_raw",
+      "seed": 42,
+      "scenario": "geography=0,decoder=residual2,decoder_blocks=2,noise=local,latent=32,width=128,epochs=160,batch_size=2,members=16,weight_decay=0.001,covariate_set=tp+state+ed,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-7eb117b8ce57/s42/attempt-001"
+    },
+    {
+      "recipe": "wide_cov_tp_state_ed_raw",
+      "seed": 43,
+      "scenario": "geography=0,decoder=residual2,decoder_blocks=2,noise=local,latent=32,width=128,epochs=160,batch_size=2,members=16,weight_decay=0.001,covariate_set=tp+state+ed,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-7eb117b8ce57/s43/attempt-001"
+    },
+    {
+      "recipe": "wide_cov_tp_state_ed_raw",
+      "seed": 44,
+      "scenario": "geography=0,decoder=residual2,decoder_blocks=2,noise=local,latent=32,width=128,epochs=160,batch_size=2,members=16,weight_decay=0.001,covariate_set=tp+state+ed,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-7eb117b8ce57/s44/attempt-001"
+    },
+    {
+      "recipe": "wide_cov_tp_state_ed_raw",
+      "seed": 45,
+      "scenario": "geography=0,decoder=residual2,decoder_blocks=2,noise=local,latent=32,width=128,epochs=160,batch_size=2,members=16,weight_decay=0.001,covariate_set=tp+state+ed,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-7eb117b8ce57/s45/attempt-001"
+    },
+    {
+      "recipe": "wide_cov_tp_state_ed_raw",
+      "seed": 46,
+      "scenario": "geography=0,decoder=residual2,decoder_blocks=2,noise=local,latent=32,width=128,epochs=160,batch_size=2,members=16,weight_decay=0.001,covariate_set=tp+state+ed,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-7eb117b8ce57/s46/attempt-001"
+    },
+    {
+      "recipe": "wide_log1p",
+      "seed": 42,
+      "scenario": "count_transform=log1p,geography=0,decoder=residual2,decoder_blocks=2,noise=local,latent=32,width=128,epochs=160,batch_size=2,members=16,weight_decay=0.001,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-25a96b8c7ae9/s42/attempt-001"
+    },
+    {
+      "recipe": "wide_log1p",
+      "seed": 43,
+      "scenario": "count_transform=log1p,geography=0,decoder=residual2,decoder_blocks=2,noise=local,latent=32,width=128,epochs=160,batch_size=2,members=16,weight_decay=0.001,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-25a96b8c7ae9/s43/attempt-001"
+    },
+    {
+      "recipe": "wide_log1p",
+      "seed": 44,
+      "scenario": "count_transform=log1p,geography=0,decoder=residual2,decoder_blocks=2,noise=local,latent=32,width=128,epochs=160,batch_size=2,members=16,weight_decay=0.001,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-25a96b8c7ae9/s44/attempt-001"
+    },
+    {
+      "recipe": "wide_log1p",
+      "seed": 45,
+      "scenario": "count_transform=log1p,geography=0,decoder=residual2,decoder_blocks=2,noise=local,latent=32,width=128,epochs=160,batch_size=2,members=16,weight_decay=0.001,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-25a96b8c7ae9/s45/attempt-001"
+    },
+    {
+      "recipe": "wide_log1p",
+      "seed": 46,
+      "scenario": "count_transform=log1p,geography=0,decoder=residual2,decoder_blocks=2,noise=local,latent=32,width=128,epochs=160,batch_size=2,members=16,weight_decay=0.001,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-25a96b8c7ae9/s46/attempt-001"
+    },
+    {
+      "recipe": "wide_path",
+      "seed": 42,
+      "scenario": "geography=0,decoder=residual2,decoder_blocks=2,noise=local,latent=32,width=128,epochs=160,batch_size=2,members=16,weight_decay=0.001,path_loss_weight=0.25,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-d67bbd49d1b9/s42/attempt-001"
+    },
+    {
+      "recipe": "wide_path",
+      "seed": 43,
+      "scenario": "geography=0,decoder=residual2,decoder_blocks=2,noise=local,latent=32,width=128,epochs=160,batch_size=2,members=16,weight_decay=0.001,path_loss_weight=0.25,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-d67bbd49d1b9/s43/attempt-001"
+    },
+    {
+      "recipe": "wide_path",
+      "seed": 44,
+      "scenario": "geography=0,decoder=residual2,decoder_blocks=2,noise=local,latent=32,width=128,epochs=160,batch_size=2,members=16,weight_decay=0.001,path_loss_weight=0.25,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-d67bbd49d1b9/s44/attempt-001"
+    },
+    {
+      "recipe": "wide_path",
+      "seed": 45,
+      "scenario": "geography=0,decoder=residual2,decoder_blocks=2,noise=local,latent=32,width=128,epochs=160,batch_size=2,members=16,weight_decay=0.001,path_loss_weight=0.25,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-d67bbd49d1b9/s45/attempt-001"
+    },
+    {
+      "recipe": "wide_path",
+      "seed": 46,
+      "scenario": "geography=0,decoder=residual2,decoder_blocks=2,noise=local,latent=32,width=128,epochs=160,batch_size=2,members=16,weight_decay=0.001,path_loss_weight=0.25,forecast_view=raw",
+      "checkpoint": "data/experiments/metrocast-ca-prod/mlp-all-scheduled_final-d67bbd49d1b9/s46/attempt-001"
+    }
+  ],
+  "draws_per_fit": 128,
+  "panel": "data/metrocast-california/panel.npz",
+  "quantiles_10_50_90_first_five_weeks": {
+    "bay-area": {
+      "2026-11-28": [
+        237.6,
+        427.0,
+        687.4
+      ],
+      "2026-12-05": [
+        197.9,
+        404.9,
+        659.5
+      ],
+      "2026-12-12": [
+        152.3,
+        363.5,
+        662.0
+      ],
+      "2026-12-19": [
+        113.3,
+        309.6,
+        674.1
+      ],
+      "2026-12-26": [
+        81.9,
+        251.6,
+        685.9
+      ]
+    },
+    "california": {
+      "2026-11-28": [
+        978.7,
+        1745.0,
+        2796.7
+      ],
+      "2026-12-05": [
+        831.8,
+        1676.5,
+        2738.4
+      ],
+      "2026-12-12": [
+        661.8,
+        1541.8,
+        2775.3
+      ],
+      "2026-12-19": [
+        509.2,
+        1340.5,
+        2881.3
+      ],
+      "2026-12-26": [
+        372.8,
+        1106.6,
+        3045.9
+      ]
+    },
+    "central-california": {
+      "2026-11-28": [
+        103.3,
+        180.0,
+        291.6
+      ],
+      "2026-12-05": [
+        90.7,
+        176.7,
+        290.1
+      ],
+      "2026-12-12": [
+        72.2,
+        168.4,
+        304.3
+      ],
+      "2026-12-19": [
+        55.0,
+        150.9,
+        328.2
+      ],
+      "2026-12-26": [
+        41.0,
+        126.7,
+        362.1
+      ]
+    },
+    "greater-sierra-sacramento": {
+      "2026-11-28": [
+        96.5,
+        170.0,
+        275.6
+      ],
+      "2026-12-05": [
+        81.6,
+        164.3,
+        270.1
+      ],
+      "2026-12-12": [
+        63.7,
+        150.8,
+        276.6
+      ],
+      "2026-12-19": [
+        47.1,
+        130.2,
+        289.4
+      ],
+      "2026-12-26": [
+        34.2,
+        105.4,
+        304.0
+      ]
+    },
+    "los-angeles": {
+      "2026-11-28": [
+        255.0,
+        443.0,
+        719.5
+      ],
+      "2026-12-05": [
+        220.3,
+        428.8,
+        707.8
+      ],
+      "2026-12-12": [
+        175.5,
+        398.1,
+        717.5
+      ],
+      "2026-12-19": [
+        134.7,
+        349.4,
+        748.6
+      ],
+      "2026-12-26": [
+        99.5,
+        295.1,
+        783.1
+      ]
+    },
+    "rural-north": {
+      "2026-11-28": [
+        8.5,
+        15.0,
+        24.3
+      ],
+      "2026-12-05": [
+        7.6,
+        15.1,
+        24.8
+      ],
+      "2026-12-12": [
+        6.3,
+        14.7,
+        26.5
+      ],
+      "2026-12-19": [
+        5.1,
+        14.0,
+        29.5
+      ],
+      "2026-12-26": [
+        3.9,
+        12.7,
+        34.0
+      ]
+    },
+    "southern-california": {
+      "2026-11-28": [
+        289.2,
+        510.0,
+        838.5
+      ],
+      "2026-12-05": [
+        248.5,
+        488.0,
+        807.5
+      ],
+      "2026-12-12": [
+        199.4,
+        452.0,
+        799.5
+      ],
+      "2026-12-19": [
+        154.0,
+        398.2,
+        818.0
+      ],
+      "2026-12-26": [
+        114.8,
+        334.9,
+        851.4
+      ]
+    }
+  }
+}
