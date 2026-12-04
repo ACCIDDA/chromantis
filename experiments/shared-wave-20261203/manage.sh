@@ -25,6 +25,10 @@ case "${1:-}" in
       --export=ALL,NTFY=0,LANES=4 scripts/jlessler.sbatch "$name")
     printf '%s\n' "$job" > "$record"
     echo "Submitted $name as $job (one GPU, $limit maximum)"
+    score=$(sbatch --parsable --job-name="$name-score" --dependency="afterany:$job" \
+      experiments/shared-wave-20261203/score.sbatch "$name")
+    printf '%s\n' "$score" > "data/experiments/$name/score-jobid"
+    echo "Queued CPU diagnostics and ranking as $score"
     "${planner[@]}" status -e "$name" ;;
   status)
     for name in "$experiment-smoke" "$experiment"; do
@@ -35,6 +39,7 @@ case "${1:-}" in
       fi
     done ;;
   rank)
-    "${planner[@]}" rank -e "$experiment" --allow-incomplete --no-report ;;
+    "${planner[@]}" rank -e "$experiment" --allow-incomplete --no-report
+    if [[ -f output/$experiment/summary.csv ]]; then cat "output/$experiment/summary.csv"; fi ;;
   *) echo "Usage: $0 {plan|smoke|launch|status|rank}" >&2; exit 2 ;;
 esac
