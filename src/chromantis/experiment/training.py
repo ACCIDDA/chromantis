@@ -213,6 +213,9 @@ def fit_component(train, validation, channels, component, options, problem, scen
         options = dict(options, growth_anchor=scenario.growth_anchor)
     horizons = problem.model_horizons(scenario)
     model = factory(horizons=horizons, scale=loss_scales(unique_truth(train), problem.target_units), **options).to(device)
+    signal_rng = None
+    if scenario.masked_signal_weight:
+        signal_rng = torch.Generator(device=device).manual_seed(seed + 710000)
     ili = None
     if scenario.state_pretrain_steps:
         pretrain_panel(model, state_pretrain_panel(train, problem, scenario), problem, scenario,
@@ -256,6 +259,7 @@ def fit_component(train, validation, channels, component, options, problem, scen
     for epoch in range(budget):
         model.train()
         total = 0.
+        masked_total = 0.
         # Large members x batch products are split into gradient-accumulation chunks of at most
         # 1024 member-episodes (2026-10-06, GPU memory); the summed gradient equals the full
         # minibatch gradient. Default 128 members x 8 episodes is one chunk (unchanged).
@@ -315,6 +319,13 @@ def fit_component(train, validation, channels, component, options, problem, scen
                 loss = (weights[ids] * score / model.scale[channels]).sum() * scale
                 if scenario.autoencoder_weight:
                     loss = loss + scenario.autoencoder_weight * reconstruction_loss(model)
+                if signal_rng is not None:
+                    masked = sample_hidden_signals(batch_available, batch_cov, model.covariate_trained, signal_rng)
+                    rebuilt, history_values, observed = model.masked_signal_prediction(
+                        batch_values, batch_available, cal[ids], list(train[0]['locations']), batch_cov, masked)
+                    signal_loss = masked_signal_loss(rebuilt, history_values, observed)
+                    loss = loss + scenario.masked_signal_weight * signal_loss * len(ids) / len(batch_ids)
+                    masked_total += float(signal_loss.detach()) * len(ids) / len(train)
                 if scenario.latent_model == 'cvae':
                     # Posterior-latent draws should reproduce the observed future (fair CRPS, same
                     # cell weights); KL ties the posterior to the history-only prior used in forecasting.
@@ -372,6 +383,8 @@ def fit_component(train, validation, channels, component, options, problem, scen
             if val < best:
                 best, best_epoch, best_state = val, epoch + 1, {k: v.detach().clone() for k, v in model.state_dict().items()}
         history.append(dict(epoch=epoch + 1, loss=total, validation_loss=val))
+        if signal_rng is not None:
+            history[-1]['masked_signal_loss'] = masked_total
         print(json.dumps(dict(component=component, phase='select' if selecting else 'refit', **history[-1])), flush=True)
         if selecting and scenario.patience and epoch + 1 - best_epoch >= scenario.patience:
             break
@@ -388,6 +401,25 @@ def reconstruction_loss(model):
     """Mean squared error of the rebuilt input histories over observed cells (normalized model space)."""
     rebuilt, values, valid = model.last_reconstruction
     return (torch.where(valid, rebuilt - values, 0) ** 2).sum() / valid.sum().clamp_min(1)
+
+
+def sample_hidden_signals(available, covariates, covariate_trained, generator):
+    """Uniformly hide one observed signal if the episode contains another one."""
+    present = available.bool().any((1, 3))
+    if covariates is not None:
+        cov_present = (covariates[..., 1, :].bool() & covariate_trained).any((1, 3))
+        present = torch.cat((present, cov_present), dim=1)
+    draw = torch.rand(present.shape, device=present.device, generator=generator).masked_fill(~present, -1.)
+    chosen = draw.argmax(1, keepdim=True)
+    return (chosen == torch.arange(present.shape[1], device=present.device)) & (present.sum(1, keepdim=True) > 1)
+
+
+def masked_signal_loss(rebuilt, truth, observed):
+    """Huber loss over hidden observed cells, with equal weight per supported signal."""
+    errors = torch.where(observed, rebuilt - truth, 0)
+    cell_losses = torch.nn.functional.smooth_l1_loss(errors, torch.zeros_like(errors), reduction='none')
+    cells = observed.sum(dim=(0, 1, 3))
+    return (cell_losses.sum(dim=(0, 1, 3)) / cells.clamp_min(1)).sum() / (cells > 0).sum().clamp_min(1)
 
 
 def other_pathogen_panel(train, problem, scenario):

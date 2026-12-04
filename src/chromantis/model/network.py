@@ -323,7 +323,8 @@ class Model(nn.Module):
                  covariate_encoder='raw', coordinates=False, signal_features='none', direct_quantiles=False,
                  input_names=(), input_units=(), input_groups=(), target_names=(), target_units=(),
                  target_groups=(), target_input_indices=(), growth_anchor=False, decoder_blocks=0,
-                 location_groups=None, bottleneck=0, reconstruct_inputs=False, latent_model='fixed', shared_wave='none'):
+                 location_groups=None, bottleneck=0, reconstruct_inputs=False, latent_model='fixed', shared_wave='none',
+                 predict_masked_signals=False):
         super().__init__()
         input_names, input_units, input_groups = map(list, (input_names, input_units, input_groups))
         target_names, target_units, target_groups = map(list, (target_names, target_units, target_groups))
@@ -503,6 +504,11 @@ class Model(nn.Module):
             for net in (self.prior_net, self.posterior_net):
                 nn.init.zeros_(net[-1].weight)
                 nn.init.zeros_(net[-1].bias)
+        if predict_masked_signals:
+            self.config['predict_masked_signals'] = True
+            # Preserve initialization and subsequent forecast draws for matched controls.
+            with torch.random.fork_rng(devices=[]):
+                self.masked_signal_head = nn.Linear(width, lookback * (inputs + len(covariate_names)))
 
     @staticmethod
     def _per_location(value, count, default):
@@ -545,6 +551,15 @@ class Model(nn.Module):
         return self._forward(x, calendar, members=members, z=z, locations=locations,
                               local_z=local_z, national_z=national_z, covariates=covariates, hide=hide, future=future)
 
+    def masked_signal_prediction(self, values, available, calendar, locations, covariates, masked_signals):
+        """Predict hidden input histories from a separate shared-context pass.
+
+        `masked_signals` selects entire signals per episode, across all ages and locations.
+        The target values and masks stay separate from the context and its derived features.
+        """
+        x = torch.stack((values, available.to(values.dtype)), dim=3)
+        return self._forward(x, calendar, locations=locations, covariates=covariates, masked_signals=masked_signals)
+
     def _model_space(self, y, population, channels):
         """Target labels [N,H,T,L] in the normalized model space of their input histories."""
         config = self.config
@@ -561,7 +576,7 @@ class Model(nn.Module):
         return out
 
     def _forward(self, x, calendar, members=8, z=None, locations=None, local_z=None, national_z=None,
-                 covariates=None, hide=None, future=None):
+                 covariates=None, hide=None, future=None, masked_signals=None):
         n, p, c, _, l = x.shape
         config = self.config
         targets = len(config['target_names'])
@@ -592,6 +607,9 @@ class Model(nn.Module):
             transformed = transformed - offset[None, None, :, :]
         values = torch.where(valid, transformed / input_scale[None, None, :, :], 0)
         clean = (values, valid)
+        if masked_signals is not None:
+            hidden_inputs = masked_signals[:, None, :c, None]
+            hide = hidden_inputs if hide is None else hide | hidden_inputs
         if hide is not None:
             valid = valid & ~hide.bool()
             mask = valid.to(mask.dtype)
@@ -609,9 +627,13 @@ class Model(nn.Module):
                 raise ValueError(f'Covariate scale holds {self.covariate_scale.shape[-1]} locations, not {l}')
             cov_values = (covariates[:, :, :, 0] - self.covariate_offset[None, None]) / self.covariate_scale[None, None]
             cov_values = torch.where(cov_available, cov_values, 0)
+            kind = config['covariate_encoder']
+            if masked_signals is not None:
+                clean_cov = (cov_values if kind == 'raw' else signed_log(cov_values), cov_available)
+                cov_available = cov_available & ~masked_signals[:, None, c:, None]
+                cov_values = torch.where(cov_available, cov_values, 0)
             feature_cov_values = signed_log(cov_values)
             feature_cov_available = cov_available
-            kind = config['covariate_encoder']
             if kind != 'raw':
                 cov_values = signed_log(cov_values)
             if kind == 'smooth':
@@ -619,6 +641,8 @@ class Model(nn.Module):
             if kind == 'growth':
                 # Log of raw values, floored at 10% of the training-only SD (no zero/negative logs).
                 raw_cov = covariates[:, :, :, 0].clamp_min(0)
+                if masked_signals is not None:
+                    raw_cov = torch.where(cov_available, raw_cov, 0)
                 log_cov = torch.log(raw_cov + .1 * self.covariate_scale[None, None])
                 cov_summary = self.covariate_encoder(cov_values, cov_available, log_cov)
             elif kind in ('summary', 'shared'):
@@ -659,6 +683,10 @@ class Model(nn.Module):
         if config['dynamics']:
             extras.append(recent_dynamics(values, mask).permute(0, 2, 1))
         context = self.context(torch.cat([context, *extras], -1))
+        if masked_signals is not None:
+            rebuilt = self.masked_signal_head(context).reshape(n, l, p, c + k).permute(0, 2, 3, 1)
+            truth, observed = (torch.cat(a, dim=2) for a in zip(clean, clean_cov)) if k else clean
+            return rebuilt, truth, observed & masked_signals[:, None, :, None]
         target_fields = fields[:, :, config['target_input_indices']]
         if config['encoder'] == 'mlp':
             focal = self.focal(target_fields.permute(0, 3, 2, 1, 4).reshape(n, l, targets, p * fpc))

@@ -181,6 +181,8 @@ MEANING = {
                           'normalized model space, mean squared error over observed cells) from the location code (2026-10-24).',
     'autoencoder_mask': 'Probability that each training input cell is hidden from the encoder (masked autoencoding); '
                         'the reconstruction target keeps it. Also used in autoencoder pretraining.',
+    'masked_signal_weight': 'Training loss weight for predicting one whole input signal hidden from the common context. '
+                            'Targets are observed cells of the training input histories, including covariates.',
     'bottleneck': 'Size of a linear code the per-location, per-target representation passes through before the decoder (0 = none).',
     'autoencoder_pretrain_steps': 'Pretraining updates on the extra-series corpus before normal training (0 = off).',
     'autoencoder_corpus': 'Extra series for pretraining, rescaled per location to the fit-only flu Q95: pre-2022 state ILI (ili), '
@@ -336,6 +338,7 @@ class Scenario:
     amplitude_sd: float = 0.
     # Newest-week masking (2026-11-22): probability each location's newest input week is hidden during training.
     newest_mask: float = 0.
+    masked_signal_weight: float = 0.
 
     def __post_init__(self):
         for key in CODES:
@@ -431,6 +434,10 @@ class Scenario:
         if self.autoencoder_pretrain_steps and (self.encoder != 'mlp' or self.ili_training != 'none'
                                                 or self.ed_pretrain_steps or self.state_pretrain_steps):
             raise ValueError('Autoencoder pretraining needs an MLP encoder and no other pretraining')
+        if not 0 <= self.masked_signal_weight < float('inf'):
+            raise ValueError('Masked signal loss weight must be finite and nonnegative')
+        if self.masked_signal_weight and (self.encoder in ('series_mlp', 'series_mixer') or self.input_normalization != 'b0'):
+            raise ValueError('Masked signal prediction requires a common context and training-only input scales')
         if self.latent_model == 'cvae' and (self.decoder not in ('legacy', 'residual2') or self.encoder != 'mlp'):
             raise ValueError('A conditional-VAE latent needs a sampled MLP model')
         if not 0 <= self.newest_mask < 1:
@@ -483,4 +490,5 @@ class Scenario:
                     annual_calendar=self.annual_calendar, location_embedding=self.location_embedding,
                     us_error=self.us_error, growth_anchor=self.growth_anchor, bottleneck=self.bottleneck,
                     reconstruct_inputs=bool(self.autoencoder_weight or self.autoencoder_pretrain_steps),
-                    latent_model=self.latent_model)
+                    latent_model=self.latent_model,
+                    **({'predict_masked_signals': True} if self.masked_signal_weight else {}))

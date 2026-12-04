@@ -24,7 +24,7 @@ from chromantis.dataset.reporting_error import ReportingErrors
 from chromantis.evaluation.quantiles import LEVELS
 from chromantis.evaluation.standard import scored
 from chromantis.experiment.fit import cross_correct, real_pairs
-from chromantis.experiment.planner import ranking_runs
+from chromantis.experiment.planner import ranking_runs, read_jobs
 from chromantis.model.scenario import Scenario
 from chromantis.problem import Problem
 
@@ -151,6 +151,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--experiment', default='flu-shared-wave-20261203')
     parser.add_argument('--skip-benchmark', action='store_true')
+    parser.add_argument('--matched-seeds', action='store_true', help='Also summarize on seeds completed by every planned candidate')
     args = parser.parse_args()
     folder = Path('data/experiments')/args.experiment
     runs, complete = ranking_runs(folder, allow_incomplete=True)
@@ -173,7 +174,11 @@ def main():
         eps = cv.score_episodes(panel, problem, s, problem.folds[0])
         with (path/'nowcaster.pkl').open('rb') as f:
             corrected = pickle.load(f).apply_batch(eps)
-        digest = hashlib.sha256(np.stack([e['values'] for e in corrected]).tobytes()).hexdigest()
+        digest = hashlib.sha256()
+        for field in ('values', 'available', 'covariates'):
+            if field in corrected[0]:
+                digest.update(np.stack([e[field] for e in corrected]).tobytes())
+        digest = digest.hexdigest()
         if corrections.setdefault(run['seed'],digest) != digest:
             raise ValueError('Nowcast differs between architectures with the same seed')
         if not np.array_equal(data['context_end'], [e['context_dates'][-1] for e in corrected]):
@@ -196,8 +201,15 @@ def main():
     frame = pd.DataFrame(rows)
     frame.to_csv(output/'scores-by-seed.csv',index=False)
     keys=['model','target','scale','geography','period','weeks']
-    summary=frame.groupby(keys,dropna=False).agg(wis=('wis','mean'),seed_sd=('wis','std'),seeds=('seed','nunique'),tasks_per_seed=('tasks','mean')).reset_index()
+    aggregates = dict(wis=('wis', 'mean'), seed_sd=('wis', 'std'), seeds=('seed', 'nunique'), tasks_per_seed=('tasks', 'mean'))
+    summary=frame.groupby(keys,dropna=False).agg(**aggregates).reset_index()
     summary.to_csv(output/'summary.csv',index=False)
+    if args.matched_seeds:
+        planned = {job['name'] for job in read_jobs(folder)}
+        seeds = frame[frame['model'].isin(planned)].groupby('seed')['model'].nunique()
+        matched = frame[frame['model'].isin(planned) & frame['seed'].isin(seeds.index[seeds == len(planned)])]
+        matched_summary = matched.groupby(keys, dropna=False).agg(**aggregates).reset_index()
+        matched_summary.to_csv(output/'matched-summary.csv', index=False)
     pd.DataFrame(calibration).to_csv(output/'turn-calibration.csv',index=False)
     (output/'audit.json').write_text(json.dumps(dict(complete=complete,checks=audit,training_seasons=['2022-2023','2023-2024','2024-2025'],
         evaluation_season=problem.folds[0],inputs='archive-only, shared correction trees per seed',
