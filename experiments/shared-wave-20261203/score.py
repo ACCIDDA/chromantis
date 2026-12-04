@@ -151,16 +151,24 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--experiment', default='flu-shared-wave-20261203')
     parser.add_argument('--skip-benchmark', action='store_true')
+    parser.add_argument('--seeds', nargs='+', type=int, help='Score a fixed completed seed subset')
+    parser.add_argument('--output', help='Separate output directory for an interim analysis')
     parser.add_argument('--matched-seeds', action='store_true', help='Also summarize on seeds completed by every planned candidate')
     args = parser.parse_args()
     folder = Path('data/experiments')/args.experiment
     runs, complete = ranking_runs(folder, allow_incomplete=True)
+    if args.seeds:
+        runs = [r for r in runs if r['seed'] in args.seeds]
+        expected = {(job['name'], seed) for job in read_jobs(folder) for seed in args.seeds}
+        if {(r['name'], r['seed']) for r in runs} != expected:
+            raise ValueError('Requested seeds are not complete for every planned candidate')
+        complete = False
     if not runs:
         raise ValueError('No completed models to score')
     settings = json.loads((folder/'experiment.json').read_text())
     problem = Problem.load(settings['problem'])
     panel = load(settings['dataset'])
-    output = Path('output')/args.experiment
+    output = Path(args.output) if args.output else Path('output')/args.experiment
     output.mkdir(parents=True, exist_ok=True)
     rows, calibration, corrections, audit = [], [], {}, []
     baseline = next((r for r in runs if r['name']=='sampled_separate' and r['seed']==44), None)
