@@ -64,6 +64,7 @@ CODES = {
     'spatial': {'neighbors', 'distance', 'gravity', 'none', 'pooled', 'attention', 'state_attention', 'region_attention', 'pathogen_spatial', 'target_spatial', 'joint_location_target', 'national_broadcast', 'gated_pool'},
     'heads': {'shared', 'state_us'},
     'decoder': {'legacy', 'residual2', 'quantile', 'quantile_small'},
+    'shared_wave': {'none', 'instant', 'lagged', 'lagged_drift'},
     'noise': {'global', 'local'},
     'us_error': {'none', 'shared_factor'},
     'head_sharing': {'shared', 'pathogen', 'target'},
@@ -77,6 +78,8 @@ CODES = {
 # taken from the design docs and code; where the meaning is longer than a
 # line the entry points to the document that defines it.
 MEANING = {
+    'save_samples': 'Retain joint forecast paths for single-Hub turning-point diagnostics; no effect on fitting.',
+    'shared_wave': 'One sampled log-activity curve for an ED/admissions pair; admissions respond instantly, through a learned causal 0–2 week mixture, or with that mixture and bounded severity drift.',
     'history_source': 'Choice A1, where the network\'s training histories come from: final reference histories '
                       '(finalized), actual archived Wednesday reports (reported), or final histories made preliminary '
                       'with artificial reporting errors (artificial; choices B and C). Was part of pilot_method.',
@@ -268,6 +271,8 @@ class Scenario:
     spatial: str = 'none'
     heads: str = 'shared'
     decoder: str = 'legacy'
+    shared_wave: str = 'none'
+    save_samples: bool = False
     decoder_blocks: int = 0
     sum_wis_weight: float = 0.
     noise: str = 'global'
@@ -336,6 +341,12 @@ class Scenario:
         for key in CODES:
             if getattr(self, key) not in CODES[key]:
                 raise ValueError(f'Invalid {key}: {getattr(self, key)!r}')
+        if self.shared_wave != 'none' and (self.decoder not in ('legacy', 'residual2') or
+                self.encoder != 'mlp' or self.heads != 'shared' or self.head_sharing != 'shared' or
+                self.fit_partition == 'target' or self.us_error != 'none' or self.growth_anchor or
+                self.reconstruction_labels or self.latent_model != 'fixed' or self.ili_training != 'none' or
+                self.autoencoder_weight or self.autoencoder_pretrain_steps):
+            raise ValueError('Shared waves require a paired sampled MLP, shared heads, and no reconstruction/transfer or extra output noise')
         if self.error_reference and self.error_reference not in ('2023-2024','2024-2025','2025-2026'):
             raise ValueError('error_reference must name a completed reporting season')
         if self.corrector_examples == 'synthetic_then_real' and self.corrector_model != 'mlp':
@@ -466,7 +477,7 @@ class Scenario:
         return f'{self.encoder}-{self.fit_partition}-{self.input_mode}-{digest}'
 
     def model_options(self):
-        return dict(signal_features=self.signal_features, covariate_encoder=self.covariate_encoder, encoder=self.encoder, spatial=self.spatial, decoder=self.decoder, decoder_blocks=self.decoder_blocks, heads=self.heads,
+        return dict(shared_wave=self.shared_wave, signal_features=self.signal_features, covariate_encoder=self.covariate_encoder, encoder=self.encoder, spatial=self.spatial, decoder=self.decoder, decoder_blocks=self.decoder_blocks, heads=self.heads,
                     noise=self.noise, head_sharing=self.head_sharing, count_transform=self.count_transform,
                     ed_transform=self.ed_transform, geography=self.geography, coordinates=self.coordinates, dynamics=self.dynamics,
                     annual_calendar=self.annual_calendar, location_embedding=self.location_embedding,

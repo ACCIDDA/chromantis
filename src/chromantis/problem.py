@@ -15,7 +15,7 @@ from typing import Any
 
 UNITS = {"count", "proportion", "rate", "continuous"}
 FOLD_KINDS = {"leave_one_season_out", "leave_one_period_out", "rolling_origin"}
-EVALUATION_INPUTS = {"reported", "prescribed", "finalized"}
+EVALUATION_INPUTS = {"reported", "archived", "prescribed", "finalized"}
 
 
 def _read(path: str | Path) -> tuple[Path, dict[str, Any]]:

@@ -903,13 +903,15 @@ def evaluate_hubs(model, panel, problem, scenario, held_out, seed, eval_members,
     if not hubs or not problem.reporting_errors:
         # Finalized evaluation inputs follow the source schedule, not a Hub deadline: one pass.
         hubs = hubs[:1] or ('flusight',)
+    if scenario.save_samples and len(hubs) != 1:
+        raise ValueError('Retained joint samples require a single Hub deadline')
     for hub in hubs:
         eps = first if hub == hubs[0] and first is not None else cv.score_episodes(panel, problem, scenario, held_out, hub)
         eps = prepare(eps) if prepare else eps
         folder = output / f'hub-{hub}'
         folder.mkdir(parents=True, exist_ok=True)
         torch.manual_seed(seed + 1000)
-        evaluate(model, eps, eval_members, device, folder)
+        evaluate(model, eps, eval_members, device, folder, keep_samples=scenario.save_samples)
         with np.load(folder / 'forecasts.npz', allow_pickle=False) as data:
             parts[hub] = {k: data[k] for k in data.files}
         shutil.rmtree(folder)

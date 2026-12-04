@@ -128,7 +128,7 @@ class Fold:
 def score_inputs(problem):
     """Standard evaluation inputs: Wednesday reports, histories to be vintaged artificially, or
     finalized histories on the source schedule (problems without the reporting-error stage)."""
-    return {'prescribed': 'synthetic', 'reported': 'reported', 'finalized': 'scheduled_final'}[problem.evaluation_inputs]
+    return {'prescribed': 'synthetic', 'reported': 'reported', 'archived': 'archived', 'finalized': 'scheduled_final'}[problem.evaluation_inputs]
 
 
 def score_episodes(panel, problem, scenario, held_out, hub=None):

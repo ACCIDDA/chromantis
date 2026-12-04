@@ -323,7 +323,7 @@ class Model(nn.Module):
                  covariate_encoder='raw', coordinates=False, signal_features='none', direct_quantiles=False,
                  input_names=(), input_units=(), input_groups=(), target_names=(), target_units=(),
                  target_groups=(), target_input_indices=(), growth_anchor=False, decoder_blocks=0,
-                 location_groups=None, bottleneck=0, reconstruct_inputs=False, latent_model='fixed'):
+                 location_groups=None, bottleneck=0, reconstruct_inputs=False, latent_model='fixed', shared_wave='none'):
         super().__init__()
         input_names, input_units, input_groups = map(list, (input_names, input_units, input_groups))
         target_names, target_units, target_groups = map(list, (target_names, target_units, target_groups))
@@ -337,7 +337,15 @@ class Model(nn.Module):
         if len(target_input_indices) != len(target_names) or any(i < 0 or i >= len(input_names) for i in target_input_indices):
             raise ValueError('Each target needs a valid input-history index')
         inputs, targets = len(input_names), len(target_names)
+        if shared_wave not in ('none', 'instant', 'lagged', 'lagged_drift'):
+            raise ValueError('Unknown shared-wave observation model')
+        if shared_wave != 'none' and (sorted(target_units) != ['count', 'proportion'] or
+                len(set(target_groups)) != 1 or decoder not in ('legacy', 'residual2') or
+                heads != 'shared' or head_sharing != 'shared' or us_error != 'none' or
+                growth_anchor or latent_model != 'fixed' or reconstruct_inputs or min(horizons) < 1):
+            raise ValueError('Shared waves require one count/proportion pair, sampled shared heads, and positive horizons')
         self.config = dict(lookback=lookback, horizons=list(horizons), width=width, latent=latent,
+                           shared_wave=shared_wave,
                            input_names=input_names, input_units=input_units, input_groups=input_groups,
                            target_names=target_names, target_units=target_units, target_groups=target_groups,
                            target_input_indices=target_input_indices,
@@ -434,7 +442,11 @@ class Model(nn.Module):
         else:
             self.output_groups = [[c] for c in range(targets)]
         local = LOCAL_LATENT if noise == 'local' else 0
-        self.output_heads = nn.ModuleList([ForecastHead(width, latent, local, decoder, decoder_blocks) for _ in self.output_groups])
+        if shared_wave != 'none':
+            from .shared_wave import SharedWave
+            self.wave = SharedWave(width, latent, local, decoder, decoder_blocks, shared_wave)
+        else:
+            self.output_heads = nn.ModuleList([ForecastHead(width, latent, local, decoder, decoder_blocks) for _ in self.output_groups])
         if heads == 'state_us':
             self.us_output_heads = nn.ModuleList([ForecastHead(width, latent, local, decoder, decoder_blocks) for _ in self.output_groups])
         if coordinates:
@@ -711,6 +723,7 @@ class Model(nn.Module):
                 rebuilt = self.reconstruct(code.mean(2)).reshape(n, l, p, c).permute(0, 2, 3, 1)
                 self.last_reconstruction = (rebuilt, *clean)
         pooled = h.mean((1, 2))
+        wave_context = h.mean(2)
         offsets = x.new_tensor(config['horizons']).reshape(-1, 1) / 4
         h = self.norm(h[:, None, :, :, :] + self.horizon(offsets)[None, :, None, None, :])
         if z is None:
@@ -736,6 +749,11 @@ class Model(nn.Module):
                 local_z = torch.randn(z.shape[0], n, l, LOCAL_LATENT, device=x.device)
             if local_z.shape != (z.shape[0], n, l, LOCAL_LATENT):
                 raise ValueError('Local latent must have shape [members, episodes, locations, 4]')
+
+        if config.get('shared_wave', 'none') != 'none':
+            indices = config['target_input_indices']
+            return self.wave(wave_context, z, local_z, raw[:, :, indices], valid[:, :, indices],
+                             config['horizons'], config['target_units'])
 
         def decode(heads, context=h):
             outputs = [head(context[:, :, :, group], z, local_z)

@@ -80,7 +80,7 @@ def _channel_first(panel):
 def episodes(panel, problem, input_names, lookback, input_mode, covariate_names=(), asof_weeks=2,
              horizons=None, *, require_labels=True):
     """All usable episodes of a (possibly masked) panel; see the module docstring."""
-    if input_mode not in ('scheduled_final', 'vintaged', 'reported', 'synthetic'):
+    if input_mode not in ('scheduled_final', 'vintaged', 'reported', 'archived', 'synthetic'):
         raise ValueError(f'Unknown input_mode: {input_mode}')
     problem.validate_panel(panel)
     horizons = tuple(problem.horizons if horizons is None else horizons)
@@ -90,6 +90,7 @@ def episodes(panel, problem, input_names, lookback, input_mode, covariate_names=
     target_indices = [panel_names.index(name) for name in problem.targets]
     input_signals = [problem.dataset.by_name[name] for name in input_names]
     vintaged, reported = input_mode == 'vintaged', input_mode == 'reported'
+    archived = input_mode == 'archived'  # Strict as-of replay: never fill a missing report with truth.
     dated = input_mode != 'scheduled_final'
     dates = [str(d) for d in panel['dates']]
     first, locations = date.fromisoformat(dates[0]), tuple(str(l) for l in panel['locations'])
@@ -142,6 +143,9 @@ def episodes(panel, problem, input_names, lookback, input_mode, covariate_names=
             filled = np.isnan(asof) & ~np.isnan(values)
             values = np.where(filled, values, asof)
             known_final = ~np.isnan(values)
+        if archived:
+            values = asof_targets[w, context].copy()
+            known_final = np.zeros_like(values, dtype=bool)
         # scheduled_final keeps all selected histories through T-0, including
         # the latest context week. Source-specific covariate lags apply below.
         available = ~np.isnan(values)
@@ -161,7 +165,7 @@ def episodes(panel, problem, input_names, lookback, input_mode, covariate_names=
                        target_input_indices=tuple(input_names.index(name) for name in problem.targets))
         if reported:
             episode['filled'] = filled
-        if input_mode == 'synthetic':
+        if input_mode in ('synthetic', 'archived'):
             # The reference histories will be vintaged by the evaluation preparer.
             # They retain Wednesday identifiers and the prescribed source lags.
             episode['filled'] = np.zeros_like(available)
@@ -173,7 +177,7 @@ def episodes(panel, problem, input_names, lookback, input_mode, covariate_names=
                 (covariates[0][w, context], covariates[1][w, context])
             if reported:
                 cov_filled = covariates_filled[w, context].copy()
-            if input_mode in ('scheduled_final', 'reported', 'synthetic'):
+            if input_mode in ('scheduled_final', 'reported', 'archived', 'synthetic'):
                 cov_values, cov_available = cov_values.copy(), cov_available.copy()
                 for k, name in enumerate(covariate_names):
                     if name in LAG_ONE_COVARIATES:
@@ -183,6 +187,8 @@ def episodes(panel, problem, input_names, lookback, input_mode, covariate_names=
                 cov_values = np.where(cov_available, cov_values, 0)
                 if reported:
                     episode['covariates_filled'] = cov_filled & cov_available
+                elif archived:
+                    episode['covariates_filled'] = np.zeros_like(cov_available)
             episode['covariates'] = np.stack((cov_values, cov_available), axis=-2)
             episode['covariate_names'] = tuple(covariate_names)
         result.append(episode)
