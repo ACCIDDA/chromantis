@@ -21,7 +21,7 @@ def plan(seasons):
     original = json.loads((PREVIOUS / 'study.json').read_text())['candidates']['sampled_separate']
     base = replace(Scenario.from_string(original), covariate_set='hosprep+clinical_lab+ilinet')
     for season in seasons:
-        scenario = replace(base, validation_offset=0, reporting_min_windows=5) if season == '2024-25' else base
+        scenario = replace(base, validation_offset=0, reporting_min_windows=5, correction_ed=False) if season == '2024-25' else base
         candidates = dict(forecast_only=scenario.scenario_string,
                           masked_signal_005=replace(scenario, masked_signal_weight=.05).scenario_string)
         name = experiment(season)
@@ -32,12 +32,13 @@ def plan(seasons):
         folder.mkdir(parents=True, exist_ok=True)
         study = folder / 'proposed-study.json'
         archive_note = (' For 2024–25, earlier validation blocks preserve all five joint April–May 2024 '
-                        'reporting-error donor windows in the inner fit.' if season == '2024-25' else '')
+                        'reporting-error donor windows in the inner fit. Cross-fitting corrects only admissions '
+                        'because ED maturity pairs are absent after purging one correction block.' if season == '2024-25' else '')
         study.write_text(json.dumps(dict(candidates=candidates, seeds=list(range(90, 98)), description=(
-            'Paired retraining using only the prior CDC seasons. Both models use cross-corrected artificial '
+            'Paired retraining using only the prior CDC seasons. Both models use artificial '
             'preliminary admissions and ED histories, plus scheduled hospital reporting, clinical lab positivity '
             'and ILINet inputs. Forecaster labels are retrospectively revised prior-season admissions and ED. '
-            'Real correction supervision uses archived 12-week mature pairs before the held-out season. '
+            'Cross-fitted corrections use archived 12-week mature pairs before the held-out season. '
             f'Both models replay archived FluSight-deadline inputs for {season}; the 0.05 training-only masked '
             'signal objective is the sole model difference. The 2024–25 season helped train the earlier study. '
             'The 2026–27 evaluation uses December 2 snapshot outcomes and covers only the start of the season.' + archive_note)),

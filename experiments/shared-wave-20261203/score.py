@@ -213,6 +213,7 @@ def main():
         targets = data['target_dates'][data['mask'].any(axis=(2,3))]
         audit.append(dict(model=run['name'],seed=run['seed'],corrected_input_sha256=digest,finalized_fills=0,
                           donor_seasons=sorted(manifest['reporting_errors']['donor_seasons']),
+                          donor_windows=manifest['reporting_errors']['windows'], ed_history_corrected=bool(s.correction_ed),
                           first_origin=str(data['context_end'][0]), last_origin=str(data['context_end'][-1]),
                           first_target=min(targets), last_target=max(targets)))
         if run == baseline and not args.skip_benchmark:
