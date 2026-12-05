@@ -182,8 +182,8 @@ class ReportingErrors:
                 cov_errors.append(np.where(ok, error, 0))
                 cov_supports.append(support)
                 cov_visible.append(x[..., 1, :].astype(bool))
-        if len(self.donors) < 8:
-            raise ValueError(f'Only {len(self.donors)} reporting windows in {self.donor_season}')
+        if len(self.donors) < scenario.reporting_min_windows:
+            raise ValueError(f'Only {len(self.donors)} reporting windows in {self.donor_season}; need {scenario.reporting_min_windows}')
         self.features = np.stack(features)
         self.donor_log_weight = np.log(np.array(donor_weights))
         self.positions = np.array([season_position(d) for d in self.donors])
@@ -199,7 +199,7 @@ class ReportingErrors:
             error_reference=self.reference, matching_channels=self.channels,
             method=self.method, strength=self.strength, probability=self.probability,
             random_strength=self.random_strength, recent_weeks=self.recent,
-            matching='eight nearest permitted-signal log-level/log-change windows; exp(-distance/2) bootstrap; optional circular calendar',
+            matching='up to eight nearest permitted-signal log-level/log-change windows; exp(-distance/2) bootstrap; optional circular calendar',
             bandwidths='log level log(2); two-week log change 0.5; calendar eight weeks',
             dependence=('one donor date shared across all locations and signals' if self.method in ('synchronous_log','synchronous_phase_log') else
                         'one joint age/signal window per location; cross-location donor synchrony not retained'),

@@ -133,6 +133,7 @@ MEANING = {
     'growth_anchor': 'Add damped observed two-week transformed growth to the level anchor.',
     'reporting_method': 'Donor matching of artificial reporting errors; see dataset/reporting_error.py.',
     'reporting_probability': 'Probability a training episode receives artificial reporting errors.',
+    'reporting_min_windows': 'Minimum number of eligible archived windows required in the reporting-error bank.',
     'reporting_random_strength': 'Scale each drawn error window by a uniform(0, 1) multiplier.',
     'reporting_recent': 'Perturb only this many most recent context weeks; 0 = all.',
     'reporting_strength': 'Multiplier of drawn log reporting errors.',
@@ -252,6 +253,7 @@ class Scenario:
     ili_weight: float = .25
     growth_anchor: bool = False
     reporting_probability: float = 1.
+    reporting_min_windows: int = 8
     reporting_random_strength: bool = False
     reporting_recent: int = 0
     joint_weight: float = 1.
@@ -400,6 +402,8 @@ class Scenario:
             raise ValueError('Series models use one shared fit, no spatial messages or covariates')
         if not 0 <= self.reporting_probability <= 1 or self.reporting_recent < 0 or self.joint_weight <= 0:
             raise ValueError('Invalid revision probability, recent window, or joint loss weight')
+        if self.reporting_min_windows < 2:
+            raise ValueError('At least two reporting windows are required for distinct-origin draws')
         if self.correction_penalty <= 0 or not 0 <= self.correction_strength <= 1:
             raise ValueError('Invalid nowcaster settings')
         if not 0 < self.reporting_strength <= 2:
