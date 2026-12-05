@@ -175,6 +175,7 @@ def official_tasks(protocol):
         if not f.horizon.isin(range(4)).all():
             raise ValueError(f'Unexpected weekly horizon in {path}')
         f['horizon'] = f.horizon.astype(int)
+        f['output_type_id'] = pd.to_numeric(f.output_type_id, errors='raise')
         wide = f.pivot(index=KEYS, columns='output_type_id', values='value')
         if not np.array_equal(wide.columns, LEVELS) or wide.isna().any().any() or len(wide) != 416:
             raise ValueError(f'Incomplete archived submission tasks or quantile grid in {path}')
