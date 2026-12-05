@@ -1,0 +1,24 @@
+{
+  "name": "flu-production-future-signals-20261205",
+  "reused_baseline": "flu-production-masked-signals-20261205",
+  "reused_baseline_protocol_sha256": "33f8d1852dbef83534c768aa948f737b67bc5e5f38ed79658a932b7cf8a329b0",
+  "seed_first": 200,
+  "seed_last": 231,
+  "added_covariates": "ilinet+clinical_lab",
+  "arms": {
+    "A": {"description": "October production recipe", "future_signal_weight": 0, "future_signal_inputs": "all"},
+    "B": {"description": "Add ILINet and clinical lab to the network inputs", "future_signal_weight": 0, "future_signal_inputs": "all"},
+    "C05": {"description": "Predict four weeks of future signals from all inputs, weight 0.05", "future_signal_weight": 0.05, "future_signal_inputs": "all"},
+    "D05": {"description": "Predict four weeks of future signals from input subsets, weight 0.05", "future_signal_weight": 0.05, "future_signal_inputs": "subset"},
+    "C20": {"description": "Predict four weeks of future signals from all inputs, weight 0.20", "future_signal_weight": 0.20, "future_signal_inputs": "all"},
+    "D20": {"description": "Predict four weeks of future signals from input subsets, weight 0.20", "future_signal_weight": 0.20, "future_signal_inputs": "subset"}
+  },
+  "training_data": "The original pinned September 22 panel, exact October production problem, and original historical ILI file. Seasons 2022–23 through 2025–26.",
+  "native_forecast": "Each recipe preserves its October artificial reporting process, correction tree features, native forecast and reconstruction objectives, ILI pretraining, epoch schedule and native-only early stopping. The additional neural covariates retain their original one-week source lag.",
+  "future_signal_history": "Scheduled-final histories from the fit partition, before any artificial revisions or correction trees, with the same input-availability lags in C and D. Kinsa is input only for recipes that used it in October.",
+  "future_signal_labels": "Admissions, ED share, ILINet and clinical lab from the same fit-masked panel at +1 to +4 weeks. Score only observed labels. Use fit-only input normalizers and mean Huber loss per available signal, averaged equally across supported signals.",
+  "subset_distribution": "For each episode in D, choose uniformly among hiding admissions, hiding ED, hiding all covariates including Kinsa where used, or drawing a uniform nonempty proper subset of all input channels to hide. Masks cover all context dates and locations before deriving features. Skip loss where every remaining predictor is unavailable.",
+  "evaluation": "The original pinned December 2 panel, strict FluSight archive inputs from October 10–November 28 reference dates, December 2 outcomes on actual submission tasks. All available inputs are primary. Diagnostics withhold admissions, ED, or both added covariates from every comparable arm, before the trees and network.",
+  "primary": "States/DC log1p admissions WIS, equal predictive-distribution mixtures, both B7 and Bes. Report all arms including both weights; predeclare A→B, B→C05, B→C20, C05→D05, C20→D20 and D vs B. Include count-scale and national WIS, ED WIS, horizons, per-recipe results, WIS components, coverage and uncertainty.",
+  "holdout": "The partial 2026–27 season was previously inspected. These choices were frozen before evaluating this experiment; all weights will be reported."
+}
