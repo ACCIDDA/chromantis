@@ -1,10 +1,11 @@
-"""Predeclared matched-input diagnostics; run on a CPU Slurm allocation.
+"""Matched archive-input diagnostics; run on a CPU Slurm allocation.
 
-All scores use 2025–26 archive-only inputs, with models trained on 2022–25.
-The neural recipes differ only in their trajectory observation model. The ridge
-benchmark learns admission log growth from recent admission and ED growth on
-the baseline's same cross-corrected artificial histories (seed 44). Its residual
-paths come from leave-one-training-season-out predictions, never the test season.
+Forecasts are scored where individual target weeks are observed. In a partial
+season the ordinary scores use the latest snapshot labels, which may be revised.
+The separate 12-week subset uses those labels only once their reference weeks
+have reached the nominal mature-report deadline (12 weeks and four days later).
+The optional ridge benchmark learns admission log growth on the baseline's
+cross-corrected artificial histories with leave-one-training-season-out residuals.
 """
 import argparse
 import hashlib
@@ -91,7 +92,7 @@ def turn(path):
             ((path[..., 2, :] <= .95*path[..., 1, :]) & (path[..., 3, :] <= .95*path[..., 1, :])))
 
 
-def score_one(name, seed, data, corrected, panel, problem, output, benchmark=False):
+def score_one(name, seed, data, corrected, panel, problem, output, benchmark=False, partial_cutoff=None):
     dates = panel['dates'].astype(str)
     origin = np.searchsorted(dates, data['context_end'])
     indices = [list(panel['locations']).index(loc) for loc in data['locations']]
@@ -99,18 +100,24 @@ def score_one(name, seed, data, corrected, panel, problem, output, benchmark=Fal
     admissions = panel['targets'][:, indices, channel]
     current, previous = admissions[origin], admissions[np.maximum(0, origin-1)]
     rising = (current > 1.05*previous) & (origin[:, None] > 0)
-    training = problem.fold_labels(dates) == problem.folds[0]
-    seasonal = np.where(training[:, None] & np.isfinite(admissions), admissions, -np.inf)
-    peak = seasonal.argmax(0)
-    near_peak = np.abs(origin[:, None]-peak[None]) <= 2
     _, _, changes, valid = growth_features(corrected)
     disagreement = valid.all(axis=(1, 2)) & (changes[:, 1, 0] > .05) & (changes[:, 1, 1] < changes[:, 0, 1]-.05)
     # Match the standard manager's October–May reference-date window.
     references = (np.asarray(data['context_end'], dtype='datetime64[D]') + np.timedelta64(7, 'D')).astype(str)
     in_season = np.isin(np.array([s[5:7] for s in references]),
                        ['10','11','12','01','02','03','04','05'])
-    groups = {'all_oct_may': np.ones_like(rising), 'rising': rising,
-              'within_two_weeks_of_season_peak': near_peak, 'ed_slowing_admissions_rising': disagreement}
+    groups = {'all_oct_may': np.ones_like(rising), 'rising': rising, 'ed_slowing_admissions_rising': disagreement}
+    horizons = [('1_2', np.arange(4) < 2), ('1_4', np.ones(4, dtype=bool))]
+    if partial_cutoff is None:
+        held_out = problem.fold_labels(dates) == problem.folds[0]
+        seasonal = np.where(held_out[:, None] & np.isfinite(admissions), admissions, -np.inf)
+        peak = seasonal.argmax(0)
+        groups['within_two_weeks_of_season_peak'] = np.isfinite(seasonal).any(0) & (np.abs(origin[:, None]-peak[None]) <= 2)
+    else:
+        mature = np.asarray(data['target_dates'], dtype='datetime64[D]') + np.timedelta64(88, 'D') <= partial_cutoff
+        groups['all_available'] = np.ones_like(rising)
+        groups['all_available_12_weeks_old'] = np.ones_like(rising)
+        horizons += [(str(h), np.arange(4) == h - 1) for h in range(1, 5)]
     records = []
     channels = [0] if benchmark else range(len(data['target_names']))
     for c in channels:
@@ -120,8 +127,11 @@ def score_one(name, seed, data, corrected, panel, problem, output, benchmark=Fal
             scores = scored(q.reshape(-1, len(LEVELS)), y.reshape(-1), scale)['wis'].to_numpy().reshape(y.shape)
             for geography, places in [('states_dc', data['locations'] != 'US'), ('US', data['locations'] == 'US')]:
                 for period, select in groups.items():
-                    for weeks, horizon in [('1_2',np.arange(4)<2), ('1_4',np.ones(4,dtype=bool))]:
-                        keep = data['mask'][:, :, c].astype(bool) & select[:, None] & in_season[:, None, None] & places[None, None] & horizon[None, :, None]
+                    window = in_season if not period.startswith('all_available') else np.ones_like(in_season)
+                    for weeks, horizon in horizons:
+                        keep = data['mask'][:, :, c].astype(bool) & select[:, None] & window[:, None, None] & places[None, None] & horizon[None, :, None]
+                        if period == 'all_available_12_weeks_old':
+                            keep &= mature[:, :, None]
                         records.append(dict(model=name, seed=seed, target=str(data['target_names'][c]), scale=scale,
                             geography=geography, period=period, weeks=weeks, tasks=int(keep.sum()),
                             wis=float(scores[keep].mean()) if keep.any() else np.nan))
@@ -168,6 +178,11 @@ def main():
     settings = json.loads((folder/'experiment.json').read_text())
     problem = Problem.load(settings['problem'])
     panel = load(settings['dataset'])
+    metadata = json.loads(str(panel['metadata']))
+    held_out = problem.folds[0]
+    truth_day = np.datetime64(metadata['truth_day'])
+    last_week = np.datetime64(metadata['end'])
+    partial = last_week + np.timedelta64(1, 'D') < np.datetime64(cv.season_start(int(held_out[:4]) + 1))
     output = Path(args.output) if args.output else Path('output')/args.experiment
     output.mkdir(parents=True, exist_ok=True)
     rows, calibration, corrections, audit = [], [], {}, []
@@ -191,9 +206,15 @@ def main():
             raise ValueError('Nowcast differs between architectures with the same seed')
         if not np.array_equal(data['context_end'], [e['context_dates'][-1] for e in corrected]):
             raise ValueError('Saved forecast/input origin misalignment')
-        r,c = score_one(run['name'],run['seed'],data,corrected,panel,problem,output)
+        r,c = score_one(run['name'],run['seed'],data,corrected,panel,problem,output,
+                        partial_cutoff=truth_day if partial else None)
         rows.extend(r);calibration.extend(c)
-        audit.append(dict(model=run['name'],seed=run['seed'],corrected_input_sha256=digest,finalized_fills=0))
+        manifest = json.loads((path/'manifest.json').read_text())
+        targets = data['target_dates'][data['mask'].any(axis=(2,3))]
+        audit.append(dict(model=run['name'],seed=run['seed'],corrected_input_sha256=digest,finalized_fills=0,
+                          donor_seasons=sorted(manifest['reporting_errors']['donor_seasons']),
+                          first_origin=str(data['context_end'][0]), last_origin=str(data['context_end'][-1]),
+                          first_target=min(targets), last_target=max(targets)))
         if run == baseline and not args.skip_benchmark:
             # Recreate exactly the baseline's artificially preliminary, cross-fitted histories.
             fold = cv.fold(panel,problem,s,problem.folds[0])
@@ -204,7 +225,8 @@ def main():
             samples = ridge_paths(train, corrected)
             benchmark_data = dict(data, samples=samples[:, :, :, None])
             benchmark_data['quantiles'] = np.floor(np.quantile(samples,LEVELS,axis=1)[:, :, :, None]+.5)
-            r,c = score_one('ridge_admissions_and_ed_growth',44,benchmark_data,corrected,panel,problem,output,benchmark=True)
+            r,c = score_one('ridge_admissions_and_ed_growth',44,benchmark_data,corrected,panel,problem,output,benchmark=True,
+                            partial_cutoff=truth_day if partial else None)
             rows.extend(r);calibration.extend(c)
     frame = pd.DataFrame(rows)
     frame.to_csv(output/'scores-by-seed.csv',index=False)
@@ -219,8 +241,10 @@ def main():
         matched_summary = matched.groupby(keys, dropna=False).agg(**aggregates).reset_index()
         matched_summary.to_csv(output/'matched-summary.csv', index=False)
     pd.DataFrame(calibration).to_csv(output/'turn-calibration.csv',index=False)
-    (output/'audit.json').write_text(json.dumps(dict(complete=complete,checks=audit,training_seasons=['2022-2023','2023-2024','2024-2025'],
-        evaluation_season=problem.folds[0],inputs='archive-only, shared correction trees per seed',
+    (output/'audit.json').write_text(json.dumps(dict(complete=complete,checks=audit,
+        training_seasons=cv.training_seasons(problem, s, held_out), evaluation_season=held_out,
+        partial_season=bool(partial), outcome_snapshot=str(truth_day), last_panel_week=str(last_week),
+        inputs='archive-only, shared correction trees per seed',
         turn_definition=turn.__doc__,score_description=__doc__),indent=2)+'\n')
     print(summary.query("target == 'nhsn_flu_admissions' and scale == 'log' and geography == 'states_dc' and weeks == '1_4'").to_string(index=False))
     print(f'Saved {output}; complete={complete}',flush=True)
