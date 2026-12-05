@@ -4,6 +4,7 @@ import argparse
 from dataclasses import asdict, replace
 from datetime import date, timedelta
 import fcntl
+import shutil
 import json
 from pathlib import Path
 import subprocess
@@ -130,8 +131,13 @@ def plan():
 
 def submit(key, *args, retry=False):
     record = RUNS / f'{key}-jobid'
-    if record.exists() and not retry:
-        return record.read_text().strip()
+    if record.exists():
+        old_job = record.read_text().strip()
+        if not retry:
+            return old_job
+        active = subprocess.check_output(['squeue', '-h', '-j', old_job, '-o', '%i'], text=True)
+        if active.strip():
+            raise ValueError(f'{key} job {old_job} is still active')
     job = subprocess.check_output(['sbatch', '--parsable', *args], text=True).strip().split(';')[0]
     if retry and record.exists():
         previous = RUNS / f'{key}-{record.read_text().strip()}-jobid'
@@ -152,13 +158,23 @@ def launch(pilot, retry=False):
                    '--mem=72G', '--export=ALL,NTFY=0,LANES=4,GPUS=2',
                    'scripts/jlessler.sbatch', NAME, '--seeds', str(SEEDS[0]), '--retry-failed', retry=retry)
             return
+        frozen_score = RUNS / 'code' / 'campaign'
+        frozen_score.mkdir(parents=True, exist_ok=True)
+        for filename in ('manage.py', 'score.py', 'score.sbatch'):
+            source, destination = DIRECTORY / filename, frozen_score / filename
+            if destination.exists():
+                assert_sha(destination, sha256(source))
+            else:
+                shutil.copy2(source, destination)
         pilot_job = (RUNS / 'pilot-jobid').read_text().strip()
-        dependency = () if retry else (f'--dependency=afterok:{pilot_job}', '--kill-on-invalid-dep=yes')
+        check = submit('pilot-check', f'--job-name={NAME}-pilot-check', f'--dependency=afterok:{pilot_job}',
+                       '--kill-on-invalid-dep=yes', str(frozen_score / 'score.sbatch'), '--pilot-check')
+        dependency = (f'--dependency=afterok:{check}', '--kill-on-invalid-dep=yes')
         job = submit('train', f'--job-name={NAME}', '--array=0-3', '--time=16:00:00', '--mem=72G',
                      '--export=ALL,NTFY=0,LANES=6,GPUS=4', *dependency, 'scripts/jlessler.sbatch', NAME,
                      '--retry-failed', retry=retry)
         submit('score', f'--job-name={NAME}-score', f'--dependency=afterok:{job}', '--kill-on-invalid-dep=yes',
-               str(DIRECTORY / 'score.sbatch'), retry=retry)
+               str(frozen_score / 'score.sbatch'), retry=retry)
 
 
 def status():

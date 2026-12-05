@@ -88,18 +88,26 @@ def replay(checkpoint, scenario, seed):
         corrector = pickle.load(stream)
     if corrector.strength != 1. or scenario.correction_strength != 1. or scenario.forecast_view != 'corrected':
         raise ValueError(f'{checkpoint} does not use full-strength October production correction')
-    corrected = corrector.apply_batch(raw)
+    without_labels = [dict(e, target_values=np.zeros_like(e['target_values']),
+                           target_available=np.zeros_like(e['target_available']), Y=np.zeros_like(e['Y']))
+                      for e in raw]
+    corrected = corrector.apply_batch(without_labels)
     model = load_model(torch.load(checkpoint / 'model.pt', map_location='cpu', weights_only=False))
     if scenario.reconstruction_labels:
         model = ForecastSlice(model, problem.future_indices(scenario))
     forecasts = []
     with TemporaryDirectory() as temporary:
         for e in corrected:
-            without_labels = dict(e, target_values=np.zeros_like(e['target_values']),
-                                  target_available=np.zeros_like(e['target_available']), Y=np.zeros_like(e['Y']))
             torch.manual_seed(seed + 1000)
-            evaluate(model, [without_labels], 512, 'cpu', Path(temporary))
+            evaluate(model, [e], 512, 'cpu', Path(temporary))
             with np.load(Path(temporary) / 'forecasts.npz') as data:
+                if not (np.array_equal(data['quantile_levels'], LEVELS)
+                        and np.array_equal(data['locations'], e['locations'])
+                        and np.array_equal(data['target_names'], problem.targets)
+                        and np.array_equal(data['target_dates'], [e['target_dates']])
+                        and np.array_equal(data['context_end'], [e['context_dates'][-1]])
+                        and not data['mask'].any()):
+                    raise ValueError(f'Unexpected replay grid or visible future labels for {e["issuance"]}')
                 forecasts.append(data['quantiles'])
     values = np.concatenate(forecasts, axis=1)
     if not np.isfinite(values).all() or (values < 0).any() or (np.diff(values, axis=0) < 0).any():
@@ -127,8 +135,10 @@ def run_member(row):
     training = []
     for record in manifest['records']:
         history = record['history']
-        if scenario.masked_signal_weight and not all(np.isfinite(r['masked_signal_loss']) for r in history):
-            raise ValueError(f'Missing or invalid masked-signal losses in {checkpoint}')
+        if scenario.masked_signal_weight:
+            losses = np.array([r['masked_signal_loss'] for r in history])
+            if not np.isfinite(losses).all() or (losses < 0).any() or not (losses > 0).any():
+                raise ValueError(f'Missing or invalid masked-signal losses in {checkpoint}')
         if not scenario.masked_signal_weight and any('masked_signal_loss' in r for r in history):
             raise ValueError(f'Unmasked training unexpectedly had an auxiliary loss in {checkpoint}')
         last = history[-1]
