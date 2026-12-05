@@ -17,12 +17,12 @@ def experiment(season):
     return 'flu-masked-transfer-' + season
 
 
-def plan():
+def plan(seasons):
     original = json.loads((PREVIOUS / 'study.json').read_text())['candidates']['sampled_separate']
     base = replace(Scenario.from_string(original), covariate_set='hosprep+clinical_lab+ilinet')
     candidates = dict(forecast_only=base.scenario_string,
                       masked_signal_005=replace(base, masked_signal_weight=.05).scenario_string)
-    for season in MINUTES:
+    for season in seasons:
         name = experiment(season)
         folder = ROOT / name
         if (folder / 'slurm-jobid').exists():
@@ -43,7 +43,7 @@ def plan():
         subprocess.run([*PLANNER, 'plan', '-e', name, '--problem', problem, '--study', str(study), '--device', 'cuda'], check=True)
 
 
-def launch():
+def launch(seasons):
     SLURM_LOG.mkdir(parents=True, exist_ok=True)
     with (ROOT / EXPERIMENT / 'submission.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -54,7 +54,8 @@ def launch():
         used = accounted_seconds(ORIGINAL_JOBS | masked)
         if used + 60 * sum(MINUTES.values()) > ORIGINAL_BUDGET:
             raise RuntimeError('The two capped allocations exceed the 14 GPU-hour budget')
-        for season, minutes in MINUTES.items():
+        for season in seasons:
+            minutes = MINUTES[season]
             name = experiment(season)
             folder = ROOT / name
             record = folder / 'slurm-jobid'
@@ -79,11 +80,14 @@ def launch():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=('plan', 'launch', 'status', 'rank'))
-    command = parser.parse_args().command
+    parser.add_argument('--season', choices=tuple(MINUTES))
+    args = parser.parse_args()
+    command = args.command
+    seasons = [args.season] if args.season else list(MINUTES)
     if command in ('plan', 'launch'):
-        (plan if command == 'plan' else launch)()
+        (plan if command == 'plan' else launch)(seasons)
         return
-    for season in MINUTES:
+    for season in seasons:
         name = experiment(season)
         folder = ROOT / name
         if command == 'status':
