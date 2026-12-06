@@ -103,7 +103,8 @@ def submit(key, *args, retry=False):
         previous = record.read_text().strip()
         if not retry:
             return previous
-        if subprocess.check_output(['squeue', '-h', '-j', previous, '-o', '%i'], text=True).strip():
+        active = subprocess.check_output(['squeue', '--me', '-h', '-o', '%F'], text=True).split()
+        if previous in active:
             raise ValueError(f'{key} job {previous} is still active')
     job = subprocess.check_output(['sbatch', '--parsable', *args], text=True).strip().split(';')[0]
     if record.exists():
