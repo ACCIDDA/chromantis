@@ -38,8 +38,16 @@ class TrajectoryNowcaster:
             cross.append(np.divide(np.nansum(z,axis=0),ok.sum(0),out=np.zeros_like(scale),where=ok.sum(0)>0).T)
         cal=np.broadcast_to(calendar([e['context_dates'][-1]])[0],(l,3))
         pieces=[own,ownmask,*cross,cal,np.eye(l)]
-        if 'covariates' in e:
-            cov=e['covariates']; cv=cov[...,0,:]; ca=cov[...,1,:].astype(bool)
+        names=e.get('covariate_names',())
+        cov=e.get('covariates')
+        cov_filled=e.get('covariates_filled')
+        if hasattr(self,'covariate_names'):
+            indices=[names.index(name) for name in self.covariate_names]
+            names=self.covariate_names
+            cov=cov[:,indices] if indices else None
+            cov_filled=cov_filled[:,indices] if indices and cov_filled is not None else None
+        if cov is not None:
+            cv=cov[...,0,:]; ca=cov[...,1,:].astype(bool)
             for a,b in ((-2,None),(-6,-2)):
                 x=np.divide(np.where(ca[a:b],cv[a:b],0).sum(0),ca[a:b].sum(0),out=np.zeros_like(cv[0]),where=ca[a:b].sum(0)>0)
                 pieces.append(np.sign(x.T)*np.log1p(np.abs(x.T)))
@@ -47,9 +55,8 @@ class TrajectoryNowcaster:
         # Hospital coverage (2026-11-13): hospitals reporting the corrected week / median of weeks -6..-4,
         # one column per `hosprep_*` covariate and age; cells filled from final values are unknown.
         coverage=[]
-        if 'covariates' in e:
-            names=e.get('covariate_names',())
-            known=ca&~e['covariates_filled'] if 'covariates_filled' in e else ca
+        if cov is not None:
+            known=ca&~cov_filled if cov_filled is not None else ca
             for k,name in enumerate(names):
                 if not name.startswith('hosprep'):
                     continue

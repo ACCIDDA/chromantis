@@ -41,7 +41,7 @@ from datetime import date, timedelta
 import numpy as np
 
 from .build import for_hub
-from .episodes import episodes, restrict_labels
+from .episodes import episodes, restrict_labels, select_covariates
 
 def season_start(year):
     """The Sunday starting CDC epiweek 31 of `year`: first day of season `year`-`year + 1`."""
@@ -166,7 +166,10 @@ def fold(panel, problem, scenario, held_out, inner=False, inputs=None):
                              inputs or scenario.input_mode, problem.covariate_names(scenario.covariate_set),
                              horizons=problem.model_horizons(scenario))
     kept = set(dates[keep])
-    train = [e for e in cut(masked(panel, keep)) if e['context_dates'][-1] in kept]
+    fit_panel = masked(panel, keep)
+    train = [e for e in cut(fit_panel) if e['context_dates'][-1] in kept]
+    if scenario.future_signal_weight and inputs is None:
+        add_future_signal_data(train, fit_panel, problem, scenario)
     validation = score = None
     info = dict(held_out=held_out, training_seasons=list(training_seasons(problem, scenario, held_out)), inner=inner, training_weeks=int(training.sum()), fit_weeks=int(keep.sum()))
     if inner:
@@ -191,3 +194,24 @@ def fold(panel, problem, scenario, held_out, inner=False, inputs=None):
     if not train:
         raise ValueError(f'No training episodes for held-out {held_out}')
     return Fold(train, validation, score, info)
+
+
+def add_future_signal_data(train, fit_panel, problem, scenario):
+    """Keep the pre-augmentation inputs and date-aligned future covariate labels.
+
+    The panel is already masked to the fit partition, including inner validation
+    weeks. Scheduled input lags apply only to history, never to future labels.
+    """
+    names = problem.covariate_names(scenario.future_signal_covariates)
+    by_date = {str(day): i for i, day in enumerate(fit_panel['dates'])}
+    values, observed = select_covariates(fit_panel['covariates'], fit_panel['covariates_national'],
+                                         fit_panel['covariate_names'], fit_panel['covariate_national_names'],
+                                         fit_panel['locations'], names)
+    values = np.concatenate([values, np.zeros_like(values[:1])])
+    observed = np.concatenate([observed, np.zeros_like(observed[:1])])
+    future = problem.future_indices(scenario)
+    for e in train:
+        e['future_signal_history'] = {key: e[key] for key in ('values', 'available', 'covariates') if key in e}
+        rows = [by_date.get(e['target_dates'][i], len(by_date)) for i in future]
+        e['future_covariate_values'] = values[rows]
+        e['future_covariate_available'] = observed[rows]

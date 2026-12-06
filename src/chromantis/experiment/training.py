@@ -48,6 +48,8 @@ def model_options(batch, problem, scenario, pop):
                    target_units=list(first['target_units']), target_groups=list(first['target_groups']),
                    target_input_indices=list(first['target_input_indices']),
                    **scenario.model_options())
+    if scenario.future_signal_weight:
+        options['future_signal_covariates'] = problem.covariate_names(scenario.future_signal_covariates)
     if scenario.spatial in ('state_attention', 'region_attention'):
         import csv
         from chromantis.dataset.extract import HHS_REGIONS
@@ -239,6 +241,23 @@ def fit_component(train, validation, channels, component, options, problem, scen
             ili.pretrain(model, seed)
             torch.manual_seed(seed)  # Match modern minibatch ordering after transfer initialization.
     values, available, y, y_mask, cal, cov = to_tensors(train, device)
+    future_rng = None
+    if scenario.future_signal_weight:
+        histories = [e['future_signal_history'] for e in train]
+        future_history = tuple(
+            torch.as_tensor(np.stack([e[name] for e in histories]), device=device) if name in histories[0] else None
+            for name in ('values', 'available', 'covariates'))
+        future = problem.future_indices(scenario)
+        covariate_labels = torch.as_tensor(np.stack([e['future_covariate_values'] for e in train]), device=device)
+        covariate_observed = torch.as_tensor(np.stack([e['future_covariate_available'] for e in train]), device=device)
+        covariate_observed &= model.covariate_trained[model.future_signal_covariate_indices]
+        locations = list(train[0]['locations'])
+        future_labels = model.future_signal_labels(y[:, future], covariate_labels, locations)
+        future_observed = torch.cat((y_mask[:, future], covariate_observed), dim=2)
+        if not future_observed.any((0, 1, 3)).all():
+            raise ValueError('Each future signal must have observed labels in the fit partition')
+        if scenario.future_signal_inputs == 'subset':
+            future_rng = torch.Generator(device=device).manual_seed(seed + 720000)
     weights = torch.as_tensor(objective_weights(train, problem, scenario, channels), device=device)
     total_weights = torch.as_tensor(sum_wis_weights(train, horizons), device=device) if scenario.sum_wis_weight and 0 in channels else None
     if selecting:
@@ -260,6 +279,7 @@ def fit_component(train, validation, channels, component, options, problem, scen
         model.train()
         total = 0.
         masked_total = 0.
+        future_total = 0.
         # Large members x batch products are split into gradient-accumulation chunks of at most
         # 1024 member-episodes (2026-10-06, GPU memory); the summed gradient equals the full
         # minibatch gradient. Default 128 members x 8 episodes is one chunk (unchanged).
@@ -326,6 +346,20 @@ def fit_component(train, validation, channels, component, options, problem, scen
                     signal_loss = masked_signal_loss(rebuilt, history_values, observed)
                     loss = loss + scenario.masked_signal_weight * signal_loss * len(ids) / len(batch_ids)
                     masked_total += float(signal_loss.detach()) * len(ids) / len(train)
+                if scenario.future_signal_weight:
+                    fv, fa, fc = (tensor[ids] if tensor is not None else None for tensor in future_history)
+                    if future_rng is not None:
+                        hidden = sample_future_signal_subset(len(ids), fa.shape[2], 0 if fc is None else fc.shape[2],
+                                                             future_rng, device)
+                        fv, fa, fc = mask_future_signal_inputs(fv, fa, fc, hidden)
+                    present = fa.any((1, 2, 3))
+                    if fc is not None:
+                        present |= (fc[..., 1, :].bool() & model.covariate_trained).any((1, 2, 3))
+                    predictions = model.future_signal_predictions(fv, fa, cal[ids], locations, fc)
+                    signal_loss = masked_signal_loss(predictions, future_labels[ids],
+                                                     future_observed[ids] & present[:, None, None, None])
+                    loss = loss + scenario.future_signal_weight * signal_loss * len(ids) / len(batch_ids)
+                    future_total += float(signal_loss.detach()) * len(ids) / len(train)
                 if scenario.latent_model == 'cvae':
                     # Posterior-latent draws should reproduce the observed future (fair CRPS, same
                     # cell weights); KL ties the posterior to the history-only prior used in forecasting.
@@ -385,6 +419,8 @@ def fit_component(train, validation, channels, component, options, problem, scen
         history.append(dict(epoch=epoch + 1, loss=total, validation_loss=val))
         if signal_rng is not None:
             history[-1]['masked_signal_loss'] = masked_total
+        if scenario.future_signal_weight:
+            history[-1]['future_signal_loss'] = future_total
         print(json.dumps(dict(component=component, phase='select' if selecting else 'refit', **history[-1])), flush=True)
         if selecting and scenario.patience and epoch + 1 - best_epoch >= scenario.patience:
             break
@@ -412,6 +448,27 @@ def sample_hidden_signals(available, covariates, covariate_trained, generator):
     draw = torch.rand(present.shape, device=present.device, generator=generator).masked_fill(~present, -1.)
     chosen = draw.argmax(1, keepdim=True)
     return (chosen == torch.arange(present.shape[1], device=present.device)) & (present.sum(1, keepdim=True) > 1)
+
+
+def sample_future_signal_subset(size, targets, covariates, generator, device):
+    """Evenly choose an admissions, ED, all-covariate or random-subset omission."""
+    channels = targets + covariates
+    mode = torch.randint(4, (size, 1), device=device, generator=generator)
+    signal = torch.arange(channels, device=device)
+    random = torch.randint(1, 2 ** channels - 1, (size, 1), device=device, generator=generator)
+    hidden = ((mode == 0) & (signal == 0)) | ((mode == 1) & (signal == 1))
+    hidden |= (mode == 2) & (signal >= targets)
+    hidden |= (mode == 3) & ((random & (1 << signal)) != 0)
+    return hidden
+
+
+def mask_future_signal_inputs(values, available, covariates, hidden):
+    """Blank values and availability before any transformations or derived features."""
+    channels = available.shape[2]
+    available = available & ~hidden[:, None, :channels, None]
+    if covariates is not None:
+        covariates = torch.where(hidden[:, None, channels:, None, None], 0, covariates)
+    return torch.where(available, values, 0), available, covariates
 
 
 def masked_signal_loss(rebuilt, truth, observed):

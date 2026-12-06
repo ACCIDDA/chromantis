@@ -98,6 +98,8 @@ def fit_corrector(train,bank,problem,scenario,seed,pairs=None,excluded=None,resi
         examples=purge(examples);synthetic=purge(synthetic)
     model=TrajectoryNowcaster(min(scenario.correction_weeks,scenario.lookback),scenario.correction_penalty,scenario.correction_strength,'phase')
     model.input_channels=list(range(len(train[0]['input_names'])))
+    if scenario.corrector_covariate_set:
+        model.covariate_names=problem.covariate_names(scenario.corrector_covariate_set)
     model.channels=[c for c,unit in zip(train[0]['target_input_indices'],train[0]['target_units'])
                     if unit=='count' or scenario.correction_ed]
     model.fit(examples,pretraining=synthetic if scenario.corrector_examples=='synthetic_then_real' else None,

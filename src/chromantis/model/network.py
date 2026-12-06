@@ -324,7 +324,7 @@ class Model(nn.Module):
                  input_names=(), input_units=(), input_groups=(), target_names=(), target_units=(),
                  target_groups=(), target_input_indices=(), growth_anchor=False, decoder_blocks=0,
                  location_groups=None, bottleneck=0, reconstruct_inputs=False, latent_model='fixed', shared_wave='none',
-                 predict_masked_signals=False):
+                 predict_masked_signals=False, future_signal_covariates=None):
         super().__init__()
         input_names, input_units, input_groups = map(list, (input_names, input_units, input_groups))
         target_names, target_units, target_groups = map(list, (target_names, target_units, target_groups))
@@ -509,6 +509,14 @@ class Model(nn.Module):
             # Preserve initialization and subsequent forecast draws for matched controls.
             with torch.random.fork_rng(devices=[]):
                 self.masked_signal_head = nn.Linear(width, lookback * (inputs + len(covariate_names)))
+        if future_signal_covariates is not None:
+            self.config['future_signal_covariates'] = list(future_signal_covariates)
+            self.future_signal_covariate_indices = [covariate_names.index(name) for name in future_signal_covariates]
+            self.future_signal_horizons = sum(h > 0 for h in horizons)
+            self.future_signal_count = targets + len(future_signal_covariates)
+            # The native parameters and training RNG are identical to the no-head arm.
+            with torch.random.fork_rng(devices=[]):
+                self.future_signal_head = nn.Linear(width, self.future_signal_horizons * self.future_signal_count)
 
     @staticmethod
     def _per_location(value, count, default):
@@ -560,6 +568,24 @@ class Model(nn.Module):
         x = torch.stack((values, available.to(values.dtype)), dim=3)
         return self._forward(x, calendar, locations=locations, covariates=covariates, masked_signals=masked_signals)
 
+    def future_signal_predictions(self, values, available, calendar, locations, covariates):
+        """Point predictions at positive horizons, using only the provided histories."""
+        x = torch.stack((values, available.to(values.dtype)), dim=3)
+        return self._forward(x, calendar, locations=locations, covariates=covariates, predict_future_signals=True)
+
+    def future_signal_labels(self, targets, covariates, locations):
+        """Put past-fit labels in the same normalized units as their input histories."""
+        channels = range(len(self.config['target_names']))
+        population = targets.new_tensor([self.config['populations'][location] for location in locations])
+        normalized = self._model_space(targets, population, channels)
+        return torch.cat((normalized, self.future_signal_covariate_space(covariates)), dim=2)
+
+    def future_signal_covariate_space(self, covariates):
+        indices = self.future_signal_covariate_indices
+        if not indices:
+            return covariates
+        return signed_log((covariates - self.covariate_offset[indices]) / self.covariate_scale[indices])
+
     def _model_space(self, y, population, channels):
         """Target labels [N,H,T,L] in the normalized model space of their input histories."""
         config = self.config
@@ -576,7 +602,7 @@ class Model(nn.Module):
         return out
 
     def _forward(self, x, calendar, members=8, z=None, locations=None, local_z=None, national_z=None,
-                 covariates=None, hide=None, future=None, masked_signals=None):
+                 covariates=None, hide=None, future=None, masked_signals=None, predict_future_signals=False):
         n, p, c, _, l = x.shape
         config = self.config
         targets = len(config['target_names'])
@@ -683,6 +709,9 @@ class Model(nn.Module):
         if config['dynamics']:
             extras.append(recent_dynamics(values, mask).permute(0, 2, 1))
         context = self.context(torch.cat([context, *extras], -1))
+        if predict_future_signals:
+            return self.future_signal_head(context).reshape(n, l, self.future_signal_horizons,
+                                                           self.future_signal_count).permute(0, 2, 3, 1)
         if masked_signals is not None:
             rebuilt = self.masked_signal_head(context).reshape(n, l, p, c + k).permute(0, 2, 3, 1)
             truth, observed = (torch.cat(a, dim=2) for a in zip(clean, clean_cov)) if k else clean

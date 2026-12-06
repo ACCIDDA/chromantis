@@ -176,6 +176,10 @@ MEANING = {
     'covariate_encoder': 'Raw standardized history, signed-log trailing-three-week smoothing, six summaries, a shared 4-dimensional encoder, or recent growth (level, 1/2-week log growth, acceleration) plus coverage/age.',
     'covariate_set': "`+`-joined named covariate sets declared by the dataset; `none` = none; see "
                      'workflow.md and experiments/b-2-t0/index.md#protocol.',
+    'corrector_covariate_set': 'Named subset of the network covariates available to correction trees; blank uses all.',
+    'future_signal_weight': 'Training weight of a separate shared-context forecast of future observed signals.',
+    'future_signal_inputs': 'all or subset; only the auxiliary training pass can hide whole input signals.',
+    'future_signal_covariates': 'Named covariates with observed future labels in the auxiliary head.',
     'validation_weeks': 'patience > 0 only: consecutive early-stopping weeks hidden per block (design §4).',
     'validation_spacing': 'patience > 0 only: one validation block every this many weeks of a training season.',
     'autoencoder_weight': 'Weight of the input-reconstruction loss: a head rebuilds every input history (all lookback weeks, '
@@ -298,6 +302,7 @@ class Scenario:
     covariate_encoder: str = 'raw'
     signal_features: str = 'none'
     covariate_set: str = 'none'
+    corrector_covariate_set: str = ''
     input_normalization: str = 'none'
     training_target_lag: int = 0
     validation_calendar: str = 'season'
@@ -341,6 +346,9 @@ class Scenario:
     # Newest-week masking (2026-11-22): probability each location's newest input week is hidden during training.
     newest_mask: float = 0.
     masked_signal_weight: float = 0.
+    future_signal_weight: float = 0.
+    future_signal_inputs: str = 'all'
+    future_signal_covariates: str = 'none'
 
     def __post_init__(self):
         for key in CODES:
@@ -442,6 +450,14 @@ class Scenario:
             raise ValueError('Masked signal loss weight must be finite and nonnegative')
         if self.masked_signal_weight and (self.encoder in ('series_mlp', 'series_mixer') or self.input_normalization != 'b0'):
             raise ValueError('Masked signal prediction requires a common context and training-only input scales')
+        if not 0 <= self.future_signal_weight < float('inf') or self.future_signal_inputs not in ('all', 'subset'):
+            raise ValueError('Invalid future signal weight or input view')
+        if self.future_signal_weight and (self.encoder != 'mlp' or self.input_normalization != 'b0'
+                or self.history_source == 'reported' or self.fit_partition == 'target'
+                or self.masked_signal_weight or self.covariate_encoder != 'summary'):
+            raise ValueError('Future signals require the shared MLP, fit-only scales and scheduled-final histories')
+        if not self.future_signal_weight and (self.future_signal_inputs != 'all' or self.future_signal_covariates != 'none'):
+            raise ValueError('A future signal input view or covariate label needs a positive loss weight')
         if self.latent_model == 'cvae' and (self.decoder not in ('legacy', 'residual2') or self.encoder != 'mlp'):
             raise ValueError('A conditional-VAE latent needs a sampled MLP model')
         if not 0 <= self.newest_mask < 1:

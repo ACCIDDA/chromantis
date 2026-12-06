@@ -401,7 +401,15 @@ class Problem:
                     or scenario.encoder != "mlp"):
                 raise ValueError("State ED transfer needs the MetroCast MLP and no other pretraining")
         inputs = self.input_names(scenario.input_set)
-        self.covariate_names(scenario.covariate_set)
+        covariates = self.covariate_names(scenario.covariate_set)
+        if scenario.corrector_covariate_set and not set(self.covariate_names(scenario.corrector_covariate_set)) <= set(covariates):
+            raise ValueError("Correction tree covariates must be a subset of network inputs")
+        if scenario.future_signal_weight:
+            future_covariates = self.covariate_names(scenario.future_signal_covariates)
+            if not future_covariates or not set(future_covariates) <= set(covariates) or not all(h > 0 for h in self.horizons):
+                raise ValueError("Future signal labels need positive horizons and covariates in the network inputs")
+            if inputs != self.targets or self.target_units != ("count", "proportion"):
+                raise ValueError("Future signal subset modes require one admissions and one ED input")
         self.target_weights(scenario.loss_weights)
         if scenario.sum_wis_weight and (len(self.horizons) != 4 or self.target_units[0] != "count"):
             raise ValueError("Sum WIS needs a four-horizon problem whose first target is a count")
