@@ -54,6 +54,44 @@ def target_inputs(eps):
     return input_fingerprint([{k: v for k, v in e.items() if not k.startswith('covariate')} for e in eps])
 
 
+def learned_tree_fingerprint(corrector):
+    """Hash fitted values rather than pickle memoization or structured-array padding."""
+    hashed = digest()
+
+    def add(value):
+        array = np.asarray(value)
+        if array.dtype.names:
+            for name in array.dtype.names:
+                hashed.update(name.encode() + b'\0')
+                add(array[name])
+        else:
+            if array.dtype.hasobject:
+                raise ValueError('Unexpected object array in numeric correction trees')
+            hashed.update(repr((array.shape, array.dtype.str)).encode() + b'\0')
+            hashed.update(array.tobytes())
+
+    add(len(corrector.models))
+    for model in corrector.models:
+        if (getattr(model, '_preprocessor', None) is not None
+                or np.any(getattr(model, 'is_categorical_', None))):
+            raise ValueError('Expected the original numeric correction trees')
+        add(model.n_features_in_)
+        add(model._baseline_prediction)
+        mapper = model._bin_mapper
+        add(mapper.missing_values_bin_idx_)
+        add(mapper.n_bins_non_missing_)
+        for thresholds in mapper.bin_thresholds_:
+            add(thresholds)
+        add(len(model._predictors))
+        for iteration in model._predictors:
+            add(len(iteration))
+            for tree in iteration:
+                add(tree.nodes)
+                add(tree.raw_left_cat_bitsets)
+                add(tree.binned_left_cat_bitsets)
+    return hashed.hexdigest()
+
+
 @lru_cache
 def future_covariate_truth(names, target_dates):
     _, panel = archive()
@@ -153,7 +191,7 @@ def run_member(row):
                                   corrected_targets=target_inputs(corrected))
     audit = dict(recipe=recipe, arm=arm, seed=seed, host=manifest['host'], checkpoint=str(checkpoint),
                  model_sha256=sha256(checkpoint / 'model.pt'), corrector_sha256=sha256(checkpoint / 'nowcaster.pkl'),
-                 learned_trees_sha256=digest(pickle.dumps(corrector.models)).hexdigest(), views=fingerprints)
+                 learned_trees_sha256=learned_tree_fingerprint(corrector), views=fingerprints)
     if arm == REFERENCE_ARM:
         for key in ('model_sha256', 'corrector_sha256'):
             if audit[key] != row[key]:

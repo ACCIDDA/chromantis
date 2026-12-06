@@ -156,9 +156,29 @@ def status():
         subprocess.run(['sacct', '-X', '-j', jobids, '-o', 'JobID,JobName%45,State,Elapsed,ExitCode'], check=True)
 
 
+def rescore():
+    # Keep the original scoring snapshot. Replay existing fits with a separately pinned scorer.
+    with (RUNS / 'submit.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        source = DIRECTORY / 'score_future.py'
+        pinned = RUNS / 'code' / f'rescore-{sha256(source)[:12]}'
+        pinned.mkdir(exist_ok=True)
+        original = RUNS / 'code' / 'campaign'
+        for path in (source, DIRECTORY / 'score.sbatch', original / 'manage_future.py',
+                     original / 'protocol.json', original / 'manage.py', original / 'score.py'):
+            target = pinned / path.name
+            if target.exists():
+                assert_sha(target, sha256(path))
+            else:
+                shutil.copy2(path, target)
+        submit('score', f'--job-name={NAME}-rescore',
+               f'--export=ALL,CHROMANTIS_FUTURE_SCORER={pinned / source.name}',
+               str(pinned / 'score.sbatch'), retry=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('plan', 'pilot', 'launch', 'status', 'rank'))
+    parser.add_argument('command', choices=('plan', 'pilot', 'launch', 'status', 'rank', 'rescore'))
     parser.add_argument('--retry', action='store_true')
     args = parser.parse_args()
     if args.command == 'plan':
@@ -167,6 +187,8 @@ def main():
         launch(args.command == 'pilot', args.retry)
     elif args.command == 'status':
         status()
+    elif args.command == 'rescore':
+        rescore()
     else:
         import pandas as pd
         frame = pd.read_csv(OUTPUT / 'summary.csv')
