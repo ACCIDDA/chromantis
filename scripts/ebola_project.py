@@ -9,6 +9,11 @@
    nowcast draws. Until the 21 Nov round all draws came from the release-pair nowcast (`--nowcast
    pairs`); the half-half mix scored national WIS 19.9 against 25.3 and health-zone WIS 0.80 against
    0.84 on the 24 Oct-15 Nov releases scored on the 22 Nov counts.
+   From the 12 Dec round (resubmitted 7 Dec, `--nowcast sitrep`) the daily-delay half is replaced by
+   province trends fitted to the hub's onset days and the INSP situation reports, with the hub's
+   entry lag fitted per province (`ebola_sitrep_nowcast.py`); on the 24 Oct-29 Nov releases scored on
+   the 6 Dec counts (weeks at least two weeks old) it scored national WIS 19.9 against 23.4, province
+   3.58 against 3.89, health zone 0.768 against 0.787. The 12 Dec round was first submitted with `mix`.
 2. Models (`fit`). Each recipe x seed is retrained on West Africa 2014-15, Kivu 2018-20 and BDBV
    weeks through TRAIN_UNTIL (latest values), with no held-out window, and samples the 1-4 weeks
    after the last data week from every nowcast draw.
@@ -43,6 +48,7 @@ from chromantis.problem import Problem
 from ebola_noise import InputNoise
 from ebola_daily_nowcast import DailyNowcast
 from ebola_nowcast import Nowcast
+from ebola_sitrep_nowcast import ProvinceTrend
 
 # Selected by the five-window rescoring (experiments/ebola-20261026/rescore-multi-rank.csv):
 # the best recipe (pools locations, no outbreak-total input), the best with the outbreak-total
@@ -71,7 +77,7 @@ DRAWS = 100
 class Setup:
     """Panel, BDBV metadata, latest release and the nowcast draws shared by fit and merge."""
 
-    def __init__(self, hub, nowcast='mix'):
+    def __init__(self, hub, nowcast='sitrep'):
         self.problem = Problem.load('problems/ebola-bdbv-screen.json')
         with np.load(self.problem.panel) as d:
             self.panel = {k: d[k] for k in d.files}
@@ -90,7 +96,13 @@ class Setup:
         if not all(self.kids.values()):
             raise ValueError(f'Provinces without health zones: {[p for p, k in self.kids.items() if not k]}')
         base = Nowcast(self.hz, hub, until=RELEASE)
-        model = base if nowcast == 'pairs' else DailyNowcast(base, hub, days='trend', mix=.5)
+        if nowcast == 'pairs':
+            model = base
+        elif nowcast == 'mix':
+            model = DailyNowcast(base, hub, days='trend', mix=.5)
+        else:   # sitreps uploaded up to the end of the forecast date
+            lead = (pd.Timestamp(FORECAST_DATE) - pd.Timestamp(RELEASE)).days + 1
+            model = ProvinceTrend(base, hub, fit_lag=True, mix=.5, lead=lead)
         self.draws = model.sample(RELEASE, self.recent, DRAWS)
 
     def full_panel(self, hz_values):
@@ -220,7 +232,10 @@ def main():
     parser.add_argument('--hub', default='production/hubs/BDBV-Modeling-Hub')
     parser.add_argument('--device', default='cpu')
     parser.add_argument('--model-id', default='ACCIDDA-Chromantis')
-    parser.add_argument('--nowcast', choices=['mix', 'pairs'], default='mix', help='mix: half daily-delay (trend days), half release-pair draws; pairs: release-pair only (until the 21 Nov round)')
+    parser.add_argument('--nowcast', choices=['sitrep', 'mix', 'pairs'], default='sitrep',
+                        help='sitrep: half province trends fitted to the hub and the INSP sitreps, half release-pair draws; '
+                             'mix: half national daily-delay trend, half release-pair (until the first 12 Dec submission); '
+                             'pairs: release-pair only (until the 21 Nov round)')
     parser.add_argument('--input-noise', type=float, default=.5, help='strength of artificial nowcast noise in training (ebola_noise.py); 0 = none (the default until the 14 Nov resubmission)')
     args = parser.parse_args()
     Path(args.out).mkdir(parents=True, exist_ok=True)
