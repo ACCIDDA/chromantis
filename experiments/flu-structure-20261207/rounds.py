@@ -8,13 +8,16 @@ error_reference=2025-2026 for the prescribed 2023-24 guard problem.
 
     python3 experiments/flu-structure-20261207/rounds.py 1
 """
+import importlib.util
 import json
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
-sys.path.insert(0, str(HERE.parent / 'flu-search-20261120'))
-import rounds as search  # noqa: E402
+# The flu search's own rounds.py, loaded under another name (both files are called rounds.py).
+_spec = importlib.util.spec_from_file_location('flu_search_rounds', HERE.parent / 'flu-search-20261120' / 'rounds.py')
+search = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(search)
 
 for n in sorted(search.ROUNDS):
     search.ROUNDS[n]['build']()
