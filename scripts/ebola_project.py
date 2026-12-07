@@ -60,11 +60,11 @@ RECIPES = {
                            'noise=local,latent=4,epochs=160,batch_size=32,members=16,annual_calendar=0,weight_decay=0.0001,'
                            'covariate_encoder=growth,covariate_set=outbreak,log_loss_weight=1.0,forecast_view=raw',
 }
-REFERENCE_DATE = '2026-12-05'
-FORECAST_DATE = '2026-12-01'  # the day the model is run; the hub checks it against the PR date
-RELEASE = '2026-11-29'       # latest hub target-data release (`as_of`); the 28 Nov round used 22 Nov
-LAST = '2026-11-28'          # last data week in that release
-TRAIN_UNTIL = '2026-10-24'   # five weeks before LAST: later BDBV weeks are still growing
+REFERENCE_DATE = '2026-12-12'
+FORECAST_DATE = '2026-12-07'  # the day the model is run; the hub checks it against the PR date
+RELEASE = '2026-12-06'       # latest hub target-data release (`as_of`); the 5 Dec round used 29 Nov
+LAST = '2026-12-05'          # last data week in that release
+TRAIN_UNTIL = '2026-10-31'   # five weeks before LAST: later BDBV weeks are still growing
 DRAWS = 100
 
 

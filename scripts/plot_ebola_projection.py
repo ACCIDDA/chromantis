@@ -47,7 +47,7 @@ def panel(ax, code, title, paths, weeks, locations, latest, other, start='2026-0
     for frame, label, color in other:
         if code in set(frame.location):
             o = frame[frame.location == code].groupby('target_end_date').value.median()
-            ax.plot(pd.to_datetime(o.index, format='mixed', dayfirst=True), o.values, color=color, lw=1.2, ls='--', label=label)
+            ax.plot(pd.to_datetime(o.index, format='ISO8601'), o.values, color=color, lw=1.2, ls='--', label=label)
     ax.axvline(TODAY, color=MUTED, lw=.8, ls=':')
     ax.set_title(title, loc='left', fontsize=9 if small else 11, color=INK)
     ax.grid(axis='y', color=GRID, lw=.8)

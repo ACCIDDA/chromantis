@@ -41,7 +41,7 @@ def main():
         if f.parent.name != 'ACCIDDA-Chromantis':
             o = pd.read_csv(f)
             o = o[o.forecast_date == o.forecast_date.max()]
-            others.append(o.assign(model=f.parent.name, week=pd.to_datetime(o.target_end_date, format='mixed', dayfirst=True)))
+            others.append(o.assign(model=f.parent.name, week=pd.to_datetime(o.target_end_date, format='ISO8601')))
     other = pd.concat(others).groupby(['model', 'location', 'week']).value.median() if others else None
 
     def panel(ax, code, title, small):

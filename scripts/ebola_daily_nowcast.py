@@ -295,7 +295,7 @@ VARIANTS = {
 }
 
 
-def backtest(origins=('2026-10-24', '2026-11-01', '2026-11-08', '2026-11-15'), variants=VARIANTS, draws=200, hub=HUB):
+def backtest(origins=('2026-10-24', '2026-11-01', '2026-11-08', '2026-11-15', '2026-11-22', '2026-11-29'), variants=VARIANTS, draws=200, hub=HUB):
     """Each origin: the five newest onset weeks at that release, scored on the latest release's counts."""
     t = pd.read_csv(Path(hub) / 'target-data/time-series.csv')
     latest = t.as_of.max()

@@ -31,7 +31,7 @@ def main():
         d = d[(d.target == 'wk inc confirmed cases') & (d.output_type == 'sample')]
         if d.empty:
             continue
-        d['target_end_date'] = pd.to_datetime(d.target_end_date, format='mixed', dayfirst=True).dt.strftime('%Y-%m-%d')
+        d['target_end_date'] = pd.to_datetime(d.target_end_date, format='ISO8601').dt.strftime('%Y-%m-%d')
         ref = f.name[:10]
         last_data = pd.Timestamp(ref) - pd.Timedelta(days=7)
         for (fd, loc, week), g in d.groupby(['forecast_date', 'location', 'target_end_date']):

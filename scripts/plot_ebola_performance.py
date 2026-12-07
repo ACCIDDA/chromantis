@@ -50,7 +50,7 @@ def main():
             o = o[(o.location == 'CD') & (o.target == 'wk inc confirmed cases') & (o.output_type == 'sample')]
             if len(o):
                 o = o[o.forecast_date == o.forecast_date.min()]
-                m = o.groupby(pd.to_datetime(o.target_end_date, format='mixed', dayfirst=True)).value.median()
+                m = o.groupby(pd.to_datetime(o.target_end_date, format='ISO8601')).value.median()
                 ax.plot(m.index, m.values, color=OTHER, lw=.9, label='Other teams, median')
         ax.fill_between(w, q[.05], q[.95], color=BAND, alpha=.3, lw=0, label='Ours, 90% interval')
         ax.fill_between(w, q[.25], q[.75], color=BAND, alpha=.55, lw=0, label='Ours, 50% interval')
