@@ -20,32 +20,42 @@ HUB = Path('production/hubs/BDBV-Modeling-Hub')
 Q = np.array([.01, .025] + list(np.round(np.arange(.05, .951, .05), 2)) + [.975, .99])
 
 
-def main():
-    t = pd.read_csv(HUB / 'target-data/time-series.csv')
-    release = sys.argv[1] if len(sys.argv) > 1 else t.as_of.max()
-    truth = t[t.as_of == release].set_index(['location', 'target_end_date']).observation
-    newest = pd.Timestamp(t[t.as_of == release].target_end_date.max())
+def truth_at(release=None, hub=HUB):
+    """Observed counts by (location, week) in a release (default: the latest) and that release's newest week."""
+    t = pd.read_csv(Path(hub) / 'target-data/time-series.csv')
+    release = release or t.as_of.max()
+    t = t[t.as_of == release]
+    return release, t.set_index(['location', 'target_end_date']).observation, pd.Timestamp(t.target_end_date.max())
+
+
+def score_file(f, truth, newest, model=None):
+    """Score rows for one hub-format file (reference date from its name) on every location-week in `truth`."""
     rows = []
-    for f in sorted((HUB / 'model-output').glob('*/*.csv')):
-        d = pd.read_csv(f, dtype={'forecast_date': str, 'location': str})
-        d = d[(d.target == 'wk inc confirmed cases') & (d.output_type == 'sample')]
-        if d.empty:
+    d = pd.read_csv(f, dtype={'forecast_date': str, 'location': str})
+    d = d[(d.target == 'wk inc confirmed cases') & (d.output_type == 'sample')]
+    if d.empty:
+        return rows
+    d['target_end_date'] = pd.to_datetime(d.target_end_date, format='ISO8601').dt.strftime('%Y-%m-%d')
+    ref = Path(f).name[:10]
+    last_data = pd.Timestamp(ref) - pd.Timedelta(days=7)
+    wis = lambda yy, qq: 2 * np.mean(np.maximum(Q * (yy - qq), (Q - 1) * (yy - qq)))
+    for (fd, loc, week), g in d.groupby(['forecast_date', 'location', 'target_end_date']):
+        if (loc, week) not in truth.index:
             continue
-        d['target_end_date'] = pd.to_datetime(d.target_end_date, format='ISO8601').dt.strftime('%Y-%m-%d')
-        ref = f.name[:10]
-        last_data = pd.Timestamp(ref) - pd.Timedelta(days=7)
-        for (fd, loc, week), g in d.groupby(['forecast_date', 'location', 'target_end_date']):
-            if (loc, week) not in truth.index:
-                continue
-            y, s = truth[(loc, week)], g.value.to_numpy(float)
-            q = np.quantile(s, Q)
-            wis = lambda yy, qq: 2 * np.mean(np.maximum(Q * (yy - qq), (Q - 1) * (yy - qq)))
-            rows.append(dict(model=f.parent.name, reference_date=ref, forecast_date=fd, location=loc, week=week,
-                             role='nowcast' if pd.Timestamp(week) <= last_data else 'forecast',
-                             weeks_after_last_data=(pd.Timestamp(week) - last_data).days // 7,
-                             lag_in_release=(newest - pd.Timestamp(week)).days // 7, observed=y,
-                             median=np.median(s), wis=wis(y, q), wis_log=wis(np.log1p(y), np.log1p(q)),
-                             in50=q[Q == .25][0] <= y <= q[Q == .75][0], in90=q[Q == .05][0] <= y <= q[Q == .95][0]))
+        y, s = truth[(loc, week)], g.value.to_numpy(float)
+        q = np.quantile(s, Q)
+        rows.append(dict(model=model or Path(f).parent.name, reference_date=ref, forecast_date=fd, location=loc, week=week,
+                         role='nowcast' if pd.Timestamp(week) <= last_data else 'forecast',
+                         weeks_after_last_data=(pd.Timestamp(week) - last_data).days // 7,
+                         lag_in_release=(newest - pd.Timestamp(week)).days // 7, observed=y,
+                         median=np.median(s), wis=wis(y, q), wis_log=wis(np.log1p(y), np.log1p(q)),
+                         in50=q[Q == .25][0] <= y <= q[Q == .75][0], in90=q[Q == .05][0] <= y <= q[Q == .95][0]))
+    return rows
+
+
+def main():
+    release, truth, newest = truth_at(sys.argv[1] if len(sys.argv) > 1 else None)
+    rows = [r for f in sorted((HUB / 'model-output').glob('*/*.csv')) for r in score_file(f, truth, newest)]
     out = Path(f'data/ebola/hub-scores-{release}.csv')
     pd.DataFrame(rows).to_csv(out, index=False)
     print(out, len(rows), 'rows')

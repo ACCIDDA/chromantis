@@ -15,7 +15,11 @@ missing (NaN) outside its outbreak. Only locations with at least one case are ke
 Every location gets the same nominal population of 100,000, so Chromantis's count
 transforms act on counts (fourth root of the count, up to a constant): Ebola incidence
 does not scale with population, and DRC health-zone populations are not readily available.
+
+    .venv/bin/python scripts/build_ebola.py                                        # latest release -> data/ebola
+    .venv/bin/python scripts/build_ebola.py --release 2026-11-08 --out DIR --hub HUB   # as the data stood then
 """
+import argparse
 import json
 from pathlib import Path
 
@@ -25,10 +29,11 @@ import pandas as pd
 ROOT = Path('data/ebola')
 SRC = ROOT / 'source'
 HUB = Path('production/hubs/BDBV-Modeling-Hub')
-# BDBV weeks from this one on are still being reported (lags 0-2 of the latest release; the 10 Oct
-# week grew 34 -> 314 -> 413 -> 465 over four releases), so they are not usable as labels or
-# finalized inputs. Was 10 Oct for the 24 Oct release, 17 Oct for the 1 Nov release, 31 Oct for the 15 Nov release.
-BDBV_INCOMPLETE_FROM = '2026-11-21'
+# BDBV weeks from lag 2 of the release on are still being reported (the 10 Oct week grew 34 -> 314 ->
+# 413 -> 465 over four releases), so they are not usable as labels or finalized inputs. Until 7 Dec
+# this was a constant edited every round (10 Oct for the 24 Oct release, 17 Oct for 1 Nov, 31 Oct for
+# 15 Nov, 21 Nov for 6 Dec); it is now the release's newest week minus two weeks.
+INCOMPLETE_WEEKS = 2
 
 
 def saturday_on_or_before(day):
@@ -36,17 +41,18 @@ def saturday_on_or_before(day):
     return day - pd.Timedelta(days=(day.weekday() - 5) % 7)
 
 
-def bdbv():
-    t = pd.read_csv(HUB / 'target-data/time-series.csv')
-    t = t[t.as_of == t.as_of.max()]
+def bdbv(hub, release):
+    t = pd.read_csv(Path(hub) / 'target-data/time-series.csv')
+    t = t[t.as_of == release]
+    incomplete_from = str((pd.Timestamp(t.target_end_date.max()) - pd.Timedelta(weeks=INCOMPLETE_WEEKS)).date())
     level = t.location_type.map({'country': 'top', 'province': 'middle', 'health zone': 'local'})
     t = t.assign(level=level, week=pd.to_datetime(t.target_end_date))
-    t.loc[t.target_end_date >= BDBV_INCOMPLETE_FROM, 'observation'] = np.nan
+    t.loc[t.target_end_date >= incomplete_from, 'observation'] = np.nan
     # Parents come from the codes alone (CD-TO-15 -> CD-TO -> CD), never from names: until 27 Oct
     # they were matched by name, and the health zone Tshopo (CD-TO-15) overwrote the province of the
     # same name, so the Tshopo zones were assigned to CD-TO-15 (Kinshasa and Lualaba clash too).
     t['parent'] = t.location.map(lambda c: '' if c == 'CD' else c.rsplit('-', 1)[0])
-    return t[['location', 'level', 'parent', 'week', 'observation']].assign(outbreak='bdbv-2026')
+    return t[['location', 'level', 'parent', 'week', 'observation']].assign(outbreak='bdbv-2026'), incomplete_from
 
 
 def kivu():
@@ -96,7 +102,16 @@ def with_aggregates(local, top):
 
 
 def main():
-    data = pd.concat([west_africa(), kivu(), bdbv()], ignore_index=True)
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--release', help='hub target-data as_of (default: the latest)')
+    parser.add_argument('--out', default=str(ROOT))
+    parser.add_argument('--hub', default=str(HUB))
+    args = parser.parse_args()
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    release = args.release or pd.read_csv(Path(args.hub) / 'target-data/time-series.csv').as_of.max()
+    b, incomplete_from = bdbv(args.hub, release)
+    data = pd.concat([west_africa(), kivu(), b], ignore_index=True)
     cases = data.groupby('location').observation.sum()
     data = data[data.location.isin(cases[cases > 0].index)]
     if data.duplicated(['location', 'week']).any():
@@ -117,23 +132,21 @@ def main():
     covariates = np.stack([wide[parent].to_numpy(np.float32),
                            wide[[top[meta.outbreak[c]] for c in locations]].to_numpy(np.float32)], -1)
     np.savez_compressed(
-        ROOT / 'panel.npz', dates=dates.to_numpy(dtype='datetime64[D]'), locations=np.array(locations),
+        out / 'panel.npz', dates=dates.to_numpy(dtype='datetime64[D]'), locations=np.array(locations),
         target_names=np.array(['ebola_cases']), targets=values[..., None], covariates=covariates,
         covariate_names=np.array(['parent_cases', 'outbreak_cases']),
         covariates_national=np.empty((len(dates), 0), np.float32), covariate_national_names=np.array([], dtype='U1'),
         truth_day=np.array('2026-10-31'))
-    meta.loc[locations].reset_index().assign(population=100000.0).to_csv(ROOT / 'locations.csv', index=False)
+    meta.loc[locations].reset_index().assign(population=100000.0).to_csv(out / 'locations.csv', index=False)
     summary = data.groupby(['outbreak', 'level']).agg(locations=('location', 'nunique'), cases=('observation', 'sum'),
                                                        first=('week', 'min'), last=('week', 'max'))
     manifest = dict(
-        hub_commit=__import__('subprocess').check_output(['git', '-C', str(HUB), 'rev-parse', 'HEAD'], text=True).strip(),
-        bdbv_release=str(pd.read_csv(HUB / 'target-data/time-series.csv').as_of.max()),
-        bdbv_incomplete_from=BDBV_INCOMPLETE_FROM, locations=len(locations), weeks=len(dates),
+        bdbv_release=str(release), bdbv_incomplete_from=incomplete_from, locations=len(locations), weeks=len(dates),
         summary={f'{o}/{l}': dict(locations=int(r.locations), cases=float(r.cases), first=str(r['first'].date()), last=str(r['last'].date()))
                  for (o, l), r in summary.iterrows()},
         population='nominal 100,000 for every location',
     )
-    (ROOT / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+    (out / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
     print(json.dumps(manifest, indent=2))
 
 

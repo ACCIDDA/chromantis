@@ -15,7 +15,7 @@
    the 6 Dec counts (weeks at least two weeks old) it scored national WIS 19.9 against 23.4, province
    3.58 against 3.89, health zone 0.768 against 0.787. The 12 Dec round was first submitted with `mix`.
 2. Models (`fit`). Each recipe x seed is retrained on West Africa 2014-15, Kivu 2018-20 and BDBV
-   weeks through TRAIN_UNTIL (latest values), with no held-out window, and samples the 1-4 weeks
+   weeks through five weeks before the last data week (latest values), with no held-out window, and samples the 1-4 weeks
    after the last data week from every nowcast draw.
 3. Trajectories (`merge`). Trajectory i = nowcast draw i + the forecast that model (i mod n_models)
    sampled from draw i, so all models contribute equally and every trajectory has its own
@@ -29,10 +29,20 @@ process; the five-window rescoring then favoured a three-recipe ensemble. The fi
 and left future weeks unreconciled (national about 96 cases above the sum of health zones).
 From the 7 Nov round the hub requires a `forecast_date` column (the date the model was run).
 
+Round dates. `--release` (hub target-data as_of) and `--forecast-date` set the round; the last data week
+is the release's newest week, the reference date one week later, training runs through five weeks before
+the last data week. Until 7 Dec these were constants edited every round; they became arguments so past
+rounds can be replayed end to end (`ebola_replay.sbatch`), with `--panel` pointing at a panel built from
+that release (`build_ebola.py --release`). With several `--nowcast` values, fit trains each model once
+and samples it from every nowcast's draws, into OUT/<nowcast>/. The nowcast draws are computed once per
+nowcast folder and saved (draws-<nowcast>-<release>.npz), so fit and merge use the same draws; until 7 Dec
+merge recomputed them and differed slightly from the fit jobs' draws.
+
     .venv/bin/python scripts/ebola_project.py fit --recipe top035_r020_child09 --seeds 42 43 44 45 --out DIR --device cuda
     .venv/bin/python scripts/ebola_project.py merge --out DIR --model-id UNC-Chromantis
 """
 import argparse
+import dataclasses
 import json
 from pathlib import Path
 
@@ -66,19 +76,20 @@ RECIPES = {
                            'noise=local,latent=4,epochs=160,batch_size=32,members=16,annual_calendar=0,weight_decay=0.0001,'
                            'covariate_encoder=growth,covariate_set=outbreak,log_loss_weight=1.0,forecast_view=raw',
 }
-REFERENCE_DATE = '2026-12-12'
+RELEASE = '2026-12-06'       # default round: latest hub target-data release (`as_of`); the 5 Dec round used 29 Nov
 FORECAST_DATE = '2026-12-07'  # the day the model is run; the hub checks it against the PR date
-RELEASE = '2026-12-06'       # latest hub target-data release (`as_of`); the 5 Dec round used 29 Nov
-LAST = '2026-12-05'          # last data week in that release
-TRAIN_UNTIL = '2026-10-31'   # five weeks before LAST: later BDBV weeks are still growing
+TRAIN_WEEKS_BEHIND = 5       # training stops five weeks before the last data week: later BDBV weeks are still growing
 DRAWS = 100
 
 
 class Setup:
     """Panel, BDBV metadata, latest release and the nowcast draws shared by fit and merge."""
 
-    def __init__(self, hub, nowcast='sitrep'):
+    def __init__(self, args, nowcast, folder):
+        hub = args.hub
         self.problem = Problem.load('problems/ebola-bdbv-screen.json')
+        if args.panel:   # a panel built from an earlier release (build_ebola.py --release)
+            self.problem = dataclasses.replace(self.problem, panel=f'{args.panel}/panel.npz', locations=f'{args.panel}/locations.csv')
         with np.load(self.problem.panel) as d:
             self.panel = {k: d[k] for k in d.files}
         self.dates = self.panel['dates'].astype(str)
@@ -86,24 +97,42 @@ class Setup:
         self.meta = pd.read_csv(self.problem.locations).set_index('location').loc[self.locations]
         self.bdbv = (self.meta.outbreak == 'bdbv-2026').to_numpy()
         t = pd.read_csv(Path(hub) / 'target-data/time-series.csv')
-        self.reported = t[t.as_of == RELEASE].pivot(index='target_end_date', columns='location', values='observation')
-        first = str(np.datetime64(LAST) - np.timedelta64(28, 'D'))   # lags 0-4
-        self.recent = [str(w) for w in self.dates if first <= w <= LAST]
+        self.release, self.forecast_date = args.release, args.forecast_date
+        self.reported = t[t.as_of == self.release].pivot(index='target_end_date', columns='location', values='observation')
+        last = pd.Timestamp(self.reported.index.max())
+        self.last = str(last.date())
+        self.reference_date = str((last + pd.Timedelta(weeks=1)).date())
+        self.train_until = str((last - pd.Timedelta(weeks=TRAIN_WEEKS_BEHIND)).date())
+        if self.dates[-1] != self.last:
+            raise ValueError(f'Panel ends {self.dates[-1]}, release {self.release} ends {self.last}: build the panel from that release')
+        first = str(np.datetime64(self.last) - np.timedelta64(28, 'D'))   # lags 0-4
+        self.recent = [str(w) for w in self.dates if first <= w <= self.last]
         self.hz = [c for c in self.locations if self.meta.outbreak[c] == 'bdbv-2026' and self.meta.level[c] == 'local']
         self.provinces = [c for c in self.locations if self.meta.outbreak[c] == 'bdbv-2026' and self.meta.level[c] == 'middle']
         # Children by code (CD-TO-15 belongs to CD-TO), never by name.
         self.kids = {p: [h for h in self.hz if h.rsplit('-', 1)[0] == p] for p in self.provinces}
         if not all(self.kids.values()):
             raise ValueError(f'Provinces without health zones: {[p for p, k in self.kids.items() if not k]}')
-        base = Nowcast(self.hz, hub, until=RELEASE)
+        self.nowcast = nowcast
+        cache = Path(folder) / f'draws-{nowcast}-{self.release}.npz'
+        if cache.exists():
+            with np.load(cache) as d:
+                if list(d['hz'].astype(str)) != self.hz or list(d['weeks'].astype(str)) != self.recent:
+                    raise ValueError(f'{cache} was made for other health zones or weeks')
+                self.draws = d['draws']
+            return
+        base = Nowcast(self.hz, hub, until=self.release)
         if nowcast == 'pairs':
             model = base
         elif nowcast == 'mix':
             model = DailyNowcast(base, hub, days='trend', mix=.5)
         else:   # sitreps uploaded up to the end of the forecast date
-            lead = (pd.Timestamp(FORECAST_DATE) - pd.Timestamp(RELEASE)).days + 1
+            lead = (pd.Timestamp(self.forecast_date) - pd.Timestamp(self.release)).days + 1
             model = ProvinceTrend(base, hub, fit_lag=True, mix=.5, lead=lead)
-        self.draws = model.sample(RELEASE, self.recent, DRAWS)
+        self.draws = np.asarray(model.sample(self.release, self.recent, DRAWS))
+        tmp = cache.with_suffix('.tmp.npz')   # parallel fit jobs: whole files only
+        np.savez(tmp, draws=self.draws, hz=np.array(self.hz), weeks=np.array(self.recent))
+        tmp.replace(cache)
 
     def full_panel(self, hz_values):
         """Panel copy with the BDBV incomplete weeks replaced by one draw; parents are sums."""
@@ -126,16 +155,20 @@ class Setup:
 
 
 def fit(args):
-    s = Setup(args.hub, args.nowcast)
+    folders = {n: Path(args.out) / n if len(args.nowcast) > 1 else Path(args.out) for n in args.nowcast}
+    for f in folders.values():
+        f.mkdir(exist_ok=True)
+    setups = [Setup(args, n, folders[n]) for n in args.nowcast]
+    s = setups[0]
     problem, scenario = s.problem, Scenario.from_string(RECIPES[args.recipe])
     names = problem.input_names(scenario.input_set), problem.covariate_names(scenario.covariate_set)
-    keep = s.dates <= TRAIN_UNTIL
+    keep = s.dates <= s.train_until
     train = [e for e in episodes(masked(s.panel, keep), problem, names[0], scenario.lookback, 'scheduled_final', names[1],
                                  horizons=problem.model_horizons(scenario)) if e['context_dates'][-1] in set(s.dates[keep])]
     pop = problem.populations(train[0]['locations'])
-    origins = [next(e for e in episodes(s.full_panel(d), problem, names[0], scenario.lookback, 'scheduled_final', names[1],
-                                        horizons=problem.horizons, require_labels=False) if e['context_dates'][-1] == LAST)
-               for d in s.draws]
+    origins = {u.nowcast: [next(e for e in episodes(u.full_panel(d), problem, names[0], scenario.lookback, 'scheduled_final',
+                                                     names[1], horizons=problem.horizons, require_labels=False)
+                                if e['context_dates'][-1] == u.last) for d in u.draws] for u in setups}
     device = torch.device(args.device)
     for seed in args.seeds:
         torch.manual_seed(seed)
@@ -143,18 +176,19 @@ def fit(args):
         model, _ = training.fit_models(train, None, train, problem, scenario, seed, device, pop, augmenter=noise)
         # Sample on the CPU: fitted input scales stay CPU tensors, and 100 forward passes are cheap.
         model = model.cpu().eval()
-        samples = []
-        for e in origins:
-            tensor = lambda x: torch.as_tensor(x[None])
-            with torch.no_grad():
-                out = model(values=tensor(e['values']), available=tensor(e['available']),
-                            calendar=torch.as_tensor(calendar([e['context_dates'][-1]])),
-                            covariates=tensor(e['covariates']) if 'covariates' in e else None, members=1,
-                            locations=list(e['locations'])).numpy()[0, 0]
-            samples.append(out[:, 0, :])
-        np.savez_compressed(Path(args.out) / f'samples-{args.recipe}-s{seed}.npz', samples=np.array(samples),
-                            target_dates=np.array(origins[0]['target_dates']), locations=s.locations,
-                            recipe=RECIPES[args.recipe], seed=seed, input_noise=args.input_noise)
+        for nowcast, starts in origins.items():
+            samples = []
+            for e in starts:
+                tensor = lambda x: torch.as_tensor(x[None])
+                with torch.no_grad():
+                    out = model(values=tensor(e['values']), available=tensor(e['available']),
+                                calendar=torch.as_tensor(calendar([e['context_dates'][-1]])),
+                                covariates=tensor(e['covariates']) if 'covariates' in e else None, members=1,
+                                locations=list(e['locations'])).numpy()[0, 0]
+                samples.append(out[:, 0, :])
+            np.savez_compressed(folders[nowcast] / f'samples-{args.recipe}-s{seed}.npz', samples=np.array(samples),
+                                target_dates=np.array(starts[0]['target_dates']), locations=s.locations,
+                                recipe=RECIPES[args.recipe], seed=seed, input_noise=args.input_noise)
         print(f'{args.recipe} seed {seed} done', flush=True)
 
 
@@ -184,7 +218,9 @@ def reconcile(future, recent, s, idx):
 
 
 def merge(args):
-    s = Setup(args.hub, args.nowcast)
+    if len(args.nowcast) > 1:
+        raise ValueError('merge one nowcast at a time, from its own folder')
+    s = Setup(args, args.nowcast[0], args.out)
     out = Path(args.out)
     files = sorted(out.glob('samples-*.npz'))
     models = [np.load(f) for f in files]
@@ -204,23 +240,23 @@ def merge(args):
     for j, w in enumerate(weeks):
         for i, c in enumerate(locations):
             v = paths[:, j, i]
-            summary.append(dict(week=w, location=c, kind='nowcast' if w <= LAST else 'forecast',
+            summary.append(dict(week=w, location=c, kind='nowcast' if w <= s.last else 'forecast',
                                 reported=s.reported[c].get(w) if c in s.reported else None,
                                 q05=np.quantile(v, .05), q25=np.quantile(v, .25), median=np.median(v),
                                 q75=np.quantile(v, .75), q95=np.quantile(v, .95)))
-            hub += [(REFERENCE_DATE, FORECAST_DATE, 'wk inc confirmed cases', w, c, 'sample', k + 1, float(v[k])) for k in range(DRAWS)]
+            hub += [(s.reference_date, s.forecast_date, 'wk inc confirmed cases', w, c, 'sample', k + 1, float(v[k])) for k in range(DRAWS)]
     pd.DataFrame(summary).to_csv(out / 'summary.csv', index=False)
     team = args.model_id
     sub = out / 'hub' / 'model-output' / team
     sub.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(hub, columns=['reference_date', 'forecast_date', 'target', 'target_end_date', 'location', 'output_type', 'output_type_id',
-                               'value']).to_csv(sub / f'{REFERENCE_DATE}-{team}.csv', index=False)
+                               'value']).to_csv(sub / f'{s.reference_date}-{team}.csv', index=False)
     (out / 'settings.json').write_text(json.dumps(dict(models=[f.stem for f in files], recipes=RECIPES,
-                                                       nowcast=args.nowcast, train_until=TRAIN_UNTIL, release=RELEASE, last=LAST,
-                                                       forecast_date=FORECAST_DATE,
+                                                       nowcast=s.nowcast, train_until=s.train_until, release=s.release, last=s.last,
+                                                       forecast_date=s.forecast_date, panel=s.problem.panel,
                                                        input_noise=float(models[0]['input_noise']) if 'input_noise' in models[0] else 0.,
-                                                       reference_date=REFERENCE_DATE, draws=DRAWS), indent=2) + '\n')
-    print(sub / f'{REFERENCE_DATE}-{team}.csv', len(hub), 'rows,', len(files), 'models')
+                                                       reference_date=s.reference_date, draws=DRAWS), indent=2) + '\n')
+    print(sub / f'{s.reference_date}-{team}.csv', len(hub), 'rows,', len(files), 'models')
 
 
 def main():
@@ -232,7 +268,10 @@ def main():
     parser.add_argument('--hub', default='production/hubs/BDBV-Modeling-Hub')
     parser.add_argument('--device', default='cpu')
     parser.add_argument('--model-id', default='ACCIDDA-Chromantis')
-    parser.add_argument('--nowcast', choices=['sitrep', 'mix', 'pairs'], default='sitrep',
+    parser.add_argument('--release', default=RELEASE, help='hub target-data as_of the round is made from')
+    parser.add_argument('--forecast-date', default=FORECAST_DATE, help='the day the model is run (sitreps posted by its end are used)')
+    parser.add_argument('--panel', help='folder with panel.npz and locations.csv built from --release (default: the problem\'s panel)')
+    parser.add_argument('--nowcast', choices=['sitrep', 'mix', 'pairs'], nargs='+', default=['sitrep'],
                         help='sitrep: half province trends fitted to the hub and the INSP sitreps, half release-pair draws; '
                              'mix: half national daily-delay trend, half release-pair (until the first 12 Dec submission); '
                              'pairs: release-pair only (until the 21 Nov round)')
