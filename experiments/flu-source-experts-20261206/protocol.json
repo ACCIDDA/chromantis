@@ -1,0 +1,20 @@
+{
+  "study": "flu-source-experts-20261206",
+  "panels": {
+    "data/processed/panel.npz": "b3cb41a0a1a06541221128b9f9e6b21f1456f7836b89f9b5b364d25233de6287",
+    "data/processed/panel-coverage.npz": "912d8c30b368e8b4f963dee8a6fc9d3339798f302b6f1e7bac3dcd0cb7cbeb97",
+    "data/operational-20261202/processed/panel.npz": "fb9d91617c532964007a503dd95ccf970bb30de893a1ed3225e649b655bbaae8"
+  },
+  "release": "production/releases/bes-20261010.json",
+  "release_sha256": "7bbe17c66327af84f464959de498f0ae063b3857693fd8bdededfa36581b0c37",
+  "current_bes_seeds": [42,43,44,45,46,47,48,49,50,51],
+  "historical_bes_seeds": [200,201,202,203,204,205,206,207,208,209],
+  "experts": ["Bes", "ED share", "ILINet and clinical lab"],
+  "forecast_target": "Weekly flu hospital admissions, Hub horizons 0–3",
+  "source_fit": "Fit two separate ridge experts (alpha 10) to log1p admissions, using only earlier source and admissions histories archived at the issuance and future admissions known in the last preseason archive with at least 12 weeks of maturity. Both experts use the same latest visible uncorrected admission level and age. Both use a fit-only location level fallback when none is visible; no admission trends. Each expert sees only its own source levels, recent 3/6-week slopes, ages and support masks; sentinel inputs observe the existing one-week lag. Fit states/DC pooled and native US separately for each horizon. Fit predictive residual quantiles with each usable earlier season left out once.",
+  "availability": "Bes always eligible. A source expert is eligible for a location and issuance if at least one of its own source signals is visible at ages 0 through 3 after source lags. Otherwise its weight is zero in every mixture. Preserve the original Bes quantiles exactly where it is the sole eligible expert.",
+  "mixtures": "Bes alone, fixed equal weights across eligible experts, shrunken learned-static, shrunken adaptive. Together compare the same three experts with the same eligibility masks. Mix marginal predictive distributions by their weighted empirical CDF, with 256 midpoint draws per expert interpolated in count units; invert the weighted CDF onto the 23 Hub levels.",
+  "gate": "Only archived 2025–26 forecasts from models fit before that season. Use the 10 predetermined forward Bes refits and the two archived source fits. State/DC admissions targets are visible in the 2026-07-29 preseason archive and at least 12 weeks old. Minimize empirical log1p mixture CRPS equally across issuance weeks, using within- and between-expert expected absolute distances. Bes reference logit zero. Static adds one intercept per additional expert; adaptive adds centered horizon and centered recent source observation fraction per additional expert. Penalty coefficient 0.10 times equal-mixture CRPS on the sum of squared coefficients. Freeze both gates and deployment experts before reading any 2026–27 forecast outcomes.",
+  "current": "Use the 10 exact released October Bes checkpoints, full-strength correction, 512 forecast members and production seed reset and predictive distribution mixture/rounding. New source experts refit on earlier archives before 2026–27. Score the eight October 10–November 28 references on common actual-submission hospitalization tasks with December 2 outcomes. This partial season was previously inspected and never used to fit this gate or choose its settings.",
+  "diagnostics": "State/DC log admissions WIS primary, counts and native US, horizon, WIS components and coverage. Show each specialist only on its eligible tasks, with other models on those same tasks. Report natural missing-source slices and disagreement among eligible forecast medians, high if log1p range is at least log(1.25), plus paired expert median-error correlations and four-week uncertainty."
+}
