@@ -333,6 +333,19 @@ def fit_component(train, validation, channels, component, options, problem, scen
                     newest[:, -1] = (torch.rand(batch_values.shape[0], 1, batch_values.shape[-1], device=device)
                                      < scenario.newest_mask).expand(-1, batch_values.shape[2], -1)
                     hide = newest if hide is None else hide | newest
+                if scenario.signal_dropout:
+                    # Whole-signal dropout (2026-12-07): with this probability an episode loses one whole input signal
+                    # (an input history or a covariate; every week and location), chosen uniformly, so the forecast
+                    # must also be learned from the other signals. Labels are unchanged. Training only.
+                    c = batch_values.shape[2]
+                    k = 0 if batch_cov is None else batch_cov.shape[2]
+                    drop = torch.as_tensor(rng.random(len(ids)) < scenario.signal_dropout, device=device)
+                    which = torch.as_tensor(rng.integers(c + k, size=len(ids)), device=device)
+                    gone = drop[:, None] & (which[:, None] == torch.arange(c + k, device=device))  # [B, C+K]
+                    dropped = gone[:, None, :c, None].expand(batch_values.shape)
+                    hide = dropped if hide is None else hide | dropped
+                    if k:
+                        batch_cov = torch.where(gone[:, None, c:, None, None], torch.zeros_like(batch_cov), batch_cov)
                 samples = model(values=batch_values, available=batch_available, calendar=cal[ids], hide=hide,
                                 covariates=batch_cov, locations=list(train[0]['locations']), members=scenario.members)
                 score = prediction_loss(model, samples[:, :, :, channels], yb[:, :, channels], y_mask[ids][:, :, channels])

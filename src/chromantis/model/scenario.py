@@ -63,7 +63,7 @@ CODES = {
     'ili_units': {'own', 'flu_scaled'},
     'spatial': {'neighbors', 'distance', 'gravity', 'none', 'pooled', 'attention', 'state_attention', 'region_attention', 'pathogen_spatial', 'target_spatial', 'joint_location_target', 'national_broadcast', 'gated_pool'},
     'heads': {'shared', 'state_us'},
-    'decoder': {'legacy', 'residual2', 'quantile', 'quantile_small'},
+    'decoder': {'legacy', 'residual2', 'quantile', 'quantile_small', 'growth'},
     'shared_wave': {'none', 'instant', 'lagged', 'lagged_drift'},
     'noise': {'global', 'local'},
     'us_error': {'none', 'shared_factor'},
@@ -155,7 +155,11 @@ MEANING = {
                'see architecture.md.',
     'heads': 'State and US output heads shared or separate (`state_us`).',
     'sum_wis_weight': 'Auxiliary four-week flu admission sum WIS weight; sampled heads only; normalized by four times training-only admission Q95.',
-    'decoder': 'Horizon decoder: existing modulated residual (`legacy`), `residual2`, or direct ordered quantiles; see architecture.md.',
+    'decoder': 'Horizon decoder: existing modulated residual (`legacy`), `residual2`, direct ordered quantiles, or `growth`: sampled '
+               'paths of log(count + 0.5) / logit share built from a level, a growth rate and weekly changes in growth (2026-12-07).',
+    'signal_dropout': 'Training-only: probability that an episode has one whole input signal (an input history or a covariate, '
+                      'all weeks and locations, chosen uniformly) hidden from the network, so forecasts must also come from '
+                      'the other signals (2026-12-07).',
     'decoder_blocks': 'Residual decoder depth (0 = original head).',
     'noise': 'Global latent noise, or global plus a per-location latent (`local`).',
     'us_error': 'Extra common noise factor (`shared_factor`); see architecture.md.',
@@ -349,6 +353,7 @@ class Scenario:
     future_signal_weight: float = 0.
     future_signal_inputs: str = 'all'
     future_signal_covariates: str = 'none'
+    signal_dropout: float = 0.
 
     def __post_init__(self):
         for key in CODES:
@@ -366,16 +371,16 @@ class Scenario:
             raise ValueError('Synthetic pretraining then real examples needs corrector_model=mlp')
         if self.decoder_blocks not in (0, 2, 3, 4):
             raise ValueError('decoder_blocks must be 0 (original head), 2, 3 or 4')
-        if self.decoder_blocks and (self.encoder != 'mlp' or self.decoder not in ('legacy', 'residual2', 'quantile')):
+        if self.decoder_blocks and (self.encoder != 'mlp' or self.decoder not in ('legacy', 'residual2', 'quantile', 'growth')):
             raise ValueError('Residual decoder depth requires an MLP sampled or ordered-quantile head')
-        if (self.path_loss_weight or self.peak_loss_weight or self.peak_log_loss_weight) and (self.decoder not in ('legacy', 'residual2')
+        if (self.path_loss_weight or self.peak_loss_weight or self.peak_log_loss_weight) and (self.decoder not in ('legacy', 'residual2', 'growth')
                                                                  or self.encoder in ('series_mlp', 'series_mixer')):
             raise ValueError('Path and peak losses need a sampled MLP-family model (joint draws)')
         if min(self.path_loss_weight, self.peak_loss_weight, self.peak_log_loss_weight) < 0:
             raise ValueError('Path and peak loss weights must be nonnegative')
         if not 0 <= self.sum_wis_weight <= 1:
             raise ValueError('Sum WIS weight must be between zero and one')
-        if self.sum_wis_weight and (self.decoder not in ('legacy', 'residual2') or self.encoder in ('series_mlp', 'series_mixer')):
+        if self.sum_wis_weight and (self.decoder not in ('legacy', 'residual2', 'growth') or self.encoder in ('series_mlp', 'series_mixer')):
             raise ValueError('Sum WIS requires a sampled model')
         if self.ili_units != 'own' and self.ili_training == 'none':
             raise ValueError('Scaled ILI requires ILI training')
@@ -460,6 +465,11 @@ class Scenario:
             raise ValueError('A future signal input view or covariate label needs a positive loss weight')
         if self.latent_model == 'cvae' and (self.decoder not in ('legacy', 'residual2') or self.encoder != 'mlp'):
             raise ValueError('A conditional-VAE latent needs a sampled MLP model')
+        if not 0 <= self.signal_dropout < 1:
+            raise ValueError('signal_dropout must be in [0, 1)')
+        if self.decoder == 'growth' and (self.encoder in ('series_mlp', 'series_mixer') or self.heads != 'shared'
+                or self.head_sharing != 'shared' or self.us_error != 'none' or self.growth_anchor):
+            raise ValueError('Growth paths need one shared head, no national factor and no growth anchor')
         if not 0 <= self.newest_mask < 1:
             raise ValueError('newest_mask must be in [0, 1)')
         if not 0 <= self.amplitude_sd <= 1:

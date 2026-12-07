@@ -1,0 +1,31 @@
+{
+ "study": "flu-structure-20261207",
+ "started": "2026-12-07",
+ "goal": "Test, on completed seasons, the inductive biases a Codex thread (4-7 Dec 2026) proposed but either never built or judged only on eight October-November 2026 forecast dates: (1) a forecast head that builds each sampled path from a level, a growth rate and weekly changes in growth; (2) training the forecast itself on partial inputs (whole-signal dropout); (3) ILINet and lab positivity as inputs with preliminary, not mature, training histories.",
+ "history": "Codex thread 'Try common wave representation' (4-7 Dec): a single shared ED/admissions curve, masked-signal and future-signal auxiliary losses, a ridge growth model blended 50/50 and ridge source experts were all level or worse, but were judged on a non-production recipe or on the eight Oct 10-Nov 28 2026 dates only (preliminary outcomes, no peak), against B7/Bes rather than masked candidate A, with one to four untuned settings each. The flu search (experiments/flu-search-20261120) already closed: a fixed damped growth anchor (+5 to +20%, worse), lab positivity and ILINet with mature training histories on the masked members (round 22: level), peak, path and sum losses, cVAE latents, smaller designs. This study reuses its protocol.",
+ "parents": "Masked candidate A's members as in experiments/flu-search-20261120/rounds.py: Bq.smp.ll1.nm10 (width-256 MLP, neighbouring states, sampled head, log-loss weight 1, real-pair correction trees, artificial histories + final-value labels of the last 4 weeks, newest week hidden with probability 0.1), ref.B.nm10 (same family, 23 direct quantiles, log-loss 0.5), Ar.peak.nokinsa.nm10 (width-96 MLP, three-block sampled decoder, network on tree-corrected histories, peak-size/week loss). Re-trained in each round on the same seeds and code as their children.",
+ "changes": {
+  "growth": "decoder=growth (src/chromantis/model/network.py GrowthHead): per member, log(count + 0.5) / logit(ED share) path anchored at the latest observed value; free offsets for reconstruction weeks -3..0 (week 0 = level), then week k = level + g_1 + ... + g_k with g_k = g_0 + a_1 + ... + a_k; g_0 and a_k come from the latent-modulated decoder, so sampling varies growth rates and paths can rise, crest or rebound. The network learns g_0 freely (no fixed extrapolated slope, unlike the growth anchor that failed). Sampled members only.",
+  "sd25": "signal_dropout=0.25 (src/chromantis/experiment/training.py): a quarter of training episodes lose one whole input signal (every week and location), chosen uniformly among the input histories and covariates; labels unchanged; evaluation inputs unchanged.",
+  "ilab": "covariate_set += ilinet + clinical_lab, error_signals=all: artificial reporting errors drawn from archived reports also perturb the covariate training histories, so training matches the preliminary reports seen at forecast time.",
+  "ilab.sd25": "ilab plus signal_dropout=0.25 (a covariate can be the dropped signal)."
+ },
+ "problems": {
+  "main": "problems/us-flu-short-term-coverage.json: 2024-25 and 2025-26 each held out in turn, trained on the other seasons of 2022-23..2025-26 with finalized future labels, evaluated on the held-out season's archived Wednesday reports (finalized values where nothing was archived). Leak-free errors: each fold draws artificial reporting errors and real report pairs from its own latest training season.",
+  "guard": "problems/us-flu-2023-24-prescribed-coverage.json: 2023-24 held out, artificial preliminary reports (2025-26 reporting errors, 3 draws), error_reference=2025-2026."
+ },
+ "selection_score": "Mean WIS of log(1 + admissions) over the 50 states and DC, Hub horizons 0-3, October-May reference dates, 2024-25 and 2025-26 equal, deployed (corrected) view, averaged over seeds 44-51; lower is better. Reported beside it: each season, the 2023-24 guard, the peak window (target weeks within 2 weeks of each state's finalized season maximum), rising/falling weeks, newest-week-missing view, US, ED share.",
+ "rules": [
+  "No 2026-27 data in any training, evaluation or selection step.",
+  "A child is 'better' than its parent only if its primary is lower by more than max(2 x standard error of the seed-paired difference, 1% of the parent), it is lower in both 2024-25 and 2025-26, its 2023-24 guard is not worse by more than that margin, and its peak-window WIS is not worse by more than that margin. Smaller differences are 'level'.",
+  "Better children get 16 more seeds (52-67) before any choice; combinations only of children that were better on their own.",
+  "A release change is judged on equal-weight seed mixtures: masked candidate A with the better members swapped in, against masked candidate A on the same seeds. Mixture weights are never tuned.",
+  "The 2026-27 season is used only after selection, as an untouched check of the frozen choice on reference dates after 6 Dec 2026, scored once their outcomes mature."
+ ],
+ "execution": {
+  "host": "chadi@longleaf.unc.edu, jlessler partition (4 L40 + 2 H100)",
+  "directory": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113 (the flu search campaign folder: panel-coverage.npz, historical ILI, .venv); src synced from main at plan time",
+  "launcher": "scripts/flu_search.sbatch (one array over the lab GPUs; the last worker queues scripts/flu_search_score.sbatch)"
+ },
+ "decisions": []
+}

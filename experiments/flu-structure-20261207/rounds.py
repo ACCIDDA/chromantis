@@ -1,0 +1,76 @@
+"""Recipes of the flu structure study (flu-structure-20261207); writes one study file per round and problem.
+
+Parents are the members of masked candidate A from the flu search (experiments/flu-search-20261120): Bq.smp.ll1.nm10,
+ref.B.nm10, Ar.peak.nokinsa.nm10. Every child is one parent plus named changes. The parents are re-trained in the same
+round, on the same seeds and code, so a difference comes from the change alone, not from code drift since 23 Nov.
+Main files (round-NN.json) carry no error_reference (leak-free errors, as in the flu search); guard files add
+error_reference=2025-2026 for the prescribed 2023-24 guard problem.
+
+    python3 experiments/flu-structure-20261207/rounds.py 1
+"""
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).parent
+sys.path.insert(0, str(HERE.parent / 'flu-search-20261120'))
+import rounds as search  # noqa: E402
+
+for n in sorted(search.ROUNDS):
+    search.ROUNDS[n]['build']()
+derive, add_covariates = search.derive, search.add_covariates
+MEMBERS = ('Bq.smp.ll1.nm10', 'ref.B.nm10', 'Ar.peak.nokinsa.nm10')
+SAMPLED = ('Bq.smp.ll1.nm10', 'Ar.peak.nokinsa.nm10')
+SEEDS = list(range(44, 52))
+R, PARENT, ROUNDS = {}, {}, {}
+
+
+def put(name, recipe, parent=None):
+    if name in R:
+        raise ValueError(f'duplicate {name}')
+    R[name] = recipe
+    if parent:
+        PARENT[name] = parent
+
+
+def round1():
+    for m in MEMBERS:
+        put(m, search.R[m])
+    # Growth head: paths built from a level, a growth rate and weekly changes in growth (decoder=growth).
+    # Sampled members only: on ref.B it would also swap direct quantiles for samples (two changes).
+    for m in SAMPLED:
+        put(f'{m}.growth', derive(R[m], decoder='growth'), m)
+    for m in MEMBERS:
+        # Whole-signal dropout: a quarter of training episodes lose all of admissions or all of ED share.
+        put(f'{m}.sd25', derive(R[m], signal_dropout=0.25), m)
+        # ILINet and lab positivity as inputs, with preliminary training histories (artificial reporting errors on
+        # covariates too, error_signals=all); round 22 of the flu search gave them mature histories.
+        ilab = derive(add_covariates(R[m], 'ilinet', 'clinical_lab'), error_signals='all')
+        put(f'{m}.ilab', ilab, m)
+        # Same, and the dropout may also remove a whole covariate.
+        put(f'{m}.ilab.sd25', derive(ilab, signal_dropout=0.25), f'{m}.ilab')
+
+
+ROUNDS[1] = dict(description='Flu structure round 1 (2026-12-07): growth head, whole-signal dropout, and ILINet + lab '
+                             'positivity with preliminary training histories, on masked candidate A\'s members '
+                             '(parents re-trained on the same seeds), with stress views.', build=round1)
+
+
+def write(n):
+    before = set(R)
+    ROUNDS[n]['build']()
+    names = [k for k in R if k not in before]
+    for kind, extra in (('round', {}), ('guard', {'error_reference': '2025-2026'})):
+        study = dict(description=ROUNDS[n]['description'] + (' Guard: 2023-24 held out, artificial reports.' if extra else ''),
+                     round=n, parents={k: PARENT[k] for k in names if k in PARENT},
+                     candidates={k: derive(R[k], **extra) for k in names}, seeds=SEEDS)
+        (HERE / f'{kind}-{n:02d}.json').write_text(json.dumps(study, indent=1) + '\n')
+    print(f'round {n}: {len(names)} recipes x {len(SEEDS)} seeds')
+
+
+if __name__ == '__main__':
+    target = int(sys.argv[1])
+    for n in sorted(ROUNDS):
+        if n < target:
+            ROUNDS[n]['build']()
+    write(target)

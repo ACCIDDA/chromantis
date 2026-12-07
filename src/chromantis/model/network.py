@@ -294,6 +294,40 @@ class ForecastHead(nn.Module):
         return self.output(h[None] * (1 + gamma) + beta)
 
 
+class GrowthHead(nn.Module):
+    """Sampled trajectories built from a level, a growth rate and weekly changes in that growth (2026-12-07).
+
+    Each member's path lives on log(count + 0.5) for counts and logit for proportions, anchored at the
+    latest observed native value. Weeks at or before the newest context week (reconstruction labels)
+    are free offsets from the anchor; the newest week's offset is the level. Future week k is
+    level + g_1 + ... + g_k with g_k = g_0 + a_1 + ... + a_k: the network sets the current growth g_0
+    and the changes a_k per member, so the latent noise moves growth rates and paths can keep rising,
+    crest or rebound. A zero output (the initialization) is a flat forecast at the anchor.
+    """
+    def __init__(self, width, latent, local, horizons, blocks=0):
+        super().__init__()
+        self.past = sum(h <= 0 for h in horizons)
+        self.future = sum(h > 0 for h in horizons)
+        if list(horizons) != sorted(horizons) or (self.future and list(horizons)[self.past:] != list(range(1, self.future + 1))):
+            raise ValueError('Growth paths need sorted horizons with consecutive future weeks 1, 2, ...')
+        self.level = 0 not in horizons
+        self.decoder = ModulatedDecoder(width, latent, local, blocks or 2)
+        self.decoder.output = nn.Linear(width, self.past + self.level + 1 + self.future)
+        # Growth is summed twice into the path, so start near zero: a near-flat forecast at the anchor.
+        nn.init.normal_(self.decoder.output.weight, std=.001)
+        nn.init.zeros_(self.decoder.output.bias)
+
+    def forward(self, h, z, local_z, anchor):
+        """h [N,1,L,T,W], anchor [N,T,L] on the log/logit path scale -> paths [M,N,H,T,L]."""
+        raw = self.decoder(h, z, local_z)[:, :, 0].permute(0, 1, 4, 3, 2)  # [M,N,D,T,L]
+        offsets = raw[:, :, :self.past + self.level]
+        level = offsets[:, :, -1]
+        rates = raw[:, :, self.past + self.level:].cumsum(2)[:, :, 1:]  # g_1..g_F
+        future = level[:, :, None] + rates.cumsum(2)
+        paths = torch.cat((offsets[:, :, :self.past], future), 2).clamp(-12, 12)
+        return anchor[None, :, None] + paths
+
+
 def fair_crps_cells(samples, truth, mask):
     """Return masked native-unit scores [N,H,C,L]; samples [M,N,H,C,L]."""
     m = samples.shape[0]
@@ -356,7 +390,10 @@ class Model(nn.Module):
             raise ValueError('Unknown latent model or negative bottleneck')
         if latent_model == 'cvae' and decoder not in ('legacy', 'residual2'):
             raise ValueError('A conditional-VAE latent needs a sampled decoder')
-        if (encoder not in ('mlp', 'conv', 'multiscale_conv', 'gru', 'attention') or heads not in ('shared', 'state_us') or decoder not in ('legacy', 'residual2', 'quantile', 'quantile_small')
+        if decoder == 'growth' and (heads != 'shared' or head_sharing != 'shared' or us_error != 'none' or growth_anchor
+                                    or shared_wave != 'none'):
+            raise ValueError('Growth paths use one shared head without national noise, growth anchor or shared wave')
+        if (encoder not in ('mlp', 'conv', 'multiscale_conv', 'gru', 'attention') or heads not in ('shared', 'state_us') or decoder not in ('legacy', 'residual2', 'quantile', 'quantile_small', 'growth')
                 or spatial not in ('neighbors', 'distance', 'gravity', 'none', 'pooled', 'national_broadcast', 'gated_pool', 'attention', 'state_attention', 'region_attention', 'pathogen_spatial', 'target_spatial', 'joint_location_target') or noise not in ('global', 'local')
                 or us_error not in ('none', 'shared_factor') or head_sharing not in ('shared', 'pathogen', 'target')):
             raise ValueError('Unknown model architecture option')
@@ -446,6 +483,8 @@ class Model(nn.Module):
         if shared_wave != 'none':
             from .shared_wave import SharedWave
             self.wave = SharedWave(width, latent, local, decoder, decoder_blocks, shared_wave)
+        elif decoder == 'growth':
+            self.growth_head = GrowthHead(width, latent, local, list(horizons), decoder_blocks)
         else:
             self.output_heads = nn.ModuleList([ForecastHead(width, latent, local, decoder, decoder_blocks) for _ in self.output_groups])
         if heads == 'state_us':
@@ -781,6 +820,7 @@ class Model(nn.Module):
                 self.last_reconstruction = (rebuilt, *clean)
         pooled = h.mean((1, 2))
         wave_context = h.mean(2)
+        growth_context = h
         offsets = x.new_tensor(config['horizons']).reshape(-1, 1) / 4
         h = self.norm(h[:, None, :, :, :] + self.horizon(offsets)[None, :, None, None, :])
         if z is None:
@@ -807,6 +847,25 @@ class Model(nn.Module):
             if local_z.shape != (z.shape[0], n, l, LOCAL_LATENT):
                 raise ValueError('Local latent must have shape [members, episodes, locations, 4]')
 
+        if config['decoder'] == 'growth':
+            indices = config['target_input_indices']
+            seen = valid[:, :, indices]
+            last = (seen * torch.arange(1, p + 1, device=x.device)[None, :, None, None]).argmax(1)
+            latest = raw[:, :, indices].gather(1, last[:, None]).squeeze(1)  # native [N,T,L]
+            anchor = torch.zeros_like(latest)
+            for c, unit in enumerate(config['target_units']):
+                if unit == 'count':
+                    level = torch.where(seen[:, :, c].any(1), latest[:, c].clamp_min(0), 0)
+                    anchor[:, c] = torch.log(level + .5)
+                else:
+                    level = torch.where(seen[:, :, c].any(1), latest[:, c], .001)
+                    anchor[:, c] = torch.logit(level.clamp(*ED_BOUNDS))
+            paths = self.growth_head(self.norm(growth_context)[:, None], z, local_z, anchor)
+            result = torch.empty_like(paths)
+            for c, unit in enumerate(config['target_units']):
+                result[:, :, :, c] = ((paths[:, :, :, c].exp() - .5).clamp_min(0) if unit == 'count'
+                                      else torch.sigmoid(paths[:, :, :, c]))
+            return result
         if config.get('shared_wave', 'none') != 'none':
             indices = config['target_input_indices']
             return self.wave(wave_context, z, local_z, raw[:, :, indices], valid[:, :, indices],
