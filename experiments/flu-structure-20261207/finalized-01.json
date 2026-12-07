@@ -1,0 +1,24 @@
+{
+ "description": "Flu structure diagnosis: finalized training histories and finalized evaluation inputs (no reporting errors), sampled members of masked candidate A with and without the growth head.",
+ "round": "finalized",
+ "parents": {
+  "Bq.smp.ll1.nm10.growth": "Bq.smp.ll1.nm10",
+  "Ar.peak.nokinsa.nm10.growth": "Ar.peak.nokinsa.nm10"
+ },
+ "candidates": {
+  "Bq.smp.ll1.nm10": "history_source=finalized,reconstruction_labels=0,error_signals=targets,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,loss_weights=objective,spatial=neighbors,width=256,epochs=240,patience=25,lr=0.0005,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=1.0,corrector_examples=real,newest_mask=0.1,stress_views=0,forecast_view=raw,history_correction=0",
+  "Ar.peak.nokinsa.nm10": "history_source=finalized,history_correction=0,error_signals=targets,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.05,correction_penalty=30.0,reporting_missingness=0,reporting_method=synchronous_phase_log,count_transform=sqrt,ed_transform=logit,loss_weights=objective,decoder_blocks=3,width=96,epochs=160,patience=25,lr=0.002,fit_partition=pathogen,covariate_encoder=summary,covariate_set=none,input_normalization=b0,log_loss_weight=0.5,corrector_examples=real,peak_loss_weight=1.0,newest_mask=0.1,stress_views=0,forecast_view=raw,reconstruction_labels=0",
+  "Bq.smp.ll1.nm10.growth": "history_source=finalized,reconstruction_labels=0,error_signals=targets,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,loss_weights=objective,spatial=neighbors,width=256,epochs=240,patience=25,lr=0.0005,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=1.0,corrector_examples=real,newest_mask=0.1,stress_views=0,decoder=growth,forecast_view=raw,history_correction=0",
+  "Ar.peak.nokinsa.nm10.growth": "history_source=finalized,history_correction=0,error_signals=targets,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.05,correction_penalty=30.0,reporting_missingness=0,reporting_method=synchronous_phase_log,count_transform=sqrt,ed_transform=logit,loss_weights=objective,decoder_blocks=3,width=96,epochs=160,patience=25,lr=0.002,fit_partition=pathogen,covariate_encoder=summary,covariate_set=none,input_normalization=b0,log_loss_weight=0.5,corrector_examples=real,peak_loss_weight=1.0,newest_mask=0.1,stress_views=0,decoder=growth,forecast_view=raw,reconstruction_labels=0"
+ },
+ "seeds": [
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51
+ ]
+}

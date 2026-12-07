@@ -82,7 +82,28 @@ def write(n):
     print(f'round {n}: {len(names)} recipes x {len(seeds)} seeds')
 
 
+def write_finalized():
+    """Diagnosis (2026-12-07): are peaks forecast ~35% too low because of preliminary inputs or because of the model's
+    dynamics? The sampled members and their growth versions, trained on finalized histories and forecasting from finalized
+    inputs (problems/us-flu-short-term-finalized-coverage.json: no reporting errors, no correction trees, same folds and
+    score). If the peak bias persists here, the cause is dynamics, not reporting."""
+    names = list(SAMPLED) + [f'{m}.growth' for m in SAMPLED]
+    for n in sorted(ROUNDS):
+        if n <= 1:
+            ROUNDS[n]['build']()
+    off = dict(history_source='finalized', forecast_view='raw', stress_views=0, error_signals='targets', reconstruction_labels=0,
+               history_correction=0)
+    study = dict(description='Flu structure diagnosis: finalized training histories and finalized evaluation inputs (no '
+                             'reporting errors), sampled members of masked candidate A with and without the growth head.',
+                 round='finalized', parents={f'{m}.growth': m for m in SAMPLED},
+                 candidates={k: derive(R[k], **off) for k in names}, seeds=SEEDS)
+    (HERE / 'finalized-01.json').write_text(json.dumps(study, indent=1) + '\n')
+
+
 if __name__ == '__main__':
+    if sys.argv[1] == 'finalized':
+        write_finalized()
+        sys.exit()
     target = int(sys.argv[1])
     for n in sorted(ROUNDS):
         if n < target:

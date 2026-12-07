@@ -42,6 +42,11 @@
    "date": "2026-12-07",
    "round": 2,
    "what": "Deviation from the seed rule, decided before seeing any round-2 score: the growth children are level, not better, but their difference is noise-bound and the rising-week gain is consistent across both members, so they get the 16 more seeds (52-67) normally reserved for better children. The verdict on seeds 44-67 uses the same rule. ref.B.nm10 is re-run on the same seeds so masked candidate A and A with growth members can be compared as equal-weight mixtures. Launched flu-st-r02 + flu-st-g02 as job 12242503 (5 recipes x 16 seeds each)."
+  },
+  {
+   "date": "2026-12-07",
+   "round": "finalized",
+   "what": "User (7 Dec): the peak is the main concern; wants one standard model for flu, COVID and RSV. Correction of an earlier proposal: pre-2022 ILI pretraining (ili_training=pretrain) was already tested in the flu search (rounds 1 and 11: level), as were a cVAE latent (worse), a shared national noise factor (level, slightly better in peak months) and a fixed growth anchor (worse); one network for flu, COVID and RSV was tested for RSV (covid-rsv-search, 25 Nov: better ED share, worse admissions). Diagnosis queued (flu-st-fin, job 12247532 after round 2): Bq.smp.ll1.nm10 and Ar.peak.nokinsa.nm10, with and without the growth head, trained on finalized histories and forecasting from finalized inputs (problems/us-flu-short-term-finalized-coverage.json; same folds, seeds 44-51; no reporting errors, correction trees or reconstruction labels). If peaks are still forecast far too low, the cause is the model's dynamics, not preliminary reporting."
   }
  ]
 }
