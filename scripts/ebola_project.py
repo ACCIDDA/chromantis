@@ -17,13 +17,6 @@
    nowcast. Future weeks are reconciled top-down within each trajectory: the national value is
    kept, provinces are scaled to sum to it and health zones to their province (rounded so the
    sums stay exact). Writes the hub CSV (100 samples per location) and a summary.
-   `--trend remove` (7 Dec) first multiplies every location's samples for forecast week h by one
-   factor, level / national median at h, with level = median over trajectories of the national mean
-   of the two newest nowcast weeks: the models' spread, their trajectories and their split across
-   locations are kept, their average national trend is not. On the 31 Oct-5 Dec files, scored on the
-   6 Dec release (forecast weeks at least two weeks old), it lowered mean WIS in every round: country
-   82.4 -> 66.8, provinces 12.5 -> 11.3, health zones 2.51 -> 2.43. The models had drifted down from
-   the nowcast level in four rounds and up in one, while the outbreak stayed flat.
 
 History: until 27 Oct this script fitted one recipe (r027_child12, 4 seeds x 25 draws) in one
 process; the five-window rescoring then favoured a three-recipe ensemble. The first ensemble
@@ -186,17 +179,11 @@ def merge(args):
     target_dates = list(models[0]['target_dates'].astype(str))
     rows = [list(s.dates).index(w) for w in s.recent]
     idx = {c: i for i, c in enumerate(s.locations)}
-    nows = [s.full_panel(draw)['targets'][rows, :, 0] for draw in s.draws]
-    raw = [np.maximum(models[i % len(models)]['samples'][i], 0) for i in range(len(s.draws))]
-    factor = np.ones(len(target_dates))
-    if args.trend == 'remove':   # see the docstring: keep the model's spread and split, not its average trend
-        level = np.median([n[-2:, idx['CD']].mean() for n in nows])
-        factor = level / np.median([r[:, idx['CD']] for r in raw], 0)
-        print('trend removed, national factor per forecast week:', np.round(factor, 3))
     paths = []
-    for i in range(len(s.draws)):
-        future = reconcile(raw[i] * factor[:, None], nows[i][-3:].sum(0), s, idx)
-        paths.append(np.concatenate([nows[i], future], 0)[:, s.bdbv])
+    for i, draw in enumerate(s.draws):
+        now = s.full_panel(draw)['targets'][rows, :, 0]
+        future = reconcile(np.maximum(models[i % len(models)]['samples'][i], 0), now[-3:].sum(0), s, idx)
+        paths.append(np.concatenate([now, future], 0)[:, s.bdbv])
     paths = np.array(paths)                          # [100 trajectories, weeks, BDBV locations]
     weeks, locations = s.recent + target_dates, s.locations[s.bdbv]
     np.savez_compressed(out / 'trajectories.npz', paths=paths, weeks=np.array(weeks), locations=locations,
@@ -234,7 +221,6 @@ def main():
     parser.add_argument('--device', default='cpu')
     parser.add_argument('--model-id', default='ACCIDDA-Chromantis')
     parser.add_argument('--nowcast', choices=['mix', 'pairs'], default='mix', help='mix: half daily-delay (trend days), half release-pair draws; pairs: release-pair only (until the 21 Nov round)')
-    parser.add_argument('--trend', choices=['keep', 'remove'], default='keep', help="remove: scale every location's forecast week by one factor so the national median stays at the median level of the two newest nowcast weeks")
     parser.add_argument('--input-noise', type=float, default=.5, help='strength of artificial nowcast noise in training (ebola_noise.py); 0 = none (the default until the 14 Nov resubmission)')
     args = parser.parse_args()
     Path(args.out).mkdir(parents=True, exist_ok=True)
