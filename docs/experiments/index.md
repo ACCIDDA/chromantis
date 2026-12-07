@@ -12,6 +12,7 @@ Searches marked "no report yet" have their protocol and decisions in the reposit
 
 ## FluSight weekly influenza
 
+- **Common flu representation, growth and source experts (Codex, 4–7 December):** [a shared ED/admissions curve, masked- and future-signal losses, a ridge growth blend and source experts; mostly judged on eight early 2026–27 dates against B7/Bes, none adopted](common-representation-20261204/index.md). Follow-up on completed seasons: `experiments/flu-structure-20261207/protocol.json` (no report yet).
 - **Revisions, the CDC evaluation and the cost of nowcasting (20 November):** [why the 7 and 14 November forecasts scored badly, how much revisions change Hub rankings, B7 and Bes run on inputs as known later, and this season's revisions against the training errors and trees](flusight-revisions-nowcast-20261120/index.md).
 - **Reporting delays in 2026-27 versus earlier seasons (14 November):** [how much first reports of NHSN flu admissions and NSSP flu ED share are revised, at matched incidence, and how hospital coverage explains it](reporting-delays-2026-27/index.md).
 - **Autoencoders and conditional VAEs (24–26 October):** [input reconstruction, bottleneck, pretraining on extra series and a conditional-VAE latent on the flu weekly, season-peak and RSV recipes](autoenc-20261024/index.md).
