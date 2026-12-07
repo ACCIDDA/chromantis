@@ -27,5 +27,11 @@
   "directory": "/hickory/proj/jlessler/projects/tapestry-all/nowcast-20261113 (the flu search campaign folder: panel-coverage.npz, historical ILI, .venv); src synced from main at plan time",
   "launcher": "scripts/flu_search.sbatch (one array over the lab GPUs; the last worker queues scripts/flu_search_score.sbatch)"
  },
- "decisions": []
+ "decisions": [
+  {
+   "date": "2026-12-07",
+   "round": 1,
+   "what": "Smoke (flu-st-smoke: growth on Bq and Ar, ilab.sd25 on Ar and ref.B; seed 44, 3 epochs) trained, forecast and evaluated without error. Launched round 1 (flu-st-r01, main problem) and its guard (flu-st-g01, 2023-24) as one array, job 12225198: 14 recipes x seeds 44-51 each, 4 lanes on each of the 6 lab GPUs."
+  }
+ ]
 }
