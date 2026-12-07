@@ -18,10 +18,10 @@ a scoring rule.
 | Item | Value |
 |---|---|
 | Public model | ACCIDDA-Chromantis |
-| Submitted | 31 October, 7, 14 (and a resubmission), 21 and 28 November, 5 December 2026 |
-| Current model | Nowcast mixing a daily-delay model and a release-pair model, then three neural recipes × four seeds (12 fits) trained with artificial nowcast noise |
-| Latest file | 5 December 2026, [PR 171](https://github.com/InsightNet-US/BDBV-Modeling-Hub/pull/171), opened 1 December, merged 1 December |
-| What we submit | 76 locations (country, 8 provinces, the 67 health zones with at least one reported case), the five newest onset weeks (nowcast) and four weeks ahead, 100 trajectories, with `forecast_date` |
+| Submitted | 31 October, 7, 14 (and a resubmission), 21 and 28 November, 5 and 12 December (file replaced the same day) 2026 |
+| Current model | Nowcast mixing province trends fitted to the Hub and the INSP situation reports with a release-pair model, then three neural recipes × four seeds (12 fits) trained with artificial nowcast noise |
+| Latest file | 12 December 2026, [PR 181](https://github.com/InsightNet-US/BDBV-Modeling-Hub/pull/181), opened 7 December, file replaced 7 December, not merged yet |
+| What we submit | 77 locations (country, 8 provinces, the 68 health zones with at least one reported case), the five newest onset weeks (nowcast) and four weeks ahead, 100 trajectories, with `forecast_date` |
 
 ## Current model
 
@@ -35,7 +35,20 @@ date, and make provinces and the country the sums of their health zones.
   zero can gain cases. The share added per release at each lag (weeks since the onset week ended)
   is the geometric mean over the two latest pairs of consecutive Hub releases (every pair since
   9 October until 17 November); the zone weights and dispersion are fitted to the latest pair.
-- *Daily-delay model* (`scripts/ebola_daily_nowcast.py`, from 24 November). The onset-to-report
+- *Province trends with the situation reports* (`scripts/ebola_sitrep_nowcast.py`, from the 12 December
+  replacement file). For each province with at least 20 Hub cases in the last 35 days (Ituri,
+  Nord-Kivu, Haut-Uélé, Tshopo), final daily onsets over those 35 days follow a log-linear trend,
+  fitted by maximum likelihood to two things at once: the Hub's counts by onset day at the release
+  (negative binomial, scaled by the province's delay completeness, shifted by the Hub's entry lag),
+  and the confirmed cases the INSP daily situation reports (`scripts/insp_sitreps.py`, provincial
+  cumulative counts) add in each of the last four weeks, up to the last report posted by the forecast
+  date (the trend's onsets spread by the delay distribution). A scale factor, the ratio of report
+  counts to Hub-implied counts over the four weeks before (0.8–1.4 so far), puts the reports on the
+  Hub's scale. The Hub's entry lag (days the Hub runs behind the reports) is fitted per province and
+  release on a 0–10 day grid; Ituri came out 0–1.5 days, Nord-Kivu 1–4. Draws as below; the province's
+  cases still to come are shared over its health zones with the release-pair zone weights. Provinces
+  with fewer cases keep the daily-delay completeness. It replaced the national daily-delay model:
+- *Daily-delay model* (`scripts/ebola_daily_nowcast.py`, 24 November to the first 12 December file). The onset-to-report
   delay in days is estimated from the Hub's case-level delay file (`auxiliary-data/weekly-reporting-delays-by-province*.csv`,
   as it stood at the release), corrected for recent onset days only showing their short delays,
   over the onset weeks of the last 8 weeks. A case reported on the cutoff day is often not yet in
@@ -124,12 +137,15 @@ so a round folder keeps the release it was run on.
    day the PR will be opened, checked by the Hub), `RELEASE` (the release's `as_of`), `LAST` (its
    last onset week) and `TRAIN_UNTIL` (five weeks before `LAST`); in `scripts/build_ebola.py` set
    `BDBV_INCOMPLETE_FROM` to two weeks before `LAST`. Default output folder in `scripts/ebola_fit.sbatch`.
-3. `PYTHONPATH=src .venv/bin/python scripts/build_ebola.py` rebuilds `data/ebola/panel.npz`.
-4. Copy `src scripts problems datasets`, `data/ebola/{panel.npz,locations.csv,manifest.json}` and the
+3. `PYTHONPATH=src .venv/bin/python scripts/build_ebola.py` rebuilds `data/ebola/panel.npz`;
+   `.venv/bin/python scripts/insp_sitreps.py download` then `parse` brings `data/ebola/insp-sitreps.csv`
+   up to the latest posted situation report (the nowcast uses those uploaded by the end of `FORECAST_DATE`).
+4. Copy `src scripts problems datasets`, `data/ebola/{panel.npz,locations.csv,manifest.json,insp-sitreps.csv}` and the
    Hub's `target-data auxiliary-data` (into `hub/`) to a new Longleaf folder `tapestry-all/ebola-<date>`,
    with `.venv` linked to `covid-20261030/.venv`.
 5. One array per recipe, four seeds each (a seed takes 0.5-3 minutes):
-   `RECIPE=<recipe> sbatch --export=ALL --array=0-3 scripts/ebola_fit.sbatch` for the three recipes.
+   `RECIPE=<recipe> sbatch --export=ALL --array=0-3 scripts/ebola_fit.sbatch` for the three recipes. When
+   the jlessler GPUs are taken, add `--partition=l40-gpu --qos=gpu_access --time=01:00:00`.
 6. Merge on Longleaf, not on the laptop: the nowcast is recomputed at merge and must give the same
    draws the fits sampled from (the laptop's came out one case different on 23 November).
    `PYTHONPATH=src .venv/bin/python scripts/ebola_project.py merge --out data/ebola/ensemble-<date> --hub hub`,
@@ -147,6 +163,83 @@ release) and `scripts/plot_ebola_performance.py data/ebola/hub-scores-<release>.
 ## Submission log
 
 Newest first.
+
+### Reference date 12 December 2026
+
+[PR 181](https://github.com/InsightNet-US/BDBV-Modeling-Hub/pull/181) was opened on 7 December 2026 at
+17:38 UTC from branch `ACCIDDA-Chromantis-2026-12-12` of `jcblemai/BDBV-Modeling-Hub`, based on the
+Hub's `main` at `61f4353`, with `forecast_date` 2026-12-07. The first file (commit `27c6dc1`) used the
+nowcast of 5 December; it was replaced at 19:53 UTC the same day (commit `e4db00e`, 20:53 in Kinshasa)
+by the same 12 fits run from the new situation-report nowcast. Hub validation passed on both commits;
+not merged yet.
+
+- **Model of the replacement file:** the same three recipes × four seeds (42–45), retrained with
+  nowcast noise 0.5 on West Africa 2014–15, Kivu 2018–20 and BDBV weeks through 31 October 2026,
+  latest values, labels 1–4 weeks ahead. The only change from the first file is the nowcast the fits
+  sample from and that is submitted for the weeks ending 7 November to 5 December: half the draws from
+  the province trends fitted to the Hub and the INSP situation reports (above), half from the
+  release-pair model, instead of half national daily-delay trend, half release-pair. Fitted on the
+  `l40-gpu` partition (jlessler GPUs busy with the flu search): first file jobs 12228899–12228901, replacement 12247025–12247027,
+  from `/hickory/proj/jlessler/projects/tapestry-all/ebola-20261212`, merged there.
+- **Operational inputs:** Hub release of 6 December (Hub `main` at `61f4353`), last data week ending
+  5 December. `BDBV_INCOMPLETE_FROM` 21 November. Panel SHA256
+  `825d63621474abc49be30154046396128c3a25d0c612c7b9b292f2aa87420bc2`, 68 health zones (new: CD-NK-01
+  Alimbongo). Situation reports through report 205 (reporting day 5 December, posted 7 December).
+- **The release:** it added 503 cases (287–696 in earlier release pairs): 213, 78, 15 and 13 to the
+  weeks 1, 2, 3 and 4 weeks old, the newest week at 117 (68–150 before); 8 zone-weeks went down by 8
+  cases in all. National counts for the weeks ending 31 October to 21 November are 488, 458, 482 and
+  485: flat. The situation reports agree nationally (440–510 newly confirmed per reporting week,
+  positivity 11–13%) and show Ituri falling (279 to 171 a week since mid-October) and Nord-Kivu rising
+  (153 to 253).
+- **Files:** first `data/ebola/ensemble-2026-12-12/hub/model-output/ACCIDDA-Chromantis/2026-12-12-ACCIDDA-Chromantis.csv`,
+  SHA256 `8c8ab555bbc07cb36b015dca6f9358edf3d1b58b3ba6a8da133a18d0357c1cff`; replacement
+  `data/ebola/ensemble-2026-12-12-sitrep/hub/model-output/ACCIDDA-Chromantis/2026-12-12-ACCIDDA-Chromantis.csv`,
+  SHA256 `b27bb7c8c931ea014af37ea1e12ce9abee1e4c4be208593dc1cd9348aa0116a3`. Each 69,300 sample rows
+  (100 × 77 locations × 9 weeks); country = sum of provinces = sum of health zones in every trajectory.
+  Comparison of the two on every location: `data/ebola/compare-2026-12-12-sitrep.pdf`.
+- **This forecast (country, replacement file):** nowcast medians 460, 493, 516, 463 and 448 for the
+  weeks ending 7 November to 5 December (first file 460, 493, 515, 460, 420); forecast medians for
+  12 December to 2 January 456, 437, 426 and 416 (first file 428, 408, 396, 386); 5–95% for 12 December
+  300–652 in both. Nord-Kivu forecast medians 205–188 (first file 188–166), Ituri unchanged (206–178).
+- **Why the nowcast was replaced** (`scripts/ebola_sitrep_nowcast.py`, `data/ebola/sitrep-nowcast-backtest/`):
+  each nowcast version was refitted at each Hub release from 24 October to 29 November, using only the
+  Hub data of that release and the situation reports uploaded before its forecast date (release + 2
+  days), and its five newest onset weeks were scored against the 6 December release (mean WIS, 23
+  sample quantiles, natural scale, lower is better), on the 29 weeks ending by 22 November. The
+  submitted mix (national daily-delay trend + release-pair) scored 23.4 national, 3.89 province, 0.787
+  health zone; the new mix 19.9, 3.58 and 0.768, with the same 90% coverage (76% national). Province
+  trends from the Hub alone were worse (28.5 national); adding the reports with the Hub's entry lag
+  fixed from past release pairs brought it to 24.3; fitting the entry lag to the reports gave the gain.
+  The gain comes mostly from the 24 October and 8 November releases (national 20 against 27, 11 against
+  25); on the other four the two are within 3. Ten versions were compared on this one backtest and the
+  best kept, so the gain is likely overstated. Effect on forecasts, estimated by rescaling the four
+  past files with scoreable forecast weeks (31 October to 21 November) by the ratio of each nowcast's
+  newest week to what was submitted, scored on the 6 December release: national forecast WIS 63
+  with the new nowcast, 76 with the old mix, 50 with an exact newest week (80 province-weeks: 11.0,
+  11.6, 8.8; 660 zone-weeks: 2.40, 2.46, 2.29). Still to do: rerun those past rounds end to end with
+  both nowcasts.
+- **Tried and dropped:** a forecast variant that removed the national trend of the 12 fits' forecast
+  weeks (keeping their spread and province split). It flattened the national forecast by hand rather
+  than through a tested change; `data/ebola/compare-2026-12-12-trend.pdf` keeps the comparison, the
+  code was removed (`38d3fb8`).
+- **Scoring bug fixed:** the Ebola scoring and plotting scripts read Hub dates with `dayfirst=True`,
+  so 2026-11-07 became 11 July and was scored against July's count, and the weeks ending 3 October and
+  5 December were dropped. They now read ISO dates. Every score in this log from the 21 November entry
+  on (the "last round's check" and "all rounds so far" items) is wrong in those weeks; the corrected
+  scores are below.
+- **Last round's check:** the 5 December file scored on the 6 December release, its nowcast weeks:
+  health zones 0.52, against 0.69–0.96 for every other team on the same zone-weeks (best); national
+  41.5, eighth of 13, from the week ending 28 November (median 563, 362 reported one week later and
+  still growing).
+- **All rounds so far** (`scripts/score_ebola_hub.py` on the 6 December release, weeks at least two
+  weeks old, compared with each team on the location-weeks both submitted; `data/ebola/hub-scores-2026-12-06.csv`,
+  figures in `data/ebola/performance-2026-12-06/`): health-zone nowcasts 0.81 over 1,923 zone-weeks,
+  better than every team (ours 0.79–0.93 of theirs); health-zone forecasts 2.51 over 660 zone-weeks,
+  0.73–0.82 of OHTJHU-BM, ACCIDDA-insightcast and seabbs-rwnowcast, 1.07–1.10 of seabbs-renewal and the
+  baseline; national nowcasts 24.2 over 29 weeks, mid-pack; national forecasts 82.4 over 10 weeks,
+  2.4–2.8× ACCIDDA-insightcast, MOBS-GLEAM and the baseline. With an exact newest nowcast week
+  (past files rescaled), national forecast WIS would have been 49.7: the newest week explains about
+  40% of the national forecast error, the forecast models' drift the rest.
 
 ### Reference date 5 December 2026
 
