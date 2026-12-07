@@ -73,6 +73,11 @@
    "date": "2026-12-07",
    "round": 4,
    "what": "User (7 Dec): NHSN hospital reporting was weak in the first season, 2022-23, which may not help training. (Panel check: the median state share of hospitals reporting in October-May is 92% in 2022-23, similar to later seasons; 2022-23 was also an atypical early season after two COVID winters.) Round 4: training_window=last2 (the latest two non-held-out seasons, which drops 2022-23 in every fold) on masked candidate A's three members and the two growth members, seeds 44-51, main and guard; parents from rounds 1-2. Queued behind round 3."
+  },
+  {
+   "date": "2026-12-07",
+   "round": "3, 4",
+   "what": "Round 3 (season context, seeds 44-51; main = 2024-25 and 2025-26 held out, states/DC log WIS, seasons equal, lower is better; parents from round 1): level or worse on every member: Bq +3.1% (2 SE 4.4%), ref.B +2.7% (2 SE 2.5%), Ar +0.9%, Bq.growth +1.7%, Ar.growth +3.6%; rising weeks +2 to +6%; peak window -5% to +8% with 2 SE of 3-18% (8 seeds cannot resolve the peak window); peak bias unchanged (-0.34 to -0.46). Closed: the boosted-tree gain of scripts/season_structure.py does not carry over to the networks, which already read neighbouring states. Round 4 (training without 2022-23, training_window=last2): clearly worse on every member, +4.8% to +10.6% (Bq +8.7%, 2 SE 3.4%; ref.B +10.6%, 2 SE 3.3%), higher in both seasons: 2022-23 helps despite its early, atypical season. Its guard (flu-st-g04) was cancelled part-way (children are guarded only if they pass the main problem)."
   }
  ],
  "findings": [
