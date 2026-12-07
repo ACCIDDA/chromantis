@@ -20,7 +20,8 @@
   "A child is 'better' than its parent only if its primary is lower by more than max(2 x standard error of the seed-paired difference, 1% of the parent), it is lower in both 2024-25 and 2025-26, its 2023-24 guard is not worse by more than that margin, and its peak-window WIS is not worse by more than that margin. Smaller differences are 'level'.",
   "Better children get 16 more seeds (52-67) before any choice; combinations only of children that were better on their own.",
   "A release change is judged on equal-weight seed mixtures: masked candidate A with the better members swapped in, against masked candidate A on the same seeds. Mixture weights are never tuned.",
-  "The 2026-27 season is used only after selection, as an untouched check of the frozen choice on reference dates after 6 Dec 2026, scored once their outcomes mature."
+  "The 2026-27 season is used only after selection, as an untouched check of the frozen choice on reference dates after 6 Dec 2026, scored once their outcomes mature.",
+  "Added 7 Dec, before any round-2 score: every verdict is also given on the peak window (WIS of log admissions in target weeks within 2 weeks of each state's finalized season maximum, seasons equal, seed-paired) as a second, reported criterion. The season-average primary stays the selection score."
  ],
  "execution": {
   "host": "chadi@longleaf.unc.edu, jlessler partition (4 L40 + 2 H100)",
@@ -47,6 +48,11 @@
    "date": "2026-12-07",
    "round": "finalized",
    "what": "User (7 Dec): the peak is the main concern; wants one standard model for flu, COVID and RSV. Correction of an earlier proposal: pre-2022 ILI pretraining (ili_training=pretrain) was already tested in the flu search (rounds 1 and 11: level), as were a cVAE latent (worse), a shared national noise factor (level, slightly better in peak months) and a fixed growth anchor (worse); one network for flu, COVID and RSV was tested for RSV (covid-rsv-search, 25 Nov: better ED share, worse admissions). Diagnosis queued (flu-st-fin, job 12247532 after round 2): Bq.smp.ll1.nm10 and Ar.peak.nokinsa.nm10, with and without the growth head, trained on finalized histories and forecasting from finalized inputs (problems/us-flu-short-term-finalized-coverage.json; same folds, seeds 44-51; no reporting errors, correction trees or reconstruction labels). If peaks are still forecast far too low, the cause is the model's dynamics, not preliminary reporting."
+  },
+  {
+   "date": "2026-12-07",
+   "round": "analysis",
+   "what": "User (7 Dec): a season is a few draws (shared timing and size) plus easy trend-following, hence a small encoder; how predictable are those numbers? scripts/season_numbers.py (no training; output/season-numbers/report.txt on Longleaf): nearest-neighbour analogs (k=50) from other seasons, matched on the state's last 6 weeks, its level against its usual peak, the national curve and the calendar, finalized data. NHSN flu admissions (2024-25 and 2025-26 held out, the other 3 seasons as library): the remaining rise to the state's peak is fairly predictable 3-8 weeks ahead (error 0.6-0.7 log against true rises of 1.2-2.3) but barely in the last 2 weeks (0.41 against 0.48). As a weekly forecaster: WIS of log(1 + admissions) 0.322 overall, peak window 0.427 with bias -0.50 (-0.17 at Hub horizon 0 to -0.81 at horizon 3), i.e. worse than the networks (peak bias -0.36 to -0.42) despite finalized inputs. Adding the 2010-22 ILINet seasons as analogs (rescaled x2.4) barely helps (peak 0.409, bias -0.47); ILINet alone is worse. On ILINet itself the same method has peak bias -0.16 with a 10-season library and -0.20 with 3: library size matters little; admission peaks are sharper and less predictable than ILI peaks. Any honest forecaster scored on the weeks nearest the season maximum is biased low (selection on the outcome), so peak-window WIS, not zero bias, is the target."
   }
  ]
 }
