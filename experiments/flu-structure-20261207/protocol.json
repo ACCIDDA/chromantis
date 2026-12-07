@@ -63,6 +63,11 @@
    "date": "2026-12-07",
    "round": 3,
    "what": "scripts/season_structure.py (boosted quantile trees, finalized data, untuned): adding the current season's progress elsewhere (share of states apparently past their peak, season size so far against usual peaks, nationally and in the 8 nearest states) lowers the peak-window WIS for admissions from 0.399 to 0.367 (better in both 2024-25 and 2025-26), peak bias -0.49 to -0.38, but raises falling-week WIS 0.250 to 0.274 (overall level, 0.303 vs 0.307); on ILINet (11 seasons) it changes nothing. Built season_context (src/chromantis/model/network.py season_context_features; 8 features from the admissions input window) and launched round 3 (flu-st-r03 + flu-st-g03, job 12251981; 5 recipes x seeds 44-51; parents from round 1)."
+  },
+  {
+   "date": "2026-12-07",
+   "round": "mixtures",
+   "what": "Equal-weight mixtures on seeds 44-67 (flu-st-mix-m24 main, flu-st-mix-g24 guard; states/DC WIS of log(1 + admissions), seasons equal, lower is better; 2 SE from three disjoint 8-seed blocks, flu-st-mix-{m,g}b{44,52,60}). Masked A 0.2827 (2024-25 0.2940, 2025-26 0.2714), guard 0.2753. A with Ar.peak.nokinsa.nm10.growth: 0.2796, -1.2% (2 SE 0.8%), lower in both seasons, guard -0.6% (2 SE 0.8%), peak window 0.3112 vs 0.3117: better, just past the 1% margin. A with both growth members: 0.2776, -2.0% (2 SE 0.6%), lower in both seasons, guard -2.2% (2 SE 1.3%), rising weeks -5.3%, but peak window 0.3198 vs 0.3117 (+2.6%) on the main problem (guard peak -3.2%): better on the selection score, worse at the peak. Peak bias unchanged in all three (about -0.36 on the main problem). No release change yet: round 3 (season context) is pending, and 2026-27 stays untouched until a choice is frozen."
   }
  ]
 }
