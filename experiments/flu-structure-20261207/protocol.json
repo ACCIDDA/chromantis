@@ -32,6 +32,16 @@
    "date": "2026-12-07",
    "round": 1,
    "what": "Smoke (flu-st-smoke: growth on Bq and Ar, ilab.sd25 on Ar and ref.B; seed 44, 3 epochs) trained, forecast and evaluated without error. Launched round 1 (flu-st-r01, main problem) and its guard (flu-st-g01, 2023-24) as one array, job 12225198: 14 recipes x seeds 44-51 each, 4 lanes on each of the 6 lab GPUs."
+  },
+  {
+   "date": "2026-12-07",
+   "round": 1,
+   "what": "Round 1 verdict (flu-st-r01 main, flu-st-g01 guard; seeds 44-51; state log WIS, seasons equal, lower is better): no child is better. Growth head: level on Bq.smp.ll1.nm10 (0.2934 vs 0.2958, -0.8%, 2 SE 1.9%; 2024-25 +1.0%, 2025-26 -2.6%; guard -4.3%) and on Ar.peak.nokinsa.nm10 (0.3058 vs 0.3125, -2.2%, 2 SE 6.1%; 2024-25 -4.0%, 2025-26 level; guard +2.2%). On both members it lowered rising-week WIS (-7.3% and -6.8%, 2 SE 4.9% and 4.1%); peak-window WIS +7.7% on Bq (2 SE 9.4%) and level on Ar; all models under-forecast the peak by ~35% (log bias -0.36 to -0.42) with or without it. Whole-signal dropout (sd25): worse on Bq (+5.9%) and ref.B (+8.1%), level on Ar (+1.9%). ILINet + lab positivity with preliminary training histories (ilab): level on Bq (+2.5%) and Ar (+0.6%), worse on ref.B (+3.7%); adding dropout to them changed nothing. Dropout and ilab are closed."
+  },
+  {
+   "date": "2026-12-07",
+   "round": 2,
+   "what": "Deviation from the seed rule, decided before seeing any round-2 score: the growth children are level, not better, but their difference is noise-bound and the rising-week gain is consistent across both members, so they get the 16 more seeds (52-67) normally reserved for better children. The verdict on seeds 44-67 uses the same rule. ref.B.nm10 is re-run on the same seeds so masked candidate A and A with growth members can be compared as equal-weight mixtures. Launched flu-st-r02 + flu-st-g02 as job 12242503 (5 recipes x 16 seeds each)."
   }
  ]
 }

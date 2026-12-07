@@ -54,21 +54,32 @@ def round1():
         put(f'{m}.ilab.sd25', derive(ilab, signal_dropout=0.25), f'{m}.ilab')
 
 
+def round2():
+    # Round 1 verdict: every child level or worse. The growth head was level on both sampled members (-0.8% and -2.2%,
+    # 2 SE 1.9% and 6.1%) but lowered rising-week WIS by ~7% on both, beyond 2 SE. More seeds decide it under the same
+    # rule; ref.B.nm10 is re-run too so masked candidate A and A with growth members are compared as mixtures.
+    return list(MEMBERS) + [f'{m}.growth' for m in SAMPLED]
+
+
 ROUNDS[1] = dict(description='Flu structure round 1 (2026-12-07): growth head, whole-signal dropout, and ILINet + lab '
                              'positivity with preliminary training histories, on masked candidate A\'s members '
                              '(parents re-trained on the same seeds), with stress views.', build=round1)
+ROUNDS[2] = dict(description='Flu structure round 2 (2026-12-07): the growth head on Bq.smp.ll1.nm10 and '
+                             'Ar.peak.nokinsa.nm10 and all three parents on 16 more seeds (52-67), for the paired verdict '
+                             'on 24 seeds and the mixture check against masked candidate A.', build=round2,
+                 seeds=list(range(52, 68)))
 
 
 def write(n):
     before = set(R)
-    ROUNDS[n]['build']()
-    names = [k for k in R if k not in before]
+    names = ROUNDS[n]['build']() or [k for k in R if k not in before]
+    seeds = ROUNDS[n].get('seeds', SEEDS)
     for kind, extra in (('round', {}), ('guard', {'error_reference': '2025-2026'})):
         study = dict(description=ROUNDS[n]['description'] + (' Guard: 2023-24 held out, artificial reports.' if extra else ''),
                      round=n, parents={k: PARENT[k] for k in names if k in PARENT},
-                     candidates={k: derive(R[k], **extra) for k in names}, seeds=SEEDS)
+                     candidates={k: derive(R[k], **extra) for k in names}, seeds=seeds)
         (HERE / f'{kind}-{n:02d}.json').write_text(json.dumps(study, indent=1) + '\n')
-    print(f'round {n}: {len(names)} recipes x {len(SEEDS)} seeds')
+    print(f'round {n}: {len(names)} recipes x {len(seeds)} seeds')
 
 
 if __name__ == '__main__':
