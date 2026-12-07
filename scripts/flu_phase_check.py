@@ -24,7 +24,8 @@ rows = []
 for run in args:
     run = Path(run)
     for season_dir in sorted(run.glob('eval_*')):
-        f = np.load(season_dir / 'corrected' / 'forecasts.npz')
+        # Deployed view; problems with finalized inputs have no views (the raw forecasts are the deployed ones).
+        f = np.load(season_dir / 'corrected' / 'forecasts.npz' if (season_dir / 'corrected').exists() else season_dir / 'forecasts.npz')
         q, truth, mask = f['quantiles'][..., 0, :], f['truth'][..., 0, :], f['mask'][..., 0, :]  # [lev, iss, h, L], [iss, h, L]
         dates, locs = f['target_dates'], [str(l) for l in f['locations']]
         ref = f['context_end']
