@@ -74,6 +74,16 @@ def round3():
         put(f'{m}.growth.season', derive(R[f'{m}.growth'], season_context=1), f'{m}.growth')
 
 
+def round4():
+    # User (7 Dec): NHSN reporting in the first season (2022-23) was poor and it may not help. training_window=last2
+    # keeps the latest two non-held-out seasons of each fold, which drops 2022-23 in every fold (main: 2023-24 + 2025-26
+    # for 2024-25, 2023-24 + 2024-25 for 2025-26; guard: 2024-25 + 2025-26). Parents from rounds 1-2 (seeds 44-51).
+    for m in MEMBERS:
+        put(f'{m}.no2223', derive(R[m], training_window='last2'), m)
+    for m in SAMPLED:
+        put(f'{m}.growth.no2223', derive(R[f'{m}.growth'], training_window='last2'), f'{m}.growth')
+
+
 ROUNDS[1] = dict(description='Flu structure round 1 (2026-12-07): growth head, whole-signal dropout, and ILINet + lab '
                              'positivity with preliminary training histories, on masked candidate A\'s members '
                              '(parents re-trained on the same seeds), with stress views.', build=round1)
@@ -84,6 +94,8 @@ ROUNDS[2] = dict(description='Flu structure round 2 (2026-12-07): the growth hea
 ROUNDS[3] = dict(description='Flu structure round 3 (2026-12-07): season context (where the season stands here, in '
                              'the 8 nearest states and nationally, from the admissions input window) on masked candidate '
                              'A\'s members and on the growth-head members; parents from round 1.', build=round3)
+ROUNDS[4] = dict(description='Flu structure round 4 (2026-12-07): training without the 2022-23 season (training_window=last2) '
+                             'on masked candidate A\'s members and the growth-head members; parents from rounds 1-2.', build=round4)
 
 
 def write(n):

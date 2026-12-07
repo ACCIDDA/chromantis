@@ -68,6 +68,14 @@
    "date": "2026-12-07",
    "round": "mixtures",
    "what": "Equal-weight mixtures on seeds 44-67 (flu-st-mix-m24 main, flu-st-mix-g24 guard; states/DC WIS of log(1 + admissions), seasons equal, lower is better; 2 SE from three disjoint 8-seed blocks, flu-st-mix-{m,g}b{44,52,60}). Masked A 0.2827 (2024-25 0.2940, 2025-26 0.2714), guard 0.2753. A with Ar.peak.nokinsa.nm10.growth: 0.2796, -1.2% (2 SE 0.8%), lower in both seasons, guard -0.6% (2 SE 0.8%), peak window 0.3112 vs 0.3117: better, just past the 1% margin. A with both growth members: 0.2776, -2.0% (2 SE 0.6%), lower in both seasons, guard -2.2% (2 SE 1.3%), rising weeks -5.3%, but peak window 0.3198 vs 0.3117 (+2.6%) on the main problem (guard peak -3.2%): better on the selection score, worse at the peak. Peak bias unchanged in all three (about -0.36 on the main problem). No release change yet: round 3 (season context) is pending, and 2026-27 stays untouched until a choice is frozen."
+  },
+  {
+   "date": "2026-12-07",
+   "round": 4,
+   "what": "User (7 Dec): NHSN hospital reporting was weak in the first season, 2022-23, which may not help training. (Panel check: the median state share of hospitals reporting in October-May is 92% in 2022-23, similar to later seasons; 2022-23 was also an atypical early season after two COVID winters.) Round 4: training_window=last2 (the latest two non-held-out seasons, which drops 2022-23 in every fold) on masked candidate A's three members and the two growth members, seeds 44-51, main and guard; parents from rounds 1-2. Queued behind round 3."
   }
+ ],
+ "findings": [
+  "Training on simulated preliminary histories is a strong regularizer in its own right (7 Dec 2026, flu-st-fin vs rounds 1-2, seeds 44-51). The same members trained on finalized histories (history_source=finalized, no reporting errors, no correction trees, no reconstruction labels) and evaluated on finalized inputs score worse overall than the usual recipes trained on artificial preliminary histories and evaluated on archived preliminary reports, although the latter face the harder inputs: Bq.smp.ll1.nm10 0.3222 against 0.2968, Ar.peak.nokinsa.nm10 0.3316 against 0.3150 (states/DC WIS of log(1 + admissions), 2024-25 and 2025-26 held out, lower is better). The loss sits in October (0.60 against 0.48) and rising weeks (0.40 against 0.33). The growth head recovers most of it on finalized data (-7% and -8%). Peak bias is the same either way (-0.35 to -0.43)."
  ]
 }
