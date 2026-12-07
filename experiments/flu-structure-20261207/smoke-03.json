@@ -1,0 +1,12 @@
+{
+ "description": "Smoke of round 3 (3 epochs)",
+ "round": "smoke3",
+ "parents": {},
+ "candidates": {
+  "Bq.smp.ll1.nm10.growth.season": "history_source=artificial,reconstruction_labels=1,error_signals=targets,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,loss_weights=objective,spatial=neighbors,width=256,epochs=3,patience=1,lr=0.0005,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=1.0,corrector_examples=real,newest_mask=0.1,stress_views=1,decoder=growth,season_context=1",
+  "ref.B.nm10.season": "history_source=artificial,reconstruction_labels=1,error_signals=targets,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,loss_weights=objective,spatial=neighbors,decoder=quantile,width=256,epochs=3,patience=1,lr=0.0005,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=0.5,newest_mask=0.1,stress_views=1,season_context=1"
+ },
+ "seeds": [
+  44
+ ]
+}

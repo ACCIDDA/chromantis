@@ -358,7 +358,7 @@ class Model(nn.Module):
                  input_names=(), input_units=(), input_groups=(), target_names=(), target_units=(),
                  target_groups=(), target_input_indices=(), growth_anchor=False, decoder_blocks=0,
                  location_groups=None, bottleneck=0, reconstruct_inputs=False, latent_model='fixed', shared_wave='none',
-                 predict_masked_signals=False, future_signal_covariates=None):
+                 predict_masked_signals=False, future_signal_covariates=None, season_context=False):
         super().__init__()
         input_names, input_units, input_groups = map(list, (input_names, input_units, input_groups))
         target_names, target_units, target_groups = map(list, (target_names, target_units, target_groups))
@@ -414,7 +414,8 @@ class Model(nn.Module):
                            geography=geography, coordinates=coordinates, dynamics=dynamics, encoder=encoder, heads=heads, decoder=decoder,
                            ed_transform=ed_transform, spatial=spatial, noise=noise, us_error=us_error,
                            head_sharing=head_sharing, annual_calendar=annual_calendar,
-                           location_embedding=location_embedding, location_ids=location_ids or list(populations or {}))
+                           location_embedding=location_embedding, location_ids=location_ids or list(populations or {}),
+                           season_context=bool(season_context))
         if spatial in ('state_attention', 'region_attention'):
             if not location_groups or any(loc not in location_groups for loc in self.config['location_ids']):
                 raise ValueError('Grouped attention requires an explicit group for every location')
@@ -451,7 +452,7 @@ class Model(nn.Module):
         self.config['covariate_trained'] = self.covariate_trained.tolist()
         temporal = {'multiscale_conv': MultiscaleEncoder, 'gru': RecurrentEncoder, 'attention': AttentionEncoder}.get(encoder, TemporalEncoder)
         fields_per_cell = 2  # value and availability
-        extra_width = 3 * annual_calendar + 2 * geography + 5 * inputs * dynamics + location_embedding
+        extra_width = 3 * annual_calendar + 2 * geography + 5 * inputs * dynamics + location_embedding + 8 * bool(season_context)
         if signal_features != 'none':
             extra_width += 18 * (inputs + len(covariate_names))
         compact_covariates = bool(covariate_names) and covariate_encoder in ('summary', 'shared', 'growth')
@@ -747,6 +748,8 @@ class Model(nn.Module):
         extras.extend(geo_features)
         if config['dynamics']:
             extras.append(recent_dynamics(values, mask).permute(0, 2, 1))
+        if config.get('season_context'):
+            extras.append(season_context_features(values, valid, config['target_input_indices'][0], locations))
         context = self.context(torch.cat([context, *extras], -1))
         if predict_future_signals:
             return self.future_signal_head(context).reshape(n, l, self.future_signal_horizons,
@@ -926,6 +929,35 @@ class Model(nn.Module):
                 proportions = torch.sigmoid(logit[None] + delta[:, :, :, proportion_targets])
             result[:, :, :, proportion_targets] = proportions
         return result
+
+
+def season_context_features(values, valid, channel, locations, near=8):
+    """Where the season stands, here and elsewhere (2026-12-07; scripts/season_structure.py).
+
+    From the first target's input history over the lookback (model space, as the network sees it): per location, the
+    drop from the window maximum to the newest observed value and the weeks since that maximum (/ lookback); then the
+    mean of those two and of 'apparently past the peak' (maximum at least 3 weeks old) over every state and over the
+    `near` nearest states (centroid distance). The national row is left out of both averages. [N, L, 8]."""
+    v, ok = values[:, :, channel], valid[:, :, channel].bool()  # [N, P, L]
+    n, p, l = v.shape
+    steps = torch.arange(p, device=v.device)[None, :, None]
+    seen = ok.any(1)
+    top = torch.where(ok, v, torch.finfo(v.dtype).min).argmax(1)  # [N, L]
+    newest = torch.where(ok, steps, -1).amax(1).clamp_min(0)
+    drop = torch.where(seen, v.gather(1, top[:, None]).squeeze(1) - v.gather(1, newest[:, None]).squeeze(1), 0)
+    since = torch.where(seen, (newest - top).clamp_min(0).to(v.dtype), 0)
+    past = (since >= 3).to(v.dtype)
+    own = torch.stack((drop, since / p, past), -1)  # [N, L, 3]
+    states = seen & v.new_tensor([loc != 'US' for loc in locations], dtype=torch.bool)[None]
+    w = states.to(v.dtype)
+    national = (own * w[..., None]).sum(1) / w.sum(1, keepdim=True).clamp_min(1)  # [N, 3]
+    xy = v.new_tensor([COORDINATES.get(loc, [0., 0.])[:2] for loc in locations])
+    d = ((xy[:, None] - xy[None]) ** 2).sum(-1) + torch.eye(l, device=v.device) * 1e9
+    d = torch.where(v.new_tensor([loc == 'US' for loc in locations], dtype=torch.bool)[None], 1e9, d)
+    nn_idx = d.topk(min(near, l - 1), largest=False).indices  # [L, near]
+    wn = w[:, nn_idx]  # [N, L, near]
+    regional = (own[:, nn_idx] * wn[..., None]).sum(2) / wn.sum(2, keepdim=True).clamp_min(1)  # [N, L, 3]
+    return torch.cat((own[..., :2], national[:, None].expand(-1, l, -1), regional), -1)
 
 
 def recent_dynamics(values, mask):

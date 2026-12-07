@@ -61,6 +61,19 @@ def round2():
     return list(MEMBERS) + [f'{m}.growth' for m in SAMPLED]
 
 
+def round3():
+    # Season context (user, 7 Dec: a season is a few shared draws; scripts/season_structure.py found that the current
+    # season's progress in other states lowers the peak-window error of a boosted-tree forecaster by 8%, in both held-out
+    # seasons, while costing falling weeks). season_context=1 gives the network 8 features from its admissions input
+    # window: own drop from the window maximum and weeks since it, national and 8-nearest-state means of those and of
+    # the share apparently past their peak. On each member and on the growth-head members. Parents are round 1's fits
+    # (seeds 44-51): the change is additive and leaves the parents' code path untouched.
+    for m in MEMBERS:
+        put(f'{m}.season', derive(R[m], season_context=1), m)
+    for m in SAMPLED:
+        put(f'{m}.growth.season', derive(R[f'{m}.growth'], season_context=1), f'{m}.growth')
+
+
 ROUNDS[1] = dict(description='Flu structure round 1 (2026-12-07): growth head, whole-signal dropout, and ILINet + lab '
                              'positivity with preliminary training histories, on masked candidate A\'s members '
                              '(parents re-trained on the same seeds), with stress views.', build=round1)
@@ -68,6 +81,9 @@ ROUNDS[2] = dict(description='Flu structure round 2 (2026-12-07): the growth hea
                              'Ar.peak.nokinsa.nm10 and all three parents on 16 more seeds (52-67), for the paired verdict '
                              'on 24 seeds and the mixture check against masked candidate A.', build=round2,
                  seeds=list(range(52, 68)))
+ROUNDS[3] = dict(description='Flu structure round 3 (2026-12-07): season context (where the season stands here, in '
+                             'the 8 nearest states and nationally, from the admissions input window) on masked candidate '
+                             'A\'s members and on the growth-head members; parents from round 1.', build=round3)
 
 
 def write(n):

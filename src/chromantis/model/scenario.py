@@ -148,6 +148,7 @@ MEANING = {
                        '(`model/network.py` `transform_counts`).',
     'ed_transform': 'ED proportions in model space (`model/network.py`); scores stay in native units.',
     'geography': 'Adds log population and a native-US flag per location as features.',
+    'season_context': 'Where the season stands from the admissions input window: own drop from the window maximum and weeks since it, and the national and 8-nearest-state means of those and of the share apparently past their peak (8 features; 2026-12-07).',
     'dynamics': 'Recent-dynamics feature block (30 slope/acceleration/age/validity features); see architecture.md.',
     'loss_weights': 'Training target weights: the problem objective, count targets only, or proportion targets only.',
     'encoder': 'Temporal context encoder; see architecture.md.',
@@ -278,6 +279,7 @@ class Scenario:
     geography: bool = True
     coordinates: bool = False
     dynamics: bool = True
+    season_context: bool = False
     loss_weights: str = 'objective'
     encoder: str = 'mlp'
     spatial: str = 'none'
@@ -517,7 +519,7 @@ class Scenario:
         return dict(shared_wave=self.shared_wave, signal_features=self.signal_features, covariate_encoder=self.covariate_encoder, encoder=self.encoder, spatial=self.spatial, decoder=self.decoder, decoder_blocks=self.decoder_blocks, heads=self.heads,
                     noise=self.noise, head_sharing=self.head_sharing, count_transform=self.count_transform,
                     ed_transform=self.ed_transform, geography=self.geography, coordinates=self.coordinates, dynamics=self.dynamics,
-                    annual_calendar=self.annual_calendar, location_embedding=self.location_embedding,
+                    season_context=self.season_context, annual_calendar=self.annual_calendar, location_embedding=self.location_embedding,
                     us_error=self.us_error, growth_anchor=self.growth_anchor, bottleneck=self.bottleneck,
                     reconstruct_inputs=bool(self.autoencoder_weight or self.autoencoder_pretrain_steps),
                     latent_model=self.latent_model,
