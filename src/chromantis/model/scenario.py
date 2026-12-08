@@ -174,6 +174,9 @@ MEANING = {
     'lr': 'Adam learning rate.',
     'head_sharing': 'Output sharing: shared, three pathogen heads, or six target heads; see architecture.md.',
     'annual_calendar': 'Annual sine/cosine and Christmas-timing features.',
+    'holiday_calendar': 'With annual_calendar: replace the three calendar features by holiday-window features only (Christmas/New Year '
+                        'and Thanksgiving within the newest reported weeks or the four target weeks; zero elsewhere), so the network can '
+                        'learn holiday effects without the annual phase that encodes a typical season timing (2026-12-08).',
     'location_embedding': 'Dimension of a learned location-ID embedding (0 = none).',
     'fit_partition': 'One model for all targets, or separately fitted models per problem group / target; see architecture.md.',
     'validation_members': 'Members drawn for the early-stopping validation loss.',
@@ -300,6 +303,7 @@ class Scenario:
     lr: float = .001
     head_sharing: str = 'shared'
     annual_calendar: bool = True
+    holiday_calendar: bool = False
     location_embedding: int = 0
     fit_partition: str = 'all'
     validation_members: int = 256
@@ -519,7 +523,7 @@ class Scenario:
         return dict(shared_wave=self.shared_wave, signal_features=self.signal_features, covariate_encoder=self.covariate_encoder, encoder=self.encoder, spatial=self.spatial, decoder=self.decoder, decoder_blocks=self.decoder_blocks, heads=self.heads,
                     noise=self.noise, head_sharing=self.head_sharing, count_transform=self.count_transform,
                     ed_transform=self.ed_transform, geography=self.geography, coordinates=self.coordinates, dynamics=self.dynamics,
-                    season_context=self.season_context, annual_calendar=self.annual_calendar, location_embedding=self.location_embedding,
+                    season_context=self.season_context, annual_calendar=self.annual_calendar, holiday_calendar=self.holiday_calendar, location_embedding=self.location_embedding,
                     us_error=self.us_error, growth_anchor=self.growth_anchor, bottleneck=self.bottleneck,
                     reconstruct_inputs=bool(self.autoencoder_weight or self.autoencoder_pretrain_steps),
                     latent_model=self.latent_model,

@@ -358,7 +358,7 @@ class Model(nn.Module):
                  input_names=(), input_units=(), input_groups=(), target_names=(), target_units=(),
                  target_groups=(), target_input_indices=(), growth_anchor=False, decoder_blocks=0,
                  location_groups=None, bottleneck=0, reconstruct_inputs=False, latent_model='fixed', shared_wave='none',
-                 predict_masked_signals=False, future_signal_covariates=None, season_context=False):
+                 predict_masked_signals=False, future_signal_covariates=None, season_context=False, holiday_calendar=False):
         super().__init__()
         input_names, input_units, input_groups = map(list, (input_names, input_units, input_groups))
         target_names, target_units, target_groups = map(list, (target_names, target_units, target_groups))
@@ -415,7 +415,7 @@ class Model(nn.Module):
                            ed_transform=ed_transform, spatial=spatial, noise=noise, us_error=us_error,
                            head_sharing=head_sharing, annual_calendar=annual_calendar,
                            location_embedding=location_embedding, location_ids=location_ids or list(populations or {}),
-                           season_context=bool(season_context))
+                           season_context=bool(season_context), holiday_calendar=bool(holiday_calendar))
         if spatial in ('state_attention', 'region_attention'):
             if not location_groups or any(loc not in location_groups for loc in self.config['location_ids']):
                 raise ValueError('Grouped attention requires an explicit group for every location')
@@ -738,6 +738,8 @@ class Model(nn.Module):
         if config['annual_calendar']:
             if calendar.shape[-1] != 3:
                 raise ValueError('Calendar requires annual phase and Christmas timing')
+            if config.get('holiday_calendar'):
+                calendar = holiday_features(calendar)
             extras.append(calendar[:, None, :].expand(-1, l, -1))
         if config['geography']:
             geo = torch.stack(((population / 100000).log(), x.new_tensor([loc == 'US' for loc in locations])), -1)
@@ -929,6 +931,19 @@ class Model(nn.Module):
                 proportions = torch.sigmoid(logit[None] + delta[:, :, :, proportion_targets])
             result[:, :, :, proportion_targets] = proportions
         return result
+
+
+def holiday_features(calendar):
+    """Holiday-window features from the calendar columns [sin, cos, days from the season's Christmas / 182] of the newest
+    reported week (2026-12-08). k = weeks until Christmas. Christmas/New Year: the newest two reported weeks or the four
+    target weeks contain them (-2.5 < k < 3.5): indicator and k / 3. Thanksgiving (about 4.3 weeks before Christmas) in the
+    same span: (k - 4.3 + 2) / 5. Zero outside both windows, so no annual phase is given outside mid-November to early
+    January."""
+    k = -calendar[:, 2] * 26
+    xmas = ((k > -2.5) & (k < 3.5)).to(calendar.dtype)
+    t = k - 4.3
+    thanks = ((t > -1.5) & (t < 3.5)).to(calendar.dtype)
+    return torch.stack((xmas, xmas * k / 3, thanks * (t + 2) / 5), -1)
 
 
 def season_context_features(values, valid, channel, locations, near=8):

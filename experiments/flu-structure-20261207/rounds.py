@@ -84,6 +84,23 @@ def round4():
         put(f'{m}.growth.no2223', derive(R[f'{m}.growth'], training_window='last2'), f'{m}.growth')
 
 
+def round5():
+    # Checks of 8 Dec (scripts/flu_peak_checks.py): ILI pretraining made Bq.smp.ll1 more overconfident at the season high, and
+    # masked A under-forecasts the Christmas week by ~0.3 log in all three held-out seasons. Production removed the calendar
+    # inputs on 2 Dec because the networks had learned a typical season timing (a December turn this early season). The
+    # user (8 Dec) asked for these one-recipe findings to be tested properly. Per member, parents from round 1 (seeds 44-51):
+    # cal0 = no calendar inputs (annual_calendar=0, as in the 5 Dec submission); hol = holiday-window features only
+    # (holiday_calendar=1: Christmas/New Year and Thanksgiving near the forecast, zero elsewhere); ili = pre-2022 ILINet
+    # forecasting pretraining (flu search round 11 settings) with the calendar; ili.cal0 = the same pretraining without
+    # calendar (does pretraining hurt through the calendar, i.e. by teaching 12 seasons of typical timing?).
+    ili = dict(ili_training='pretrain', ili_units='flu_scaled', ili_steps=1200)
+    for m in MEMBERS:
+        put(f'{m}.cal0', derive(R[m], annual_calendar=0), m)
+        put(f'{m}.hol', derive(R[m], holiday_calendar=1), m)
+        put(f'{m}.ili', derive(R[m], **ili), m)
+        put(f'{m}.ili.cal0', derive(R[m], annual_calendar=0, **ili), m)
+
+
 ROUNDS[1] = dict(description='Flu structure round 1 (2026-12-07): growth head, whole-signal dropout, and ILINet + lab '
                              'positivity with preliminary training histories, on masked candidate A\'s members '
                              '(parents re-trained on the same seeds), with stress views.', build=round1)
@@ -96,6 +113,10 @@ ROUNDS[3] = dict(description='Flu structure round 3 (2026-12-07): season context
                              'A\'s members and on the growth-head members; parents from round 1.', build=round3)
 ROUNDS[4] = dict(description='Flu structure round 4 (2026-12-07): training without the 2022-23 season (training_window=last2) '
                              'on masked candidate A\'s members and the growth-head members; parents from rounds 1-2.', build=round4)
+
+ROUNDS[5] = dict(description='Flu structure round 5 (2026-12-08): calendar inputs (none, holiday window only) and pre-2022 ILINet '
+                             'pretraining (with and without calendar) on masked candidate A\'s members; parents from round 1.',
+                 build=round5)
 
 
 def write(n):
