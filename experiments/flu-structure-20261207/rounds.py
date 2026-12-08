@@ -101,6 +101,14 @@ def round5():
         put(f'{m}.ili.cal0', derive(R[m], annual_calendar=0, **ili), m)
 
 
+def round6():
+    # Queued (8 Dec, evening) to follow round 5 on the GPUs, before its scores: the calendar choice is a production
+    # question (the 5 Dec submission already runs without calendar), so cal0 and hol get seeds 52-67 to be compared as
+    # 24-seed mixtures with masked candidate A (parents on seeds 52-67 from round 2). This measures, it does not select:
+    # a release change still needs the pre-registered rule on the paired seeds.
+    return [f'{m}.{c}' for c in ('cal0', 'hol') for m in MEMBERS]
+
+
 ROUNDS[1] = dict(description='Flu structure round 1 (2026-12-07): growth head, whole-signal dropout, and ILINet + lab '
                              'positivity with preliminary training histories, on masked candidate A\'s members '
                              '(parents re-trained on the same seeds), with stress views.', build=round1)
@@ -117,6 +125,9 @@ ROUNDS[4] = dict(description='Flu structure round 4 (2026-12-07): training witho
 ROUNDS[5] = dict(description='Flu structure round 5 (2026-12-08): calendar inputs (none, holiday window only) and pre-2022 ILINet '
                              'pretraining (with and without calendar) on masked candidate A\'s members; parents from round 1.',
                  build=round5)
+
+ROUNDS[6] = dict(description='Flu structure round 6 (2026-12-08): no calendar and holiday-window calendar on masked candidate '
+                             'A\'s members, seeds 52-67, for 24-seed mixtures.', build=round6, seeds=list(range(52, 68)))
 
 
 def write(n):

@@ -1,6 +1,7 @@
 """Two checks on saved flu forecasts around the peak (2026-12-08).
 
-Check 2 -- does pre-2022 ILI pretraining make the model less overconfident at the season high?
+Check 2 -- does a change (first: pre-2022 ILI pretraining) make the model less overconfident at the season high?
+  Paired child-minus-parent differences with 2 SE over seeds and over states (scripts/flu_peak_checks.py paired()).
   Bq.smp.ll1 (no pretraining) against Bq.smp.ll1.ili (same recipe + ili_training=pretrain), seeds 44-51 each.
   Main: flu-s-r06 / flu-s-r11 (2024-25 and 2025-26 held out in turn, archived Wednesday reports as inputs).
   Guard: flu-s-g06 / flu-s-g11 (2023-24 held out, artificial reports). Each seed scored on its own, then averaged.
@@ -26,8 +27,9 @@ E = Path('data/experiments')
 
 
 def runs(exp, name):
-    return [E / exp / r['attempt'] for r in csv.DictReader(open(E / exp / 'runs.csv'))
-            if r['name'] == name and r['status'] == 'complete' and 44 <= int(r['seed']) <= 51]
+    """{seed: run folder} of the complete seeds 44-51 of `name` in experiment `exp`."""
+    return {int(r['seed']): E / exp / r['attempt'] for r in csv.DictReader(open(E / exp / 'runs.csv'))
+            if r['name'] == name and r['status'] == 'complete' and 44 <= int(r['seed']) <= 51}
 
 
 def tasks(folder):
@@ -66,9 +68,59 @@ def tasks(folder):
                     out.append((sd.name[5:], loc, h, bool(high_rising[l]), wk_xmas,
                                 abs(int((t - peak_week[l]).astype(int) // 7)) <= 2, int((peak_week[l] - xmas).astype(int) // 7),
                                 wis[i, h, l], lq[11, i, h, l] - lt[i, h, l], lt[i, h, l] > lq[16, i, h, l],
-                                lt[i, h, l] > lq[20, i, h, l], lt[i, h, l] < lq[6, i, h, l], lt[i, h, l] < lq[2, i, h, l]))
+                                lt[i, h, l] > lq[20, i, h, l], lt[i, h, l] < lq[6, i, h, l], lt[i, h, l] < lq[2, i, h, l],
+                                lq[20, i, h, l] - lq[2, i, h, l]))
     return pd.DataFrame(out, columns=['season', 'location', 'h', 'high_rising', 'wk_xmas', 'peak_window', 'peak_vs_xmas',
-                                      'wis', 'bias', 'above75', 'above95', 'below25', 'below05'])
+                                      'wis', 'bias', 'above75', 'above95', 'below25', 'below05', 'width90'])
+
+
+METRICS = ['bias', 'above95', 'below05', 'outside90', 'width90', 'wis']
+CHECK2 = [('main: 2024-25 and 2025-26 held out, archived reports', [
+              ('Bq.smp.ll1: + ILI pretraining (flu search rounds 6 / 11)', ('flu-s-r06', 'Bq.smp.ll1'), ('flu-s-r11', 'Bq.smp.ll1.ili'))]),
+          ('guard: 2023-24 held out, artificial reports', [
+              ('Bq.smp.ll1: + ILI pretraining (flu search rounds 6 / 11)', ('flu-s-g06', 'Bq.smp.ll1'), ('flu-s-g11', 'Bq.smp.ll1.ili'))])]
+
+
+def by_location(exp, name, situation):
+    """{seed: per (season, location) means over tasks and horizons} in one situation."""
+    out = {}
+    for seed, r in runs(exp, name).items():
+        d = tasks(r)
+        d['outside90'] = d.above95 | d.below05
+        d = {'at season high and rising': d[d.high_rising], 'peak window': d[d.peak_window], 'all tasks': d}[situation]
+        out[seed] = d.groupby(['season', 'location'])[METRICS].mean()
+    return out
+
+
+def paired(label, pairs, draws=2000):
+    """Child minus parent on the same seeds, by situation. Uncertainty two ways: 2 x SE over seeds (paired seed
+    differences) and 2 x SE from resampling the 51 states with replacement (same states in every season; seed means)."""
+    rng = np.random.default_rng(0)
+    print(f'\n-- {label}')
+    for title, parent, child in pairs:
+        print(f'\n{title}: child minus parent; calibrated: above95 = below05 = 0.05, outside90 = 0.10')
+        for situation in ('at season high and rising', 'peak window', 'all tasks'):
+            a, b = by_location(*parent, situation), by_location(*child, situation)
+            seeds = sorted(set(a) & set(b))
+            if not seeds:
+                print(f'  {situation}: no paired seeds yet')
+                continue
+            pa = sum(a[s] for s in seeds) / len(seeds)
+            pb = sum(b[s] for s in seeds) / len(seeds)
+            total = lambda t: t.groupby('season').mean().mean()
+            per_seed = pd.DataFrame([total(b[s]) - total(a[s]) for s in seeds])
+            diff = pb - pa
+            locs = diff.index.get_level_values('location').unique()
+            boot = []
+            for _ in range(draws):
+                pick = rng.choice(locs, len(locs))
+                boot.append(pd.concat([diff.xs(l, level='location') for l in pick]).groupby('season').mean().mean())
+            boot = pd.DataFrame(boot)
+            t = pd.DataFrame({'parent': total(pa), 'child': total(pb), 'diff': total(pb) - total(pa),
+                              '2SE seeds': 2 * per_seed.std() / np.sqrt(len(seeds)), '2SE states': 2 * boot.std()})
+            seasons = (pb - pa).groupby('season').mean().T.add_prefix('diff ')
+            print(f'  {situation} ({len(seeds)} seeds):')
+            print(pd.concat([t, seasons], axis=1).round(3).to_string())
 
 
 def summary(d, by):
@@ -79,28 +131,8 @@ def summary(d, by):
 
 def main():
     pd.set_option('display.width', 250, 'display.max_rows', 300)
-    print('== Check 2: ILI pretraining and overconfidence at the season high (Bq.smp.ll1, seeds 44-51, each seed scored '
-          'alone, then averaged over seeds)')
-    for label, pairs in (('main: 2024-25 and 2025-26 held out, archived reports',
-                          (('no pretraining', 'flu-s-r06', 'Bq.smp.ll1'), ('ILI pretraining', 'flu-s-r11', 'Bq.smp.ll1.ili'))),
-                         ('guard: 2023-24 held out, artificial reports',
-                          (('no pretraining', 'flu-s-g06', 'Bq.smp.ll1'), ('ILI pretraining', 'flu-s-g11', 'Bq.smp.ll1.ili')))):
-        res = []
-        for model, exp, name in pairs:
-            rs = runs(exp, name)
-            for r in rs:
-                d = tasks(r)
-                d['situation'] = np.where(d.high_rising, 'at season high and rising', 'other')
-                for sit, sub in [('all tasks', d)] + list(d.groupby('situation')) + [('peak window', d[d.peak_window])]:
-                    s = summary(sub, ['season', 'h']).reset_index()
-                    res.append(s.assign(model=model, situation=sit, seed=r.parent.name))
-        res = pd.concat(res)
-        print(f'\n-- {label}: {res.seed.nunique()} seeds per model')
-        t = res.groupby(['situation', 'model', 'season', 'h'])[['n', 'bias', 'above75', 'above95', 'below25', 'below05', 'wis']].mean()
-        print('By situation and model, mean over horizons 0-3 and over held-out seasons (seasons equal):')
-        print(t.groupby(['situation', 'model', 'season']).mean().groupby(['situation', 'model']).mean().round(3).to_string())
-        print('At season high and rising, by held-out season and horizon:')
-        print(t.loc['at season high and rising'].round(3).to_string())
+    for label, pairs in CHECK2:
+        paired(label, pairs)
 
     print('\n== Check 5: masked candidate A (24-seed mixture) by target week from Christmas')
     for label, exp in (('main 2024-25 + 2025-26', 'flu-st-mix-m24'), ('guard 2023-24', 'flu-st-mix-g24')):
