@@ -158,6 +158,23 @@ ROUNDS[8] = dict(description='Flu structure round 8 (2026-12-08): round 7 on see
                  build=lambda: [f'{m}.{c}' for c in ('cj14', 'cj35', 'hola') for m in MEMBERS], seeds=list(range(52, 60)))
 
 
+def round9():
+    # 2022-23 early-season guard (flu-st-e07, trained on 2023-24..2025-26, seeds 44-51 paired): the calendar hurts in an early
+    # season. No calendar -13.7/-10.7/-4.1% (Bq/ref.B/Ar), jitter 35 -13.8/-12.4/-11.8%, jitter 14 -6.4/-5.7/-6.7%, calendar plus
+    # holiday columns +2.8/-7.2/+3.5%; in the usual-timing seasons the order reverses (round 5, 7). Round 9 fills in the trade-off:
+    # jitter 21 (between 14 and 35), jitter 35 plus holiday columns (does the holiday gain on the main problem survive a blurred
+    # date?), and the holiday-only calendar on the early guard (round 5 has it on main and the 2023-24 guard).
+    for m in MEMBERS:
+        put(f'{m}.cj21', derive(R[m], calendar_jitter=21), m)
+        put(f'{m}.cj35.hola', derive(R[m], calendar_jitter=35, holiday_append=1), m)
+    return [f'{m}.{c}' for c in ('cj21', 'cj35.hola') for m in MEMBERS]
+
+
+ROUNDS[9] = dict(description='Flu structure round 9 (2026-12-08): calendar date jitter +/-21 days, and jitter +/-35 days with the '
+                             'holiday-window columns, on masked candidate A\'s members; holiday-only calendar on the 2022-23 guard; '
+                             'parents from round 1 (main, 2023-24 guard) and round 7 (2022-23 guard).', build=round9)
+
+
 def write(n):
     before = set(R)
     names = ROUNDS[n]['build']() or [k for k in R if k not in before]
@@ -167,8 +184,8 @@ def write(n):
                      round=n, parents={k: PARENT[k] for k in names if k in PARENT},
                      candidates={k: derive(R[k], **extra) for k in names}, seeds=seeds)
         (HERE / f'{kind}-{n:02d}.json').write_text(json.dumps(study, indent=1) + '\n')
-    if n in (7, 8):
-        names = round7_early()
+    if n in (7, 8, 9):
+        names = round7_early() if n < 9 else names + [f'{m}.hol' for m in MEMBERS]
         study = dict(description=ROUNDS[7]['description'] + ' Early-season guard: 2022-23 held out (peak late Nov-early Dec), '
                      'trained on 2023-24 to 2025-26, artificial reports; parents and no-calendar members retrained here.',
                      round=7, parents={k: PARENT[k] for k in names if k in PARENT},
