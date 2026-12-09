@@ -62,6 +62,7 @@ def record(argv):
     p.add_argument('--superseded', action='store_true', help='A file that was replaced by a later one')
     p.add_argument('--hub', type=Path, help="Local Hub clone (default: the clone of the CSV's Hub)")
     p.add_argument('--hub-ref', default='HEAD', help='Hub commit for history and peers (default: the local clone)')
+    p.add_argument('--no-pending', action='store_true', help="Peer comparison without the Hub's open pull requests (no gh)")
     args = p.parse_args(argv)
     from . import intervals, peers
     from .hubs import clone, hub_of
@@ -84,7 +85,7 @@ def record(argv):
         shutil.copy2(args.csv.with_suffix('.parquet'), target.with_suffix('.parquet'))
     intervals.main([str(target), '--hub', str(args.hub)])
     with tempfile.TemporaryDirectory() as scratch:
-        peers.main([str(target), '--hub', str(args.hub), '--hub-ref', args.hub_ref, '--out', scratch, '--pending'])
+        peers.main([str(target), '--hub', str(args.hub), '--hub-ref', args.hub_ref, '--out', scratch, *([] if args.no_pending else ['--pending'])])
         from .hubs import comparison_name
         name = comparison_name(target.stem, targets)
         shutil.copy2(Path(scratch) / f'{name}.pdf', folder / f'{name}.pdf')
