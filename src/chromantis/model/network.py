@@ -1,4 +1,5 @@
 """The probabilistic forecasting network, its transforms and checkpoint format."""
+import math
 import torch
 from .geographic import GeographicMessage, COORDINATES
 from .covariates import CovariateEncoder, signed_log, trailing_mean, multiscale_features
@@ -358,7 +359,8 @@ class Model(nn.Module):
                  input_names=(), input_units=(), input_groups=(), target_names=(), target_units=(),
                  target_groups=(), target_input_indices=(), growth_anchor=False, decoder_blocks=0,
                  location_groups=None, bottleneck=0, reconstruct_inputs=False, latent_model='fixed', shared_wave='none',
-                 predict_masked_signals=False, future_signal_covariates=None, season_context=False, holiday_calendar=False):
+                 predict_masked_signals=False, future_signal_covariates=None, season_context=False, holiday_calendar=False,
+                 holiday_append=False, calendar_jitter=0):
         super().__init__()
         input_names, input_units, input_groups = map(list, (input_names, input_units, input_groups))
         target_names, target_units, target_groups = map(list, (target_names, target_units, target_groups))
@@ -415,7 +417,8 @@ class Model(nn.Module):
                            ed_transform=ed_transform, spatial=spatial, noise=noise, us_error=us_error,
                            head_sharing=head_sharing, annual_calendar=annual_calendar,
                            location_embedding=location_embedding, location_ids=location_ids or list(populations or {}),
-                           season_context=bool(season_context), holiday_calendar=bool(holiday_calendar))
+                           season_context=bool(season_context), holiday_calendar=bool(holiday_calendar),
+                           holiday_append=bool(holiday_append), calendar_jitter=int(calendar_jitter))
         if spatial in ('state_attention', 'region_attention'):
             if not location_groups or any(loc not in location_groups for loc in self.config['location_ids']):
                 raise ValueError('Grouped attention requires an explicit group for every location')
@@ -452,7 +455,7 @@ class Model(nn.Module):
         self.config['covariate_trained'] = self.covariate_trained.tolist()
         temporal = {'multiscale_conv': MultiscaleEncoder, 'gru': RecurrentEncoder, 'attention': AttentionEncoder}.get(encoder, TemporalEncoder)
         fields_per_cell = 2  # value and availability
-        extra_width = 3 * annual_calendar + 2 * geography + 5 * inputs * dynamics + location_embedding + 8 * bool(season_context)
+        extra_width = 3 * annual_calendar * (1 + bool(holiday_append)) + 2 * geography + 5 * inputs * dynamics + location_embedding + 8 * bool(season_context)
         if signal_features != 'none':
             extra_width += 18 * (inputs + len(covariate_names))
         compact_covariates = bool(covariate_names) and covariate_encoder in ('summary', 'shared', 'growth')
@@ -738,8 +741,12 @@ class Model(nn.Module):
         if config['annual_calendar']:
             if calendar.shape[-1] != 3:
                 raise ValueError('Calendar requires annual phase and Christmas timing')
+            if self.training and config.get('calendar_jitter'):
+                calendar = jitter_calendar(calendar, config['calendar_jitter'])
             if config.get('holiday_calendar'):
                 calendar = holiday_features(calendar)
+            elif config.get('holiday_append'):
+                calendar = torch.cat((calendar, holiday_features(calendar)), -1)
             extras.append(calendar[:, None, :].expand(-1, l, -1))
         if config['geography']:
             geo = torch.stack(((population / 100000).log(), x.new_tensor([loc == 'US' for loc in locations])), -1)
@@ -931,6 +938,15 @@ class Model(nn.Module):
                 proportions = torch.sigmoid(logit[None] + delta[:, :, :, proportion_targets])
             result[:, :, :, proportion_targets] = proportions
         return result
+
+
+def jitter_calendar(calendar, days):
+    """Shift each row's date by a uniform offset within +/- days: rotate the annual sine/cosine and move the days-from-Christmas
+    column (days / 182) by the same amount."""
+    d = (torch.rand(calendar.shape[0], device=calendar.device, dtype=calendar.dtype) * 2 - 1) * days
+    a = d * (2 * math.pi / 365.25)
+    s, c = calendar[:, 0], calendar[:, 1]
+    return torch.stack((s * a.cos() + c * a.sin(), c * a.cos() - s * a.sin(), calendar[:, 2] + d / 182), -1)
 
 
 def holiday_features(calendar):

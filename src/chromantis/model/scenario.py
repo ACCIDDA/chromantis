@@ -177,6 +177,9 @@ MEANING = {
     'holiday_calendar': 'With annual_calendar: replace the three calendar features by holiday-window features only (Christmas/New Year '
                         'and Thanksgiving within the newest reported weeks or the four target weeks; zero elsewhere), so the network can '
                         'learn holiday effects without the annual phase that encodes a typical season timing (2026-12-08).',
+    'holiday_append': 'With annual_calendar: keep the three calendar features and append the holiday-window features (2026-12-08).',
+    'calendar_jitter': 'Training only: shift each example\'s calendar date by a uniform random offset within +/- this many days, so '
+                       'the network cannot tie the turn to a fixed date; off at validation and scoring (2026-12-08).',
     'location_embedding': 'Dimension of a learned location-ID embedding (0 = none).',
     'fit_partition': 'One model for all targets, or separately fitted models per problem group / target; see architecture.md.',
     'validation_members': 'Members drawn for the early-stopping validation loss.',
@@ -304,6 +307,8 @@ class Scenario:
     head_sharing: str = 'shared'
     annual_calendar: bool = True
     holiday_calendar: bool = False
+    holiday_append: bool = False
+    calendar_jitter: int = 0
     location_embedding: int = 0
     fit_partition: str = 'all'
     validation_members: int = 256
@@ -523,7 +528,7 @@ class Scenario:
         return dict(shared_wave=self.shared_wave, signal_features=self.signal_features, covariate_encoder=self.covariate_encoder, encoder=self.encoder, spatial=self.spatial, decoder=self.decoder, decoder_blocks=self.decoder_blocks, heads=self.heads,
                     noise=self.noise, head_sharing=self.head_sharing, count_transform=self.count_transform,
                     ed_transform=self.ed_transform, geography=self.geography, coordinates=self.coordinates, dynamics=self.dynamics,
-                    season_context=self.season_context, annual_calendar=self.annual_calendar, holiday_calendar=self.holiday_calendar, location_embedding=self.location_embedding,
+                    season_context=self.season_context, annual_calendar=self.annual_calendar, holiday_calendar=self.holiday_calendar, holiday_append=self.holiday_append, calendar_jitter=self.calendar_jitter, location_embedding=self.location_embedding,
                     us_error=self.us_error, growth_anchor=self.growth_anchor, bottleneck=self.bottleneck,
                     reconstruct_inputs=bool(self.autoencoder_weight or self.autoencoder_pretrain_steps),
                     latent_model=self.latent_model,

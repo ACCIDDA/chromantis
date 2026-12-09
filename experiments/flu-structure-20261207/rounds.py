@@ -109,6 +109,26 @@ def round6():
     return [f'{m}.{c}' for c in ('cal0', 'hol') for m in MEMBERS]
 
 
+def round7():
+    # Round 5 verdicts (8 Dec, evening): removing the calendar costs +3.5-4.7% on the main problem and +8-14% on the 2023-24
+    # guard for all three members (beyond 2 SE over seeds); holiday-window features in place of the calendar cost less but
+    # still lose (guard +5.6-7.8%). ILI pretraining stays within seed noise. So the annual calendar carries real information,
+    # while production removed it on 2 Dec because it ties the turn to the typical date and 2026-27 is early. Two ways to
+    # keep the information with less timing lock-in: calendar_jitter shifts each training example's date by a random
+    # offset (+/-14 or +/-35 days) so the network can only use the date coarsely; holiday_append keeps the calendar and adds
+    # the holiday-window columns. Each also runs on a 2022-23 guard (early peak, late Nov-early Dec; trained on 2023-24 to
+    # 2025-26), the one past season shaped like 2026-27, with the parents and cal0 retrained there as well.
+    for m in MEMBERS:
+        put(f'{m}.cj14', derive(R[m], calendar_jitter=14), m)
+        put(f'{m}.cj35', derive(R[m], calendar_jitter=35), m)
+        put(f'{m}.hola', derive(R[m], holiday_append=1), m)
+    return [f'{m}.{c}' for c in ('cj14', 'cj35', 'hola') for m in MEMBERS]
+
+
+def round7_early():
+    return list(MEMBERS) + [f'{m}.{c}' for c in ('cal0', 'cj14', 'cj35', 'hola') for m in MEMBERS]
+
+
 ROUNDS[1] = dict(description='Flu structure round 1 (2026-12-07): growth head, whole-signal dropout, and ILINet + lab '
                              'positivity with preliminary training histories, on masked candidate A\'s members '
                              '(parents re-trained on the same seeds), with stress views.', build=round1)
@@ -129,6 +149,10 @@ ROUNDS[5] = dict(description='Flu structure round 5 (2026-12-08): calendar input
 ROUNDS[6] = dict(description='Flu structure round 6 (2026-12-08): no calendar and holiday-window calendar on masked candidate '
                              'A\'s members, seeds 52-67, for 24-seed mixtures.', build=round6, seeds=list(range(52, 68)))
 
+ROUNDS[7] = dict(description='Flu structure round 7 (2026-12-08): calendar date jitter (+/-14, +/-35 days, training only) and '
+                             'calendar plus holiday-window columns on masked candidate A\'s members; parents from round 1.',
+                 build=round7)
+
 
 def write(n):
     before = set(R)
@@ -139,6 +163,13 @@ def write(n):
                      round=n, parents={k: PARENT[k] for k in names if k in PARENT},
                      candidates={k: derive(R[k], **extra) for k in names}, seeds=seeds)
         (HERE / f'{kind}-{n:02d}.json').write_text(json.dumps(study, indent=1) + '\n')
+    if n == 7:
+        names = round7_early()
+        study = dict(description=ROUNDS[7]['description'] + ' Early-season guard: 2022-23 held out (peak late Nov-early Dec), '
+                     'trained on 2023-24 to 2025-26, artificial reports; parents and no-calendar members retrained here.',
+                     round=7, parents={k: PARENT[k] for k in names if k in PARENT},
+                     candidates={k: derive(R[k], error_reference='2025-2026') for k in names}, seeds=seeds)
+        (HERE / 'early-07.json').write_text(json.dumps(study, indent=1) + '\n')
     print(f'round {n}: {len(names)} recipes x {len(seeds)} seeds')
 
 
