@@ -174,6 +174,12 @@ ROUNDS[9] = dict(description='Flu structure round 9 (2026-12-08): calendar date 
                              'holiday-window columns, on masked candidate A\'s members; holiday-only calendar on the 2022-23 guard; '
                              'parents from round 1 (main, 2023-24 guard) and round 7 (2022-23 guard).', build=round9)
 
+# Round 7+8 verdicts on 16 seeds (44-59, paired) are in protocol.json. Round 10 is queued behind round 9 before its scores so
+# the GPUs stay busy overnight, for 16-seed verdicts on round 9's recipes.
+ROUNDS[10] = dict(description='Flu structure round 10 (2026-12-09): round 9 on seeds 52-59, for 16-seed paired verdicts (parents: '
+                              'round 2 main and 2023-24 guard, round 8 on the 2022-23 guard).',
+                  build=lambda: [f'{m}.{c}' for c in ('cj21', 'cj35.hola') for m in MEMBERS], seeds=list(range(52, 60)))
+
 
 def write(n):
     before = set(R)
@@ -184,7 +190,7 @@ def write(n):
                      round=n, parents={k: PARENT[k] for k in names if k in PARENT},
                      candidates={k: derive(R[k], **extra) for k in names}, seeds=seeds)
         (HERE / f'{kind}-{n:02d}.json').write_text(json.dumps(study, indent=1) + '\n')
-    if n in (7, 8, 9):
+    if n in (7, 8, 9, 10):
         names = round7_early() if n < 9 else names + [f'{m}.hol' for m in MEMBERS]
         study = dict(description=ROUNDS[7]['description'] + ' Early-season guard: 2022-23 held out (peak late Nov-early Dec), '
                      'trained on 2023-24 to 2025-26, artificial reports; parents and no-calendar members retrained here.',
