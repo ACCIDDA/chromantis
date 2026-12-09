@@ -180,6 +180,16 @@ ROUNDS[10] = dict(description='Flu structure round 10 (2026-12-09): round 9 on s
                               'round 2 main and 2023-24 guard, round 8 on the 2022-23 guard).',
                   build=lambda: [f'{m}.{c}' for c in ('cj21', 'cj35.hola') for m in MEMBERS], seeds=list(range(52, 60)))
 
+# Mixtures of the three members on seeds 44-59 (2 SE from 4 blocks of 4 seeds), vs masked A: holiday columns -2.4% on the main
+# problem (lower in both seasons), +1.5% on 2023-24, -3.6% on 2022-23; jitter 35 +1.3%, +6.7%, -14.8%; no calendar +4.2%, +8.6%,
+# -11.4%; A plus no-calendar copies +0.6%, +3.3%, -10.3%. The two candidates (holiday columns, jitter 35) get seeds 60-67 for
+# 24-seed mixtures; on the 2022-23 guard the parents and no-calendar members get them too (main and 2023-24 have them: rounds 2, 6).
+ROUNDS[11] = dict(description='Flu structure round 11 (2026-12-09): calendar plus holiday columns and calendar jitter 35 on seeds '
+                              '60-67, for 24-seed mixtures (parents and no-calendar members: rounds 2 and 6; on the 2022-23 guard '
+                              'retrained here).',
+                  build=lambda: [f'{m}.{c}' for c in ('hola', 'cj35') for m in MEMBERS], seeds=list(range(60, 68)),
+                  early=lambda names: list(MEMBERS) + [f'{m}.cal0' for m in MEMBERS] + names)
+
 
 def write(n):
     before = set(R)
@@ -190,8 +200,8 @@ def write(n):
                      round=n, parents={k: PARENT[k] for k in names if k in PARENT},
                      candidates={k: derive(R[k], **extra) for k in names}, seeds=seeds)
         (HERE / f'{kind}-{n:02d}.json').write_text(json.dumps(study, indent=1) + '\n')
-    if n in (7, 8, 9, 10):
-        names = round7_early() if n < 9 else names + [f'{m}.hol' for m in MEMBERS]
+    if n in (7, 8, 9, 10, 11):
+        names = round7_early() if n < 9 else ROUNDS[n]['early'](names) if 'early' in ROUNDS[n] else names + [f'{m}.hol' for m in MEMBERS]
         study = dict(description=ROUNDS[7]['description'] + ' Early-season guard: 2022-23 held out (peak late Nov-early Dec), '
                      'trained on 2023-24 to 2025-26, artificial reports; parents and no-calendar members retrained here.',
                      round=7, parents={k: PARENT[k] for k in names if k in PARENT},
