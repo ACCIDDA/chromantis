@@ -153,6 +153,10 @@ ROUNDS[7] = dict(description='Flu structure round 7 (2026-12-08): calendar date 
                              'calendar plus holiday-window columns on masked candidate A\'s members; parents from round 1.',
                  build=round7)
 
+ROUNDS[8] = dict(description='Flu structure round 8 (2026-12-08): round 7 on seeds 52-59, queued before round 7\'s scores so the GPUs '
+                             'stay busy, for 16-seed paired verdicts (parents and no-calendar members on these seeds: rounds 2 and 6).',
+                 build=lambda: [f'{m}.{c}' for c in ('cj14', 'cj35', 'hola') for m in MEMBERS], seeds=list(range(52, 60)))
+
 
 def write(n):
     before = set(R)
@@ -163,13 +167,13 @@ def write(n):
                      round=n, parents={k: PARENT[k] for k in names if k in PARENT},
                      candidates={k: derive(R[k], **extra) for k in names}, seeds=seeds)
         (HERE / f'{kind}-{n:02d}.json').write_text(json.dumps(study, indent=1) + '\n')
-    if n == 7:
+    if n in (7, 8):
         names = round7_early()
         study = dict(description=ROUNDS[7]['description'] + ' Early-season guard: 2022-23 held out (peak late Nov-early Dec), '
                      'trained on 2023-24 to 2025-26, artificial reports; parents and no-calendar members retrained here.',
                      round=7, parents={k: PARENT[k] for k in names if k in PARENT},
                      candidates={k: derive(R[k], error_reference='2025-2026') for k in names}, seeds=seeds)
-        (HERE / 'early-07.json').write_text(json.dumps(study, indent=1) + '\n')
+        (HERE / f'early-{n:02d}.json').write_text(json.dumps(study, indent=1) + '\n')
     print(f'round {n}: {len(names)} recipes x {len(seeds)} seeds')
 
 
