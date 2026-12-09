@@ -16,9 +16,9 @@ the same file and have their own page, [Season peak](flusight-peak.md).
 | Item | Value |
 |---|---|
 | Public model | ACCIDDA-Chromantis (the 10 October file was submitted as ACCIDDA-EpiLoom and renamed on the Hub on 8 October) |
-| Submitted | 10, 17, 24 and 31 October, 7, 14, 21 and 28 November, 5 December 2026 |
-| Models used | 10 Oct B7; 17 Oct Bes; 24 and 31 Oct B7 refit (`b7-20261009`, 30 fits); 7 Nov Bes, trees at half strength (`bes-cs050`); 14 Nov B7 refit, trees at full strength; 21 Nov B7 refit, trees at half strength (`b7-cs050`); 28 Nov masked A (`masked-a-20261122`, 3 recipes x 80 fits), then amended by hand toward the other Hub models; 5 Dec masked A without calendar inputs, trees at half strength (`masked-a-cal0-cs050-20261202`, 3 recipes x 29 fits) |
-| Latest file | 5 December 2026, [PR 4307](https://github.com/cdcepi/FluSight-forecast-hub/pull/4307), opened 2 December |
+| Submitted | 10, 17, 24 and 31 October, 7, 14, 21 and 28 November, 5 and 12 December 2026 |
+| Models used | 10 Oct B7; 17 Oct Bes; 24 and 31 Oct B7 refit (`b7-20261009`, 30 fits); 7 Nov Bes, trees at half strength (`bes-cs050`); 14 Nov B7 refit, trees at full strength; 21 Nov B7 refit, trees at half strength (`b7-cs050`); 28 Nov masked A (`masked-a-20261122`, 3 recipes x 80 fits), then amended by hand toward the other Hub models; 5 Dec masked A without calendar inputs, trees at half strength (`masked-a-cal0-cs050-20261202`, 3 recipes x 29 fits); 12 Dec the same, amended state by state toward the other Hub models (28 November rule) |
+| Latest file | 12 December 2026, [PR 4353](https://github.com/cdcepi/FluSight-forecast-hub/pull/4353), opened 9 December |
 | What we submit | 52 locations (no Puerto Rico), horizons 0–3, both targets, quantiles only |
 
 ## Current model
@@ -102,6 +102,20 @@ model reads them. Bes reads no covariates.
 Newest first. Each entry states the fitted checkpoints, training seasons and treatments,
 prediction labels, operational inputs, file hash and Hub PR record. The shared data pulls
 of each Wednesday are on [Weekly data pulls](weekly-inputs.md).
+
+### Reference date 12 December 2026
+
+**Masked A without calendar inputs, trees at half strength, amended state by state with the 28 November rule**, chosen by Claude on the user's instruction of 9 December ("decide your best guess; I'm ok with some falling"). [PR 4353](https://github.com/cdcepi/FluSight-forecast-hub/pull/4353) was opened on Wednesday 9 December 2026 at 16:53 EST from branch `submit-2026-12-12` of the fork (commit `2c6a3e3d`, "ACCIDDA-Chromantis 2026-12-12", no PR description). The model metadata was not changed.
+
+- **Model as run:** release `production/releases/masked-a-cal0-cs050-20261202.json`, unchanged from 5 December (three recipes, 29 fits each, refit without calendar inputs on 2022-23 through 2025-26, labels finalized future flu admissions and ED share), no refit, run on the 9 December reports with the correction trees at half strength. Peak targets: Peak8 (`peak-production-20261014`), unchanged. Job `production/scripts/flu-20261209.sbatch`.
+- **Operational inputs:** the 9 December reports ([weekly pulls](weekly-inputs.md#operational-inputs-issuance-9-december-2026-reference-date-12-december)); panel `panel.npz` SHA256 `93ce839ee6ccfeeefea2ec490a2a16f4d37efc96a555c7bf42e1f097354e3edd`, coverage panel `253514ce...`. US admissions 21,665 for the week ending 5 December (first report); the week ending 28 November was revised from 17,955 to 19,216 (+7%). In the newest week, at the median state: admissions x1.14, wastewater x1.14, ILINet x1.22, lab positivity x1.19, flu ED share x0.955 (two weeks: x1.35).
+- **Is the season peaking?** US values relative to the Thanksgiving week (1.00), week after it: admissions x1.13 this season against x1.36-1.48 in 2022-23 through 2025-26; ED share x0.94 against x0.93 (2022-23, which peaked then), 1.09, 1.19, 1.14. ED over admissions growth is 0.83, as in the three seasons that had not peaked (0.80-0.81). Read as: growth slowing, not yet a peak; the ED dip is the usual post-holiday drop.
+- **Candidates, 9 December reports** (`candidates/sanity-20261209.csv`; other teams = the 20 merged files at about 16:45 EST): week-3 admissions median below week 0 in 32 states for the release as run, 45 for masked A with calendar, 36 for B7 at half strength, 14 for the other teams' median. Sum of the states at week 3 over week 0: 0.88, 0.67, 0.80 and 1.08. The release as run was in the bottom 10% of the other teams at some horizon in 20 states.
+- **Amendment** (`amendment/build_flusight.py`, same rule as 28 November and as the unused 5 December amendment; other models: 23 merged and 11 open-PR files, FluSight-baseline not yet posted): where the release fell by week 3, share of rising signals > 0.6 -> the other models' median, 0.4-0.6 -> 50/50, then one more step for any location in the bottom 10%. Result: other models' median in AK, HI, IN, KY, MO, MT, NC, NY, OK, SC, TN, US, VA, WY; 50/50 in AL, AR, CA, CO, CT, DE, FL, GA, MD, MS, NJ, NV, OR, PA, RI, TX, WA; the release unchanged in the other 21 locations. The evidence uses one-week growth, so the post-holiday ED dip counts as falling; Utah's admissions (x0.26) look like incomplete reporting.
+- **Forecast:** US admissions medians 25,229; 27,089; 26,994; 25,961 (release as run 24,167 to 21,511; other teams' median 25,049 to 25,414). 22 locations still fall by week 3. Peak8 gives the US a 58% chance of peaking in the week ending 12 December, again inconsistent with the weekly forecast.
+- **Last week's file, scored** (`scripts/score_hub_submissions.py`, Hub data of 9 December, week 0 only, states and DC, pairwise relative WIS, lower is better): 0.741 on log admissions, rank 47 of 84 (FluSight-ensemble 0.651); US median 24,395 against 21,665 reported. On the same task, masked A with calendar would have scored 0.691 (30th) and B7 at half strength 0.650 (13th). Season to date: 0.420, rank 19 of 96 (ensemble 0.407); counts 0.507 (20th); ED share 0.574 (9th of 27).
+- **File:** `production/submissions/2026-12-12/2026-12-12-ACCIDDA-Chromantis.csv`, SHA256 `eb8ff6878a92dda8f8621d9ed7061ad2e0fa96b8cd9e362b6413e515b134e477`, 12,532 rows, integer horizons. The release as run is `production/output/2026-12-09/combined-masked-a-cal0-cs050-20261202/`.
+- **Record:** interval, peer and peak PDFs; `amendment/` (decision table, scripts, `2026-12-12-flusight-amended-vs-not-vs-other-models.pdf`); `candidates/`; `evidence.py`.
 
 ### Reference date 5 December 2026
 

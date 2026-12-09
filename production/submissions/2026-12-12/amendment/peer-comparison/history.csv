@@ -1,0 +1,853 @@
+location,target,season,date,plot_date,value
+36,wk inc flu hosp,previous,2026-08-01,2027-07-31,21.0
+48,wk inc flu hosp,previous,2026-08-01,2027-07-31,63.0
+19,wk inc flu hosp,previous,2026-08-01,2027-07-31,0.0
+US,wk inc flu hosp,previous,2026-08-01,2027-07-31,661.0
+37,wk inc flu hosp,previous,2026-08-01,2027-07-31,12.0
+06,wk inc flu hosp,previous,2026-08-01,2027-07-31,79.0
+36,wk inc flu hosp,previous,2026-07-25,2027-07-24,11.0
+48,wk inc flu hosp,previous,2026-07-25,2027-07-24,63.0
+19,wk inc flu hosp,previous,2026-07-25,2027-07-24,0.0
+US,wk inc flu hosp,previous,2026-07-25,2027-07-24,698.0
+37,wk inc flu hosp,previous,2026-07-25,2027-07-24,6.0
+06,wk inc flu hosp,previous,2026-07-25,2027-07-24,79.0
+36,wk inc flu hosp,previous,2026-07-18,2027-07-17,11.0
+48,wk inc flu hosp,previous,2026-07-18,2027-07-17,61.0
+19,wk inc flu hosp,previous,2026-07-18,2027-07-17,0.0
+US,wk inc flu hosp,previous,2026-07-18,2027-07-17,669.0
+37,wk inc flu hosp,previous,2026-07-18,2027-07-17,10.0
+06,wk inc flu hosp,previous,2026-07-18,2027-07-17,81.0
+36,wk inc flu hosp,previous,2026-07-11,2027-07-10,15.0
+48,wk inc flu hosp,previous,2026-07-11,2027-07-10,68.0
+19,wk inc flu hosp,previous,2026-07-11,2027-07-10,2.0
+US,wk inc flu hosp,previous,2026-07-11,2027-07-10,755.0
+37,wk inc flu hosp,previous,2026-07-11,2027-07-10,7.0
+06,wk inc flu hosp,previous,2026-07-11,2027-07-10,97.0
+36,wk inc flu hosp,previous,2026-07-04,2027-07-03,14.0
+48,wk inc flu hosp,previous,2026-07-04,2027-07-03,79.0
+19,wk inc flu hosp,previous,2026-07-04,2027-07-03,2.0
+US,wk inc flu hosp,previous,2026-07-04,2027-07-03,737.0
+37,wk inc flu hosp,previous,2026-07-04,2027-07-03,8.0
+06,wk inc flu hosp,previous,2026-07-04,2027-07-03,107.0
+36,wk inc flu hosp,previous,2026-06-27,2027-06-26,21.0
+48,wk inc flu hosp,previous,2026-06-27,2027-06-26,73.0
+19,wk inc flu hosp,previous,2026-06-27,2027-06-26,2.0
+US,wk inc flu hosp,previous,2026-06-27,2027-06-26,755.0
+37,wk inc flu hosp,previous,2026-06-27,2027-06-26,6.0
+06,wk inc flu hosp,previous,2026-06-27,2027-06-26,96.0
+36,wk inc flu hosp,previous,2026-06-20,2027-06-19,22.0
+48,wk inc flu hosp,previous,2026-06-20,2027-06-19,87.0
+19,wk inc flu hosp,previous,2026-06-20,2027-06-19,2.0
+US,wk inc flu hosp,previous,2026-06-20,2027-06-19,801.0
+37,wk inc flu hosp,previous,2026-06-20,2027-06-19,5.0
+06,wk inc flu hosp,previous,2026-06-20,2027-06-19,119.0
+36,wk inc flu hosp,previous,2026-06-13,2027-06-12,24.0
+48,wk inc flu hosp,previous,2026-06-13,2027-06-12,84.0
+19,wk inc flu hosp,previous,2026-06-13,2027-06-12,2.0
+US,wk inc flu hosp,previous,2026-06-13,2027-06-12,876.0
+37,wk inc flu hosp,previous,2026-06-13,2027-06-12,10.0
+06,wk inc flu hosp,previous,2026-06-13,2027-06-12,126.0
+36,wk inc flu hosp,previous,2026-06-06,2027-06-05,33.0
+48,wk inc flu hosp,previous,2026-06-06,2027-06-05,104.0
+19,wk inc flu hosp,previous,2026-06-06,2027-06-05,5.0
+US,wk inc flu hosp,previous,2026-06-06,2027-06-05,1054.0
+37,wk inc flu hosp,previous,2026-06-06,2027-06-05,11.0
+06,wk inc flu hosp,previous,2026-06-06,2027-06-05,137.0
+36,wk inc flu hosp,previous,2026-05-30,2027-05-29,21.0
+48,wk inc flu hosp,previous,2026-05-30,2027-05-29,107.0
+19,wk inc flu hosp,previous,2026-05-30,2027-05-29,0.0
+US,wk inc flu hosp,previous,2026-05-30,2027-05-29,1077.0
+37,wk inc flu hosp,previous,2026-05-30,2027-05-29,7.0
+06,wk inc flu hosp,previous,2026-05-30,2027-05-29,139.0
+36,wk inc flu hosp,previous,2026-05-23,2027-05-22,53.0
+48,wk inc flu hosp,previous,2026-05-23,2027-05-22,108.0
+19,wk inc flu hosp,previous,2026-05-23,2027-05-22,3.0
+US,wk inc flu hosp,previous,2026-05-23,2027-05-22,1265.0
+37,wk inc flu hosp,previous,2026-05-23,2027-05-22,12.0
+06,wk inc flu hosp,previous,2026-05-23,2027-05-22,151.0
+36,wk inc flu hosp,previous,2026-05-16,2027-05-15,50.0
+48,wk inc flu hosp,previous,2026-05-16,2027-05-15,124.0
+19,wk inc flu hosp,previous,2026-05-16,2027-05-15,4.0
+US,wk inc flu hosp,previous,2026-05-16,2027-05-15,1326.0
+37,wk inc flu hosp,previous,2026-05-16,2027-05-15,15.0
+06,wk inc flu hosp,previous,2026-05-16,2027-05-15,177.0
+36,wk inc flu hosp,previous,2026-05-09,2027-05-08,81.0
+48,wk inc flu hosp,previous,2026-05-09,2027-05-08,137.0
+19,wk inc flu hosp,previous,2026-05-09,2027-05-08,4.0
+US,wk inc flu hosp,previous,2026-05-09,2027-05-08,1485.0
+37,wk inc flu hosp,previous,2026-05-09,2027-05-08,21.0
+06,wk inc flu hosp,previous,2026-05-09,2027-05-08,194.0
+36,wk inc flu hosp,previous,2026-05-02,2027-05-01,79.0
+48,wk inc flu hosp,previous,2026-05-02,2027-05-01,131.0
+19,wk inc flu hosp,previous,2026-05-02,2027-05-01,12.0
+US,wk inc flu hosp,previous,2026-05-02,2027-05-01,1654.0
+37,wk inc flu hosp,previous,2026-05-02,2027-05-01,15.0
+06,wk inc flu hosp,previous,2026-05-02,2027-05-01,212.0
+36,wk inc flu hosp,previous,2026-04-25,2027-04-24,76.0
+48,wk inc flu hosp,previous,2026-04-25,2027-04-24,136.0
+19,wk inc flu hosp,previous,2026-04-25,2027-04-24,17.0
+US,wk inc flu hosp,previous,2026-04-25,2027-04-24,1890.0
+37,wk inc flu hosp,previous,2026-04-25,2027-04-24,19.0
+06,wk inc flu hosp,previous,2026-04-25,2027-04-24,230.0
+36,wk inc flu hosp,previous,2026-04-18,2027-04-17,142.0
+48,wk inc flu hosp,previous,2026-04-18,2027-04-17,129.0
+19,wk inc flu hosp,previous,2026-04-18,2027-04-17,16.0
+US,wk inc flu hosp,previous,2026-04-18,2027-04-17,1949.0
+37,wk inc flu hosp,previous,2026-04-18,2027-04-17,13.0
+06,wk inc flu hosp,previous,2026-04-18,2027-04-17,194.0
+36,wk inc flu hosp,previous,2026-04-11,2027-04-10,169.0
+48,wk inc flu hosp,previous,2026-04-11,2027-04-10,145.0
+19,wk inc flu hosp,previous,2026-04-11,2027-04-10,17.0
+US,wk inc flu hosp,previous,2026-04-11,2027-04-10,2245.0
+37,wk inc flu hosp,previous,2026-04-11,2027-04-10,26.0
+06,wk inc flu hosp,previous,2026-04-11,2027-04-10,260.0
+36,wk inc flu hosp,previous,2026-04-04,2027-04-03,217.0
+48,wk inc flu hosp,previous,2026-04-04,2027-04-03,187.0
+19,wk inc flu hosp,previous,2026-04-04,2027-04-03,20.0
+US,wk inc flu hosp,previous,2026-04-04,2027-04-03,2912.0
+37,wk inc flu hosp,previous,2026-04-04,2027-04-03,35.0
+06,wk inc flu hosp,previous,2026-04-04,2027-04-03,312.0
+36,wk inc flu hosp,previous,2026-03-28,2027-03-27,190.0
+48,wk inc flu hosp,previous,2026-03-28,2027-03-27,285.0
+19,wk inc flu hosp,previous,2026-03-28,2027-03-27,28.0
+US,wk inc flu hosp,previous,2026-03-28,2027-03-27,3339.0
+37,wk inc flu hosp,previous,2026-03-28,2027-03-27,47.0
+06,wk inc flu hosp,previous,2026-03-28,2027-03-27,426.0
+36,wk inc flu hosp,previous,2026-03-21,2027-03-20,254.0
+48,wk inc flu hosp,previous,2026-03-21,2027-03-20,416.0
+19,wk inc flu hosp,previous,2026-03-21,2027-03-20,68.0
+US,wk inc flu hosp,previous,2026-03-21,2027-03-20,6097.0
+37,wk inc flu hosp,previous,2026-03-21,2027-03-20,82.0
+06,wk inc flu hosp,previous,2026-03-21,2027-03-20,701.0
+36,wk inc flu hosp,previous,2026-03-14,2027-03-13,272.0
+48,wk inc flu hosp,previous,2026-03-14,2027-03-13,444.0
+19,wk inc flu hosp,previous,2026-03-14,2027-03-13,112.0
+US,wk inc flu hosp,previous,2026-03-14,2027-03-13,7802.0
+37,wk inc flu hosp,previous,2026-03-14,2027-03-13,137.0
+06,wk inc flu hosp,previous,2026-03-14,2027-03-13,671.0
+36,wk inc flu hosp,previous,2026-03-07,2027-03-06,261.0
+48,wk inc flu hosp,previous,2026-03-07,2027-03-06,729.0
+19,wk inc flu hosp,previous,2026-03-07,2027-03-06,77.0
+US,wk inc flu hosp,previous,2026-03-07,2027-03-06,9606.0
+37,wk inc flu hosp,previous,2026-03-07,2027-03-06,199.0
+06,wk inc flu hosp,previous,2026-03-07,2027-03-06,974.0
+36,wk inc flu hosp,previous,2026-02-28,2027-02-27,318.0
+48,wk inc flu hosp,previous,2026-02-28,2027-02-27,784.0
+19,wk inc flu hosp,previous,2026-02-28,2027-02-27,119.0
+US,wk inc flu hosp,previous,2026-02-28,2027-02-27,11183.0
+37,wk inc flu hosp,previous,2026-02-28,2027-02-27,233.0
+06,wk inc flu hosp,previous,2026-02-28,2027-02-27,1314.0
+36,wk inc flu hosp,previous,2026-02-21,2027-02-20,326.0
+48,wk inc flu hosp,previous,2026-02-21,2027-02-20,1041.0
+19,wk inc flu hosp,previous,2026-02-21,2027-02-20,199.0
+US,wk inc flu hosp,previous,2026-02-21,2027-02-20,14740.0
+37,wk inc flu hosp,previous,2026-02-21,2027-02-20,298.0
+06,wk inc flu hosp,previous,2026-02-21,2027-02-20,1566.0
+36,wk inc flu hosp,previous,2026-02-14,2027-02-13,270.0
+48,wk inc flu hosp,previous,2026-02-14,2027-02-13,1352.0
+19,wk inc flu hosp,previous,2026-02-14,2027-02-13,222.0
+US,wk inc flu hosp,previous,2026-02-14,2027-02-13,16477.0
+37,wk inc flu hosp,previous,2026-02-14,2027-02-13,266.0
+06,wk inc flu hosp,previous,2026-02-14,2027-02-13,2151.0
+36,wk inc flu hosp,previous,2026-02-07,2027-02-06,298.0
+48,wk inc flu hosp,previous,2026-02-07,2027-02-06,1395.0
+19,wk inc flu hosp,previous,2026-02-07,2027-02-06,231.0
+US,wk inc flu hosp,previous,2026-02-07,2027-02-06,16135.0
+37,wk inc flu hosp,previous,2026-02-07,2027-02-06,369.0
+06,wk inc flu hosp,previous,2026-02-07,2027-02-06,2074.0
+36,wk inc flu hosp,previous,2026-01-31,2027-01-30,411.0
+48,wk inc flu hosp,previous,2026-01-31,2027-01-30,1326.0
+19,wk inc flu hosp,previous,2026-01-31,2027-01-30,221.0
+US,wk inc flu hosp,previous,2026-01-31,2027-01-30,15744.0
+37,wk inc flu hosp,previous,2026-01-31,2027-01-30,418.0
+06,wk inc flu hosp,previous,2026-01-31,2027-01-30,1649.0
+36,wk inc flu hosp,previous,2026-01-24,2027-01-23,692.0
+48,wk inc flu hosp,previous,2026-01-24,2027-01-23,1388.0
+19,wk inc flu hosp,previous,2026-01-24,2027-01-23,238.0
+US,wk inc flu hosp,previous,2026-01-24,2027-01-23,16823.0
+37,wk inc flu hosp,previous,2026-01-24,2027-01-23,497.0
+06,wk inc flu hosp,previous,2026-01-24,2027-01-23,1624.0
+36,wk inc flu hosp,previous,2026-01-17,2027-01-16,1233.0
+48,wk inc flu hosp,previous,2026-01-17,2027-01-16,1214.0
+19,wk inc flu hosp,previous,2026-01-17,2027-01-16,257.0
+US,wk inc flu hosp,previous,2026-01-17,2027-01-16,19739.0
+37,wk inc flu hosp,previous,2026-01-17,2027-01-16,617.0
+06,wk inc flu hosp,previous,2026-01-17,2027-01-16,1396.0
+36,wk inc flu hosp,previous,2026-01-10,2027-01-09,2387.0
+48,wk inc flu hosp,previous,2026-01-10,2027-01-09,1845.0
+19,wk inc flu hosp,previous,2026-01-10,2027-01-09,277.0
+US,wk inc flu hosp,previous,2026-01-10,2027-01-09,29914.0
+37,wk inc flu hosp,previous,2026-01-10,2027-01-09,1360.0
+06,wk inc flu hosp,previous,2026-01-10,2027-01-09,1494.0
+36,wk inc flu hosp,previous,2026-01-03,,3800.0
+48,wk inc flu hosp,previous,2026-01-03,,2372.0
+19,wk inc flu hosp,previous,2026-01-03,,377.0
+US,wk inc flu hosp,previous,2026-01-03,,42523.0
+37,wk inc flu hosp,previous,2026-01-03,,2374.0
+06,wk inc flu hosp,previous,2026-01-03,,1568.0
+36,wk inc flu hosp,previous,2025-12-27,2027-01-02,3870.0
+48,wk inc flu hosp,previous,2025-12-27,2027-01-02,2847.0
+19,wk inc flu hosp,previous,2025-12-27,2027-01-02,260.0
+US,wk inc flu hosp,previous,2025-12-27,2027-01-02,37502.0
+37,wk inc flu hosp,previous,2025-12-27,2027-01-02,2461.0
+06,wk inc flu hosp,previous,2025-12-27,2027-01-02,1247.0
+36,wk inc flu hosp,previous,2025-12-20,2026-12-26,3178.0
+48,wk inc flu hosp,previous,2025-12-20,2026-12-26,1685.0
+19,wk inc flu hosp,previous,2025-12-20,2026-12-26,90.0
+US,wk inc flu hosp,previous,2025-12-20,2026-12-26,21057.0
+37,wk inc flu hosp,previous,2025-12-20,2026-12-26,1201.0
+06,wk inc flu hosp,previous,2025-12-20,2026-12-26,719.0
+36,wk inc flu hosp,previous,2025-12-13,2026-12-19,1935.0
+48,wk inc flu hosp,previous,2025-12-13,2026-12-19,960.0
+19,wk inc flu hosp,previous,2025-12-13,2026-12-19,30.0
+US,wk inc flu hosp,previous,2025-12-13,2026-12-19,11135.0
+37,wk inc flu hosp,previous,2025-12-13,2026-12-19,525.0
+06,wk inc flu hosp,previous,2025-12-13,2026-12-19,426.0
+36,wk inc flu hosp,previous,2025-12-06,2026-12-12,1184.0
+48,wk inc flu hosp,previous,2025-12-06,2026-12-12,694.0
+19,wk inc flu hosp,previous,2025-12-06,2026-12-12,22.0
+US,wk inc flu hosp,previous,2025-12-06,2026-12-12,7450.0
+37,wk inc flu hosp,previous,2025-12-06,2026-12-12,305.0
+06,wk inc flu hosp,previous,2025-12-06,2026-12-12,262.0
+36,wk inc flu hosp,previous,2025-11-29,2026-12-05,701.0
+48,wk inc flu hosp,previous,2025-11-29,2026-12-05,591.0
+19,wk inc flu hosp,previous,2025-11-29,2026-12-05,19.0
+US,wk inc flu hosp,previous,2025-11-29,2026-12-05,5221.0
+37,wk inc flu hosp,previous,2025-11-29,2026-12-05,159.0
+06,wk inc flu hosp,previous,2025-11-29,2026-12-05,217.0
+36,wk inc flu hosp,previous,2025-11-22,2026-11-28,355.0
+48,wk inc flu hosp,previous,2025-11-22,2026-11-28,442.0
+19,wk inc flu hosp,previous,2025-11-22,2026-11-28,5.0
+US,wk inc flu hosp,previous,2025-11-22,2026-11-28,3581.0
+37,wk inc flu hosp,previous,2025-11-22,2026-11-28,115.0
+06,wk inc flu hosp,previous,2025-11-22,2026-11-28,148.0
+36,wk inc flu hosp,previous,2025-11-15,2026-11-21,186.0
+48,wk inc flu hosp,previous,2025-11-15,2026-11-21,295.0
+19,wk inc flu hosp,previous,2025-11-15,2026-11-21,8.0
+US,wk inc flu hosp,previous,2025-11-15,2026-11-21,2484.0
+37,wk inc flu hosp,previous,2025-11-15,2026-11-21,174.0
+06,wk inc flu hosp,previous,2025-11-15,2026-11-21,149.0
+36,wk inc flu hosp,previous,2025-11-08,2026-11-14,80.0
+48,wk inc flu hosp,previous,2025-11-08,2026-11-14,232.0
+19,wk inc flu hosp,previous,2025-11-08,2026-11-14,9.0
+US,wk inc flu hosp,previous,2025-11-08,2026-11-14,1786.0
+37,wk inc flu hosp,previous,2025-11-08,2026-11-14,43.0
+06,wk inc flu hosp,previous,2025-11-08,2026-11-14,151.0
+36,wk inc flu hosp,previous,2025-11-01,2026-11-07,59.0
+48,wk inc flu hosp,previous,2025-11-01,2026-11-07,169.0
+19,wk inc flu hosp,previous,2025-11-01,2026-11-07,3.0
+US,wk inc flu hosp,previous,2025-11-01,2026-11-07,1358.0
+37,wk inc flu hosp,previous,2025-11-01,2026-11-07,27.0
+06,wk inc flu hosp,previous,2025-11-01,2026-11-07,139.0
+36,wk inc flu hosp,previous,2025-10-25,2026-10-31,31.0
+48,wk inc flu hosp,previous,2025-10-25,2026-10-31,139.0
+19,wk inc flu hosp,previous,2025-10-25,2026-10-31,1.0
+US,wk inc flu hosp,previous,2025-10-25,2026-10-31,1198.0
+37,wk inc flu hosp,previous,2025-10-25,2026-10-31,22.0
+06,wk inc flu hosp,previous,2025-10-25,2026-10-31,102.0
+36,wk inc flu hosp,previous,2025-10-18,2026-10-24,30.0
+48,wk inc flu hosp,previous,2025-10-18,2026-10-24,135.0
+19,wk inc flu hosp,previous,2025-10-18,2026-10-24,1.0
+US,wk inc flu hosp,previous,2025-10-18,2026-10-24,1122.0
+37,wk inc flu hosp,previous,2025-10-18,2026-10-24,23.0
+06,wk inc flu hosp,previous,2025-10-18,2026-10-24,102.0
+36,wk inc flu hosp,previous,2025-10-11,2026-10-17,23.0
+48,wk inc flu hosp,previous,2025-10-11,2026-10-17,131.0
+19,wk inc flu hosp,previous,2025-10-11,2026-10-17,4.0
+US,wk inc flu hosp,previous,2025-10-11,2026-10-17,1018.0
+37,wk inc flu hosp,previous,2025-10-11,2026-10-17,22.0
+06,wk inc flu hosp,previous,2025-10-11,2026-10-17,96.0
+36,wk inc flu hosp,previous,2025-10-04,2026-10-10,22.0
+48,wk inc flu hosp,previous,2025-10-04,2026-10-10,101.0
+19,wk inc flu hosp,previous,2025-10-04,2026-10-10,1.0
+US,wk inc flu hosp,previous,2025-10-04,2026-10-10,976.0
+37,wk inc flu hosp,previous,2025-10-04,2026-10-10,19.0
+06,wk inc flu hosp,previous,2025-10-04,2026-10-10,92.0
+36,wk inc flu hosp,previous,2025-09-27,2026-10-03,27.0
+48,wk inc flu hosp,previous,2025-09-27,2026-10-03,134.0
+19,wk inc flu hosp,previous,2025-09-27,2026-10-03,6.0
+US,wk inc flu hosp,previous,2025-09-27,2026-10-03,1024.0
+37,wk inc flu hosp,previous,2025-09-27,2026-10-03,19.0
+06,wk inc flu hosp,previous,2025-09-27,2026-10-03,105.0
+36,wk inc flu hosp,previous,2025-09-20,2026-09-26,9.0
+48,wk inc flu hosp,previous,2025-09-20,2026-09-26,106.0
+19,wk inc flu hosp,previous,2025-09-20,2026-09-26,3.0
+US,wk inc flu hosp,previous,2025-09-20,2026-09-26,904.0
+37,wk inc flu hosp,previous,2025-09-20,2026-09-26,19.0
+06,wk inc flu hosp,previous,2025-09-20,2026-09-26,83.0
+36,wk inc flu hosp,previous,2025-09-13,2026-09-19,15.0
+48,wk inc flu hosp,previous,2025-09-13,2026-09-19,117.0
+19,wk inc flu hosp,previous,2025-09-13,2026-09-19,0.0
+US,wk inc flu hosp,previous,2025-09-13,2026-09-19,1012.0
+37,wk inc flu hosp,previous,2025-09-13,2026-09-19,7.0
+06,wk inc flu hosp,previous,2025-09-13,2026-09-19,90.0
+36,wk inc flu hosp,previous,2025-09-06,2026-09-12,19.0
+48,wk inc flu hosp,previous,2025-09-06,2026-09-12,124.0
+19,wk inc flu hosp,previous,2025-09-06,2026-09-12,2.0
+US,wk inc flu hosp,previous,2025-09-06,2026-09-12,979.0
+37,wk inc flu hosp,previous,2025-09-06,2026-09-12,11.0
+06,wk inc flu hosp,previous,2025-09-06,2026-09-12,91.0
+36,wk inc flu hosp,previous,2025-08-30,2026-09-05,17.0
+48,wk inc flu hosp,previous,2025-08-30,2026-09-05,105.0
+19,wk inc flu hosp,previous,2025-08-30,2026-09-05,1.0
+US,wk inc flu hosp,previous,2025-08-30,2026-09-05,911.0
+37,wk inc flu hosp,previous,2025-08-30,2026-09-05,11.0
+06,wk inc flu hosp,previous,2025-08-30,2026-09-05,90.0
+36,wk inc flu hosp,previous,2025-08-23,2026-08-29,21.0
+48,wk inc flu hosp,previous,2025-08-23,2026-08-29,92.0
+19,wk inc flu hosp,previous,2025-08-23,2026-08-29,3.0
+US,wk inc flu hosp,previous,2025-08-23,2026-08-29,801.0
+37,wk inc flu hosp,previous,2025-08-23,2026-08-29,11.0
+06,wk inc flu hosp,previous,2025-08-23,2026-08-29,72.0
+36,wk inc flu hosp,previous,2025-08-16,2026-08-22,14.0
+48,wk inc flu hosp,previous,2025-08-16,2026-08-22,91.0
+19,wk inc flu hosp,previous,2025-08-16,2026-08-22,2.0
+US,wk inc flu hosp,previous,2025-08-16,2026-08-22,771.0
+37,wk inc flu hosp,previous,2025-08-16,2026-08-22,11.0
+06,wk inc flu hosp,previous,2025-08-16,2026-08-22,74.0
+36,wk inc flu hosp,previous,2025-08-09,2026-08-15,12.0
+48,wk inc flu hosp,previous,2025-08-09,2026-08-15,80.0
+19,wk inc flu hosp,previous,2025-08-09,2026-08-15,1.0
+US,wk inc flu hosp,previous,2025-08-09,2026-08-15,762.0
+37,wk inc flu hosp,previous,2025-08-09,2026-08-15,12.0
+06,wk inc flu hosp,previous,2025-08-09,2026-08-15,66.0
+36,wk inc flu hosp,previous,2025-08-02,2026-08-08,13.0
+48,wk inc flu hosp,previous,2025-08-02,2026-08-08,85.0
+19,wk inc flu hosp,previous,2025-08-02,2026-08-08,2.0
+US,wk inc flu hosp,previous,2025-08-02,2026-08-08,798.0
+37,wk inc flu hosp,previous,2025-08-02,2026-08-08,12.0
+06,wk inc flu hosp,previous,2025-08-02,2026-08-08,71.0
+36,wk inc flu hosp,current,2026-12-05,2026-12-05,1484.0
+48,wk inc flu hosp,current,2026-12-05,2026-12-05,2441.0
+19,wk inc flu hosp,current,2026-12-05,2026-12-05,107.0
+US,wk inc flu hosp,current,2026-12-05,2026-12-05,21665.0
+37,wk inc flu hosp,current,2026-12-05,2026-12-05,766.0
+06,wk inc flu hosp,current,2026-12-05,2026-12-05,2000.0
+36,wk inc flu hosp,current,2026-11-28,2026-11-28,1386.0
+48,wk inc flu hosp,current,2026-11-28,2026-11-28,2093.0
+19,wk inc flu hosp,current,2026-11-28,2026-11-28,59.0
+US,wk inc flu hosp,current,2026-11-28,2026-11-28,19216.0
+37,wk inc flu hosp,current,2026-11-28,2026-11-28,706.0
+06,wk inc flu hosp,current,2026-11-28,2026-11-28,1872.0
+36,wk inc flu hosp,current,2026-11-21,2026-11-21,925.0
+48,wk inc flu hosp,current,2026-11-21,2026-11-21,1707.0
+19,wk inc flu hosp,current,2026-11-21,2026-11-21,55.0
+US,wk inc flu hosp,current,2026-11-21,2026-11-21,15138.0
+37,wk inc flu hosp,current,2026-11-21,2026-11-21,442.0
+06,wk inc flu hosp,current,2026-11-21,2026-11-21,1852.0
+36,wk inc flu hosp,current,2026-11-14,2026-11-14,730.0
+48,wk inc flu hosp,current,2026-11-14,2026-11-14,1370.0
+19,wk inc flu hosp,current,2026-11-14,2026-11-14,29.0
+US,wk inc flu hosp,current,2026-11-14,2026-11-14,12371.0
+37,wk inc flu hosp,current,2026-11-14,2026-11-14,289.0
+06,wk inc flu hosp,current,2026-11-14,2026-11-14,1867.0
+36,wk inc flu hosp,current,2026-11-07,2026-11-07,698.0
+48,wk inc flu hosp,current,2026-11-07,2026-11-07,1173.0
+19,wk inc flu hosp,current,2026-11-07,2026-11-07,26.0
+US,wk inc flu hosp,current,2026-11-07,2026-11-07,10415.0
+37,wk inc flu hosp,current,2026-11-07,2026-11-07,246.0
+06,wk inc flu hosp,current,2026-11-07,2026-11-07,1454.0
+36,wk inc flu hosp,current,2026-10-31,2026-10-31,527.0
+48,wk inc flu hosp,current,2026-10-31,2026-10-31,889.0
+19,wk inc flu hosp,current,2026-10-31,2026-10-31,39.0
+US,wk inc flu hosp,current,2026-10-31,2026-10-31,8796.0
+37,wk inc flu hosp,current,2026-10-31,2026-10-31,210.0
+06,wk inc flu hosp,current,2026-10-31,2026-10-31,1277.0
+36,wk inc flu hosp,current,2026-10-24,2026-10-24,274.0
+48,wk inc flu hosp,current,2026-10-24,2026-10-24,674.0
+19,wk inc flu hosp,current,2026-10-24,2026-10-24,33.0
+US,wk inc flu hosp,current,2026-10-24,2026-10-24,6582.0
+37,wk inc flu hosp,current,2026-10-24,2026-10-24,105.0
+06,wk inc flu hosp,current,2026-10-24,2026-10-24,1220.0
+36,wk inc flu hosp,current,2026-10-17,2026-10-17,231.0
+48,wk inc flu hosp,current,2026-10-17,2026-10-17,576.0
+19,wk inc flu hosp,current,2026-10-17,2026-10-17,16.0
+US,wk inc flu hosp,current,2026-10-17,2026-10-17,5124.0
+37,wk inc flu hosp,current,2026-10-17,2026-10-17,112.0
+06,wk inc flu hosp,current,2026-10-17,2026-10-17,768.0
+36,wk inc flu hosp,current,2026-10-10,2026-10-10,166.0
+48,wk inc flu hosp,current,2026-10-10,2026-10-10,452.0
+19,wk inc flu hosp,current,2026-10-10,2026-10-10,22.0
+US,wk inc flu hosp,current,2026-10-10,2026-10-10,4195.0
+37,wk inc flu hosp,current,2026-10-10,2026-10-10,83.0
+06,wk inc flu hosp,current,2026-10-10,2026-10-10,608.0
+36,wk inc flu hosp,current,2026-10-03,2026-10-03,152.0
+48,wk inc flu hosp,current,2026-10-03,2026-10-03,348.0
+19,wk inc flu hosp,current,2026-10-03,2026-10-03,22.0
+US,wk inc flu hosp,current,2026-10-03,2026-10-03,3557.0
+37,wk inc flu hosp,current,2026-10-03,2026-10-03,82.0
+06,wk inc flu hosp,current,2026-10-03,2026-10-03,516.0
+36,wk inc flu hosp,current,2026-09-26,2026-09-26,106.0
+48,wk inc flu hosp,current,2026-09-26,2026-09-26,267.0
+19,wk inc flu hosp,current,2026-09-26,2026-09-26,10.0
+US,wk inc flu hosp,current,2026-09-26,2026-09-26,2721.0
+37,wk inc flu hosp,current,2026-09-26,2026-09-26,50.0
+06,wk inc flu hosp,current,2026-09-26,2026-09-26,412.0
+36,wk inc flu hosp,current,2026-09-19,2026-09-19,71.0
+48,wk inc flu hosp,current,2026-09-19,2026-09-19,184.0
+19,wk inc flu hosp,current,2026-09-19,2026-09-19,11.0
+US,wk inc flu hosp,current,2026-09-19,2026-09-19,2095.0
+37,wk inc flu hosp,current,2026-09-19,2026-09-19,32.0
+06,wk inc flu hosp,current,2026-09-19,2026-09-19,354.0
+36,wk inc flu hosp,current,2026-09-12,2026-09-12,47.0
+48,wk inc flu hosp,current,2026-09-12,2026-09-12,191.0
+19,wk inc flu hosp,current,2026-09-12,2026-09-12,1.0
+US,wk inc flu hosp,current,2026-09-12,2026-09-12,1569.0
+37,wk inc flu hosp,current,2026-09-12,2026-09-12,15.0
+06,wk inc flu hosp,current,2026-09-12,2026-09-12,238.0
+36,wk inc flu hosp,current,2026-09-05,2026-09-05,38.0
+48,wk inc flu hosp,current,2026-09-05,2026-09-05,153.0
+19,wk inc flu hosp,current,2026-09-05,2026-09-05,0.0
+US,wk inc flu hosp,current,2026-09-05,2026-09-05,1262.0
+37,wk inc flu hosp,current,2026-09-05,2026-09-05,18.0
+06,wk inc flu hosp,current,2026-09-05,2026-09-05,153.0
+36,wk inc flu hosp,current,2026-08-29,2026-08-29,26.0
+48,wk inc flu hosp,current,2026-08-29,2026-08-29,94.0
+19,wk inc flu hosp,current,2026-08-29,2026-08-29,6.0
+US,wk inc flu hosp,current,2026-08-29,2026-08-29,931.0
+37,wk inc flu hosp,current,2026-08-29,2026-08-29,12.0
+06,wk inc flu hosp,current,2026-08-29,2026-08-29,120.0
+36,wk inc flu hosp,current,2026-08-22,2026-08-22,15.0
+48,wk inc flu hosp,current,2026-08-22,2026-08-22,103.0
+19,wk inc flu hosp,current,2026-08-22,2026-08-22,2.0
+US,wk inc flu hosp,current,2026-08-22,2026-08-22,880.0
+37,wk inc flu hosp,current,2026-08-22,2026-08-22,13.0
+06,wk inc flu hosp,current,2026-08-22,2026-08-22,88.0
+36,wk inc flu hosp,current,2026-08-15,2026-08-15,26.0
+48,wk inc flu hosp,current,2026-08-15,2026-08-15,65.0
+19,wk inc flu hosp,current,2026-08-15,2026-08-15,3.0
+US,wk inc flu hosp,current,2026-08-15,2026-08-15,705.0
+37,wk inc flu hosp,current,2026-08-15,2026-08-15,4.0
+06,wk inc flu hosp,current,2026-08-15,2026-08-15,71.0
+36,wk inc flu hosp,current,2026-08-08,2026-08-08,12.0
+48,wk inc flu hosp,current,2026-08-08,2026-08-08,70.0
+19,wk inc flu hosp,current,2026-08-08,2026-08-08,2.0
+US,wk inc flu hosp,current,2026-08-08,2026-08-08,636.0
+37,wk inc flu hosp,current,2026-08-08,2026-08-08,9.0
+06,wk inc flu hosp,current,2026-08-08,2026-08-08,51.0
+48,wk inc flu prop ed visits,previous,2026-08-01,2027-07-31,0.0013
+US,wk inc flu prop ed visits,previous,2026-08-01,2027-07-31,0.0008
+06,wk inc flu prop ed visits,previous,2026-08-01,2027-07-31,0.0011
+37,wk inc flu prop ed visits,previous,2026-08-01,2027-07-31,0.0029
+19,wk inc flu prop ed visits,previous,2026-08-01,2027-07-31,0.0
+36,wk inc flu prop ed visits,previous,2026-08-01,2027-07-31,0.0004
+06,wk inc flu prop ed visits,previous,2026-07-25,2027-07-24,0.0012
+36,wk inc flu prop ed visits,previous,2026-07-25,2027-07-24,0.0003
+US,wk inc flu prop ed visits,previous,2026-07-25,2027-07-24,0.0008
+37,wk inc flu prop ed visits,previous,2026-07-25,2027-07-24,0.0024
+48,wk inc flu prop ed visits,previous,2026-07-25,2027-07-24,0.0012
+19,wk inc flu prop ed visits,previous,2026-07-25,2027-07-24,0.0
+37,wk inc flu prop ed visits,previous,2026-07-18,2027-07-17,0.0026
+06,wk inc flu prop ed visits,previous,2026-07-18,2027-07-17,0.0012
+48,wk inc flu prop ed visits,previous,2026-07-18,2027-07-17,0.0012
+US,wk inc flu prop ed visits,previous,2026-07-18,2027-07-17,0.0008
+19,wk inc flu prop ed visits,previous,2026-07-18,2027-07-17,0.0
+36,wk inc flu prop ed visits,previous,2026-07-18,2027-07-17,0.0004
+06,wk inc flu prop ed visits,previous,2026-07-11,2027-07-10,0.0014
+19,wk inc flu prop ed visits,previous,2026-07-11,2027-07-10,0.0
+37,wk inc flu prop ed visits,previous,2026-07-11,2027-07-10,0.0028
+48,wk inc flu prop ed visits,previous,2026-07-11,2027-07-10,0.0011
+US,wk inc flu prop ed visits,previous,2026-07-11,2027-07-10,0.0008
+36,wk inc flu prop ed visits,previous,2026-07-11,2027-07-10,0.0003
+06,wk inc flu prop ed visits,previous,2026-07-04,2027-07-03,0.0015
+36,wk inc flu prop ed visits,previous,2026-07-04,2027-07-03,0.0004
+48,wk inc flu prop ed visits,previous,2026-07-04,2027-07-03,0.0014
+US,wk inc flu prop ed visits,previous,2026-07-04,2027-07-03,0.001
+37,wk inc flu prop ed visits,previous,2026-07-04,2027-07-03,0.0032
+19,wk inc flu prop ed visits,previous,2026-07-04,2027-07-03,0.0
+06,wk inc flu prop ed visits,previous,2026-06-27,2027-06-26,0.0018
+48,wk inc flu prop ed visits,previous,2026-06-27,2027-06-26,0.0015
+US,wk inc flu prop ed visits,previous,2026-06-27,2027-06-26,0.001
+19,wk inc flu prop ed visits,previous,2026-06-27,2027-06-26,0.0
+36,wk inc flu prop ed visits,previous,2026-06-27,2027-06-26,0.0004
+37,wk inc flu prop ed visits,previous,2026-06-27,2027-06-26,0.0033
+19,wk inc flu prop ed visits,previous,2026-06-20,2027-06-19,0.0
+48,wk inc flu prop ed visits,previous,2026-06-20,2027-06-19,0.0017
+US,wk inc flu prop ed visits,previous,2026-06-20,2027-06-19,0.0011
+36,wk inc flu prop ed visits,previous,2026-06-20,2027-06-19,0.0005
+06,wk inc flu prop ed visits,previous,2026-06-20,2027-06-19,0.0022
+37,wk inc flu prop ed visits,previous,2026-06-20,2027-06-19,0.0032
+36,wk inc flu prop ed visits,previous,2026-06-13,2027-06-12,0.0008
+37,wk inc flu prop ed visits,previous,2026-06-13,2027-06-12,0.004
+US,wk inc flu prop ed visits,previous,2026-06-13,2027-06-12,0.0014
+06,wk inc flu prop ed visits,previous,2026-06-13,2027-06-12,0.0033
+19,wk inc flu prop ed visits,previous,2026-06-13,2027-06-12,0.0
+48,wk inc flu prop ed visits,previous,2026-06-13,2027-06-12,0.002
+06,wk inc flu prop ed visits,previous,2026-06-06,2027-06-05,0.0036
+36,wk inc flu prop ed visits,previous,2026-06-06,2027-06-05,0.0009
+37,wk inc flu prop ed visits,previous,2026-06-06,2027-06-05,0.0047
+48,wk inc flu prop ed visits,previous,2026-06-06,2027-06-05,0.0025
+19,wk inc flu prop ed visits,previous,2026-06-06,2027-06-05,0.0
+US,wk inc flu prop ed visits,previous,2026-06-06,2027-06-05,0.0017
+48,wk inc flu prop ed visits,previous,2026-05-30,2027-05-29,0.0031
+19,wk inc flu prop ed visits,previous,2026-05-30,2027-05-29,0.0
+06,wk inc flu prop ed visits,previous,2026-05-30,2027-05-29,0.0036
+36,wk inc flu prop ed visits,previous,2026-05-30,2027-05-29,0.0011
+37,wk inc flu prop ed visits,previous,2026-05-30,2027-05-29,0.0055
+US,wk inc flu prop ed visits,previous,2026-05-30,2027-05-29,0.0021
+36,wk inc flu prop ed visits,previous,2026-05-23,2027-05-22,0.0018
+37,wk inc flu prop ed visits,previous,2026-05-23,2027-05-22,0.0057
+19,wk inc flu prop ed visits,previous,2026-05-23,2027-05-22,0.0
+US,wk inc flu prop ed visits,previous,2026-05-23,2027-05-22,0.0024
+06,wk inc flu prop ed visits,previous,2026-05-23,2027-05-22,0.0035
+48,wk inc flu prop ed visits,previous,2026-05-23,2027-05-22,0.0035
+19,wk inc flu prop ed visits,previous,2026-05-16,2027-05-15,0.0
+36,wk inc flu prop ed visits,previous,2026-05-16,2027-05-15,0.0021
+37,wk inc flu prop ed visits,previous,2026-05-16,2027-05-15,0.0066
+48,wk inc flu prop ed visits,previous,2026-05-16,2027-05-15,0.0035
+06,wk inc flu prop ed visits,previous,2026-05-16,2027-05-15,0.0036
+US,wk inc flu prop ed visits,previous,2026-05-16,2027-05-15,0.0027
+19,wk inc flu prop ed visits,previous,2026-05-09,2027-05-08,0.0009
+48,wk inc flu prop ed visits,previous,2026-05-09,2027-05-08,0.004
+06,wk inc flu prop ed visits,previous,2026-05-09,2027-05-08,0.0042
+36,wk inc flu prop ed visits,previous,2026-05-09,2027-05-08,0.0027
+37,wk inc flu prop ed visits,previous,2026-05-09,2027-05-08,0.007
+US,wk inc flu prop ed visits,previous,2026-05-09,2027-05-08,0.0032
+06,wk inc flu prop ed visits,previous,2026-05-02,2027-05-01,0.0046
+48,wk inc flu prop ed visits,previous,2026-05-02,2027-05-01,0.004
+19,wk inc flu prop ed visits,previous,2026-05-02,2027-05-01,0.0017
+36,wk inc flu prop ed visits,previous,2026-05-02,2027-05-01,0.0027
+US,wk inc flu prop ed visits,previous,2026-05-02,2027-05-01,0.0036
+37,wk inc flu prop ed visits,previous,2026-05-02,2027-05-01,0.0069
+19,wk inc flu prop ed visits,previous,2026-04-25,2027-04-24,0.0027
+37,wk inc flu prop ed visits,previous,2026-04-25,2027-04-24,0.0065
+48,wk inc flu prop ed visits,previous,2026-04-25,2027-04-24,0.0044
+06,wk inc flu prop ed visits,previous,2026-04-25,2027-04-24,0.0053
+36,wk inc flu prop ed visits,previous,2026-04-25,2027-04-24,0.0031
+US,wk inc flu prop ed visits,previous,2026-04-25,2027-04-24,0.0043
+19,wk inc flu prop ed visits,previous,2026-04-18,2027-04-17,0.0038
+37,wk inc flu prop ed visits,previous,2026-04-18,2027-04-17,0.0081
+US,wk inc flu prop ed visits,previous,2026-04-18,2027-04-17,0.0057
+36,wk inc flu prop ed visits,previous,2026-04-18,2027-04-17,0.0052
+06,wk inc flu prop ed visits,previous,2026-04-18,2027-04-17,0.0055
+48,wk inc flu prop ed visits,previous,2026-04-18,2027-04-17,0.0054
+06,wk inc flu prop ed visits,previous,2026-04-11,2027-04-10,0.0078
+37,wk inc flu prop ed visits,previous,2026-04-11,2027-04-10,0.0105
+48,wk inc flu prop ed visits,previous,2026-04-11,2027-04-10,0.0062
+US,wk inc flu prop ed visits,previous,2026-04-11,2027-04-10,0.008
+36,wk inc flu prop ed visits,previous,2026-04-11,2027-04-10,0.0083
+19,wk inc flu prop ed visits,previous,2026-04-11,2027-04-10,0.0062
+19,wk inc flu prop ed visits,previous,2026-04-04,2027-04-03,0.0077
+06,wk inc flu prop ed visits,previous,2026-04-04,2027-04-03,0.0088
+US,wk inc flu prop ed visits,previous,2026-04-04,2027-04-03,0.0109
+36,wk inc flu prop ed visits,previous,2026-04-04,2027-04-03,0.0115
+37,wk inc flu prop ed visits,previous,2026-04-04,2027-04-03,0.013
+48,wk inc flu prop ed visits,previous,2026-04-04,2027-04-03,0.0075
+19,wk inc flu prop ed visits,previous,2026-03-28,2027-03-27,0.0105
+48,wk inc flu prop ed visits,previous,2026-03-28,2027-03-27,0.0094
+US,wk inc flu prop ed visits,previous,2026-03-28,2027-03-27,0.0135
+37,wk inc flu prop ed visits,previous,2026-03-28,2027-03-27,0.0155
+06,wk inc flu prop ed visits,previous,2026-03-28,2027-03-27,0.0118
+36,wk inc flu prop ed visits,previous,2026-03-28,2027-03-27,0.0119
+06,wk inc flu prop ed visits,previous,2026-03-21,2027-03-20,0.0158
+19,wk inc flu prop ed visits,previous,2026-03-21,2027-03-20,0.0162
+48,wk inc flu prop ed visits,previous,2026-03-21,2027-03-20,0.0113
+US,wk inc flu prop ed visits,previous,2026-03-21,2027-03-20,0.0157
+36,wk inc flu prop ed visits,previous,2026-03-21,2027-03-20,0.0108
+37,wk inc flu prop ed visits,previous,2026-03-21,2027-03-20,0.0171
+06,wk inc flu prop ed visits,previous,2026-03-14,2027-03-13,0.0172
+19,wk inc flu prop ed visits,previous,2026-03-14,2027-03-13,0.0228
+36,wk inc flu prop ed visits,previous,2026-03-14,2027-03-13,0.0106
+37,wk inc flu prop ed visits,previous,2026-03-14,2027-03-13,0.0222
+48,wk inc flu prop ed visits,previous,2026-03-14,2027-03-13,0.0157
+US,wk inc flu prop ed visits,previous,2026-03-14,2027-03-13,0.0198
+19,wk inc flu prop ed visits,previous,2026-03-07,2027-03-06,0.0305
+36,wk inc flu prop ed visits,previous,2026-03-07,2027-03-06,0.0094
+37,wk inc flu prop ed visits,previous,2026-03-07,2027-03-06,0.0305
+06,wk inc flu prop ed visits,previous,2026-03-07,2027-03-06,0.02
+48,wk inc flu prop ed visits,previous,2026-03-07,2027-03-06,0.023
+US,wk inc flu prop ed visits,previous,2026-03-07,2027-03-06,0.0248
+19,wk inc flu prop ed visits,previous,2026-02-28,2027-02-27,0.0292
+48,wk inc flu prop ed visits,previous,2026-02-28,2027-02-27,0.0261
+37,wk inc flu prop ed visits,previous,2026-02-28,2027-02-27,0.0284
+06,wk inc flu prop ed visits,previous,2026-02-28,2027-02-27,0.0272
+36,wk inc flu prop ed visits,previous,2026-02-28,2027-02-27,0.0093
+US,wk inc flu prop ed visits,previous,2026-02-28,2027-02-27,0.0262
+19,wk inc flu prop ed visits,previous,2026-02-21,2027-02-20,0.0421
+US,wk inc flu prop ed visits,previous,2026-02-21,2027-02-20,0.0327
+06,wk inc flu prop ed visits,previous,2026-02-21,2027-02-20,0.0313
+37,wk inc flu prop ed visits,previous,2026-02-21,2027-02-20,0.0318
+36,wk inc flu prop ed visits,previous,2026-02-21,2027-02-20,0.0107
+48,wk inc flu prop ed visits,previous,2026-02-21,2027-02-20,0.0337
+36,wk inc flu prop ed visits,previous,2026-02-14,2027-02-13,0.009
+37,wk inc flu prop ed visits,previous,2026-02-14,2027-02-13,0.0251
+06,wk inc flu prop ed visits,previous,2026-02-14,2027-02-13,0.041
+19,wk inc flu prop ed visits,previous,2026-02-14,2027-02-13,0.0476
+48,wk inc flu prop ed visits,previous,2026-02-14,2027-02-13,0.0436
+US,wk inc flu prop ed visits,previous,2026-02-14,2027-02-13,0.0358
+19,wk inc flu prop ed visits,previous,2026-02-07,2027-02-06,0.0527
+48,wk inc flu prop ed visits,previous,2026-02-07,2027-02-06,0.0402
+US,wk inc flu prop ed visits,previous,2026-02-07,2027-02-06,0.0336
+06,wk inc flu prop ed visits,previous,2026-02-07,2027-02-06,0.0456
+36,wk inc flu prop ed visits,previous,2026-02-07,2027-02-06,0.0076
+37,wk inc flu prop ed visits,previous,2026-02-07,2027-02-06,0.0301
+06,wk inc flu prop ed visits,previous,2026-01-31,2027-01-30,0.0385
+US,wk inc flu prop ed visits,previous,2026-01-31,2027-01-30,0.0341
+19,wk inc flu prop ed visits,previous,2026-01-31,2027-01-30,0.0529
+48,wk inc flu prop ed visits,previous,2026-01-31,2027-01-30,0.0427
+36,wk inc flu prop ed visits,previous,2026-01-31,2027-01-30,0.0092
+37,wk inc flu prop ed visits,previous,2026-01-31,2027-01-30,0.0386
+19,wk inc flu prop ed visits,previous,2026-01-24,2027-01-23,0.0596
+37,wk inc flu prop ed visits,previous,2026-01-24,2027-01-23,0.0408
+06,wk inc flu prop ed visits,previous,2026-01-24,2027-01-23,0.0353
+36,wk inc flu prop ed visits,previous,2026-01-24,2027-01-23,0.013
+48,wk inc flu prop ed visits,previous,2026-01-24,2027-01-23,0.0471
+US,wk inc flu prop ed visits,previous,2026-01-24,2027-01-23,0.0353
+06,wk inc flu prop ed visits,previous,2026-01-17,2027-01-16,0.0247
+37,wk inc flu prop ed visits,previous,2026-01-17,2027-01-16,0.045
+US,wk inc flu prop ed visits,previous,2026-01-17,2027-01-16,0.0327
+36,wk inc flu prop ed visits,previous,2026-01-17,2027-01-16,0.0192
+48,wk inc flu prop ed visits,previous,2026-01-17,2027-01-16,0.034
+19,wk inc flu prop ed visits,previous,2026-01-17,2027-01-16,0.0578
+06,wk inc flu prop ed visits,previous,2026-01-10,2027-01-09,0.0225
+37,wk inc flu prop ed visits,previous,2026-01-10,2027-01-09,0.0724
+US,wk inc flu prop ed visits,previous,2026-01-10,2027-01-09,0.0419
+19,wk inc flu prop ed visits,previous,2026-01-10,2027-01-09,0.0528
+48,wk inc flu prop ed visits,previous,2026-01-10,2027-01-09,0.0391
+36,wk inc flu prop ed visits,previous,2026-01-10,2027-01-09,0.0334
+37,wk inc flu prop ed visits,previous,2026-01-03,,0.1249
+48,wk inc flu prop ed visits,previous,2026-01-03,,0.0598
+06,wk inc flu prop ed visits,previous,2026-01-03,,0.0263
+19,wk inc flu prop ed visits,previous,2026-01-03,,0.0701
+36,wk inc flu prop ed visits,previous,2026-01-03,,0.0656
+US,wk inc flu prop ed visits,previous,2026-01-03,,0.0648
+19,wk inc flu prop ed visits,previous,2025-12-27,2027-01-02,0.074
+48,wk inc flu prop ed visits,previous,2025-12-27,2027-01-02,0.0981
+US,wk inc flu prop ed visits,previous,2025-12-27,2027-01-02,0.0857
+06,wk inc flu prop ed visits,previous,2025-12-27,2027-01-02,0.0277
+37,wk inc flu prop ed visits,previous,2025-12-27,2027-01-02,0.1749
+36,wk inc flu prop ed visits,previous,2025-12-27,2027-01-02,0.094
+48,wk inc flu prop ed visits,previous,2025-12-20,2026-12-26,0.0758
+06,wk inc flu prop ed visits,previous,2025-12-20,2026-12-26,0.0167
+19,wk inc flu prop ed visits,previous,2025-12-20,2026-12-26,0.0255
+36,wk inc flu prop ed visits,previous,2025-12-20,2026-12-26,0.0846
+37,wk inc flu prop ed visits,previous,2025-12-20,2026-12-26,0.1124
+US,wk inc flu prop ed visits,previous,2025-12-20,2026-12-26,0.0555
+US,wk inc flu prop ed visits,previous,2025-12-13,2026-12-19,0.0289
+36,wk inc flu prop ed visits,previous,2025-12-13,2026-12-19,0.058
+37,wk inc flu prop ed visits,previous,2025-12-13,2026-12-19,0.0523
+48,wk inc flu prop ed visits,previous,2025-12-13,2026-12-19,0.0415
+06,wk inc flu prop ed visits,previous,2025-12-13,2026-12-19,0.0088
+19,wk inc flu prop ed visits,previous,2025-12-13,2026-12-19,0.0109
+06,wk inc flu prop ed visits,previous,2025-12-06,2026-12-12,0.005
+19,wk inc flu prop ed visits,previous,2025-12-06,2026-12-12,0.0054
+36,wk inc flu prop ed visits,previous,2025-12-06,2026-12-12,0.0345
+48,wk inc flu prop ed visits,previous,2025-12-06,2026-12-12,0.0232
+US,wk inc flu prop ed visits,previous,2025-12-06,2026-12-12,0.0166
+37,wk inc flu prop ed visits,previous,2025-12-06,2026-12-12,0.0305
+37,wk inc flu prop ed visits,previous,2025-11-29,2026-12-05,0.0227
+48,wk inc flu prop ed visits,previous,2025-11-29,2026-12-05,0.0276
+US,wk inc flu prop ed visits,previous,2025-11-29,2026-12-05,0.0145
+06,wk inc flu prop ed visits,previous,2025-11-29,2026-12-05,0.004
+19,wk inc flu prop ed visits,previous,2025-11-29,2026-12-05,0.0036
+36,wk inc flu prop ed visits,previous,2025-11-29,2026-12-05,0.0269
+37,wk inc flu prop ed visits,previous,2025-11-22,2026-11-28,0.0158
+US,wk inc flu prop ed visits,previous,2025-11-22,2026-11-28,0.0097
+06,wk inc flu prop ed visits,previous,2025-11-22,2026-11-28,0.0028
+19,wk inc flu prop ed visits,previous,2025-11-22,2026-11-28,0.002
+48,wk inc flu prop ed visits,previous,2025-11-22,2026-11-28,0.0222
+36,wk inc flu prop ed visits,previous,2025-11-22,2026-11-28,0.0123
+19,wk inc flu prop ed visits,previous,2025-11-15,2026-11-21,0.0011
+48,wk inc flu prop ed visits,previous,2025-11-15,2026-11-21,0.0135
+06,wk inc flu prop ed visits,previous,2025-11-15,2026-11-21,0.0027
+37,wk inc flu prop ed visits,previous,2025-11-15,2026-11-21,0.012
+US,wk inc flu prop ed visits,previous,2025-11-15,2026-11-21,0.006
+36,wk inc flu prop ed visits,previous,2025-11-15,2026-11-21,0.0055
+19,wk inc flu prop ed visits,previous,2025-11-08,2026-11-14,0.0008
+US,wk inc flu prop ed visits,previous,2025-11-08,2026-11-14,0.0042
+06,wk inc flu prop ed visits,previous,2025-11-08,2026-11-14,0.0025
+36,wk inc flu prop ed visits,previous,2025-11-08,2026-11-14,0.0035
+37,wk inc flu prop ed visits,previous,2025-11-08,2026-11-14,0.0099
+48,wk inc flu prop ed visits,previous,2025-11-08,2026-11-14,0.0086
+06,wk inc flu prop ed visits,previous,2025-11-01,2026-11-07,0.002
+36,wk inc flu prop ed visits,previous,2025-11-01,2026-11-07,0.0017
+37,wk inc flu prop ed visits,previous,2025-11-01,2026-11-07,0.0075
+48,wk inc flu prop ed visits,previous,2025-11-01,2026-11-07,0.005
+US,wk inc flu prop ed visits,previous,2025-11-01,2026-11-07,0.0029
+19,wk inc flu prop ed visits,previous,2025-11-01,2026-11-07,0.0011
+48,wk inc flu prop ed visits,previous,2025-10-25,2026-10-31,0.0037
+36,wk inc flu prop ed visits,previous,2025-10-25,2026-10-31,0.0012
+37,wk inc flu prop ed visits,previous,2025-10-25,2026-10-31,0.0073
+06,wk inc flu prop ed visits,previous,2025-10-25,2026-10-31,0.0016
+19,wk inc flu prop ed visits,previous,2025-10-25,2026-10-31,0.0006
+US,wk inc flu prop ed visits,previous,2025-10-25,2026-10-31,0.0023
+36,wk inc flu prop ed visits,previous,2025-10-18,2026-10-24,0.0008
+19,wk inc flu prop ed visits,previous,2025-10-18,2026-10-24,0.0005
+06,wk inc flu prop ed visits,previous,2025-10-18,2026-10-24,0.0014
+37,wk inc flu prop ed visits,previous,2025-10-18,2026-10-24,0.0064
+48,wk inc flu prop ed visits,previous,2025-10-18,2026-10-24,0.0036
+US,wk inc flu prop ed visits,previous,2025-10-18,2026-10-24,0.002
+06,wk inc flu prop ed visits,previous,2025-10-11,2026-10-17,0.0014
+19,wk inc flu prop ed visits,previous,2025-10-11,2026-10-17,0.0006
+36,wk inc flu prop ed visits,previous,2025-10-11,2026-10-17,0.0005
+37,wk inc flu prop ed visits,previous,2025-10-11,2026-10-17,0.0062
+US,wk inc flu prop ed visits,previous,2025-10-11,2026-10-17,0.0018
+48,wk inc flu prop ed visits,previous,2025-10-11,2026-10-17,0.0029
+06,wk inc flu prop ed visits,previous,2025-10-04,2026-10-10,0.0015
+37,wk inc flu prop ed visits,previous,2025-10-04,2026-10-10,0.0066
+48,wk inc flu prop ed visits,previous,2025-10-04,2026-10-10,0.0028
+19,wk inc flu prop ed visits,previous,2025-10-04,2026-10-10,0.0007
+36,wk inc flu prop ed visits,previous,2025-10-04,2026-10-10,0.0006
+US,wk inc flu prop ed visits,previous,2025-10-04,2026-10-10,0.0017
+06,wk inc flu prop ed visits,previous,2025-09-27,2026-10-03,0.0011
+19,wk inc flu prop ed visits,previous,2025-09-27,2026-10-03,0.0004
+US,wk inc flu prop ed visits,previous,2025-09-27,2026-10-03,0.0016
+36,wk inc flu prop ed visits,previous,2025-09-27,2026-10-03,0.0007
+37,wk inc flu prop ed visits,previous,2025-09-27,2026-10-03,0.0074
+48,wk inc flu prop ed visits,previous,2025-09-27,2026-10-03,0.0026
+36,wk inc flu prop ed visits,previous,2025-09-20,2026-09-26,0.0006
+06,wk inc flu prop ed visits,previous,2025-09-20,2026-09-26,0.0013
+37,wk inc flu prop ed visits,previous,2025-09-20,2026-09-26,0.0081
+US,wk inc flu prop ed visits,previous,2025-09-20,2026-09-26,0.0015
+19,wk inc flu prop ed visits,previous,2025-09-20,2026-09-26,0.0007
+48,wk inc flu prop ed visits,previous,2025-09-20,2026-09-26,0.0025
+48,wk inc flu prop ed visits,previous,2025-09-13,2026-09-19,0.0025
+06,wk inc flu prop ed visits,previous,2025-09-13,2026-09-19,0.0013
+36,wk inc flu prop ed visits,previous,2025-09-13,2026-09-19,0.0005
+37,wk inc flu prop ed visits,previous,2025-09-13,2026-09-19,0.0109
+US,wk inc flu prop ed visits,previous,2025-09-13,2026-09-19,0.0016
+19,wk inc flu prop ed visits,previous,2025-09-13,2026-09-19,0.0004
+19,wk inc flu prop ed visits,previous,2025-09-06,2026-09-12,0.0004
+48,wk inc flu prop ed visits,previous,2025-09-06,2026-09-12,0.0025
+36,wk inc flu prop ed visits,previous,2025-09-06,2026-09-12,0.0005
+37,wk inc flu prop ed visits,previous,2025-09-06,2026-09-12,0.0105
+US,wk inc flu prop ed visits,previous,2025-09-06,2026-09-12,0.0016
+06,wk inc flu prop ed visits,previous,2025-09-06,2026-09-12,0.0013
+37,wk inc flu prop ed visits,previous,2025-08-30,2026-09-05,0.0079
+48,wk inc flu prop ed visits,previous,2025-08-30,2026-09-05,0.0024
+US,wk inc flu prop ed visits,previous,2025-08-30,2026-09-05,0.0015
+06,wk inc flu prop ed visits,previous,2025-08-30,2026-09-05,0.0012
+19,wk inc flu prop ed visits,previous,2025-08-30,2026-09-05,0.0005
+36,wk inc flu prop ed visits,previous,2025-08-30,2026-09-05,0.0005
+06,wk inc flu prop ed visits,previous,2025-08-23,2026-08-29,0.0011
+19,wk inc flu prop ed visits,previous,2025-08-23,2026-08-29,0.0003
+37,wk inc flu prop ed visits,previous,2025-08-23,2026-08-29,0.0066
+48,wk inc flu prop ed visits,previous,2025-08-23,2026-08-29,0.002
+36,wk inc flu prop ed visits,previous,2025-08-23,2026-08-29,0.0004
+US,wk inc flu prop ed visits,previous,2025-08-23,2026-08-29,0.0013
+19,wk inc flu prop ed visits,previous,2025-08-16,2026-08-22,0.0005
+06,wk inc flu prop ed visits,previous,2025-08-16,2026-08-22,0.0009
+48,wk inc flu prop ed visits,previous,2025-08-16,2026-08-22,0.0018
+36,wk inc flu prop ed visits,previous,2025-08-16,2026-08-22,0.0003
+37,wk inc flu prop ed visits,previous,2025-08-16,2026-08-22,0.005
+US,wk inc flu prop ed visits,previous,2025-08-16,2026-08-22,0.0011
+36,wk inc flu prop ed visits,previous,2025-08-09,2026-08-15,0.0004
+37,wk inc flu prop ed visits,previous,2025-08-09,2026-08-15,0.0046
+US,wk inc flu prop ed visits,previous,2025-08-09,2026-08-15,0.001
+06,wk inc flu prop ed visits,previous,2025-08-09,2026-08-15,0.0011
+19,wk inc flu prop ed visits,previous,2025-08-09,2026-08-15,0.0003
+48,wk inc flu prop ed visits,previous,2025-08-09,2026-08-15,0.0015
+06,wk inc flu prop ed visits,previous,2025-08-02,2026-08-08,0.0011
+37,wk inc flu prop ed visits,previous,2025-08-02,2026-08-08,0.0034
+US,wk inc flu prop ed visits,previous,2025-08-02,2026-08-08,0.001
+19,wk inc flu prop ed visits,previous,2025-08-02,2026-08-08,0.0003
+36,wk inc flu prop ed visits,previous,2025-08-02,2026-08-08,0.0003
+48,wk inc flu prop ed visits,previous,2025-08-02,2026-08-08,0.0015
+06,wk inc flu prop ed visits,current,2026-12-05,2026-12-05,0.0357
+19,wk inc flu prop ed visits,current,2026-12-05,2026-12-05,0.0226
+36,wk inc flu prop ed visits,current,2026-12-05,2026-12-05,0.0293
+37,wk inc flu prop ed visits,current,2026-12-05,2026-12-05,0.0474
+US,wk inc flu prop ed visits,current,2026-12-05,2026-12-05,0.0345
+48,wk inc flu prop ed visits,current,2026-12-05,2026-12-05,0.0511
+06,wk inc flu prop ed visits,current,2026-11-28,2026-11-28,0.0368
+19,wk inc flu prop ed visits,current,2026-11-28,2026-11-28,0.0193
+37,wk inc flu prop ed visits,current,2026-11-28,2026-11-28,0.0511
+48,wk inc flu prop ed visits,current,2026-11-28,2026-11-28,0.0543
+36,wk inc flu prop ed visits,current,2026-11-28,2026-11-28,0.0329
+US,wk inc flu prop ed visits,current,2026-11-28,2026-11-28,0.0368
+06,wk inc flu prop ed visits,current,2026-11-21,2026-11-21,0.0319
+19,wk inc flu prop ed visits,current,2026-11-21,2026-11-21,0.0116
+36,wk inc flu prop ed visits,current,2026-11-21,2026-11-21,0.0228
+48,wk inc flu prop ed visits,current,2026-11-21,2026-11-21,0.049
+37,wk inc flu prop ed visits,current,2026-11-21,2026-11-21,0.0377
+US,wk inc flu prop ed visits,current,2026-11-21,2026-11-21,0.0293
+06,wk inc flu prop ed visits,current,2026-11-14,2026-11-14,0.0337
+37,wk inc flu prop ed visits,current,2026-11-14,2026-11-14,0.029
+US,wk inc flu prop ed visits,current,2026-11-14,2026-11-14,0.0244
+36,wk inc flu prop ed visits,current,2026-11-14,2026-11-14,0.018
+48,wk inc flu prop ed visits,current,2026-11-14,2026-11-14,0.0427
+19,wk inc flu prop ed visits,current,2026-11-14,2026-11-14,0.0071
+36,wk inc flu prop ed visits,current,2026-11-07,2026-11-07,0.0173
+06,wk inc flu prop ed visits,current,2026-11-07,2026-11-07,0.0311
+US,wk inc flu prop ed visits,current,2026-11-07,2026-11-07,0.0223
+37,wk inc flu prop ed visits,current,2026-11-07,2026-11-07,0.0242
+48,wk inc flu prop ed visits,current,2026-11-07,2026-11-07,0.0398
+19,wk inc flu prop ed visits,current,2026-11-07,2026-11-07,0.005
+US,wk inc flu prop ed visits,current,2026-10-31,2026-10-31,0.0173
+06,wk inc flu prop ed visits,current,2026-10-31,2026-10-31,0.0267
+19,wk inc flu prop ed visits,current,2026-10-31,2026-10-31,0.0061
+37,wk inc flu prop ed visits,current,2026-10-31,2026-10-31,0.0196
+36,wk inc flu prop ed visits,current,2026-10-31,2026-10-31,0.011
+48,wk inc flu prop ed visits,current,2026-10-31,2026-10-31,0.0294
+06,wk inc flu prop ed visits,current,2026-10-24,2026-10-24,0.0218
+19,wk inc flu prop ed visits,current,2026-10-24,2026-10-24,0.0042
+36,wk inc flu prop ed visits,current,2026-10-24,2026-10-24,0.0057
+37,wk inc flu prop ed visits,current,2026-10-24,2026-10-24,0.0147
+48,wk inc flu prop ed visits,current,2026-10-24,2026-10-24,0.0199
+US,wk inc flu prop ed visits,current,2026-10-24,2026-10-24,0.0125
+19,wk inc flu prop ed visits,current,2026-10-17,2026-10-17,0.0027
+48,wk inc flu prop ed visits,current,2026-10-17,2026-10-17,0.015
+US,wk inc flu prop ed visits,current,2026-10-17,2026-10-17,0.0094
+36,wk inc flu prop ed visits,current,2026-10-17,2026-10-17,0.0045
+06,wk inc flu prop ed visits,current,2026-10-17,2026-10-17,0.0137
+37,wk inc flu prop ed visits,current,2026-10-17,2026-10-17,0.0129
+48,wk inc flu prop ed visits,current,2026-10-10,2026-10-10,0.0131
+19,wk inc flu prop ed visits,current,2026-10-10,2026-10-10,0.0025
+37,wk inc flu prop ed visits,current,2026-10-10,2026-10-10,0.0117
+US,wk inc flu prop ed visits,current,2026-10-10,2026-10-10,0.0078
+06,wk inc flu prop ed visits,current,2026-10-10,2026-10-10,0.0113
+36,wk inc flu prop ed visits,current,2026-10-10,2026-10-10,0.0034
+06,wk inc flu prop ed visits,current,2026-10-03,2026-10-03,0.0089
+19,wk inc flu prop ed visits,current,2026-10-03,2026-10-03,0.0027
+36,wk inc flu prop ed visits,current,2026-10-03,2026-10-03,0.0028
+37,wk inc flu prop ed visits,current,2026-10-03,2026-10-03,0.0096
+48,wk inc flu prop ed visits,current,2026-10-03,2026-10-03,0.0088
+US,wk inc flu prop ed visits,current,2026-10-03,2026-10-03,0.006
+19,wk inc flu prop ed visits,current,2026-09-26,2026-09-26,0.0016
+US,wk inc flu prop ed visits,current,2026-09-26,2026-09-26,0.0046
+48,wk inc flu prop ed visits,current,2026-09-26,2026-09-26,0.0062
+06,wk inc flu prop ed visits,current,2026-09-26,2026-09-26,0.0068
+36,wk inc flu prop ed visits,current,2026-09-26,2026-09-26,0.0024
+37,wk inc flu prop ed visits,current,2026-09-26,2026-09-26,0.0084
+36,wk inc flu prop ed visits,current,2026-09-19,2026-09-19,0.0017
+48,wk inc flu prop ed visits,current,2026-09-19,2026-09-19,0.0043
+06,wk inc flu prop ed visits,current,2026-09-19,2026-09-19,0.0047
+19,wk inc flu prop ed visits,current,2026-09-19,2026-09-19,0.0012
+37,wk inc flu prop ed visits,current,2026-09-19,2026-09-19,0.0084
+US,wk inc flu prop ed visits,current,2026-09-19,2026-09-19,0.0033
+06,wk inc flu prop ed visits,current,2026-09-12,2026-09-12,0.0037
+19,wk inc flu prop ed visits,current,2026-09-12,2026-09-12,0.0007
+36,wk inc flu prop ed visits,current,2026-09-12,2026-09-12,0.0011
+37,wk inc flu prop ed visits,current,2026-09-12,2026-09-12,0.0083
+48,wk inc flu prop ed visits,current,2026-09-12,2026-09-12,0.0038
+US,wk inc flu prop ed visits,current,2026-09-12,2026-09-12,0.0026
+19,wk inc flu prop ed visits,current,2026-09-05,2026-09-05,0.0003
+37,wk inc flu prop ed visits,current,2026-09-05,2026-09-05,0.0066
+36,wk inc flu prop ed visits,current,2026-09-05,2026-09-05,0.0008
+48,wk inc flu prop ed visits,current,2026-09-05,2026-09-05,0.0032
+06,wk inc flu prop ed visits,current,2026-09-05,2026-09-05,0.0025
+US,wk inc flu prop ed visits,current,2026-09-05,2026-09-05,0.002
+06,wk inc flu prop ed visits,current,2026-08-29,2026-08-29,0.002
+36,wk inc flu prop ed visits,current,2026-08-29,2026-08-29,0.0006
+37,wk inc flu prop ed visits,current,2026-08-29,2026-08-29,0.0049
+48,wk inc flu prop ed visits,current,2026-08-29,2026-08-29,0.0029
+US,wk inc flu prop ed visits,current,2026-08-29,2026-08-29,0.0016
+19,wk inc flu prop ed visits,current,2026-08-29,2026-08-29,0.0006
+06,wk inc flu prop ed visits,current,2026-08-22,2026-08-22,0.0015
+48,wk inc flu prop ed visits,current,2026-08-22,2026-08-22,0.002
+US,wk inc flu prop ed visits,current,2026-08-22,2026-08-22,0.0012
+37,wk inc flu prop ed visits,current,2026-08-22,2026-08-22,0.0044
+19,wk inc flu prop ed visits,current,2026-08-22,2026-08-22,0.0005
+36,wk inc flu prop ed visits,current,2026-08-22,2026-08-22,0.0004
+06,wk inc flu prop ed visits,current,2026-08-15,2026-08-15,0.0013
+19,wk inc flu prop ed visits,current,2026-08-15,2026-08-15,0.0002
+48,wk inc flu prop ed visits,current,2026-08-15,2026-08-15,0.0017
+37,wk inc flu prop ed visits,current,2026-08-15,2026-08-15,0.0032
+US,wk inc flu prop ed visits,current,2026-08-15,2026-08-15,0.001
+36,wk inc flu prop ed visits,current,2026-08-15,2026-08-15,0.0004
+36,wk inc flu prop ed visits,current,2026-08-08,2026-08-08,0.0004
+48,wk inc flu prop ed visits,current,2026-08-08,2026-08-08,0.0015
+06,wk inc flu prop ed visits,current,2026-08-08,2026-08-08,0.001
+US,wk inc flu prop ed visits,current,2026-08-08,2026-08-08,0.0009
+19,wk inc flu prop ed visits,current,2026-08-08,2026-08-08,0.0
+37,wk inc flu prop ed visits,current,2026-08-08,2026-08-08,0.0029

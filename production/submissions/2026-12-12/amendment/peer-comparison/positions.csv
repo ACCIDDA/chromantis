@@ -1,0 +1,97 @@
+model,target,location,horizon,median,peers,peer_median,percentile
+"as run (no calendar, half trees)",wk inc flu hosp,06,0,2085.0,31,2206.0,29.032258064516128
+"as run (no calendar, half trees)",wk inc flu hosp,19,0,135.0,30,139.5,45.0
+"as run (no calendar, half trees)",wk inc flu hosp,37,0,807.0,30,891.5,26.666666666666668
+"as run (no calendar, half trees)",wk inc flu hosp,36,0,1628.0,30,1711.0368091532914,23.333333333333332
+"as run (no calendar, half trees)",wk inc flu hosp,48,0,2582.0,30,2644.5,33.333333333333336
+"as run (no calendar, half trees)",wk inc flu hosp,US,0,24167.0,30,25228.556226786794,33.333333333333336
+"as run (no calendar, half trees)",wk inc flu hosp,06,1,1895.0,31,2258.0,16.129032258064516
+"as run (no calendar, half trees)",wk inc flu hosp,19,1,156.0,30,174.87391976406872,30.0
+"as run (no calendar, half trees)",wk inc flu hosp,37,1,814.0,30,964.0,26.666666666666668
+"as run (no calendar, half trees)",wk inc flu hosp,36,1,1649.0,30,1821.0,23.333333333333332
+"as run (no calendar, half trees)",wk inc flu hosp,48,1,2401.0,30,2875.25,10.0
+"as run (no calendar, half trees)",wk inc flu hosp,US,1,24071.0,30,27089.0,13.333333333333334
+"as run (no calendar, half trees)",wk inc flu hosp,06,2,1632.0,31,2235.0,12.903225806451612
+"as run (no calendar, half trees)",wk inc flu hosp,19,2,179.0,30,217.5,30.0
+"as run (no calendar, half trees)",wk inc flu hosp,37,2,811.0,30,941.0,23.333333333333332
+"as run (no calendar, half trees)",wk inc flu hosp,36,2,1624.0,30,1750.5,30.0
+"as run (no calendar, half trees)",wk inc flu hosp,48,2,2132.0,30,2947.71258905279,13.333333333333334
+"as run (no calendar, half trees)",wk inc flu hosp,US,2,23376.0,30,26994.0,20.0
+"as run (no calendar, half trees)",wk inc flu hosp,06,3,1333.0,30,2121.9731451956586,6.666666666666667
+"as run (no calendar, half trees)",wk inc flu hosp,19,3,195.0,29,222.0,37.93103448275862
+"as run (no calendar, half trees)",wk inc flu hosp,37,3,782.0,29,855.0,41.37931034482759
+"as run (no calendar, half trees)",wk inc flu hosp,36,3,1509.0,29,1579.0,37.93103448275862
+"as run (no calendar, half trees)",wk inc flu hosp,48,3,1770.0,29,2590.599400657653,13.793103448275861
+"as run (no calendar, half trees)",wk inc flu hosp,US,3,21511.0,29,25961.0,13.793103448275861
+"as run (no calendar, half trees)",wk inc flu prop ed visits,06,0,0.03668358049253583,6,0.03644078065281106,50.0
+"as run (no calendar, half trees)",wk inc flu prop ed visits,19,0,0.02664956185617484,6,0.02971299966472385,16.666666666666668
+"as run (no calendar, half trees)",wk inc flu prop ed visits,37,0,0.05307709154658369,6,0.0499648046655885,66.66666666666667
+"as run (no calendar, half trees)",wk inc flu prop ed visits,36,0,0.03217154068042873,6,0.03208152687655369,50.0
+"as run (no calendar, half trees)",wk inc flu prop ed visits,48,0,0.05469677194923861,6,0.05372806381016054,50.0
+"as run (no calendar, half trees)",wk inc flu prop ed visits,US,0,0.0383991822200187,6,0.03765401248454369,66.66666666666667
+"as run (no calendar, half trees)",wk inc flu prop ed visits,06,1,0.032201760479802034,6,0.033411875653662076,50.0
+"as run (no calendar, half trees)",wk inc flu prop ed visits,19,1,0.032621924414706883,6,0.03341608961480422,33.333333333333336
+"as run (no calendar, half trees)",wk inc flu prop ed visits,37,1,0.05582538114613271,6,0.04888690182891557,66.66666666666667
+"as run (no calendar, half trees)",wk inc flu prop ed visits,36,1,0.03285517586482456,6,0.03139345258690035,66.66666666666667
+"as run (no calendar, half trees)",wk inc flu prop ed visits,48,1,0.05160477157842251,6,0.05028418876934172,50.0
+"as run (no calendar, half trees)",wk inc flu prop ed visits,US,1,0.03929804579820484,6,0.037661,50.0
+"as run (no calendar, half trees)",wk inc flu prop ed visits,06,2,0.026608523806498852,6,0.03272499393167135,16.666666666666668
+"as run (no calendar, half trees)",wk inc flu prop ed visits,19,2,0.037304900852177525,6,0.037417384574324225,50.0
+"as run (no calendar, half trees)",wk inc flu prop ed visits,37,2,0.055383333905774636,6,0.04990523054385172,50.0
+"as run (no calendar, half trees)",wk inc flu prop ed visits,36,2,0.031158185804815733,6,0.03421338627793466,33.333333333333336
+"as run (no calendar, half trees)",wk inc flu prop ed visits,48,2,0.04501127025287133,6,0.04809091699384484,50.0
+"as run (no calendar, half trees)",wk inc flu prop ed visits,US,2,0.03748305515546235,6,0.039249773436182786,50.0
+"as run (no calendar, half trees)",wk inc flu prop ed visits,06,3,0.021253993966092823,6,0.03190731668755009,16.666666666666668
+"as run (no calendar, half trees)",wk inc flu prop ed visits,19,3,0.03822278872103198,6,0.041144474723934496,33.333333333333336
+"as run (no calendar, half trees)",wk inc flu prop ed visits,37,3,0.05109872823959449,6,0.05074518336857694,50.0
+"as run (no calendar, half trees)",wk inc flu prop ed visits,36,3,0.02741238104608783,6,0.03307255642235275,33.333333333333336
+"as run (no calendar, half trees)",wk inc flu prop ed visits,48,3,0.03685316628252622,6,0.04548704399050273,33.333333333333336
+"as run (no calendar, half trees)",wk inc flu prop ed visits,US,3,0.03326595582329901,6,0.039713794266503816,33.333333333333336
+amended (28 Nov rule),wk inc flu hosp,06,0,2146.0,31,2206.0,45.16129032258065
+amended (28 Nov rule),wk inc flu hosp,06,1,2076.0,31,2258.0,29.032258064516128
+amended (28 Nov rule),wk inc flu hosp,06,2,1934.0,31,2235.0,19.35483870967742
+amended (28 Nov rule),wk inc flu hosp,06,3,1727.0,30,2121.9731451956586,23.333333333333332
+amended (28 Nov rule),wk inc flu prop ed visits,06,0,0.03656218057267345,6,0.03644078065281106,50.0
+amended (28 Nov rule),wk inc flu prop ed visits,06,1,0.03280681806673205,6,0.033411875653662076,50.0
+amended (28 Nov rule),wk inc flu prop ed visits,06,2,0.029666758869085104,6,0.03272499393167135,33.333333333333336
+amended (28 Nov rule),wk inc flu prop ed visits,06,3,0.026580655326821457,6,0.03190731668755009,16.666666666666668
+amended (28 Nov rule),wk inc flu hosp,19,0,135.0,30,139.5,45.0
+amended (28 Nov rule),wk inc flu hosp,19,1,156.0,30,174.87391976406872,30.0
+amended (28 Nov rule),wk inc flu hosp,19,2,179.0,30,217.5,30.0
+amended (28 Nov rule),wk inc flu hosp,19,3,195.0,29,222.0,37.93103448275862
+amended (28 Nov rule),wk inc flu prop ed visits,19,0,0.02664956185617484,6,0.02971299966472385,16.666666666666668
+amended (28 Nov rule),wk inc flu prop ed visits,19,1,0.032621924414706883,6,0.03341608961480422,33.333333333333336
+amended (28 Nov rule),wk inc flu prop ed visits,19,2,0.037304900852177525,6,0.037417384574324225,50.0
+amended (28 Nov rule),wk inc flu prop ed visits,19,3,0.03822278872103198,6,0.041144474723934496,33.333333333333336
+amended (28 Nov rule),wk inc flu hosp,36,0,1711.0,30,1711.0368091532914,50.0
+amended (28 Nov rule),wk inc flu hosp,36,1,1821.0,30,1821.0,50.0
+amended (28 Nov rule),wk inc flu hosp,36,2,1750.0,30,1750.5,50.0
+amended (28 Nov rule),wk inc flu hosp,36,3,1579.0,29,1579.0,50.0
+amended (28 Nov rule),wk inc flu prop ed visits,36,0,0.03208152687655369,6,0.03208152687655369,50.0
+amended (28 Nov rule),wk inc flu prop ed visits,36,1,0.03139345258690035,6,0.03139345258690035,50.0
+amended (28 Nov rule),wk inc flu prop ed visits,36,2,0.03421338627793466,6,0.03421338627793466,50.0
+amended (28 Nov rule),wk inc flu prop ed visits,36,3,0.03307255642235275,6,0.03307255642235275,50.0
+amended (28 Nov rule),wk inc flu hosp,37,0,892.0,30,891.5,51.666666666666664
+amended (28 Nov rule),wk inc flu hosp,37,1,964.0,30,964.0,50.0
+amended (28 Nov rule),wk inc flu hosp,37,2,941.0,30,941.0,50.0
+amended (28 Nov rule),wk inc flu hosp,37,3,855.0,29,855.0,50.0
+amended (28 Nov rule),wk inc flu prop ed visits,37,0,0.0499648046655885,6,0.0499648046655885,50.0
+amended (28 Nov rule),wk inc flu prop ed visits,37,1,0.04888690182891557,6,0.04888690182891557,50.0
+amended (28 Nov rule),wk inc flu prop ed visits,37,2,0.04990523054385172,6,0.04990523054385172,50.0
+amended (28 Nov rule),wk inc flu prop ed visits,37,3,0.05074518336857694,6,0.05074518336857694,50.0
+amended (28 Nov rule),wk inc flu hosp,48,0,2613.0,30,2644.5,36.666666666666664
+amended (28 Nov rule),wk inc flu hosp,48,1,2638.0,30,2875.25,40.0
+amended (28 Nov rule),wk inc flu hosp,48,2,2540.0,30,2947.71258905279,36.666666666666664
+amended (28 Nov rule),wk inc flu hosp,48,3,2180.0,29,2590.599400657653,27.586206896551722
+amended (28 Nov rule),wk inc flu prop ed visits,48,0,0.054212417879699576,6,0.05372806381016054,50.0
+amended (28 Nov rule),wk inc flu prop ed visits,48,1,0.05094448017388212,6,0.05028418876934172,50.0
+amended (28 Nov rule),wk inc flu prop ed visits,48,2,0.04655109362335808,6,0.04809091699384484,50.0
+amended (28 Nov rule),wk inc flu prop ed visits,48,3,0.04117010513651448,6,0.04548704399050273,50.0
+amended (28 Nov rule),wk inc flu hosp,US,0,25229.0,30,25228.556226786794,50.0
+amended (28 Nov rule),wk inc flu hosp,US,1,27089.0,30,27089.0,50.0
+amended (28 Nov rule),wk inc flu hosp,US,2,26994.0,30,26994.0,50.0
+amended (28 Nov rule),wk inc flu hosp,US,3,25961.0,29,25961.0,50.0
+amended (28 Nov rule),wk inc flu prop ed visits,US,0,0.03765401248454369,6,0.03765401248454369,50.0
+amended (28 Nov rule),wk inc flu prop ed visits,US,1,0.037661,6,0.037661,50.0
+amended (28 Nov rule),wk inc flu prop ed visits,US,2,0.039249773436182786,6,0.039249773436182786,50.0
+amended (28 Nov rule),wk inc flu prop ed visits,US,3,0.039713794266503816,6,0.039713794266503816,50.0

@@ -1,0 +1,61 @@
+iteration,target,location,pooled_share,models_pooled
+0,Flu ED visits pct,athens,0.5,5
+0,Flu ED visits pct,austin,0.5,5
+0,Flu ED visits pct,beaumont,0.5,5
+0,Flu ED visits pct,boston,0.5,5
+0,Flu ED visits pct,brownsville,0.5,5
+0,Flu ED visits pct,bryan,0.5,5
+0,Flu ED visits pct,central,0.5,5
+0,Flu ED visits pct,colorado,0.5,5
+0,Flu ED visits pct,colorado-springs,0.5,5
+0,Flu ED visits pct,corpus-christi,0.5,5
+0,Flu ED visits pct,dallas,0.5,5
+0,Flu ED visits pct,davis,0.5,5
+0,Flu ED visits pct,denton,0.5,5
+0,Flu ED visits pct,denver,0.5,5
+0,Flu ED visits pct,fort-worth,0.5,5
+0,Flu ED visits pct,frederick,0.5,5
+0,Flu ED visits pct,galveston,0.5,5
+0,Flu ED visits pct,georgia,0.5,5
+0,Flu ED visits pct,hall,0.5,5
+0,Flu ED visits pct,harford,0.5,5
+0,Flu ED visits pct,houston,0.5,5
+0,Flu ED visits pct,killeen,0.5,5
+0,Flu ED visits pct,laredo,0.5,5
+0,Flu ED visits pct,lynn,0.5,5
+0,Flu ED visits pct,macon,0.5,5
+0,Flu ED visits pct,maine,0.5,5
+0,Flu ED visits pct,marietta,0.5,5
+0,Flu ED visits pct,maryland,0.5,5
+0,Flu ED visits pct,massachusetts,0.5,5
+0,Flu ED visits pct,mcallen,0.5,5
+0,Flu ED visits pct,minneapolis,0.5,5
+0,Flu ED visits pct,montgomery,0.5,5
+0,Flu ED visits pct,new-bedford,0.5,5
+0,Flu ED visits pct,new-york,0.5,5
+0,Flu ED visits pct,nyc,0.5,5
+0,Flu ED visits pct,oregon,0.5,5
+0,Flu ED visits pct,portland,0.5,5
+0,Flu ED visits pct,salem,0.5,5
+0,Flu ED visits pct,salt-lake,0.5,5
+0,Flu ED visits pct,san-antonio,0.5,5
+0,Flu ED visits pct,san-marcos,0.5,5
+0,Flu ED visits pct,savannah,0.5,5
+0,Flu ED visits pct,summit,0.5,5
+0,Flu ED visits pct,texas,0.5,5
+0,Flu ED visits pct,tooele,0.5,5
+0,Flu ED visits pct,tyler,0.5,5
+0,Flu ED visits pct,utah,0.5,5
+0,Flu ED visits pct,utah-county,0.5,5
+0,Flu ED visits pct,waco,0.5,5
+0,Flu ED visits pct,wasatch,0.5,5
+0,Flu ED visits pct,weber-morgan,0.5,5
+0,Flu ED visits pct,weld,0.5,5
+0,Flu ED visits pct,worcester,0.5,5
+0,Flu hosp admits,bay-area,0.5,4
+0,Flu hosp admits,california,0.5,4
+0,Flu hosp admits,central-california,0.5,4
+0,Flu hosp admits,greater-sierra-sacramento,0.5,4
+0,Flu hosp admits,los-angeles,0.5,4
+0,Flu hosp admits,rural-north,0.5,4
+0,Flu hosp admits,southern-california,0.5,4

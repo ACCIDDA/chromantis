@@ -15,9 +15,9 @@ the end of the season.
 | Item | Value |
 |---|---|
 | Public model | ACCIDDA-Chromantis |
-| Submitted | 24 and 31 October, 7, 14, 21 and 28 November, 5 December 2026 |
+| Submitted | 24 and 31 October, 7, 14, 21 and 28 November, 5 and 12 December 2026 |
 | Current model | 4-week model `r010_c08` (5 fits) spliced with full-season model `full_season_finalist_1` (5 fits) |
-| Latest file | 5 December 2026, [PR 735](https://github.com/reichlab/flu-metrocast/pull/735), opened 2 December (late), manually amended |
+| Latest file | 12 December 2026, [PR 748](https://github.com/reichlab/flu-metrocast/pull/748), opened 9 December, equal mixture of the two ED models with one half-pooling step |
 | What we submit | Flu ED %: 103 locations; California flu admissions: 7 locations (from 14 November). 100 trajectories to 12 June 2027 |
 
 ## Current model
@@ -251,6 +251,23 @@ gh pr create --repo reichlab/flu-metrocast --head jcblemai:submit-$REF --title "
 ## Submission log
 
 Newest first.
+
+### Reference date 12 December 2026
+
+**Equal mixture of the two ED models, then one half-pooling step where we were lowest**, chosen by Claude on the user's instruction of 9 December ("decide your best guess; I'm ok with some falling"). [PR 748](https://github.com/reichlab/flu-metrocast/pull/748) was opened on 9 December 2026 at 16:53 EST, before the deadline, from branch `submit-2026-12-12` of the fork (commit `785321e`, "ACCIDDA-Chromantis 2026-12-12", no PR description), based on the Hub's `main` after the "Weekly target-data update for 2026-12-09". It adds the forecast file only.
+
+- **Data:** Hub target data of 9 December (clone at `4cbc7f6`). Panel `data/metrocast-20261209/panel.npz` (`--truth-day 2026-12-09`, SHA256 `eb0fe320543c4b74f2289e10c7de5a831c26063075712ed1e3e0c7aa25c3e4ae`): 95 of 103 locations through 5 December, 8 through 28 November. The newest week fell at most locations (median growth x0.94; 51 of 95 below x0.95), after the Thanksgiving week.
+- **ED models as run:** unchanged (`r010_c08` for weeks 0-3, `full_season_finalist_1` after, five seeds each, trained on 2022-23 through 2025-26 local flu ED %, labels the future local flu ED %), spliced at the week ending 2 January (median week-4/week-3 ratio at the join 1.62). The 4-week model fell by 2 January in 72 of 103 locations (median week-3 level 0.82 times the last observation); the full-season model in 34 (x1.57).
+- **Past seasons after Thanksgiving** (Hub data): the week after Thanksgiving, ED share fell only in 2022-23 (x0.91, the season peaking then; it kept falling), and rose x1.19-1.47 in the other seasons. US admissions rose x1.13 this year against x1.36-1.48 in every past season. Read as: slowing, not peaking; the ED dip is mostly the holiday, and ED % rises again around Christmas.
+- **Candidates** (`candidates/`, each with a PDF): A, the models as run; B, the 28 November rules (`amend_ed.py` with `production/output/2026-12-09/evidence-20261209.csv`, then `amend_low.py`), which fully pooled the other teams' paths in 33 ED and 2 California locations; C, an equal mixture of the two models (`mix.py`); D, C followed by one half-pooling step (`amend_low_half.py`).
+- **Submitted (D):**
+  - ED, every location: 50 trajectories of the spliced file and 50 of the full-season model.
+  - Then, where the median was below every one of the 6 other teams with files at 16:46 EST (bottom 10%, weeks 0-3, California -1..3), 50 of our trajectories were replaced by a pool of theirs, once only (`low-amendments.csv`): 53 ED locations and all 7 California locations. 22 ED and 2 California locations are still lowest.
+  - Result: ED falls by 2 January in 44 of 103 locations; median level x1.17, x1.26, x1.32, x1.20 over the last observation at weeks 0-3 (other teams about x1.12-1.16 at week 0 and x1.25 at week 3). 81 pooled ED trajectories exceed 30% (max 93%).
+- **California:** the same 9 recipes x 5 seeds, data through 28 November (CDPH dashboard of 9 December, panel SHA256 `a378ae16d0eb3b56c6adfe05152d05d30bc2e94e04bcca1353ee06d8076592cc`), `--growth 1.0684` (NHSN California 2,000 for 5 December, a first report, over 1,872 for 28 November; that week was first reported 1,706). As run, statewide median 1,946 at -1, falling to 1,085 at +3 while NHSN is flat to rising; after half pooling 1,965, 2,096, 2,088, 1,886, 1,659.
+- **Past files, scored** (`score_metrocast.py`, 9 December data; pairwise relative WIS, 1 = epiENGAGE-baseline, lower is better). ED, seven files 24 October-5 December: 0.686, rank 5 of 17 (epiENGAGE-ensemble_short 0.695). The 5 December file, week 0 only: 1.431, rank 11 of 17; every model over-forecast the dip. On that week (75 locations), mean WIS over the baseline's: 4-week model as run 1.16 (below every other team), full-season model 1.58, the amended file as submitted 1.40. California, four files: 0.795, rank 5 of 10.
+- **File:** `production/submissions/2026-12-12/metrocast/2026-12-12-ACCIDDA-Chromantis.parquet`, SHA256 `97e6ac25122a3be4a419ee8781ba9501063ce0c3492b04d06b50bffc581d6b6d`. 297,700 sample rows: ED, 103 locations, 27 weeks (12 December 2026 to 12 June 2027), IDs S1-S100; California, 7 locations, 28 weeks (5 December 2026 to 12 June 2027), IDs S101-S200.
+- **Record:** `2026-12-12-ACCIDDA-Chromantis-metrocast-forecasts.pdf`, `perf.txt`, `perf-*.csv`, `candidates/`, the round scripts, in the same folder.
 
 ### Reference date 5 December 2026
 

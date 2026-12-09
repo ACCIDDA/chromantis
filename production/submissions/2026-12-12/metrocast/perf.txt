@@ -1,0 +1,123 @@
+
+===== Flu ED visits pct =====
+All files ['2026-10-24', '2026-10-31', '2026-11-07', '2026-11-14', '2026-11-21', '2026-11-28', '2026-12-05'] pairwise relative WIS (1 = baseline, lower is better):
+                          rel_wis  tasks
+UMass-SAR                   0.626   1632
+MOBS-EpyStrain_Flu          0.670   1932
+UT-GBQR                     0.677   2138
+DMAPRIME-ObsHYB             0.679   2138
+ACCIDDA-Chromantis          0.686   2234
+epiENGAGE-ensemble_short    0.695   2234
+DMAPRIME-QR_E               0.696   2234
+VTSanghani-PRIME            0.719   1830
+NAU-INFLAenza               0.743   1362
+UMass-axial_r2              0.753    998
+epiENGAGE-ensemble_long     0.755   2234
+OHTJHU-FLUFFHEADMetro       0.780    289
+epiENGAGE-renewal_rt        0.930   2234
+epiforecasts-dyngam         0.940   2026
+epiENGAGE-baseline          1.000   2138
+CU-NeuralWalkODE            1.065   2234
+NAU-Copycat                 1.088   1362
+
+Ours by file: {'2026-10-24': '0.602 (rank 5 of 13)', '2026-10-31': '0.548 (rank 4 of 13)', '2026-11-07': '0.584 (rank 8 of 15)', '2026-11-14': '0.711 (rank 4 of 15)', '2026-11-21': '0.694 (rank 5 of 16)', '2026-11-28': '0.787 (rank 6 of 17)', '2026-12-05': '1.431 (rank 11 of 17)'}
+Ours by horizon: {0: '0.844 (rank 8 of 17)', 1: '0.732 (rank 8 of 17)', 2: '0.619 (rank 5 of 16)', 3: '0.559 (rank 3 of 16)'}
+Ensemble_short by horizon: {0: '0.798 (rank 4 of 17)', 1: '0.718 (rank 5 of 17)', 2: '0.634 (rank 6 of 16)', 3: '0.635 (rank 6 of 16)'}
+
+Calibration by horizon (all files): share of observations below the median (0.5 ideal),
+inside the 50% and 90% intervals (0.5 / 0.9 ideal), median of forecast median / observed (1 ideal):
+-- ACCIDDA-Chromantis
+         below_median  in50  in90  median_over_obs      n
+horizon                                                  
+0                0.54  0.62  0.92             1.02  713.0
+1                0.29  0.56  0.91             0.83  610.0
+2                0.19  0.62  0.93             0.74  507.0
+3                0.26  0.74  0.95             0.80  404.0
+-- epiENGAGE-ensemble_short
+         below_median  in50  in90  median_over_obs      n
+horizon                                                  
+0                0.42  0.65  0.98             0.95  713.0
+1                0.36  0.64  0.98             0.88  610.0
+2                0.30  0.70  0.98             0.84  507.0
+3                0.27  0.69  1.00             0.77  404.0
+-- epiENGAGE-baseline
+         below_median  in50  in90  median_over_obs      n
+horizon                                                  
+0                0.19  0.09  0.85             0.77  689.0
+1                0.09  0.13  0.86             0.60  586.0
+2                0.06  0.13  0.84             0.46  483.0
+3                0.04  0.13  0.79             0.36  380.0
+-- UMass-SAR
+         below_median  in50  in90  median_over_obs      n
+horizon                                                  
+0                0.40  0.58  0.93             0.95  531.0
+1                0.39  0.59  0.93             0.92  449.0
+2                0.35  0.67  0.96             0.88  367.0
+3                0.35  0.66  0.98             0.85  285.0
+-- MOBS-EpyStrain_Flu
+         below_median  in50  in90  median_over_obs      n
+horizon                                                  
+0                0.43  0.66  0.97             0.95  626.0
+1                0.43  0.64  0.97             0.94  531.0
+2                0.38  0.69  0.98             0.91  435.0
+3                0.31  0.68  0.98             0.83  340.0
+
+===== Flu hosp admits =====
+All files ['2026-11-14', '2026-11-21', '2026-11-28', '2026-12-05'] pairwise relative WIS (1 = baseline, lower is better):
+                          rel_wis  tasks
+UMass-axial_r2              0.625     42
+epiENGAGE-renewal_rt        0.704     70
+OHTJHU-FLUFFHEADMetro       0.769     21
+epiENGAGE-ensemble_short    0.786     70
+ACCIDDA-Chromantis          0.795     70
+epiENGAGE-ensemble_long     0.843     70
+UT-GBQR                     0.856     28
+epiENGAGE-baseline          1.000     70
+CU-NeuralWalkODE            1.162     70
+epiforecasts-dyngam         1.686     70
+
+Ours by file: {'2026-11-14': '0.822 (rank 5 of 7)', '2026-11-21': '0.429 (rank 2 of 9)', '2026-11-28': '2.108 (rank 4 of 9)', '2026-12-05': '1.492 (rank 8 of 10)'}
+Ours by horizon: {-1: '0.907 (rank 6 of 10)', 0: '0.807 (rank 5 of 10)', 1: '0.595 (rank 5 of 9)', 2: '0.727 (rank 2 of 7)'}
+Ensemble_short by horizon: {-1: '0.809 (rank 2 of 10)', 0: '0.798 (rank 4 of 10)', 1: '0.586 (rank 4 of 9)', 2: '0.908 (rank 4 of 7)'}
+
+Calibration by horizon (all files): share of observations below the median (0.5 ideal),
+inside the 50% and 90% intervals (0.5 / 0.9 ideal), median of forecast median / observed (1 ideal):
+-- ACCIDDA-Chromantis
+         below_median  in50  in90  median_over_obs     n
+horizon                                                 
+-1               0.29  0.75  0.96             0.89  28.0
+ 0               0.33  0.38  0.90             0.82  21.0
+ 1               0.21  0.57  0.93             0.82  14.0
+ 2               0.29  0.71  1.00             0.84   7.0
+-- epiENGAGE-ensemble_short
+         below_median  in50  in90  median_over_obs     n
+horizon                                                 
+-1               0.46  0.61  0.93             0.96  28.0
+ 0               0.33  0.62  0.95             0.90  21.0
+ 1               0.29  0.86  1.00             0.89  14.0
+ 2               0.57  1.00  1.00             1.04   7.0
+-- epiENGAGE-baseline
+         below_median  in50  in90  median_over_obs     n
+horizon                                                 
+-1               0.21  0.11  0.46             0.87  28.0
+ 0               0.24  0.05  0.33             0.71  21.0
+ 1               0.07  0.07  0.29             0.66  14.0
+ 2               0.00  0.00  0.29             0.63   7.0
+-- UMass-axial_r2
+         below_median  in50  in90  median_over_obs     n
+horizon                                                 
+-1               0.62  0.43  0.95             1.04  21.0
+ 0               0.79  0.50  0.93             1.22  14.0
+ 1               0.86  0.86  1.00             1.09   7.0
+-- epiENGAGE-renewal_rt
+         below_median  in50  in90  median_over_obs     n
+horizon                                                 
+-1               0.39  0.57  0.93             0.92  28.0
+ 0               0.33  0.57  0.95             0.89  21.0
+ 1               0.36  0.86  1.00             0.93  14.0
+ 2               0.71  0.86  1.00             1.07   7.0
+
+Revision of the first report of each week, 2026-27 (latest / first; >1 = revised up):
+Empty DataFrame
+Columns: [count, 10%, 50%, 90%]
+Index: []
