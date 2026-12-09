@@ -1,0 +1,66 @@
+{
+  "created_at": "2026-12-09T21:52:04.610693+00:00",
+  "reference_date": "2026-12-12",
+  "hub_commit": "3fcda48f1a29b82461ae2b745a83937027a8d24a",
+  "hub": "/hickory/proj/jlessler/projects/tapestry-all/tapestry/production/hubs/rsv-forecast-hub",
+  "local_labels": [
+    "ACCIDDA-Chromantis"
+  ],
+  "locations": [
+    "US",
+    "06",
+    "48",
+    "36",
+    "37",
+    "19"
+  ],
+  "featured_peers": [
+    "RSVHub-baseline"
+  ],
+  "missing_featured_peers": [],
+  "peer_models": [
+    "RSVHub-baseline"
+  ],
+  "warnings": [],
+  "sources": [
+    {
+      "path": "/hickory/proj/jlessler/projects/tapestry-all/tapestry/production/submissions/2026-12-12/rsv/2026-12-12-ACCIDDA-Chromantis.csv",
+      "sha256": "54d2d54c652df30496a9a1b65202767f107f2ceef826e52a632bc8de12cd8432",
+      "role": "local",
+      "model": "ACCIDDA-Chromantis",
+      "definition": {
+        "note": "RSV four-recipe mixture (fixed 2026-10-14 before its score was seen): Ball_c0w512 (Ba_ll: width-512 direct-quantile MLP, neighbouring-state exchange, all actual archived reports, log-loss 0.75, calendar features off), A4c0 (A4: width-192 sampled MLP with corrected histories, Kinsa, log-loss 1, calendar off), A4i (A4 with all six admission/ED input histories) and Bw (B_width256 with all six input histories); Ball_c0w512 also uses all six. Trained on 2022-23 through 2025-26 (no held-out season), seeds 42-51 per recipe, on panel-rsv.npz: NHSN RSV admissions before 2024-11-02 treated as unobserved (voluntary reporting), so admission labels start November 2024; RSV ED from October 2022. Training admission/ED histories made preliminary with artificial errors from the prescribed 2025-26 RSV reporting process. Labels: latest finalized future RSV admissions and ED (September 2026 panel). Equal weight per recipe and per seed; predictive distributions mixed. Selected by tree search rsv-tree-20261013 (experiments/rsv-tree-20261013/protocol.json): held-out states/DC log-admission WIS 0.3105 on artificial preliminary inputs, 0.3114 replayed on archived reports (2024-25, 2025-26). Correction strength 0.5: the saved trees' log-correction of the two newest reported weeks is multiplied by 0.5 at issuance (no retraining; release rsv-four-20261014)."
+      },
+      "operational_panel_sha256": "f19b6bee1daf4ae0acfd03a328f6d9716964d7c50133ceed583384351b641736"
+    },
+    {
+      "path": "model-output/RSVHub-baseline/2026-12-12-RSVHub-baseline.csv",
+      "sha256": "2a5413537834ca30c21c2d157307a622fa5aa21e000d9e8b526849b9811c4d60",
+      "role": "peer",
+      "model": "RSVHub-baseline"
+    },
+    {
+      "path": "auxiliary-data/locations.csv",
+      "sha256": "96b14b7376cd5ba6a4dd44b0cae860fdb1a40ddec776328c1b3c39c8c14b0636",
+      "role": "locations",
+      "model": null
+    },
+    {
+      "path": "target-data/time-series.parquet",
+      "sha256": "23fbfb88eec4f2d0bc9116c1c94f6ed33a49884577dcaa9ac3178caa773e3c0c",
+      "role": "history",
+      "model": null
+    }
+  ],
+  "history_cutoff": "2026-12-05",
+  "zoom_weeks": 8,
+  "assumptions": [
+    "Descriptive forecast comparison, not accuracy scoring.",
+    "Latest target values at the pinned Hub commit, not reconstructed issuance-time truth.",
+    "No history dated after reference minus seven days is shown as current observations.",
+    "Prior season aligned by CDC week; unmatched week 53 omitted, no value rescaling.",
+    "Peer bands weight each available model median equally; local candidates are excluded.",
+    "Partial peer coverage is retained; no missing forecasts or history are imputed.",
+    "Training details are copied only from matching local export metadata; peer training is not inferred."
+  ]
+}

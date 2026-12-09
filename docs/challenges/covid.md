@@ -101,6 +101,19 @@ There is no report page for these searches yet.
 Newest first. The shared data pulls of each Wednesday are on
 [Weekly data pulls](weekly-inputs.md).
 
+### Reference date 12 December 2026
+
+**Same model as 5 December: the six-recipe blend, trees at full strength.** [PR 2143](https://github.com/CDCgov/covid19-forecast-hub/pull/2143) was opened at 16:48 EST on Wednesday 9 December from branch `submit-2026-12-12` of the fork (commit `16f4624`, "ACCIDDA-Chromantis 2026-12-12", no PR description), based on the Hub's `main` at `d0c1381`. Every check passed, including validation; not yet merged at 16:56 EST.
+
+- **Model:** release `production/releases/covid-blend-20261202.json` (480 fits, no retraining), issuance 9 December, view `corrected`, coverage panel.
+- **Operational inputs:** [9 December root](weekly-inputs.md#operational-inputs-issuance-9-december-2026-reference-date-12-december), panel `panel-coverage.npz`, SHA256 `253514ce494dd014aaab27a8f552497b5499554e085d08148cf4ba47aaa96da2`.
+- **File:** `production/submissions/2026-12-12/covid/2026-12-12-ACCIDDA-Chromantis.parquet`, SHA256 `778dccf484c928987bfbfbe32ef7cd91d501ed637928271ff6ee8c1c65020461`; the CSV beside it has the same rows. 9,568 quantile and 83,200 sample rows: 52 locations, horizons 0-3, admissions and ED share. US admissions medians 10,465; 11,333; 11,815; 11,786 (95% interval at horizon 0: 7,866-14,033) after 8,332 reported for the week ending 5 December (5,841 and 6,837 the two weeks before). The medians level off by horizons 2-3. US ED share medians 1.19%, 1.30%, 1.36%, 1.38% after 0.97%. No other team's file had merged when it was run.
+- **Earlier files, scored** with every Hub model against the Hub's target data of 9 December (weeks through 5 December), states and DC, pairwise relative WIS (baseline = 1, lower is better; `scripts/score_hub_submissions.py covid`):
+  - The 5 December file (first week of the blend) at horizon 0: 0.46 on log admissions (rank 5 of 21; CovidHub-ensemble 0.50), 0.57 on counts (rank 5; 0.61), 0.75 on ED share (rank 4 of 9; 0.66). US median 8,792 against 8,332 reported; the ensemble's was 7,415.
+  - All files (7 November-5 December, horizons 0-3): 0.344 on log admissions (rank 1 of 22; ensemble 0.382), 0.533 on counts (rank 1; 0.576), 0.660 on ED share (rank 2 of 10; 0.67). Medians 1% below the data on average.
+- **Run:** on Longleaf, `production/scripts/crs-20261209.sbatch` (jlessler node `g1803jles01`), with `--no-pending` (no `gh` on Longleaf). `record` gained the same `--no-pending` switch this day.
+- **Record:** interval PDFs and the peer comparison (Hub clone `d0c1381`, only the baseline merged) in `production/submissions/2026-12-12/covid/`.
+
 ### Reference date 5 December 2026
 
 **New model: the six-recipe blend of `covid-rsv-search-20261124`, trees at full strength.** [PR 2123](https://github.com/CDCgov/covid19-forecast-hub/pull/2123) was opened at 17:55 EST on Wednesday 2 December from branch `submit-2026-12-05` of the fork (commit `9989981`, "ACCIDDA-Chromantis 2026-12-05", no PR description), based on the Hub's `main` at `21c6ae8`. Every check passed, including validation (18:14 EST); not yet merged then.

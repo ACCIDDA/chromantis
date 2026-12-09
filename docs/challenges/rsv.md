@@ -91,6 +91,18 @@ archived 2024–25 and 2025–26 reports. There is no report page for this searc
 Newest first. The shared data pulls of each Wednesday are on
 [Weekly data pulls](weekly-inputs.md).
 
+### Reference date 12 December 2026
+
+**Same 40 fits, tree correction at half strength.** [PR 799](https://github.com/CDCgov/rsv-forecast-hub/pull/799) was opened at 16:48 EST on Wednesday 9 December from branch `submit-2026-12-12` of the fork (commit `e759416`, "ACCIDDA-Chromantis 2026-12-12", no PR description), based on the Hub's `main` at `3fcda48`. Every check passed, including validation; not yet merged at 16:56 EST.
+
+- **Model:** release `production/releases/rsv-four-cs050.json`, issuance 9 December, view `corrected`. Kept by the user on 9 December despite the over-forecast noted below.
+- **Operational inputs:** [9 December root](weekly-inputs.md#operational-inputs-issuance-9-december-2026-reference-date-12-december), RSV panel `panel-rsv.npz` (NHSN RSV admissions before 2024-11-02 masked), SHA256 `f19b6bee1daf4ae0acfd03a328f6d9716964d7c50133ceed583384351b641736`.
+- **File:** `production/submissions/2026-12-12/rsv/2026-12-12-ACCIDDA-Chromantis.parquet`, SHA256 `64648301ade4a154b2001c92e90a45d0357107ec1c133d31c217b00111f35438`; the CSV beside it has the same rows. 9,568 quantile and 83,200 sample rows: 52 locations, horizons 0-3, admissions and ED share. US admissions medians 3,496; 3,986; 4,501; 5,036 (95% interval at horizon 0: 2,800-4,661) after 2,689 reported for the week ending 5 December (1,992 and 2,335 the two weeks before): +30% at horizon 0 against +15% growth in the last reported week. US ED share medians 0.29%, 0.34%, 0.39%, 0.44% after 0.22% (0.23% the week before). No other team's file had merged when it was run.
+- **Earlier files, scored** with every Hub model against the Hub's target data of 9 December (weeks through 5 December), states and DC, pairwise relative WIS (baseline = 1, lower is better; `scripts/score_hub_submissions.py rsv`):
+  - The 5 December file at horizon 0: 0.72 on log admissions (rank 8 of 18; RSVHub-ensemble 0.68), 0.95 on counts (rank 8; 0.84), 1.44 on ED share (rank 8 of 10; 1.30). US median 3,050 against 2,689 reported. Growth slowed and every model lost ground to the baseline.
+  - All files (17 October-5 December, horizons 0-3): 0.582 on log admissions (rank 7 of 20; ensemble 0.556), 0.571 on counts (rank 6; 0.565), 0.613 on ED share (rank 4 of 11; 0.56). Medians 5% above the data on average; the US horizon-0 median has been above the data for three weeks.
+- **Run and record:** as for [COVID](covid.md#reference-date-12-december-2026); interval PDFs and the peer comparison (Hub clone `3fcda48`, only the baseline merged) in `production/submissions/2026-12-12/rsv/`.
+
 ### Reference date 5 December 2026
 
 **Same 40 fits, tree correction at half strength.** [PR 782](https://github.com/CDCgov/rsv-forecast-hub/pull/782) was opened at 17:55 EST on Wednesday 2 December from branch `submit-2026-12-05` of the fork (commit `8b8dcf0`, "ACCIDDA-Chromantis 2026-12-05", no PR description), based on the Hub's `main` at `419abb5`. Every check passed, including validation; not yet merged at 18:14 EST.

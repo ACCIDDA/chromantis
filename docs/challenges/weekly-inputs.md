@@ -7,6 +7,13 @@ The 14 October 2026 pulls (reference date 17 October) are recorded in the 17 Oct
 [RSV](rsv.md#reference-date-17-october-2026) entries. MetroCast and BDBV read their own Hub
 target data, recorded in their entries.
 
+## Operational inputs, issuance 9 December 2026 (reference date 12 December)
+
+Root `data/operational-20261209/` on Longleaf: a new root sharing the raw snapshot store with the 2 December catalog, pulled on Wednesday 9 December 2026 between 16:16 and 16:29 EST by the FluSight session (Delphi NHSN and NSSP, the FluSight, RSV and COVID Hub target histories, PopHIVE Kinsa, ILINet, clinical labs, NWSS). The COVID Hub had posted the week ending 5 December at 13:52 EST that day and the RSV Hub at 14:26. Panels used for COVID and RSV:
+
+- COVID: `processed/panel-coverage.npz` (`datasets/respiratory-us-weekly-coverage.json`), built by `production/scripts/flu-20261209.sbatch` at 16:42 EST, SHA256 `253514ce494dd014aaab27a8f552497b5499554e085d08148cf4ba47aaa96da2`.
+- RSV: `processed/panel-rsv.npz` (`datasets/respiratory-us-weekly-rsv.json`), NHSN RSV admissions before 2024-11-02 masked, built at 16:34 EST, SHA256 `f19b6bee1daf4ae0acfd03a328f6d9716964d7c50133ceed583384351b641736`.
+
 ## Operational inputs, issuance 2 December 2026 (reference date 5 December)
 
 Root `data/operational-20261202/` on Longleaf, pulled on Wednesday 2 December 2026 from about 16:42 EST by the FluSight session (Delphi NHSN and NSSP, the FluSight, RSV and COVID Hub target histories, PopHIVE Kinsa, ILINet, clinical labs, NWSS); the Hubs' target data had reached the week ending 28 November. Panels used for COVID and RSV:

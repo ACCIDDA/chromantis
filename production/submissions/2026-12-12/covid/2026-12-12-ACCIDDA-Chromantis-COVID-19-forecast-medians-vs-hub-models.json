@@ -1,0 +1,66 @@
+{
+  "created_at": "2026-12-09T21:51:15.192394+00:00",
+  "reference_date": "2026-12-12",
+  "hub_commit": "d0c13813b10b338b431126a1359fed46ca166223",
+  "hub": "/hickory/proj/jlessler/projects/tapestry-all/tapestry/production/hubs/covid19-forecast-hub",
+  "local_labels": [
+    "ACCIDDA-Chromantis"
+  ],
+  "locations": [
+    "US",
+    "06",
+    "48",
+    "36",
+    "37",
+    "19"
+  ],
+  "featured_peers": [
+    "CovidHub-baseline"
+  ],
+  "missing_featured_peers": [],
+  "peer_models": [
+    "CovidHub-baseline"
+  ],
+  "warnings": [],
+  "sources": [
+    {
+      "path": "/hickory/proj/jlessler/projects/tapestry-all/tapestry/production/submissions/2026-12-12/covid/2026-12-12-ACCIDDA-Chromantis.csv",
+      "sha256": "41bfc52e05c0820c0547a34d038e0d21823d95f785e0f4ced246843120aa0d56",
+      "role": "local",
+      "model": "ACCIDDA-Chromantis",
+      "definition": {
+        "note": "COVID release from 5 December 2026 (user decision of 2 December, over the submitted covid-gru-four-cs050). Equal mixture of six recipes: the four covid-gru-four recipes (Ah.neighbors, pN.enc_gru, N.multiscale, Bh.wd) plus T (GRU, direct quantiles, US-only summary, correction trees fitted on real archived report pairs) and S (sampled GRU, US-only summary, network on tree-corrected histories, real-pair trees). Each refit on all of 2022-23 through 2025-26, labels the finalized future COVID admissions and ED shares as of 12 Nov 2026, artificial reporting errors drawn from 2025-26, 80 seeds (42-121) per recipe, equal weight per recipe and seed. Reads the coverage panel (problem us-covid-production-coverage). Tree correction at full strength (the strength it was evaluated at). Chosen in experiments/covid-rsv-search-20261124 without 2026-27 data: held-out 2024-25 and 2025-26, log-admission WIS -1.24% (2 SE 0.30%) against the four submitted recipes refit the same way, peak weeks -2.4%, ED share -1.0%, 2023-24 guard -0.8%. Post-selection replay on the 14 Oct-25 Nov 2026 reports (2 Dec, scripts/crs_live_rank.py): states/DC relative WIS 0.373 against 0.383 (submitted fits, full trees) and 0.397 (half trees), ED share 0.745 against 0.794 and 0.816. Checkpoints in the Longleaf campaign folder nowcast-20261113 (absolute paths)."
+      },
+      "operational_panel_sha256": "253514ce494dd014aaab27a8f552497b5499554e085d08148cf4ba47aaa96da2"
+    },
+    {
+      "path": "model-output/CovidHub-baseline/2026-12-12-CovidHub-baseline.csv",
+      "sha256": "b461c83c00b4f2d8603651f65c6f60185aa85030c47b3239c1d6b04eead7549b",
+      "role": "peer",
+      "model": "CovidHub-baseline"
+    },
+    {
+      "path": "auxiliary-data/locations.csv",
+      "sha256": "96b14b7376cd5ba6a4dd44b0cae860fdb1a40ddec776328c1b3c39c8c14b0636",
+      "role": "locations",
+      "model": null
+    },
+    {
+      "path": "target-data/time-series.parquet",
+      "sha256": "93f9633733af4aa30b1d32daeb955a6924c80e4dc558251586577ee654a7d881",
+      "role": "history",
+      "model": null
+    }
+  ],
+  "history_cutoff": "2026-12-05",
+  "zoom_weeks": 8,
+  "assumptions": [
+    "Descriptive forecast comparison, not accuracy scoring.",
+    "Latest target values at the pinned Hub commit, not reconstructed issuance-time truth.",
+    "No history dated after reference minus seven days is shown as current observations.",
+    "Prior season aligned by CDC week; unmatched week 53 omitted, no value rescaling.",
+    "Peer bands weight each available model median equally; local candidates are excluded.",
+    "Partial peer coverage is retained; no missing forecasts or history are imputed.",
+    "Training details are copied only from matching local export metadata; peer training is not inferred."
+  ]
+}
