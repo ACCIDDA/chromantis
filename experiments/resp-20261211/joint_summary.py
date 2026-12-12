@@ -90,7 +90,7 @@ def scores(path, problem, season, support, peaks, full, intervals=False, start_m
     return np.array(rows), counts
 
 
-def main(experiment='rp11-joint', full=False, raw=False, intervals=False, archived=False, dec_may=False):
+def main(experiment='rp11-joint', full=False, raw=False, intervals=False, archived=False, dec_may=False, outage=False):
     root = Path('data/experiments') / experiment
     problem = Problem.load(root / 'problem.json')
     study = json.loads((root / 'study.json').read_text())
@@ -110,7 +110,7 @@ def main(experiment='rp11-joint', full=False, raw=False, intervals=False, archiv
             folds = []
             for season in problem.folds:
                 attempt = root / run['attempt']
-                folder = archived_fold(root, attempt, season) if archived else attempt / f'eval_{season}'
+                folder = archived_fold(root, attempt, season, outage) if archived or outage else attempt / f'eval_{season}'
                 path = folder / ('' if raw else 'corrected') / 'forecasts.npz'
                 values, counts[season] = scores(path, problem, season, support, peaks, full, intervals,
                                                 12 if dec_may else 10)
@@ -120,7 +120,8 @@ def main(experiment='rp11-joint', full=False, raw=False, intervals=False, archiv
     window = 'all available reference dates (secondary)' if full else 'October–May (primary)'
     if dec_may:
         window = 'December–May (secondary)'
-    print(('Replayed without gap filling,' if archived else 'Archived inputs with gap filling,') +
+    print(('Replayed without admissions or gap filling,' if outage else
+           'Replayed without gap filling,' if archived else 'Archived inputs with gap filling,') +
           (' without tree adjustments.' if raw else ' with tree adjustments.'))
     print(f'States/DC, {window}, horizons 0–3.')
     if intervals:
@@ -138,6 +139,10 @@ def main(experiment='rp11-joint', full=False, raw=False, intervals=False, archiv
             pairs.append((child, family + '.independent'))
         if arm == 'separate-heads' or arm.startswith('specific'):
             pairs.append((child, family + '.shared'))
+        if '-outage-' in family:
+            pairs.append((child, child.replace('-outage-', '-usual-')))
+        if family.endswith('-ed') and family[:-3] + '-default.' + arm in study['candidates']:
+            pairs.append((child, family[:-3] + '-default.' + arm))
     pairs = list(dict.fromkeys(pairs))
     incomplete = False
     for child, parent in pairs:
@@ -172,6 +177,8 @@ if __name__ == '__main__':
     window.add_argument('--full', action='store_true')
     window.add_argument('--dec-may', action='store_true')
     parser.add_argument('--raw', action='store_true')
-    parser.add_argument('--archived', action='store_true')
+    replay = parser.add_mutually_exclusive_group()
+    replay.add_argument('--archived', action='store_true')
+    replay.add_argument('--outage', action='store_true')
     parser.add_argument('--intervals', action='store_true')
     sys.exit(main(**vars(parser.parse_args())))

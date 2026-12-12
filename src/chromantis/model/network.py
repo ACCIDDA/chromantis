@@ -390,7 +390,8 @@ class Model(nn.Module):
                  predict_masked_signals=False, future_signal_covariates=None, season_context=False, holiday_calendar=False,
                  holiday_append=False, calendar_jitter=0, fixed_holidays=False,
                  turn_width=0., season_code=0, season_draw=False, adapter_width=0, pathogen_adapter=False,
-                 pathogen_inputs=False, input_pathogen=None, season_trace='none', local_weeks=0, long_season=False):
+                 pathogen_inputs=False, input_pathogen=None, season_trace='none', local_weeks=0, long_season=False,
+                 empty_anchor='default'):
         super().__init__()
         input_names, input_units, input_groups = map(list, (input_names, input_units, input_groups))
         target_names, target_units, target_groups = map(list, (target_names, target_units, target_groups))
@@ -468,6 +469,18 @@ class Model(nn.Module):
         if ed_transform == 'logit':
             self.register_buffer('input_offset', self._per_location(input_offset, inputs, 0.))
         self.register_buffer('scale', self._per_location(scale, targets, 1.))
+        if empty_anchor != 'default':
+            if decoder != 'quantile' or empty_anchor not in ('ed', 'scale') or scale is None:
+                raise ValueError('Empty admission histories require direct quantiles and fitted scales')
+            self.config['empty_anchor'] = empty_anchor
+            self.admissions = [i for i, unit in enumerate(target_units) if unit == 'count']
+            self.ed_targets = []
+            for i in self.admissions:
+                matches = [j for j, unit in enumerate(target_units)
+                           if unit == 'proportion' and target_groups[j] == target_groups[i]]
+                if len(matches) != 1:
+                    raise ValueError('Expected one ED share for each admission target')
+                self.ed_targets.append(matches[0])
         if covariate_names:
             self.register_buffer('covariate_offset', self._per_covariate(covariate_offset, len(covariate_names), 0.))
             self.register_buffer('covariate_scale', self._per_covariate(covariate_scale, len(covariate_names), 1.))
@@ -1033,6 +1046,20 @@ class Model(nn.Module):
         idx = (target_mask * torch.arange(1, p + 1, device=x.device)[None, :, None, None]).argmax(1)
         anchor = target_values.gather(1, idx[:, None]).squeeze(1)
         anchor = torch.where(target_mask.any(1), anchor, anchor.new_full((), .01))
+        if config.get('empty_anchor'):
+            # Only replace absent histories. A reported zero is a valid level.
+            counts, ed = self.admissions, self.ed_targets
+            fraction = anchor.new_full((), .2)
+            if config['empty_anchor'] == 'ed':
+                # idx and target_mask incorporate all training masks. Use original ED units.
+                ed_inputs = [config['target_input_indices'][j] for j in ed]
+                latest = raw[:, :, ed_inputs].gather(1, idx[:, None, ed]).squeeze(1)
+                fraction = torch.where(target_mask[:, :, ed].any(1),
+                                       (latest / self.scale[ed]).clamp(.02, 2.), fraction)
+            level = transform_counts(fraction * self.scale[counts], population, config['count_transform'])
+            indices = [config['target_input_indices'][j] for j in counts]
+            anchor[:, counts] = torch.where(target_mask[:, :, counts].any(1), anchor[:, counts],
+                                             level / input_scale[indices])
         # Per-horizon anchor [N,H,C,L]. Damped growth (2026-10-06): add the latest
         # two-week slope in model space, damped by 1/2 per week ahead (1, 1.5, 1.75, 1.875);
         # only where the newest and two-weeks-earlier context cells are both observed.

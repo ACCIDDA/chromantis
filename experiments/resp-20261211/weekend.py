@@ -89,6 +89,33 @@ def delayed_releases():
           range(232, 240), False)
 
 
+def empty_histories():
+    study = json.loads((HERE / 'rp11-joint.json').read_text())
+    variants, pairs = {}, {}
+    for name, recipe in study['candidates'].items():
+        family, arm = name.split('.')
+        if arm == 'separate-heads' or family == 'rsv-Bw':
+            continue
+        for outage in ('usual', 'outage'):
+            mask = dict(release_dropout=.2, release_unit='count', long_outages=1) if outage == 'outage' else {}
+            for anchor in ('default', 'scale', 'ed'):
+                key = f'{family}-{outage}-{anchor}.{arm}'
+                variants[key] = change(recipe, stress_views=0, empty_anchor=anchor, **mask)
+                if anchor != 'default':
+                    parent = 'scale' if anchor == 'ed' else 'default'
+                    pairs[key] = f'{family}-{outage}-{parent}.{arm}'
+                elif outage == 'outage':
+                    pairs[key] = f'{family}-usual-default.{arm}'
+    write('joint-outage', variants, pairs,
+          'Retrain shared and independent neighbor MLP and national GRU quantile networks. '
+          'If a disease has no admission history at a location, compare the default anchor '
+          'with a training-scale fallback or a fallback based on the latest visible ED share. '
+          'Cross with withholding all admission histories in 10% of training episodes and '
+          'the newest one to six weeks in another 10%. Hold training seasons, simulated reports, '
+          'finalized reconstruction and prediction labels and trees fixed as in rp11-joint. '
+          'Replay the same fits with and without archive fills.', range(240, 248), False)
+
+
 def trajectory():
     for label, factor in [('slow', .5), ('fast', 1.5)]:
         variants, pairs = {}, {}
@@ -116,4 +143,5 @@ if __name__ == '__main__':
     sharing()
     input_ablation()
     delayed_releases()
+    empty_histories()
     trajectory()

@@ -19,8 +19,8 @@ from chromantis.model.scenario import Scenario
 from chromantis.problem import Problem
 
 
-def archived_fold(root, attempt, season):
-    folder = replay_folder(root, attempt, 'archived') / f'eval_{season}'
+def archived_fold(root, attempt, season, outage=False):
+    folder = replay_folder(root, attempt, 'outage' if outage else 'archived') / f'eval_{season}'
     # Check the raw input masks. Tree adjustment can clear fill flags on the newest reports.
     with np.load(attempt / f'eval_{season}/forecasts.npz') as original, np.load(folder / 'forecasts.npz') as strict:
         for key in ('target_dates', 'context_end', 'locations', 'target_names', 'truth', 'mask'):
@@ -32,8 +32,11 @@ def archived_fold(root, attempt, season):
         for deadline in deadlines:
             hub = deadline.removeprefix('forecast_cutoff_utc_')
             filled, available = f'filled_{hub}', f'available_{hub}'
+            expected = original[available] & ~original[filled]
+            if outage:
+                expected[:, :, [str(name).endswith('_admissions') for name in original['target_names']]] = False
             if (not np.array_equal(strict[deadline], original[deadline]) or strict[filled].any()
-                    or not np.array_equal(strict[available], original[available] & ~original[filled])):
+                    or not np.array_equal(strict[available], expected)):
                 raise ValueError(f'Unexpected archive mask or deadline for {hub} in {folder}')
     return folder
 

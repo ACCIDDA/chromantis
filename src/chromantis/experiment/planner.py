@@ -374,7 +374,7 @@ def main(argv=None):
         if name in ('run', 'rank', 'status', 'replay'):
             p.add_argument('--seeds', nargs='+', type=int, default=None)
         if name in ('rank', 'replay'):
-            p.add_argument('--inputs', choices=['reported', 'archived', 'synthetic'], default=None if name == 'rank' else 'reported',
+            p.add_argument('--inputs', choices=['reported', 'archived', 'outage', 'synthetic'], default=None if name == 'rank' else 'reported',
                            help='replay: evaluation inputs; rank: rank those replays instead of the fits')
         if name == 'replay':
             p.add_argument('--device', choices=['cpu', 'mps', 'cuda'], default='cpu')

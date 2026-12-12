@@ -33,3 +33,29 @@ def test_mixture_is_distribution_mixture_not_quantile_average():
     q=mixture_quantiles(a,b)
     assert q[2,0]==0 and q[-3,0]==10
     assert not np.all(q==5)
+
+
+def test_empty_admission_anchor_uses_visible_same_disease_ed_in_native_units():
+    from chromantis.model.network import Model
+    # Reverse ED order so the channel mapping has to follow disease names.
+    names = ['fa', 'ca', 'ce', 'fe']
+    units = ['count', 'count', 'proportion', 'proportion']
+    groups = ['flu', 'covid', 'covid', 'flu']
+    model = Model(lookback=4, width=8, decoder='quantile', empty_anchor='ed',
+                  count_transform='fourth_root', ed_transform='logit', populations={'NC': 1e7},
+                  input_scale=[[2], [3], [4], [5]], scale=[[100], [400], [.04], [.08]],
+                  input_names=names, input_units=units, input_groups=groups, target_names=names,
+                  target_units=units, target_groups=groups, target_input_indices=range(4))
+    for param in model.parameters():
+        param.data.zero_()  # median residual is zero
+    x = torch.tensor([999., 999., .01, .04]).view(1, 1, 4, 1).repeat(3, 4, 1, 1)
+    hide = torch.zeros_like(x, dtype=torch.bool)
+    hide[:, :, :2] = True
+    hide[:, -1, 2:] = True
+    x[:, -1, 2:] = .99
+    hide[1, :, 2:] = True
+    hide[2, -2, :2] = False
+    x[2, -2, :, 0] = torch.tensor([0., 7., .02, .02])
+    q = model(values=x, available=torch.ones_like(hide), hide=hide,
+              calendar=torch.zeros(3, 3), locations=['NC'])
+    torch.testing.assert_close(q[11, :, 0, :2, 0], torch.tensor([[50., 100.], [20., 80.], [0., 7.]]))

@@ -74,6 +74,7 @@ CODES = {
     'latent_model': {'fixed', 'cvae'},
     'season_trace': {'none', 'ordered', 'average'},
     'release_unit': {'count', 'proportion', 'all'},
+    'empty_anchor': {'default', 'scale', 'ed'},
 }
 
 # One line per field for the generated key `docs/reference/scenario.md`,
@@ -117,8 +118,10 @@ MEANING = {
     'excess_weeks': 'Floor forecasts and observations in the additional score at the visible mean over this many recent weeks. Zero scores the full range.',
     'covariate_dropout': 'Probability a training episode has all covariates (e.g. Kinsa) hidden.',
     'training_target_lag': 'Hide this many most recent target-history weeks during fitting and inner validation; future prediction labels, covariates, and evaluation inputs are unchanged.',
-    'release_dropout': 'Training probability per episode of withholding the newest week of the selected input histories across all locations.',
+    'release_dropout': 'Training probability per episode of withholding the newest reports across all locations.',
     'release_unit': 'Which newest reports to hide together during release dropout: counts, proportions or both.',
+    'long_outages': 'When withholding reports, hide either the entire history or the latest one to six weeks with equal probability.',
+    'empty_anchor': 'When no admissions are visible, start from the usual constant, 20% of the fit-only Q95, or the latest visible ED share scaled by the ratio of fit-only Q95s.',
     'training_window': 'all = every non-held-out season; recent2 = two preceding seasons; last2 = latest two permitted non-held-out seasons (nested removal of oldest training season).',
     'stress_views': 'Also evaluate delayed-admission and covariate-missing input views of the same fitted model.',
     'ili_units': 'Own-source ILI proportions or auxiliary flu-head pseudo-tasks rescaled by fitting-only modern Q95 / historical ILI Q95.',
@@ -394,6 +397,8 @@ class Scenario:
     newest_mask: float = 0.
     release_dropout: float = 0.
     release_unit: str = 'all'
+    long_outages: bool = False
+    empty_anchor: str = 'default'
     masked_signal_weight: float = 0.
     future_signal_weight: float = 0.
     future_signal_inputs: str = 'all'
@@ -551,6 +556,10 @@ class Scenario:
             raise ValueError('newest_mask must be in [0, 1)')
         if not 0 <= self.release_dropout < 1 or (not self.release_dropout and self.release_unit != 'all'):
             raise ValueError('Use release_dropout in [0, 1) and select a unit only with positive dropout')
+        if self.long_outages and (not self.release_dropout or self.lookback < 7):
+            raise ValueError('Long outages require release dropout and at least seven weeks')
+        if self.empty_anchor != 'default' and (self.decoder != 'quantile' or self.encoder.startswith('series_')):
+            raise ValueError('Alternative empty-history anchors require panel quantiles')
         if not 0 <= self.amplitude_sd <= 1:
             raise ValueError('amplitude_sd must be in [0, 1]')
         if not self.input_set or not self.covariate_set:
@@ -600,6 +609,7 @@ class Scenario:
                     turn_width=self.turn_width, season_code=self.season_code, season_draw=self.season_draw,
                     **({'season_trace': self.season_trace} if self.season_trace != 'none' else {}),
                     **({'local_weeks': self.local_weeks, 'long_season': self.long_season} if self.local_weeks else {}),
+                    **({'empty_anchor': self.empty_anchor} if self.empty_anchor != 'default' else {}),
                     adapter_width=self.adapter_width, pathogen_adapter=self.pathogen_adapter,
                     **({'pathogen_inputs': True} if self.pathogen_inputs else {}),
                     holiday_append=self.holiday_append, fixed_holidays=self.fixed_holidays, calendar_jitter=self.calendar_jitter,

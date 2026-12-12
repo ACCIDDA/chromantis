@@ -380,7 +380,14 @@ def fit_component(train, validation, channels, component, options, problem, scen
                     withheld = torch.as_tensor(release_rng.random(len(ids)) < scenario.release_dropout, device=device)
                     if hide is None:
                         hide = torch.zeros_like(batch_available, dtype=torch.bool)
-                    hide[:, -1] |= withheld[:, None, None] & release_channels[None, :, None]
+                    if scenario.long_outages:
+                        spans = release_rng.integers(1, 13, size=len(ids))
+                        spans[spans > 6] = batch_values.shape[1]
+                        weeks = torch.arange(batch_values.shape[1], 0, -1, device=device)
+                        recent = weeks[None] <= torch.as_tensor(spans, device=device)[:, None]
+                        hide |= (recent & withheld[:, None])[:, :, None, None] & release_channels[None, None, :, None]
+                    else:
+                        hide[:, -1] |= withheld[:, None, None] & release_channels[None, :, None]
                 if scenario.signal_dropout:
                     # Whole-signal dropout (2026-12-07): with this probability an episode loses one whole input signal
                     # (an input history or a covariate; every week and location), chosen uniformly, so the forecast
