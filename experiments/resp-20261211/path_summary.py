@@ -64,7 +64,8 @@ def main(experiment='rp11-path', dependence=False):
     root = Path('data/experiments') / experiment
     problem = Problem.load(root / 'problem.json')
     weeks = len(problem.horizons)
-    reference = root.with_name('rp11-turn') if experiment == 'rp11-path' else root
+    other = {'rp11-path': 'rp11-turn', 'rp11-path-shape': 'rp11-short-shape'}
+    reference = root.with_name(other.get(experiment, experiment))
     study = json.loads((root / 'study.json').read_text())
     panels = [json.loads((r / 'experiment.json').read_text())['dataset_sha256'] for r in (root, reference)]
     if panels[0] != panels[1] or Problem.load(reference / 'problem.json').folds != problem.folds:
@@ -73,7 +74,7 @@ def main(experiment='rp11-path', dependence=False):
     for directory in dict.fromkeys((reference, root)):
         for job in read_jobs(directory):
             name = job['name']
-            if directory != root and name != 'Ar.standard':
+            if directory != root and experiment == 'rp11-path' and name != 'Ar.standard':
                 continue
             scores = []
             for seed in study['seeds']:
@@ -112,7 +113,17 @@ def main(experiment='rp11-path', dependence=False):
                       (2 * diff.std(0, ddof=1) / np.sqrt(len(diff))).round(5))
     pairs = list(study['parents'].items())
     pairs += [(k.replace('.free', '.gradual'), k) for k in study['parents'] if k.endswith('.free')]
-    if reference != root:
+    if experiment == 'rp11-path-shape':
+        for name in study['candidates']:
+            rate, head, *loss = name.split('.')
+            pairs.append((name, f'short.{rate}.{head}'))
+            if loss and head != 'plain':
+                pairs.append((name, f'{rate}.plain.{loss[0]}'))
+            if loss and head == 'gradual':
+                pairs.append((name, f'{rate}.free.{loss[0]}'))
+            if loss == ['energy']:
+                pairs.append((name, f'{rate}.{head}.peak2'))
+    elif reference != root:
         pairs += [(name, 'Ar.standard') for name in study['candidates']]
     else:
         pairs += [(name, name.split('.')[0] + '.standard.state') for name in study['candidates']

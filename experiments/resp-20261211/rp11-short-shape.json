@@ -1,0 +1,27 @@
+{
+ "description": "Small sampled flu network with cross-corrected simulated histories, shifted training dates, final admission and ED outcomes and archived evaluation. Compare ordinary weekly levels, free growth changes and a gradual switch between slopes at two matched learning rates. Four future weeks and their maximum.",
+ "parents": {
+  "short.base.free": "short.base.plain",
+  "short.base.gradual": "short.base.plain",
+  "short.slow.free": "short.slow.plain",
+  "short.slow.gradual": "short.slow.plain"
+ },
+ "seeds": [
+  224,
+  225,
+  226,
+  227,
+  228,
+  229,
+  230,
+  231
+ ],
+ "candidates": {
+  "short.base.plain": "history_source=artificial,history_correction=1,error_signals=targets,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.05,correction_penalty=30.0,reporting_missingness=0,reporting_method=synchronous_phase_log,count_transform=sqrt,ed_transform=logit,loss_weights=objective,decoder_blocks=3,width=96,epochs=240,patience=35,lr=0.002,fit_partition=pathogen,covariate_encoder=summary,covariate_set=none,input_normalization=b0,log_loss_weight=0.5,corrector_examples=real,peak_loss_weight=1.0,newest_mask=0.1,stress_views=0,calendar_jitter=35,save_samples=1",
+  "short.base.free": "history_source=artificial,history_correction=1,error_signals=targets,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.05,correction_penalty=30.0,reporting_missingness=0,reporting_method=synchronous_phase_log,count_transform=sqrt,ed_transform=logit,loss_weights=objective,decoder_blocks=3,width=96,epochs=240,patience=35,lr=0.002,fit_partition=pathogen,covariate_encoder=summary,covariate_set=none,input_normalization=b0,log_loss_weight=0.5,corrector_examples=real,peak_loss_weight=1.0,newest_mask=0.1,stress_views=0,calendar_jitter=35,save_samples=1,decoder=growth",
+  "short.base.gradual": "history_source=artificial,history_correction=1,error_signals=targets,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.05,correction_penalty=30.0,reporting_missingness=0,reporting_method=synchronous_phase_log,count_transform=sqrt,ed_transform=logit,loss_weights=objective,decoder_blocks=3,width=96,epochs=240,patience=35,lr=0.002,fit_partition=pathogen,covariate_encoder=summary,covariate_set=none,input_normalization=b0,log_loss_weight=0.5,corrector_examples=real,peak_loss_weight=1.0,newest_mask=0.1,stress_views=0,calendar_jitter=35,save_samples=1,decoder=growth,turn_width=1.0",
+  "short.slow.plain": "history_source=artificial,history_correction=1,error_signals=targets,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.05,correction_penalty=30.0,reporting_missingness=0,reporting_method=synchronous_phase_log,count_transform=sqrt,ed_transform=logit,loss_weights=objective,decoder_blocks=3,width=96,epochs=240,patience=35,lr=0.001,fit_partition=pathogen,covariate_encoder=summary,covariate_set=none,input_normalization=b0,log_loss_weight=0.5,corrector_examples=real,peak_loss_weight=1.0,newest_mask=0.1,stress_views=0,calendar_jitter=35,save_samples=1",
+  "short.slow.free": "history_source=artificial,history_correction=1,error_signals=targets,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.05,correction_penalty=30.0,reporting_missingness=0,reporting_method=synchronous_phase_log,count_transform=sqrt,ed_transform=logit,loss_weights=objective,decoder_blocks=3,width=96,epochs=240,patience=35,lr=0.001,fit_partition=pathogen,covariate_encoder=summary,covariate_set=none,input_normalization=b0,log_loss_weight=0.5,corrector_examples=real,peak_loss_weight=1.0,newest_mask=0.1,stress_views=0,calendar_jitter=35,save_samples=1,decoder=growth",
+  "short.slow.gradual": "history_source=artificial,history_correction=1,error_signals=targets,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.05,correction_penalty=30.0,reporting_missingness=0,reporting_method=synchronous_phase_log,count_transform=sqrt,ed_transform=logit,loss_weights=objective,decoder_blocks=3,width=96,epochs=240,patience=35,lr=0.001,fit_partition=pathogen,covariate_encoder=summary,covariate_set=none,input_normalization=b0,log_loss_weight=0.5,corrector_examples=real,peak_loss_weight=1.0,newest_mask=0.1,stress_views=0,calendar_jitter=35,save_samples=1,decoder=growth,turn_width=1.0"
+ }
+}

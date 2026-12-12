@@ -173,6 +173,32 @@ def paths():
           guards=False)
 
 
+def path_shape():
+    short, long, short_pairs, pairs = {}, {}, {}, {}
+    seeds = range(224, 232)
+    for rate, lr in [('base', .002), ('slow', .001)]:
+        base = change(BASE['Ar'], calendar_jitter=35, stress_views=0, save_samples=1,
+                      lr=lr, epochs=240, patience=35)
+        for head, options in [('plain', {}), ('free', dict(decoder='growth')),
+                              ('gradual', dict(decoder='growth', turn_width=1.))]:
+            key = f'{rate}.{head}'
+            short['short.' + key] = change(base, **options)
+            long[key] = change(short['short.' + key], tail_share=.2)
+            if head != 'plain':
+                short_pairs['short.' + key] = 'short.' + rate + '.plain'
+                pairs[key] = rate + '.plain'
+            for label, loss in [('peak2', dict(peak_loss_weight=2.)), ('energy', dict(path_loss_weight=1.))]:
+                long[key + '.' + label] = change(long[key], **loss)
+                pairs[key + '.' + label] = key
+    design = ('Small sampled flu network with cross-corrected simulated histories, shifted training dates, '
+              'final admission and ED outcomes and archived evaluation. Compare ordinary weekly levels, '
+              'free growth changes and a gradual switch between slopes at two matched learning rates. ')
+    write('short-shape', short, short_pairs, design + 'Four future weeks and their maximum.', seeds, False)
+    write('path-shape', long, pairs, design + 'Twelve future weeks with 80% of weekly weight on the first '
+          'four. Compare peak supervision, doubled peak supervision and peak plus trajectory energy. '
+          'Compare first four weeks to the matched rp11-short-shape fits.', seeds, False)
+
+
 if __name__ == '__main__':
     calendar()
     dynamics()
@@ -182,3 +208,4 @@ if __name__ == '__main__':
     excess()
     split_history()
     paths()
+    path_shape()
