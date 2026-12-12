@@ -4,7 +4,8 @@ from pathlib import Path
 import sys
 import numpy as np
 
-from summarize import Problem, read_jobs, seed_state, tasks, metrics
+from summarize import Problem, read_jobs, seed_state, tasks, metrics, scored, LEVELS
+from calibration import archived_groups, aligned_groups, load, sha256
 from chromantis.evaluation.ensembles import combine, view_file
 
 FAMILIES = ('Ar', 'B', 'Bq')
@@ -34,10 +35,28 @@ def mixture(members):
     return np.floor(np.concatenate(chunks, axis=-1) + .5)
 
 
+def deletion_range(a, b, ref):
+    # Retain all locations and horizons together when removing a contiguous
+    # four-issuance window. Extremes measure sensitivity, not a confidence interval.
+    dates, index = np.unique(ref, return_inverse=True)
+    if len(dates) <= 4 or not np.all(np.diff(dates).astype(int) == 7):
+        raise ValueError('Need consecutive weekly reference dates')
+    def retained(x):
+        return x.sum() - np.convolve(np.bincount(index, weights=x), np.ones(4), 'valid')
+    changes = 100 * (retained(a) / retained(b) - 1)
+    return np.array([changes.min(), changes.max()])
+
+
 def main(experiment):
     root = Path('data/experiments') / experiment
     problem = Problem.load(root / 'problem.json')
     seeds = json.loads((root / 'study.json').read_text())['seeds']
+    history = None
+    if problem.evaluation_inputs == 'reported':
+        config = json.loads((root / 'experiment.json').read_text())
+        if sha256(config['dataset']) != config['dataset_sha256']:
+            raise ValueError('Panel differs from the one used by the experiment')
+        history = archived_groups(load(config['dataset']), problem, problem.targets.index('nhsn_flu_admissions'))
     runs, support = {}, {}
     for job in read_jobs(root):
         for seed in seeds:
@@ -47,22 +66,37 @@ def main(experiment):
             runs[job['name'], seed] = attempt
     print(experiment, problem.evaluation_inputs, len(seeds) * len(FAMILIES), 'members, corrected inputs')
     print('State/DC log admission WIS. Columns: overall, peak ±14d, before, after. Lower is better.')
+    print('Then 90% coverage overall and near peak, followed where available by rising-period WIS, '
+          '90% coverage and proportion above the 95th percentile. Rising uses archived reports only.')
+    print('Season rows end with the min/max percent WIS change vs shift after dropping any four '
+          'consecutive reference dates. Sensitivity only, not confidence limits.')
     total = {}
     for season in problem.folds:
-        scores = {}
+        scores, losses = {}, {}
         for draw in range(problem.evaluation_draws):
             view = f'draw{draw}_corrected' if draw else 'corrected'
             predictions = {}
             for key, run in runs.items():
                 predictions[key], y, gap = tasks(view_file(run, season, view), problem, season, support)
+            if history is not None:
+                rising = aligned_groups(history, support[season]) == 'rising'
             for name, group in groups(seeds):
                 q = mixture([predictions[k] for k in group])
-                scores.setdefault(name, []).append(metrics(q, y, gap))
-        print(season, 'tasks', len(y), 'near peak', (abs(gap) <= 14).sum())
+                out = scored(q.T, y, 'log')
+                losses.setdefault(name, []).append(out.wis.to_numpy())
+                values = metrics(q, y, gap) + [out.covered_90.mean(), out.covered_90[abs(gap) <= 14].mean()]
+                if history is not None:
+                    values += [out.wis[rising].mean(), out.covered_90[rising].mean(),
+                               (y[rising] > q[list(LEVELS).index(.95), rising]).mean()]
+                scores.setdefault(name, []).append(values)
+        print(season, 'tasks', len(y), 'near peak', (abs(gap) <= 14).sum(),
+              'rising', rising.sum() if history is not None else 'unavailable')
+        baseline = np.mean(losses['shift'], axis=0)
         for name, values in scores.items():
             avg = np.mean(values, axis=0)
             total.setdefault(name, []).append(avg)
-            print(name, avg.round(5))
+            sensitivity = deletion_range(np.mean(losses[name], axis=0), baseline, support[season][1])
+            print(name, avg.round(5), sensitivity.round(2))
     print('Equal-season mean')
     for name, values in total.items():
         print(name, np.mean(values, axis=0).round(5))

@@ -38,6 +38,11 @@ def archived_groups(panel, problem, index):
     return groups
 
 
+def aligned_groups(history, support):
+    locs, ref, _, loc, *_ = support
+    return np.array([history.get(d, {}).get(locs[i], 'missing') for d, i in zip(ref, loc)])
+
+
 def main(experiment, *names):
     root = Path('data/experiments') / experiment
     config = json.loads((root / 'experiment.json').read_text())
@@ -62,9 +67,7 @@ def main(experiment, *names):
                     path = run / f'eval_{season}/corrected/forecasts.npz'
                     q, y, gap = tasks(path, problem, season, support, signal)
                     if season not in labels:
-                        locs, ref, _, loc, *_ = support[season]
-                        labels[season] = np.array([history.get(d, {}).get(locs[i], 'missing')
-                                                   for d, i in zip(ref, loc)])
+                        labels[season] = aligned_groups(history, support[season])
                     data = scored(q.T, y, 'log')[['wis', 'covered_50', 'covered_90']]
                     data['above_95'] = (y > q[list(LEVELS).index(.95)]).astype(float)
                     data['below_05'] = (y < q[list(LEVELS).index(.05)]).astype(float)
