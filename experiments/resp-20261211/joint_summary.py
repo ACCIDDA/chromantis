@@ -137,6 +137,10 @@ def main(experiment='rp11-joint', full=False, raw=False, intervals=False, archiv
         family, arm = child.rsplit('.', 1)
         if arm in ('shared', 'separate-heads'):
             pairs.append((child, family + '.independent'))
+        if experiment == 'rp11-joint-rsv-repeat' and '-neighbors-' in family:
+            pairs.append((child, child.replace('-neighbors-', '-national-')))
+            if family.endswith('mask10') and arm == 'shared':
+                pairs.append((child, family.split('-')[0] + '-national-mask0.independent'))
         if arm == 'separate-heads' or arm.startswith('specific'):
             pairs.append((child, family + '.shared'))
         if '-outage-' in family:

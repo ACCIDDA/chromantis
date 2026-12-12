@@ -1,4 +1,4 @@
-"""Compare COVID admission mixtures from the recurrent network, keeping calendar and pooling effects separate."""
+"""Compare equal-size mixtures for COVID season summaries or RSV sharing and spatial context."""
 import argparse
 import json
 from pathlib import Path
@@ -10,9 +10,15 @@ from joint_summary import peak_dates
 from summarize import LEVELS, STATE_NAMES, Problem, Scenario, archived_fold, mixture, read_jobs, scored, seed_state
 
 
-def collect(repeat, archived):
-    studies = ['joint-state-repeat'] if repeat else ['joint-adapt', 'joint-season']
-    seeds = list(range(264, 280) if repeat else range(152, 160))
+def collect(repeat, archived, rsv=False, raw=False):
+    if rsv:
+        studies = ['joint-rsv-repeat'] if repeat else ['joint-slow', 'joint-adapt', 'joint-fast']
+        seeds = list(range(280, 296) if repeat else range(152, 160))
+        target = 'nhsn_rsv_admissions'
+    else:
+        studies = ['joint-state-repeat'] if repeat else ['joint-adapt', 'joint-season']
+        seeds = list(range(264, 280) if repeat else range(152, 160))
+        target = 'nhsn_covid_admissions'
     support, rows = {}, []
     for study in studies:
         root = Path('data/experiments') / ('rp11-' + study)
@@ -20,12 +26,14 @@ def collect(repeat, archived):
         peaks = peak_dates(root, problem)
         identity = problem.hash, json.loads((root / 'experiment.json').read_text())['dataset_sha256']
         assert identity == support.setdefault('panel', identity)
-        target = 'nhsn_covid_admissions'
         c = problem.targets.index(target)
         for job in read_jobs(root):
             name = job['name']
             arm = name.split('.')[-1]
-            if not name.startswith('covid-T') or arm not in ('shared', 'independent', 'separate-heads'):
+            if rsv:
+                if arm not in ('shared', 'independent') or name.startswith('covid-T'):
+                    continue
+            elif not name.startswith('covid-T') or arm not in ('shared', 'independent', 'separate-heads'):
                 continue
             recipe = Scenario.from_string(job['scenario'])
             assert sorted(job['seeds']) == seeds and recipe.forecast_view == 'corrected'
@@ -36,7 +44,7 @@ def collect(repeat, archived):
                 members = []
                 for run, _, _ in runs:
                     folder = archived_fold(root, run, season) if archived else run / f'eval_{season}'
-                    with np.load(folder / 'corrected/forecasts.npz') as f:
+                    with np.load(folder / ('' if raw else 'corrected') / 'forecasts.npz') as f:
                         assert list(f['target_names'])[c] == target and np.array_equal(f['quantile_levels'], LEVELS)
                         dates = f['target_dates'].astype('datetime64[D]')
                         ref = f['context_end'].astype('datetime64[D]') + 7
@@ -53,16 +61,69 @@ def collect(repeat, archived):
                 maximum = np.array([peaks[season, target][loc] for loc in locs])
                 near = abs((dates[..., None] - maximum).astype(int))[valid] <= 14
                 month = ref[np.nonzero(valid)[0]].astype('datetime64[M]').astype(int) % 12 + 1
-                for window, use in [('Oct–May', (month >= 10) | (month <= 5)),
-                                    ('Dec–May', (month == 12) | (month <= 5)),
-                                    ('All', month > 0), ('Jun–Sep', (month >= 6) & (month < 10))]:
+                assert np.isfinite(scores.wis).all()
+                windows = [('Oct–May', (month >= 10) | (month <= 5)),
+                           ('Dec–May', (month == 12) | (month <= 5))]
+                if not rsv:
+                    windows.extend([('All', month > 0), ('Jun–Sep', (month >= 6) & (month < 10))])
+                for window, use in windows:
+                    assert use.any() and (near & use).any()
                     rows.append(dict(season=season, window=window, network=arm, members=len(seeds),
-                                     shifted_days=recipe.calendar_jitter, season_coordinates=recipe.season_code,
+                                     disease='rsv' if rsv else 'covid', tree_adjusted=not raw,
+                                     **(dict(spatial=recipe.spatial, newest_mask=recipe.newest_mask, lr=recipe.lr)
+                                        if rsv else dict(shifted_days=recipe.calendar_jitter,
+                                                         season_coordinates=recipe.season_code)),
                                      archive_fills=not archived, tasks=use.sum(), peak_tasks=(near & use).sum(),
                                      wis=scores.wis[use].mean(), peak_wis=scores.wis[near & use].mean(),
                                      coverage90=scores.covered_90[use].mean(),
                                      peak_coverage90=scores.covered_90[near & use].mean()))
     return pd.DataFrame(rows)
+
+
+def plot_rsv(table):
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import MaxNLocator
+    fig, axes = plt.subplots(2, 2, figsize=(13, 8.2), sharey=True)
+    fig.subplots_adjust(left=.25, right=.97, top=.78, bottom=.27, wspace=.12, hspace=.40)
+    navy, grey = '#15364c', '#435c70'
+    fig.text(.04, .93, 'Does sharing one network help forecast RSV admissions?',
+             weight='bold', size=19, color=navy)
+    fig.text(.04, .88, 'State and DC forecasts for October–May, horizons 0–3 weeks. Lower weighted interval scores for log(1 + admissions) are better.',
+             color=grey, size=11)
+    rows = [('neighbors', 'Neighbors, 10% mask'), ('national_broadcast', 'National, no mask')]
+    keys = [(space, lr) for space, _ in rows for lr in [.00025, .0005, .001]]
+    labels = [f'{title}    {lr:g}' for _, title in rows for lr in [.00025, .0005, .001]]
+    for col, (season, data) in enumerate(table[table.window == 'Oct–May'].groupby('season')):
+        data = data.set_index(['network', 'spatial', 'lr'])
+        for ax, metric, title in zip(axes[:, col], ['wis', 'peak_wis'], ['All weeks', 'Within 14 days of the state peak']):
+            ax.set_title(season[:4] + '–' + season[-2:] + '  ·  ' + title, color=navy, weight='bold', size=12)
+            points = []
+            for arm, name, color, marker in [('independent', 'One network per disease', '#b45221', 'o'),
+                                             ('shared', 'One network for all three diseases', '#007668', 'D')]:
+                values = [data.loc[(arm, space, lr), metric] for space, lr in keys]
+                points.append(values)
+                ax.scatter(values, range(6), label=name, marker=marker, s=52, color=color, zorder=3)
+            ax.hlines(range(6), *points, lw=2, color='#a8bac4')
+            ax.set_yticks(range(6), labels)
+            ax.set_ylim(5.5, -.5)
+            ax.xaxis.set_major_locator(MaxNLocator(5))
+            ax.grid(axis='x', color='#e6edf1')
+            ax.axhline(2.5, color='#d5dfe5')
+            ax.spines[:].set_visible(False)
+            ax.tick_params(length=0, pad=6, colors=grey)
+    fig.legend(*axes[0, 0].get_legend_handles_labels(), loc='center left', bbox_to_anchor=(.03, .835),
+               frameon=False, ncols=2, fontsize=11)
+    for i, note in enumerate([
+        'Each point mixes eight width-256 networks predicting quantiles. Row numbers give learning rates. Each panel has its own score scale.',
+        'Each model saw all six admission and emergency visit histories with simulated errors and learned finalized values for the last and next four weeks.',
+        'Neighbor models hid each location’s latest week with 10% probability during training. National models used the US summary and no extra mask.',
+        'Each column holds out one season from 2022–23 through 2025–26. RSV admission labels start in November 2024, leaving one training season per column.',
+        'Evaluation used Wednesday archives with gaps filled from later data and tree corrections. The 2024–25 evaluation includes later training data.',
+    ]):
+        fig.text(.04, .185 - .037 * i, note, size=9.8, color=grey)
+    output = Path('output/resp-20261211')
+    output.mkdir(parents=True, exist_ok=True)
+    fig.savefig(output / 'rsv-sharing.png', dpi=155, bbox_inches='tight', pad_inches=.25)
 
 
 def plot_screen(table):
@@ -112,12 +173,17 @@ def plot_screen(table):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repeat', action='store_true')
+    parser.add_argument('--rsv', action='store_true')
+    parser.add_argument('--raw', action='store_true')
     parser.add_argument('--archived', action='store_true')
     parser.add_argument('--plot', action='store_true', help='Plot the original eight-seed screen')
     args = parser.parse_args()
-    if args.plot and (args.repeat or args.archived):
+    if args.plot and (args.repeat or args.archived or args.raw):
         parser.error('The screening plot requires the original models and gap-filled inputs')
-    table = collect(args.repeat, args.archived)
+    table = collect(args.repeat, args.archived, args.rsv, args.raw)
     if args.plot:
-        plot_screen(table)
+        if args.rsv:
+            plot_rsv(table)
+        else:
+            plot_screen(table)
     print(table.to_csv(index=False, float_format='%.6f'), end='')

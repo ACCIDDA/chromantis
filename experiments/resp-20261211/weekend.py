@@ -141,6 +141,29 @@ def confirm_state():
           'admissions for independent networks trained with shifted dates.', range(264, 280), False)
 
 
+def confirm_rsv():
+    variants, pairs = {}, {}
+    for speed, file in [('slow', 'rp11-joint-slow'), ('base', 'rp11-joint')]:
+        source = json.loads((HERE / f'{file}.json').read_text())['candidates']
+        for spatial, family in [('neighbors', 'flu-B'), ('national', 'rsv-Bw')]:
+            for arm in ('independent', 'shared'):
+                for mask in (0, 10):
+                    key = f'{speed}-{spatial}-mask{mask}.{arm}'
+                    variants[key] = change(source[f'{family}.{arm}'], newest_mask=mask / 100, stress_views=0)
+                    if mask:
+                        pairs[key] = key.replace('mask10', 'mask0')
+                    elif spatial == 'neighbors':
+                        pairs[key] = key.replace('neighbors', 'national')
+    write('joint-rsv-repeat', variants, pairs,
+          'Width 256 direct quantile MLPs with all six histories. Cross independent or shared networks, '
+          'neighbor exchange or national context, no masking or 10% per-location newest-week masking in '
+          'training, and two learning rates. Hold out 2024-25 and 2025-26 in turn from 2022-23 through '
+          '2025-26. Use simulated preliminary histories and finalized admissions and ED shares for the last '
+          'and next four weeks. RSV admissions before November 2, 2024 are missing. Evaluate on archived '
+          'Wednesday histories with reporting corrections. Test sharing for RSV admissions first in the '
+          'neighbor model with masking and learning rate 0.00025.', range(280, 296), False)
+
+
 def trajectory():
     for label, factor in [('slow', .5), ('fast', 1.5)]:
         variants, pairs = {}, {}
@@ -170,4 +193,5 @@ if __name__ == '__main__':
     delayed_releases()
     empty_histories()
     confirm_state()
+    confirm_rsv()
     trajectory()
