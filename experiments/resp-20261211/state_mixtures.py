@@ -65,9 +65,59 @@ def collect(repeat, archived):
     return pd.DataFrame(rows)
 
 
+def plot_screen(table):
+    import matplotlib.pyplot as plt
+    fig, axes = plt.subplots(1, 2, figsize=(13, 7.2), sharex=True, sharey=True)
+    fig.subplots_adjust(left=.23, right=.975, top=.73, bottom=.31, wspace=.10)
+    navy, grey = '#15364c', '#435c70'
+    fig.text(.04, .923, 'Does a national summary help forecast COVID admission counts?',
+             color=navy, weight='bold', size=19)
+    fig.text(.04, .864, 'October–May forecasts for states and DC, horizons 0–3 weeks. Lower weighted interval scores for log(1 + admissions) are better.',
+             color=grey, size=11)
+    setup = [(0, 0, 'Exact training dates', '#6b7984'), (35, 0, 'Training dates shifted up to 35 days', '#b45221'),
+             (35, 4, 'Same shifts plus a four-number summary', '#007668')]
+    arms = ['independent', 'separate-heads', 'shared']
+    for ax, (season, data) in zip(axes, table[table.window == 'Oct–May'].groupby('season')):
+        ax.set_title(season[:4] + '–' + season[-2:], size=13, weight='bold', color=navy, pad=9)
+        data = data.set_index(['shifted_days', 'season_coordinates', 'network'])
+        for i, (days, size, title, color) in enumerate(setup):
+            y = np.array([2, 1, 0]) + .225 * (1 - i)
+            values = [data.loc[(days, size, arm), 'wis'] for arm in arms]
+            ax.scatter(values, y, color=color, s=56, label=title, zorder=3)
+            for x, pos in zip(values, y):
+                ax.text(x + .003, pos, f'{x:.3f}', va='center', color=color, size=10)
+        ax.set_xlim(.195, .31)
+        ax.set_ylim(-.46, 2.46)
+        ax.set_yticks([2, 1, 0], ['Independent networks', 'Shared encoder,\ndisease-specific outputs', 'Fully shared network'])
+        ax.tick_params(length=0, pad=8, colors=grey)
+        ax.grid(axis='x', color='#e6edf1')
+        for pos in [.5, 1.5]:
+            ax.axhline(pos, color='#d5dfe5', lw=.8)
+        ax.spines[:].set_visible(False)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc='center left', bbox_to_anchor=(.03, .81),
+               ncols=3, frameon=False, handletextpad=.3, fontsize=10.5)
+    notes = [
+        'Each point combines eight recurrent networks. Each held-out season was evaluated on tree-adjusted Wednesday archives with gaps filled from later data.',
+        'Models trained on the other three seasons of 2022–26. Training used simulated reporting errors on 25% of histories and finalized labels for the last four and next four weeks.',
+        'Every model saw flu, COVID and RSV admissions and emergency visit shares. The summary pooled local history features across states and DC at each forecast date.',
+        'The 2024–25 evaluation includes later training data. These two retrospective seasons cannot establish generalization to a new season.',
+    ]
+    for i, note in enumerate(notes):
+        fig.text(.04, .195 - i * .042, note, color=grey, size=9.6)
+    output = Path('output/resp-20261211')
+    output.mkdir(parents=True, exist_ok=True)
+    fig.savefig(output / 'covid-season.png', dpi=155, bbox_inches='tight', pad_inches=.25)
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repeat', action='store_true')
     parser.add_argument('--archived', action='store_true')
+    parser.add_argument('--plot', action='store_true', help='Plot the original eight-seed screen')
     args = parser.parse_args()
-    print(collect(args.repeat, args.archived).to_csv(index=False, float_format='%.6f'), end='')
+    if args.plot and (args.repeat or args.archived):
+        parser.error('The screening plot requires the original models and gap-filled inputs')
+    table = collect(args.repeat, args.archived)
+    if args.plot:
+        plot_screen(table)
+    print(table.to_csv(index=False, float_format='%.6f'), end='')
