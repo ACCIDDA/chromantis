@@ -2,15 +2,16 @@
 
 Run on a completed main study, optionally naming specific configurations. The
 forecast inputs can contain gap fills, but the grouping variable never does.
+Use --mixture to combine forecasts across all seeds before scoring each model.
 """
+import argparse
 import json
 from pathlib import Path
-import sys
 
 import numpy as np
 import pandas as pd
 
-from summarize import LEVELS, Problem, read_jobs, seed_state, scored, tasks
+from summarize import LEVELS, Problem, read_jobs, seed_state, scored, tasks, mixture
 from chromantis.dataset.build import for_hub, load
 from chromantis.dataset.episodes import episodes
 from chromantis.experiment.provenance import sha256
@@ -43,7 +44,7 @@ def aligned_groups(history, support):
     return np.array([history.get(d, {}).get(locs[i], 'missing') for d, i in zip(ref, loc)])
 
 
-def main(experiment, *names):
+def main(experiment, *names, pool=False):
     root = Path('data/experiments') / experiment
     config = json.loads((root / 'experiment.json').read_text())
     problem = Problem.load(root / 'problem.json')
@@ -51,6 +52,9 @@ def main(experiment, *names):
         raise ValueError('Expected original panel and historical reported inputs')
     panel = load(config['dataset'])
     jobs = {job['name']: job for job in read_jobs(root)}
+    seeds = json.loads((root / 'study.json').read_text())['seeds']
+    if pool and (len(set(seeds)) != len(seeds) or any(set(jobs[n]['seeds']) != set(seeds) for n in names or jobs)):
+        raise ValueError('Use the same distinct seeds in every mixture')
     rows = []
     for c, signal in enumerate(problem.targets):
         if problem.target_units[c] != 'count':
@@ -59,15 +63,21 @@ def main(experiment, *names):
         support, labels = {}, {}
         for name in names or jobs:
             job = jobs[name]
-            for seed in job['seeds']:
+            runs = []
+            for seed in seeds if pool else job['seeds']:
                 run, _, done = seed_state(root, job['scenario'], seed)
                 if not done:
                     raise ValueError(f'Incomplete {name} seed {seed}')
-                for season in problem.folds:
+                runs.append(run)
+            for season in problem.folds:
+                members = []
+                for run in runs:
                     path = run / f'eval_{season}/corrected/forecasts.npz'
                     q, y, gap = tasks(path, problem, season, support, signal)
-                    if season not in labels:
-                        labels[season] = aligned_groups(history, support[season])
+                    members.append(q)
+                if season not in labels:
+                    labels[season] = aligned_groups(history, support[season])
+                for q in [mixture(members)] if pool else members:
                     data = scored(q.T, y, 'log')[['wis', 'covered_50', 'covered_90']]
                     data['above_95'] = (y > q[list(LEVELS).index(.95)]).astype(float)
                     data['below_05'] = (y < q[list(LEVELS).index(.05)]).astype(float)
@@ -77,8 +87,16 @@ def main(experiment, *names):
                         if mask.any():
                             rows.append(dict(signal=signal, season=season, name=name, group=group,
                                              tasks=mask.sum(), **data[mask].mean().to_dict()))
-    print(pd.DataFrame(rows).groupby(['signal', 'season', 'name', 'group', 'tasks']).mean().to_csv(float_format='%.5f'), end='')
+    table = pd.DataFrame(rows).groupby(['signal', 'season', 'name', 'group', 'tasks']).mean()
+    if pool:
+        table['mixture_seeds'] = len(seeds)
+    print(table.to_csv(float_format='%.5f'), end='')
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('experiment')
+    parser.add_argument('names', nargs='*')
+    parser.add_argument('--mixture', action='store_true')
+    args = parser.parse_intermixed_args()
+    main(args.experiment, *args.names, pool=args.mixture)

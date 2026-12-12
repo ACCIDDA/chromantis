@@ -4,9 +4,9 @@ from pathlib import Path
 import sys
 import numpy as np
 
-from summarize import Problem, Scenario, read_jobs, seed_state, tasks, metrics, scored, LEVELS
+from summarize import Problem, Scenario, read_jobs, seed_state, tasks, metrics, scored, LEVELS, mixture
 from calibration import archived_groups, aligned_groups, load, sha256
-from chromantis.evaluation.ensembles import combine, view_file
+from chromantis.evaluation.ensembles import view_file
 
 FAMILIES = ('Ar', 'B', 'Bq')
 SINGLES = ('none', 'shift', 'both', 'fixed', 'exact')
@@ -23,16 +23,6 @@ def groups(seeds):
         for parity in (0, 1):
             yield left + '+' + right, [(f'{family}.{(left, right)[(i + parity) % 2]}', s)
                                       for family in FAMILIES for i, s in enumerate(seeds)]
-
-
-def mixture(members):
-    # Reuse the production CDF mixture, in chunks to limit memory on CPU nodes.
-    q = np.stack(members)
-    chunks = []
-    for start in range(0, q.shape[-1], 512):
-        values = q[:, :, None, start:start + 512]
-        chunks.append(combine([dict(channels=[0], values=values)], 0, 'mixture'))
-    return np.floor(np.concatenate(chunks, axis=-1) + .5)
 
 
 def deletion_range(a, b, ref):

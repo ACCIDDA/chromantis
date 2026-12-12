@@ -12,6 +12,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / 'src'))
 from chromantis.data.geography import STATE_NAMES
+from chromantis.evaluation.ensembles import combine
 from chromantis.evaluation.standard import LEVELS, scored
 from chromantis.experiment.planner import read_jobs, seed_state
 from chromantis.model.scenario import Scenario
@@ -47,6 +48,16 @@ def tasks(path, problem, season, support, signal='nhsn_flu_admissions'):
         raise ValueError(f'Different evaluation tasks or labels in {path}')
     gap = (dates[..., None] - peak)[keep].astype(int)
     return q[:, keep], y[keep], gap
+
+
+def mixture(members):
+    # Reuse the production CDF mixture, in chunks to limit memory on CPU nodes.
+    q = np.stack(members)
+    chunks = []
+    for start in range(0, q.shape[-1], 512):
+        values = q[:, :, None, start:start + 512]
+        chunks.append(combine([dict(channels=[0], values=values)], 0, 'mixture'))
+    return np.floor(np.concatenate(chunks, axis=-1) + .5)
 
 
 def metrics(q, y, gap):
@@ -141,6 +152,9 @@ def main():
     pairs += [(k.replace('.free', '.gradual'), k) for k in parents if k.endswith('.free')]
     pairs += [(k, k.replace('.ordered', '.average')) for k in parents if k.endswith('.ordered')]
     pairs += [(k, k.replace('.excess', '.full')) for k in parents if k.endswith('.excess')]
+    # Check whether a longer season summary improves on the original short-history parent.
+    pairs += [(k, p.replace('.24', '.12')) for k, p in parents.items()
+              if p.endswith('.24') and p.replace('.24', '.12') in scenarios]
     # Hold one factor fixed when comparing the transition and its auxiliary loss.
     for family in ('Ar', 'Bq'):
         for new, base in [('turn', 'abrupt'), ('smooth', 'gradual'), ('turn', 'supervised'),
