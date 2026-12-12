@@ -141,6 +141,9 @@ def main(experiment='rp11-joint', full=False, raw=False, intervals=False, archiv
             pairs.append((child, family + '.shared'))
         if '-outage-' in family:
             pairs.append((child, child.replace('-outage-', '-usual-')))
+        if '-shift-state' in family:
+            pairs.append((child, child.replace('-shift-', '-exact-')))
+            pairs.append((child, child.replace('-shift-state', '-exact-plain')))
         if family.endswith('-ed') and family[:-3] + '-default.' + arm in study['candidates']:
             pairs.append((child, family[:-3] + '-default.' + arm))
     pairs = list(dict.fromkeys(pairs))

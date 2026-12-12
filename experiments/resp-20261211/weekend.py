@@ -116,6 +116,31 @@ def empty_histories():
           'Replay the same fits with and without archive fills.', range(240, 248), False)
 
 
+def confirm_state():
+    study = json.loads((HERE / 'rp11-joint.json').read_text())
+    variants, pairs = {}, {}
+    for name, recipe in study['candidates'].items():
+        family, arm = name.split('.')
+        if family != 'covid-T':
+            continue
+        for calendar, days in [('exact', 0), ('shift', 35)]:
+            key = f'{family}-{calendar}'
+            plain, state = f'{key}-plain.{arm}', f'{key}-state.{arm}'
+            variants[plain] = change(recipe, calendar_jitter=days, stress_views=0)
+            variants[state] = change(variants[plain], season_code=4)
+            pairs[state] = plain
+            if days:
+                pairs[plain] = plain.replace('-shift-', '-exact-')
+    write('joint-state-repeat', variants, pairs,
+          'Confirm a four-number summary of current state histories in the national GRU with direct '
+          'quantiles. Compare independently trained networks, a shared network and separate decoders. '
+          'For each, cross exact training dates or random shifts up to 35 days with the summary on or off. '
+          'Use all six simulated report histories with finalized admissions and ED shares for reconstruction '
+          'and future labels. Hold out 2024-25 and 2025-26 in turn from the four seasons starting in 2022. '
+          'Replay tree-adjusted Wednesday reports with and without gap filling. Primary comparison is COVID '
+          'admissions for independent networks trained with shifted dates.', range(264, 280), False)
+
+
 def trajectory():
     for label, factor in [('slow', .5), ('fast', 1.5)]:
         variants, pairs = {}, {}
@@ -144,4 +169,5 @@ if __name__ == '__main__':
     input_ablation()
     delayed_releases()
     empty_histories()
+    confirm_state()
     trajectory()

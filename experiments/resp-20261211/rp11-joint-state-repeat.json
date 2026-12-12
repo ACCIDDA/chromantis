@@ -1,0 +1,46 @@
+{
+ "description": "Confirm a four-number summary of current state histories in the national GRU with direct quantiles. Compare independently trained networks, a shared network and separate decoders. For each, cross exact training dates or random shifts up to 35 days with the summary on or off. Use all six simulated report histories with finalized admissions and ED shares for reconstruction and future labels. Hold out 2024-25 and 2025-26 in turn from the four seasons starting in 2022. Replay tree-adjusted Wednesday reports with and without gap filling. Primary comparison is COVID admissions for independent networks trained with shifted dates.",
+ "parents": {
+  "covid-T-exact-state.independent": "covid-T-exact-plain.independent",
+  "covid-T-shift-state.independent": "covid-T-shift-plain.independent",
+  "covid-T-shift-plain.independent": "covid-T-exact-plain.independent",
+  "covid-T-exact-state.shared": "covid-T-exact-plain.shared",
+  "covid-T-shift-state.shared": "covid-T-shift-plain.shared",
+  "covid-T-shift-plain.shared": "covid-T-exact-plain.shared",
+  "covid-T-exact-state.separate-heads": "covid-T-exact-plain.separate-heads",
+  "covid-T-shift-state.separate-heads": "covid-T-shift-plain.separate-heads",
+  "covid-T-shift-plain.separate-heads": "covid-T-exact-plain.separate-heads"
+ },
+ "seeds": [
+  264,
+  265,
+  266,
+  267,
+  268,
+  269,
+  270,
+  271,
+  272,
+  273,
+  274,
+  275,
+  276,
+  277,
+  278,
+  279
+ ],
+ "candidates": {
+  "covid-T-exact-plain.independent": "history_source=artificial,reconstruction_labels=1,error_signals=all,corrector_examples=real,input_set=target,correction_weeks=2,correction_ed=1,reporting_probability=0.25,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,encoder=gru,spatial=national_broadcast,decoder=quantile,width=256,epochs=240,patience=25,lr=0.0005,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=0.5,stress_views=0,calendar_jitter=0",
+  "covid-T-exact-state.independent": "history_source=artificial,reconstruction_labels=1,error_signals=all,corrector_examples=real,input_set=target,correction_weeks=2,correction_ed=1,reporting_probability=0.25,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,encoder=gru,spatial=national_broadcast,decoder=quantile,width=256,epochs=240,patience=25,lr=0.0005,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=0.5,stress_views=0,calendar_jitter=0,season_code=4",
+  "covid-T-shift-plain.independent": "history_source=artificial,reconstruction_labels=1,error_signals=all,corrector_examples=real,input_set=target,correction_weeks=2,correction_ed=1,reporting_probability=0.25,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,encoder=gru,spatial=national_broadcast,decoder=quantile,width=256,epochs=240,patience=25,lr=0.0005,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=0.5,stress_views=0,calendar_jitter=35",
+  "covid-T-shift-state.independent": "history_source=artificial,reconstruction_labels=1,error_signals=all,corrector_examples=real,input_set=target,correction_weeks=2,correction_ed=1,reporting_probability=0.25,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,encoder=gru,spatial=national_broadcast,decoder=quantile,width=256,epochs=240,patience=25,lr=0.0005,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=0.5,stress_views=0,calendar_jitter=35,season_code=4",
+  "covid-T-exact-plain.shared": "history_source=artificial,reconstruction_labels=1,error_signals=all,corrector_examples=real,input_set=target,correction_weeks=2,correction_ed=1,reporting_probability=0.25,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,encoder=gru,spatial=national_broadcast,decoder=quantile,width=256,epochs=240,patience=25,lr=0.0005,covariate_encoder=summary,input_normalization=b0,log_loss_weight=0.5,stress_views=0,calendar_jitter=0",
+  "covid-T-exact-state.shared": "history_source=artificial,reconstruction_labels=1,error_signals=all,corrector_examples=real,input_set=target,correction_weeks=2,correction_ed=1,reporting_probability=0.25,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,encoder=gru,spatial=national_broadcast,decoder=quantile,width=256,epochs=240,patience=25,lr=0.0005,covariate_encoder=summary,input_normalization=b0,log_loss_weight=0.5,stress_views=0,calendar_jitter=0,season_code=4",
+  "covid-T-shift-plain.shared": "history_source=artificial,reconstruction_labels=1,error_signals=all,corrector_examples=real,input_set=target,correction_weeks=2,correction_ed=1,reporting_probability=0.25,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,encoder=gru,spatial=national_broadcast,decoder=quantile,width=256,epochs=240,patience=25,lr=0.0005,covariate_encoder=summary,input_normalization=b0,log_loss_weight=0.5,stress_views=0,calendar_jitter=35",
+  "covid-T-shift-state.shared": "history_source=artificial,reconstruction_labels=1,error_signals=all,corrector_examples=real,input_set=target,correction_weeks=2,correction_ed=1,reporting_probability=0.25,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,encoder=gru,spatial=national_broadcast,decoder=quantile,width=256,epochs=240,patience=25,lr=0.0005,covariate_encoder=summary,input_normalization=b0,log_loss_weight=0.5,stress_views=0,calendar_jitter=35,season_code=4",
+  "covid-T-exact-plain.separate-heads": "history_source=artificial,reconstruction_labels=1,error_signals=all,corrector_examples=real,input_set=target,correction_weeks=2,correction_ed=1,reporting_probability=0.25,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,encoder=gru,spatial=national_broadcast,decoder=quantile,width=256,epochs=240,patience=25,lr=0.0005,head_sharing=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=0.5,stress_views=0,calendar_jitter=0",
+  "covid-T-exact-state.separate-heads": "history_source=artificial,reconstruction_labels=1,error_signals=all,corrector_examples=real,input_set=target,correction_weeks=2,correction_ed=1,reporting_probability=0.25,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,encoder=gru,spatial=national_broadcast,decoder=quantile,width=256,epochs=240,patience=25,lr=0.0005,head_sharing=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=0.5,stress_views=0,calendar_jitter=0,season_code=4",
+  "covid-T-shift-plain.separate-heads": "history_source=artificial,reconstruction_labels=1,error_signals=all,corrector_examples=real,input_set=target,correction_weeks=2,correction_ed=1,reporting_probability=0.25,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,encoder=gru,spatial=national_broadcast,decoder=quantile,width=256,epochs=240,patience=25,lr=0.0005,head_sharing=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=0.5,stress_views=0,calendar_jitter=35",
+  "covid-T-shift-state.separate-heads": "history_source=artificial,reconstruction_labels=1,error_signals=all,corrector_examples=real,input_set=target,correction_weeks=2,correction_ed=1,reporting_probability=0.25,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,encoder=gru,spatial=national_broadcast,decoder=quantile,width=256,epochs=240,patience=25,lr=0.0005,head_sharing=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=0.5,stress_views=0,calendar_jitter=35,season_code=4"
+ }
+}
