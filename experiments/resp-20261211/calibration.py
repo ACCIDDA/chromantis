@@ -3,8 +3,11 @@
 Run on a completed main study, optionally naming specific configurations. The
 forecast inputs can contain gap fills, but the grouping variable never does.
 Use --mixture to combine forecasts across all seeds before scoring each model.
+For simulated reports, score each draw separately before averaging. Only the
+archived studies have observed report histories for the trend groups.
 """
 import argparse
+from itertools import product
 import json
 from pathlib import Path
 
@@ -48,9 +51,12 @@ def main(experiment, *names, pool=False, archived=False):
     root = Path('data/experiments') / experiment
     config = json.loads((root / 'experiment.json').read_text())
     problem = Problem.load(root / 'problem.json')
-    if problem.evaluation_inputs != 'reported' or sha256(config['dataset']) != config['dataset_sha256']:
-        raise ValueError('Expected original panel and historical reported inputs')
-    panel = load(config['dataset'])
+    simulated = problem.evaluation_inputs == 'prescribed'
+    if simulated and archived:
+        raise ValueError('Archive replays require historical reports')
+    if problem.evaluation_inputs not in ('reported', 'prescribed') or sha256(config['dataset']) != config['dataset_sha256']:
+        raise ValueError('Expected original panel and reported or prescribed inputs')
+    panel = None if simulated else load(config['dataset'])
     jobs = {job['name']: job for job in read_jobs(root)}
     seeds = json.loads((root / 'study.json').read_text())['seeds']
     if pool and (len(set(seeds)) != len(seeds) or any(set(jobs[n]['seeds']) != set(seeds) for n in names or jobs)):
@@ -59,7 +65,7 @@ def main(experiment, *names, pool=False, archived=False):
     for c, signal in enumerate(problem.targets):
         if problem.target_units[c] != 'count':
             continue
-        history = archived_groups(panel, problem, c)
+        history = None if simulated else archived_groups(panel, problem, c)
         support, labels = {}, {}
         for name in names or jobs:
             job = jobs[name]
@@ -69,28 +75,32 @@ def main(experiment, *names, pool=False, archived=False):
                 if not done:
                     raise ValueError(f'Incomplete {name} seed {seed}')
                 runs.append(run)
-            for season in problem.folds:
+            for season, draw in product(problem.folds, range(problem.evaluation_draws)):
                 members = []
                 for run in runs:
                     folder = archived_fold(root, run, season) if archived else run / f'eval_{season}'
+                    if draw:
+                        folder = folder / f'draw-{draw}'
                     path = folder / 'corrected/forecasts.npz'
                     q, y, gap = tasks(path, problem, season, support, signal)
                     members.append(q)
-                if season not in labels:
+                if history is not None and season not in labels:
                     labels[season] = aligned_groups(history, support[season])
                 for q in [mixture(members)] if pool else members:
                     data = scored(q.T, y, 'log')[['wis', 'covered_50', 'covered_90']]
                     data['above_95'] = (y > q[list(LEVELS).index(.95)]).astype(float)
                     data['below_05'] = (y < q[list(LEVELS).index(.05)]).astype(float)
-                    subsets = {'all': np.ones(len(y), bool), 'complete': labels[season] != 'missing',
-                               'retrospective_peak': abs(gap) <= 14}
-                    subsets.update({g: labels[season] == g for g in ['rising', 'stable', 'falling', 'missing']})
+                    subsets = {'all': np.ones(len(y), bool), 'retrospective_peak': abs(gap) <= 14}
+                    if season in labels:
+                        subsets['complete'] = labels[season] != 'missing'
+                        subsets.update({g: labels[season] == g for g in ['rising', 'stable', 'falling', 'missing']})
                     for group, mask in subsets.items():
                         if mask.any():
                             rows.append(dict(signal=signal, season=season, name=name, group=group,
                                              tasks=mask.sum(), **data[mask].mean().to_dict()))
     table = pd.DataFrame(rows).groupby(['signal', 'season', 'name', 'group', 'tasks']).mean()
-    table['evaluation_inputs'] = 'archived_no_fills' if archived else 'archived_with_fills'
+    table['evaluation_inputs'] = 'prescribed' if simulated else 'archived_no_fills' if archived else 'archived_with_fills'
+    table['report_draws'] = problem.evaluation_draws
     if pool:
         table['mixture_seeds'] = len(seeds)
     print(table.to_csv(float_format='%.5f'), end='')
