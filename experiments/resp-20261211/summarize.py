@@ -110,7 +110,14 @@ def main():
     # Directly isolate whether holidays move when the annual calendar is perturbed.
     pairs += [(k, k.replace('.fixed', '.both')) for k in parents if k.endswith('.fixed')]
     pairs += [(k, k.split('.')[0] + '.standard') for k, p in parents.items() if p.endswith('.growth')]
-    for child, parent in pairs:
+    # Hold one factor fixed when comparing the transition and its auxiliary loss.
+    for family in ('Ar', 'Bq'):
+        for new, base in [('turn', 'abrupt'), ('smooth', 'gradual'), ('turn', 'supervised'),
+                          ('smooth', 'supervised'), ('smooth', 'turn'), ('gradual', 'abrupt')]:
+            child, parent = f'{family}.{new}', f'{family}.{base}'
+            if child in scenarios and parent in scenarios:
+                pairs.append((child, parent))
+    for child, parent in dict.fromkeys(pairs):
         expected = {s for name, s in planned if name == child}
         paired = sorted(s for s in expected if (child, s) in results and (parent, s) in results)
         print(f'{child} vs {parent}, {len(paired)}/{len(expected)} paired seeds')
@@ -124,8 +131,10 @@ def main():
             delta = (a - b)[:, :, j].mean(axis=1)
             scale = 100 / b[:, :, j].mean()
             se2 = 2 * delta.std(ddof=1) * scale / np.sqrt(len(paired)) if len(paired) > 1 else np.nan
-            splits = '  '.join(f'{s} {x:.4f}/{y:.4f}' for s, x, y in
-                               zip(problem.folds, a[:, :, j].mean(0), b[:, :, j].mean(0)))
+            diff = (a[:, :, j] - b[:, :, j]) * 100 / b[:, :, j].mean(0)
+            se = 2 * diff.std(0, ddof=1) / np.sqrt(len(paired)) if len(paired) > 1 else np.full(diff.shape[1], np.nan)
+            splits = '  '.join(f'{s} {x:.4f}/{y:.4f} ({d:+.2f}%, 2 SE {unc:.2f}%)' for s, x, y, d, unc in
+                               zip(problem.folds, a[:, :, j].mean(0), b[:, :, j].mean(0), diff.mean(0), se))
             print(f'  {phase:10s} {a[:, :, j].mean():.4f}/{b[:, :, j].mean():.4f}  '
                   f'{delta.mean()*scale:+.2f}%  2 SE {se2:.2f}%  {splits}')
     return int(incomplete)
