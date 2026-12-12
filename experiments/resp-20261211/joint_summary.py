@@ -1,4 +1,5 @@
-"""After planner status or rank, run .venv/bin/python experiments/resp-20261211/joint_summary.py [rp11-joint]."""
+"""After planner status or rank, run .venv/bin/python experiments/resp-20261211/joint_summary.py [rp11-joint] [--full]."""
+import argparse
 import csv
 import json
 from pathlib import Path
@@ -9,13 +10,37 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src'))
 from chromantis.data.geography import STATE_NAMES
 from chromantis.evaluation.standard import LEVELS, quantile_scores
+from chromantis.experiment.provenance import sha256
 from chromantis.model.scenario import Scenario
 from chromantis.problem import Problem
 
 DISEASES = ('flu', 'covid', 'rsv')
 
 
-def scores(path, problem, season, support):
+def peak_dates(root, problem):
+    # The first Saturday can have no forecast because its context ends in the previous fold.
+    # Include it in the retrospective peak definition, without adding any forecast tasks.
+    config = json.loads((root / 'experiment.json').read_text())
+    if sha256(config['dataset']) != config['dataset_sha256']:
+        raise ValueError('Expected unchanged evaluation panel')
+    with np.load(config['dataset']) as panel:
+        dates = panel['dates'].astype('datetime64[D]')
+        locs = panel['locations'].astype(str)
+        names = list(panel['target_names'].astype(str))
+        truth = panel['targets']
+    labels = problem.fold_labels(dates)
+    peaks = {}
+    for season in problem.folds:
+        take = labels == season
+        for disease in DISEASES:
+            signal = f'nhsn_{disease}_admissions'
+            values = truth[take, :, names.index(signal)]
+            dates_by_loc = dates[take][np.nanargmax(values, axis=0)]
+            peaks[season, signal] = dict(zip(locs, dates_by_loc))
+    return peaks
+
+
+def scores(path, problem, season, support, peaks, full):
     with np.load(path) as f:
         q, y, valid = f['quantiles'], f['truth'], f['mask'].astype(bool)
         levels, names = f['quantile_levels'], list(f['target_names'])
@@ -31,7 +56,7 @@ def scores(path, problem, season, support):
     if any(not np.array_equal(a, b) for a, b in zip(tasks, support.setdefault(season, tasks))):
         raise ValueError(f'Unmatched evaluation tasks or outcomes in {path}')
     month = ref.astype('datetime64[M]').astype(int) % 12 + 1
-    window = ((month >= 10) | (month <= 5))[:, None, None] & np.isin(locs, list(STATE_NAMES))
+    window = (full | (month >= 10) | (month <= 5))[:, None, None] & np.isin(locs, list(STATE_NAMES))
     rows, counts = [], []
     for disease in DISEASES:
         metrics, sizes = [], []
@@ -52,7 +77,7 @@ def scores(path, problem, season, support):
             sizes.append(len(wis))
             if count:
                 # Peak over the full held-out season, even for summer COVID peaks.
-                peak = dates.ravel()[np.where(seen, truth, -np.inf).reshape(-1, len(locs)).argmax(0)]
+                peak = np.array([peaks[season, signal][loc] for loc in locs])
                 near = np.abs((dates[..., None] - peak).astype(int)) <= 14
                 metrics.append(wis[near[use]].mean() if near[use].any() else np.nan)
                 sizes.append(int(near[use].sum()))
@@ -61,12 +86,13 @@ def scores(path, problem, season, support):
     return np.array(rows), counts
 
 
-def main(experiment='rp11-joint'):
+def main(experiment='rp11-joint', full=False):
     root = Path('data/experiments') / experiment
     problem = Problem.load(root / 'problem.json')
     study = json.loads((root / 'study.json').read_text())
     if problem.id != 'us-respiratory-joint-short-term-coverage' or problem.evaluation_draws != 1:
         raise ValueError('Expected the joint respiratory problem with archived inputs')
+    peaks = peak_dates(root, problem)
     results, support, counts = {}, {}, {}
     with (root / 'runs.csv').open() as stream:
         for run in csv.DictReader(stream):
@@ -78,12 +104,13 @@ def main(experiment='rp11-joint'):
             folds = []
             for season in problem.folds:
                 path = root / run['attempt'] / f'eval_{season}/corrected/forecasts.npz'
-                values, counts[season] = scores(path, problem, season, support)
+                values, counts[season] = scores(path, problem, season, support, peaks, full)
                 folds.append(values)
             results[name, seed] = np.stack(folds)
 
-    print('States/DC, October–May, horizons 0–3. Log admissions, peak ±14 days, ED share ×10000. Lower WIS is better.')
-    print('Tasks in that order. Peak dates use the full season, so summer peaks can be outside the scoring window.')
+    window = 'all available reference dates (secondary)' if full else 'October–May (primary)'
+    print(f'States/DC, {window}, horizons 0–3. Log admissions, peak ±14 days, ED share ×10000. Lower WIS is better.')
+    print('Tasks in that order. Peaks use all observed weeks of each held-out season, including summer.')
     for season, size in counts.items():
         print(season, dict(zip(DISEASES, size)))
     print('Child / parent WIS by season and equal-season mean. Paired 2 SE reflects seed variation only.')
@@ -118,4 +145,7 @@ def main(experiment='rp11-joint'):
 
 
 if __name__ == '__main__':
-    sys.exit(main(*sys.argv[1:]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('experiment', nargs='?', default='rp11-joint')
+    parser.add_argument('--full', action='store_true')
+    sys.exit(main(**vars(parser.parse_args())))
