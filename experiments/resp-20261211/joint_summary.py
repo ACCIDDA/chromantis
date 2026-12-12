@@ -95,7 +95,9 @@ def main(experiment='rp11-joint', full=False):
     peaks = peak_dates(root, problem)
     results, support, counts = {}, {}, {}
     with (root / 'runs.csv').open() as stream:
-        for run in csv.DictReader(stream):
+        # The planner atomically replaces runs.csv as workers finish. Take a snapshot
+        # before reading forecast arrays to avoid stale NFS handles during a live run.
+        for run in list(csv.DictReader(stream)):
             name, seed = run['name'], int(run['seed'])
             if run['status'] != 'complete':
                 continue
