@@ -372,7 +372,8 @@ class Model(nn.Module):
                  location_groups=None, bottleneck=0, reconstruct_inputs=False, latent_model='fixed', shared_wave='none',
                  predict_masked_signals=False, future_signal_covariates=None, season_context=False, holiday_calendar=False,
                  holiday_append=False, calendar_jitter=0, fixed_holidays=False,
-                 turn_width=0., season_code=0, season_draw=False, adapter_width=0, pathogen_adapter=False):
+                 turn_width=0., season_code=0, season_draw=False, adapter_width=0, pathogen_adapter=False,
+                 pathogen_inputs=False, input_pathogen=None):
         super().__init__()
         input_names, input_units, input_groups = map(list, (input_names, input_units, input_groups))
         target_names, target_units, target_groups = map(list, (target_names, target_units, target_groups))
@@ -583,6 +584,14 @@ class Model(nn.Module):
             # The native parameters and training RNG are identical to the no-head arm.
             with torch.random.fork_rng(devices=[]):
                 self.future_signal_head = nn.Linear(width, self.future_signal_horizons * self.future_signal_count)
+        if pathogen_inputs:
+            if decoder != 'quantile' or covariate_names or not set(target_groups) <= set(input_groups):
+                raise ValueError('Need direct quantiles and matching input and target pathogens')
+            self.config.update(pathogen_inputs=True, input_pathogen=input_pathogen)
+            labels = [input_pathogen] if input_pathogen is not None else list(dict.fromkeys(target_groups))
+            self.pathogen_channels = [[i for i, g in enumerate(target_groups) if g == label] for label in labels]
+            self.register_buffer('other_inputs', torch.tensor([[g != label for g in input_groups]
+                                                               for label in labels]), persistent=False)
         if adapter_width:
             self.config.update(adapter_width=adapter_width, pathogen_adapter=pathogen_adapter)
             # Use the same initial forecast and RNG stream as the shared model. No biases,
@@ -635,6 +644,21 @@ class Model(nn.Module):
             if values is None or available is None:
                 raise ValueError('Provide either a packed x tensor, or values and available')
             x = torch.stack((values, available.bool().to(values.dtype)), dim=3)
+        if self.config.get('pathogen_inputs'):
+            # Direct heads ignore z. Draw once to preserve the control's training RNG stream.
+            if z is None:
+                z = torch.randn(members, x.shape[0], self.config['latent'], device=x.device)
+            parts, order = [], []
+            for channels, other in zip(self.pathogen_channels, self.other_inputs):
+                blocked = other[None, None, :, None]
+                if hide is not None:
+                    blocked = blocked | hide.bool()
+                result = self._forward(x, calendar, members=members, z=z, locations=locations, hide=blocked)
+                if len(self.pathogen_channels) == 1:
+                    return result
+                parts.append(result[:, :, :, channels])
+                order.extend(channels)
+            return torch.cat(parts, 3)[:, :, :, [order.index(i) for i in range(len(order))]]
         return self._forward(x, calendar, members=members, z=z, locations=locations,
                               local_z=local_z, national_z=national_z, covariates=covariates, hide=hide, future=future)
 

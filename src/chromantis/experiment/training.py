@@ -235,6 +235,9 @@ def fit_component(train, validation, channels, component, options, problem, scen
         factory = SeriesModel
         options = dict(options, growth_anchor=scenario.growth_anchor)
     horizons = problem.model_horizons(scenario)
+    if scenario.pathogen_inputs and scenario.fit_partition != 'all':
+        # IndependentBundle selects only this component's channels. Avoid evaluating unused masks.
+        options = dict(options, input_pathogen=problem.target_groups[channels[0]])
     model = factory(horizons=horizons, scale=loss_scales(unique_truth(train), problem.target_units), **options).to(device)
     signal_rng = None
     if scenario.masked_signal_weight:

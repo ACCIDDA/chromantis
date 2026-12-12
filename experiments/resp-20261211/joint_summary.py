@@ -86,7 +86,7 @@ def scores(path, problem, season, support, peaks, full):
     return np.array(rows), counts
 
 
-def main(experiment='rp11-joint', full=False):
+def main(experiment='rp11-joint', full=False, raw=False):
     root = Path('data/experiments') / experiment
     problem = Problem.load(root / 'problem.json')
     study = json.loads((root / 'study.json').read_text())
@@ -105,12 +105,13 @@ def main(experiment='rp11-joint', full=False):
                 raise ValueError(f'Duplicate run or scenario mismatch for {name} seed {seed}')
             folds = []
             for season in problem.folds:
-                path = root / run['attempt'] / f'eval_{season}/corrected/forecasts.npz'
+                path = root / run['attempt'] / f'eval_{season}' / ('' if raw else 'corrected') / 'forecasts.npz'
                 values, counts[season] = scores(path, problem, season, support, peaks, full)
                 folds.append(values)
             results[name, seed] = np.stack(folds)
 
     window = 'all available reference dates (secondary)' if full else 'October–May (primary)'
+    print('Archived inputs with gap filling,' + (' without tree adjustments.' if raw else ' with tree adjustments.'))
     print(f'States/DC, {window}, horizons 0–3. Log admissions, peak ±14 days, ED share ×10000. Lower WIS is better.')
     print('Tasks in that order. Peaks use all observed weeks of each held-out season, including summer.')
     for season, size in counts.items():
@@ -150,4 +151,5 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('experiment', nargs='?', default='rp11-joint')
     parser.add_argument('--full', action='store_true')
+    parser.add_argument('--raw', action='store_true')
     sys.exit(main(**vars(parser.parse_args())))

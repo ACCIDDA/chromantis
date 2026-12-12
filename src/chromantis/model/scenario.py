@@ -180,6 +180,7 @@ MEANING = {
     'head_sharing': 'Output sharing: shared, three pathogen heads, or six target heads; see architecture.md.',
     'adapter_width': 'Hidden units in a residual update between the joint encoder and the horizon decoder.',
     'pathogen_adapter': 'Give each pathogen its own update shared by its admissions and ED targets.',
+    'pathogen_inputs': 'For each neural prediction hide other pathogens at training and evaluation. Leave upstream reporting corrections unchanged.',
     'annual_calendar': 'Annual sine/cosine and Christmas-timing features.',
     'holiday_calendar': 'With annual_calendar: replace the three calendar features by holiday-window features only (Christmas/New Year '
                         'and Thanksgiving within the newest reported weeks or the four target weeks; zero elsewhere), so the network can '
@@ -320,6 +321,7 @@ class Scenario:
     head_sharing: str = 'shared'
     adapter_width: int = 0
     pathogen_adapter: bool = False
+    pathogen_inputs: bool = False
     annual_calendar: bool = True
     holiday_calendar: bool = False
     holiday_append: bool = False
@@ -396,6 +398,10 @@ class Scenario:
             raise ValueError('Use a positive adapter width for pathogen adapters')
         if self.adapter_width and (self.fit_partition != 'all' or self.encoder.startswith('series_')):
             raise ValueError('Adapters require jointly fitted panel encoders')
+        if self.pathogen_inputs and (self.decoder != 'quantile' or self.encoder.startswith('series_')
+                or self.covariate_set != 'none' or self.calendar_jitter or self.autoencoder_weight
+                or self.autoencoder_pretrain_steps or self.masked_signal_weight or self.future_signal_weight):
+            raise ValueError('Pathogen input masking requires a direct quantile panel model without auxiliary signals or date shifts')
         if self.season_draw and (not 0 < self.season_code <= self.latent or self.decoder.startswith('quantile')
                                  or self.latent_model != 'fixed'):
             raise ValueError('season_draw needs a sampled decoder and season_code between 1 and latent')
@@ -565,6 +571,7 @@ class Scenario:
                     season_context=self.season_context, annual_calendar=self.annual_calendar, holiday_calendar=self.holiday_calendar,
                     turn_width=self.turn_width, season_code=self.season_code, season_draw=self.season_draw,
                     adapter_width=self.adapter_width, pathogen_adapter=self.pathogen_adapter,
+                    **({'pathogen_inputs': True} if self.pathogen_inputs else {}),
                     holiday_append=self.holiday_append, fixed_holidays=self.fixed_holidays, calendar_jitter=self.calendar_jitter,
                     location_embedding=self.location_embedding,
                     us_error=self.us_error, growth_anchor=self.growth_anchor, bottleneck=self.bottleneck,

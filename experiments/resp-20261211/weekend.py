@@ -46,6 +46,27 @@ def sharing():
           'within each sharing strategy, computed from all six histories across states.', seeds, False)
 
 
+def input_ablation():
+    # Separate transfer through shared weights from seeing other trajectories at inference.
+    study = json.loads((HERE / 'rp11-joint.json').read_text())
+    variants, pairs = {}, {}
+    for name, recipe in study['candidates'].items():
+        family, arm = name.split('.')
+        other = f'{family}-all.{arm}'
+        own = f'{family}-own.{arm}'
+        variants[other] = recipe
+        variants[own] = change(recipe, pathogen_inputs=1)
+        pairs[own] = other
+    write('joint-inputs', variants, pairs,
+          'Retrain the three direct-quantile families from rp11-joint, comparing independent networks, '
+          'shared networks and separate output heads. Cross these with using six histories or masking '
+          'other pathogens inside the neural model during training and evaluation. The reporting simulator '
+          'and correction trees still operate on all six series. Also inspect uncorrected forecasts to '
+          'isolate direct access to other diseases at inference. Use the same training seasons, finalized '
+          'admission and ED labels, reconstruction loss, archived reports and Hub deadlines as rp11-joint.',
+          range(176, 184), False)
+
+
 def trajectory():
     for label, factor in [('slow', .5), ('fast', 1.5)]:
         variants, pairs = {}, {}
@@ -71,4 +92,5 @@ def trajectory():
 
 if __name__ == '__main__':
     sharing()
+    input_ablation()
     trajectory()

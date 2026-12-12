@@ -69,3 +69,23 @@ def test_named_flu_covariate_sets_do_not_add_other_pathogens():
     assert FLU.covariate_names('ww_flu') == ('nwss_flu_wval_like',)
     assert FLU.covariate_names('outpatient_flu') == ('outpatient_flu',)
     assert FLU.covariate_names('kinsa+ww_flu') == ('kinsa_ili', 'nwss_flu_wval_like')
+
+
+def test_shared_weights_can_exclude_both_values_and_masks_of_other_pathogens():
+    joint = Problem.load('problems/us-respiratory-joint-short-term-coverage.json')
+    model = Model(lookback=4, width=16, decoder='quantile', dynamics=True, pathogen_inputs=True,
+                  input_names=joint.targets, input_units=joint.target_units, input_groups=joint.target_groups,
+                  target_names=joint.targets, target_units=joint.target_units, target_groups=joint.target_groups,
+                  target_input_indices=range(6), scale=np.ones((6, 3)))
+    values = torch.rand(2, 4, 6, 3)
+    mask = torch.ones_like(values, dtype=torch.bool)
+    calendar = torch.zeros(2, 3)
+    forecast = model(values=values, available=mask, calendar=calendar)
+    for group in set(joint.target_groups):
+        own = torch.tensor([g == group for g in joint.target_groups])
+        changed = values.clone()
+        changed[:, :, ~own] = 0.
+        for visible in (mask, changed > 0):
+            alternate = model(values=changed, available=visible, calendar=calendar)
+            assert torch.equal(alternate[:, :, :, own], forecast[:, :, :, own])
+            assert not torch.equal(alternate[:, :, :, ~own], forecast[:, :, :, ~own])
