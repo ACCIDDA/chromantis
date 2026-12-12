@@ -82,6 +82,32 @@ def confirm_turn():
     write('turn-repeat', variants, pairs, description, range(184, 200), save_main=True)
 
 
+def log_paths():
+    variants, pairs = {}, {}
+    for family in ('Ar', 'Bq'):
+        for label, mask in [('usual', {}), ('delay', dict(release_dropout=.5, release_unit='proportion'))]:
+            key = f'{family}.{label}'
+            base = change(BASE[family], calendar_jitter=35, stress_views=0, save_samples=1, **mask)
+            variants[key + '.standard'] = base
+            growth = change(base, decoder='growth')
+            variants[key + '.levels'] = change(growth, path_basis='levels')
+            variants[key + '.increments'] = change(growth, path_basis='increments')
+            variants[key + '.free'] = growth
+            variants[key + '.gradual'] = change(growth, turn_width=1.)
+            pairs[key + '.levels'] = key + '.standard'
+            for arm in ('increments', 'free', 'gradual'):
+                pairs[f'{key}.{arm}'] = key + '.levels'
+            if mask:
+                pairs[key + '.standard'] = f'{family}.usual.standard'
+    write('log-paths', variants, pairs,
+          'Flu. Compare the original sampled weekly model, a log admission level at each lead, weekly '
+          'log increments, weekly changes in growth and a gradual change between slopes. The middle three '
+          'use identical parameters and forecast the same first week at initialization. Repeat with the '
+          'latest ED release hidden for half the training episodes. Finalized labels, simulated reporting, '
+          'tree corrections, calendar perturbations, training budgets and evaluation dates match rp11-turn. '
+          'Compare both filled and unfilled archives within each family.', range(248, 256), False)
+
+
 def season():
     variants, pairs = {}, {}
     for name in ('Ar', 'Bq', 'B'):
@@ -203,6 +229,7 @@ if __name__ == '__main__':
     calendar()
     dynamics()
     confirm_turn()
+    log_paths()
     season()
     trace()
     excess()

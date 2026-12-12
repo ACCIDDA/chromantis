@@ -322,9 +322,10 @@ class GrowthHead(nn.Module):
     and the changes a_k per member, so the latent noise moves growth rates and paths can keep rising,
     crest or rebound. A zero output (the initialization) is a flat forecast at the anchor.
     """
-    def __init__(self, width, latent, local, horizons, blocks=0, turn_width=0.):
+    def __init__(self, width, latent, local, horizons, blocks=0, turn_width=0., path_basis='acceleration'):
         super().__init__()
         self.turn_width = turn_width
+        self.path_basis = path_basis
         self.past = sum(h <= 0 for h in horizons)
         self.future = sum(h > 0 for h in horizons)
         if list(horizons) != sorted(horizons) or (self.future and list(horizons)[self.past:] != list(range(1, self.future + 1))):
@@ -350,9 +351,15 @@ class GrowthHead(nn.Module):
             weeks = torch.arange(1, self.future + 1, device=h.device, dtype=h.dtype)
             gate = torch.sigmoid((weeks[:, None, None] - center) / self.turn_width)
             rates = torch.lerp(before, after, gate) + .2 * changes[:, :, 3:]
+            future = level[:, :, None] + rates.cumsum(2)
+        elif self.path_basis in ('levels', 'increments'):
+            # Same first forecast, anchor, parameters and random draws as free acceleration.
+            # A shared shift plus a lead-specific term predicts either level or weekly growth.
+            shifts = changes[:, :, :1] + changes[:, :, 1:]
+            future = level[:, :, None] + (shifts if self.path_basis == 'levels' else shifts.cumsum(2))
         else:
             rates = changes.cumsum(2)[:, :, 1:]
-        future = level[:, :, None] + rates.cumsum(2)
+            future = level[:, :, None] + rates.cumsum(2)
         paths = torch.cat((offsets[:, :, :self.past], future), 2).clamp(-12, 12)
         return anchor[None, :, None] + paths
 
@@ -391,7 +398,7 @@ class Model(nn.Module):
                  holiday_append=False, calendar_jitter=0, fixed_holidays=False,
                  turn_width=0., season_code=0, season_draw=False, adapter_width=0, pathogen_adapter=False,
                  pathogen_inputs=False, input_pathogen=None, season_trace='none', local_weeks=0, long_season=False,
-                 empty_anchor='default'):
+                 empty_anchor='default', path_basis='acceleration'):
         super().__init__()
         input_names, input_units, input_groups = map(list, (input_names, input_units, input_groups))
         target_names, target_units, target_groups = map(list, (target_names, target_units, target_groups))
@@ -532,7 +539,9 @@ class Model(nn.Module):
             from .shared_wave import SharedWave
             self.wave = SharedWave(width, latent, local, decoder, decoder_blocks, shared_wave)
         elif decoder == 'growth':
-            self.growth_head = GrowthHead(width, latent, local, list(horizons), decoder_blocks, turn_width)
+            if path_basis != 'acceleration':
+                self.config['path_basis'] = path_basis
+            self.growth_head = GrowthHead(width, latent, local, list(horizons), decoder_blocks, turn_width, path_basis)
         else:
             self.output_heads = nn.ModuleList([ForecastHead(width, latent, local, decoder, decoder_blocks) for _ in self.output_groups])
         if heads == 'state_us':

@@ -59,3 +59,16 @@ def test_empty_admission_anchor_uses_visible_same_disease_ed_in_native_units():
     q = model(values=x, available=torch.ones_like(hide), hide=hide,
               calendar=torch.zeros(3, 3), locations=['NC'])
     torch.testing.assert_close(q[11, :, 0, :2, 0], torch.tensor([[50., 100.], [20., 80.], [0., 7.]]))
+
+
+def test_log_path_bases_keep_reconstruction_and_first_forecast_aligned():
+    from chromantis.model.network import GrowthHead
+    # Same reconstruction offsets, then common shift 1 and lead-specific terms 2, -1, 0.
+    for basis, future in [('levels', [3., 0., 1.]), ('increments', [3., 3., 4.]),
+                          ('acceleration', [3., 5., 7.])]:
+        head = GrowthHead(8, 4, False, [-1, 0, 1, 2, 3], path_basis=basis)
+        with torch.no_grad():
+            head.decoder.output.weight.zero_()
+            head.decoder.output.bias.copy_(torch.tensor([-.5, .25, 1., 2., -1., 0.]))
+        path = head(torch.zeros(1, 1, 1, 1, 8), torch.zeros(1, 1, 4), None, torch.ones(1, 1, 1))
+        torch.testing.assert_close(path.flatten(), torch.tensor([.5, 1.25] + [1.25 + x for x in future]))

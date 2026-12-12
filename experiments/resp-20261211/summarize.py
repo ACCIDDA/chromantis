@@ -177,6 +177,11 @@ def main():
     pairs += [(k, k.replace('.fixed', '.both')) for k in parents if k.endswith('.fixed')]
     pairs += [(k, k.split('.')[0] + '.standard') for k, p in parents.items() if p.endswith('.growth')]
     pairs += [(k.replace('.free', '.gradual'), k) for k in parents if k.endswith('.free')]
+    pairs += [(k, k.replace('.delay.', '.usual.')) for k in scenarios if '.delay.' in k]
+    pairs += [(k, k.replace('.free', '.increments')) for k in parents
+              if k.endswith('.free') and k.replace('.free', '.increments') in scenarios]
+    pairs += [(k, k.replace('.gradual', '.standard')) for k in parents
+              if k.endswith('.gradual') and k.replace('.gradual', '.standard') in scenarios]
     pairs += [(k, k.replace('.ordered', '.average')) for k in parents if k.endswith('.ordered')]
     pairs += [(k, k.replace('.excess', '.full')) for k in parents if k.endswith('.excess')]
     # Check whether a longer season summary improves on the original short-history parent.
