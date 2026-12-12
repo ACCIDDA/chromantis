@@ -140,6 +140,7 @@ def main():
     pairs += [(k, k.split('.')[0] + '.standard') for k, p in parents.items() if p.endswith('.growth')]
     pairs += [(k.replace('.free', '.gradual'), k) for k in parents if k.endswith('.free')]
     pairs += [(k, k.replace('.ordered', '.average')) for k in parents if k.endswith('.ordered')]
+    pairs += [(k, k.replace('.excess', '.full')) for k in parents if k.endswith('.excess')]
     # Hold one factor fixed when comparing the transition and its auxiliary loss.
     for family in ('Ar', 'Bq'):
         for new, base in [('turn', 'abrupt'), ('smooth', 'gradual'), ('turn', 'supervised'),

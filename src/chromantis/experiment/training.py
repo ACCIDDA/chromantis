@@ -101,6 +101,18 @@ def prediction_loss(model, predictions, y, mask):
     return fair_crps_cells(predictions, y, mask)
 
 
+def excess_score(model, predictions, truth, mask, history, visible, weeks):
+    """Score future counts above a threshold fixed by the input, retaining non-exceedances."""
+    truth = torch.where(mask.bool(), truth, 0.)
+    if weeks:
+        keep = visible[:, -weeks:].bool()
+        values = torch.where(keep, history[:, -weeks:], 0.)
+        floor = values.sum(1, keepdim=True) / keep.sum(1, keepdim=True).clamp_min(1)
+        predictions = torch.maximum(predictions, floor)
+        truth = torch.maximum(truth, floor)
+    return prediction_loss(model, torch.log1p(predictions.clamp_min(0)), torch.log1p(truth.clamp_min(0)), mask)
+
+
 def fair_crps_draws(draws, truth):
     """Fair CRPS of draws [M, ...] against truth [...] (same estimator as `fair_crps_cells`)."""
     m = draws.shape[0]
@@ -414,6 +426,16 @@ def fit_component(train, validation, channels, component, options, problem, scen
                     log_score = prediction_loss(model, torch.log1p(samples[:, :, :, chosen].clamp_min(0)),
                                                 torch.log1p(yb[:, :, chosen].clamp_min(0)), y_mask[ids][:, :, chosen])
                     loss = loss + scenario.log_loss_weight * (weights[ids][:, :, admissions] * log_score).sum() * scale
+                if scenario.extra_log_weight and admissions:
+                    # Only future admissions. Use the same masked history seen by this forward pass.
+                    chosen = [channels[i] for i in admissions]
+                    inputs = [train[0]['target_input_indices'][c] for c in chosen]
+                    h = problem.future_indices(scenario)
+                    visible = batch_available.bool() if hide is None else batch_available.bool() & ~hide
+                    aux = excess_score(model, samples[:, :, h][:, :, :, chosen], yb[:, h][:, :, chosen],
+                                       y_mask[ids][:, h][:, :, chosen], batch_values[:, :, inputs],
+                                       visible[:, :, inputs], scenario.excess_weeks)
+                    loss = loss + scenario.extra_log_weight * (weights[ids][:, h][:, :, admissions] * aux).sum() * scale
                 loss = loss + path_peak_loss(samples, yb, y_mask[ids], weights[ids], channels, problem, scenario, horizons) * scale
                 if scenario.turn_weight:
                     # Keep early stopping on the same weekly and peak objectives as the parent.

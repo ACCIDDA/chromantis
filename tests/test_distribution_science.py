@@ -48,6 +48,24 @@ def test_sum_weights_equal_seasons_and_geographies():
     assert np.isclose(w[:,:,:,:2].sum(),.8)
 
 
+def test_excess_score_uses_visible_history_and_scores_both_sides_of_threshold():
+    from types import SimpleNamespace
+    from chromantis.experiment.training import excess_score
+    # Visible two-week means are 5, 3 and 0. Third location has neither week.
+    x = torch.tensor([[99., 99., 99.], [4., 3., float('nan')], [6., 999., 999.]])[None, :, None]
+    visible = x < 999
+    y = torch.tensor([[0., 7., 3.], [7., 0., float('nan')]])[None, :, None]
+    pred = torch.tensor([[2., 2., 0.], [3., 7., 1.]])[None, :, None]
+    for direct, members in [(False, 4), (True, 23)]:
+        model = SimpleNamespace(config={'direct_quantiles': direct})
+        draws = pred.expand(members, -1, -1, -1, -1)
+        score = excess_score(model, draws, y, y.isfinite(), x, visible, 2)
+        expected = torch.log(torch.tensor([[1., 2., 4.], [8./6, 2., 1.]]))
+        torch.testing.assert_close(score[0, :, 0], expected)
+        full = excess_score(model, draws, y, y.isfinite(), x, visible, 0)
+        torch.testing.assert_close(full, (pred.log1p() - y.log1p()).abs().nan_to_num())
+
+
 def test_continuation_score_uses_paired_paths_and_requires_both_fortnights():
     from chromantis.experiment.training import continuation_loss
     # One rising draw, one falling draw. Each exactly represents one possible observation.

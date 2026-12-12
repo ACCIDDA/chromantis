@@ -119,6 +119,23 @@ def trace():
           seeds=range(200, 208), guards=False)
 
 
+def excess():
+    variants, pairs = {}, {}
+    parents = dict(BASE, ArCurve=change(BASE['Ar'], decoder='growth', turn_width=1.))
+    for family, recipe in parents.items():
+        base = variants[family] = change(recipe, calendar_jitter=35, stress_views=0)
+        for weight in (.5, 1.5):
+            key = f'{family}.w{weight}'
+            variants[key + '.full'] = change(base, extra_log_weight=weight)
+            variants[key + '.excess'] = change(variants[key + '.full'], excess_weeks=2)
+            pairs[key + '.full'] = pairs[key + '.excess'] = family
+    write('excess', variants, pairs, 'Flu. Add a future-only log admission score in training. Compare '
+          'the full range with amounts above the mean of available reports over the last two weeks. '
+          'Apply the same floor to predictions and outcomes. Keep every task and keep early stopping, '
+          'original losses, training inputs and archived replay unchanged within each family.',
+          seeds=range(208, 216), guards=False)
+
+
 def paths():
     # Same sampled architecture as Ar.standard in rp11-turn, retaining draws for timing and magnitude.
     base = change(BASE['Ar'], calendar_jitter=35, save_samples=1, stress_views=0)
@@ -137,4 +154,5 @@ if __name__ == '__main__':
     confirm_turn()
     season()
     trace()
+    excess()
     paths()

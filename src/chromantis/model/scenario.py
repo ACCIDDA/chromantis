@@ -112,6 +112,8 @@ MEANING = {
     'peak_log_loss_weight': 'Sampled models: weight of negative log probability of the true future peak week, '
                             'using the mean softmax over sampled log-count paths; tied or missing peaks are excluded.',
     'log_loss_weight': 'Weight of an extra weekly admission loss (the trained admission targets) on the log(1 + count) scale, added to the native-scale loss.',
+    'extra_log_weight': 'Training-only additional log count score on future horizons, leaving early stopping unchanged.',
+    'excess_weeks': 'Floor forecasts and observations in the additional score at the visible mean over this many recent weeks. Zero scores the full range.',
     'covariate_dropout': 'Probability a training episode has all covariates (e.g. Kinsa) hidden.',
     'training_target_lag': 'Hide this many most recent target-history weeks during fitting and inner validation; future prediction labels, covariates, and evaluation inputs are unchanged.',
     'training_window': 'all = every non-held-out season; recent2 = two preceding seasons; last2 = latest two permitted non-held-out seasons (nested removal of oldest training season).',
@@ -358,6 +360,8 @@ class Scenario:
     correction_noise: float = 0.
     correction_noise_train: bool = False
     log_loss_weight: float = 0.
+    extra_log_weight: float = 0.
+    excess_weeks: int = 0
     path_loss_weight: float = 0.
     peak_loss_weight: float = 0.
     peak_log_loss_weight: float = 0.
@@ -388,6 +392,8 @@ class Scenario:
     signal_dropout: float = 0.
 
     def __post_init__(self):
+        if self.extra_log_weight < 0 or not 0 <= self.excess_weeks <= self.lookback or (self.excess_weeks and not self.extra_log_weight):
+            raise ValueError('Use nonnegative extra_log_weight and a window within lookback only when this weight is positive')
         if not 0 <= self.tail_share < 1:
             raise ValueError('tail_share must be in [0, 1)')
         if self.turn_width < 0 or (self.turn_width and self.decoder != 'growth'):
