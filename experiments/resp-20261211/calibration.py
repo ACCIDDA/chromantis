@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from summarize import LEVELS, Problem, read_jobs, seed_state, scored, tasks, mixture
+from summarize import LEVELS, Problem, archived_fold, read_jobs, seed_state, scored, tasks, mixture
 from chromantis.dataset.build import for_hub, load
 from chromantis.dataset.episodes import episodes
 from chromantis.experiment.provenance import sha256
@@ -44,7 +44,7 @@ def aligned_groups(history, support):
     return np.array([history.get(d, {}).get(locs[i], 'missing') for d, i in zip(ref, loc)])
 
 
-def main(experiment, *names, pool=False):
+def main(experiment, *names, pool=False, archived=False):
     root = Path('data/experiments') / experiment
     config = json.loads((root / 'experiment.json').read_text())
     problem = Problem.load(root / 'problem.json')
@@ -72,7 +72,8 @@ def main(experiment, *names, pool=False):
             for season in problem.folds:
                 members = []
                 for run in runs:
-                    path = run / f'eval_{season}/corrected/forecasts.npz'
+                    folder = archived_fold(root, run, season) if archived else run / f'eval_{season}'
+                    path = folder / 'corrected/forecasts.npz'
                     q, y, gap = tasks(path, problem, season, support, signal)
                     members.append(q)
                 if season not in labels:
@@ -81,13 +82,15 @@ def main(experiment, *names, pool=False):
                     data = scored(q.T, y, 'log')[['wis', 'covered_50', 'covered_90']]
                     data['above_95'] = (y > q[list(LEVELS).index(.95)]).astype(float)
                     data['below_05'] = (y < q[list(LEVELS).index(.05)]).astype(float)
-                    for group in ['all', 'rising', 'stable', 'falling', 'missing', 'retrospective_peak']:
-                        mask = (np.ones(len(y), bool) if group == 'all' else abs(gap) <= 14
-                                if group == 'retrospective_peak' else labels[season] == group)
+                    subsets = {'all': np.ones(len(y), bool), 'complete': labels[season] != 'missing',
+                               'retrospective_peak': abs(gap) <= 14}
+                    subsets.update({g: labels[season] == g for g in ['rising', 'stable', 'falling', 'missing']})
+                    for group, mask in subsets.items():
                         if mask.any():
                             rows.append(dict(signal=signal, season=season, name=name, group=group,
                                              tasks=mask.sum(), **data[mask].mean().to_dict()))
     table = pd.DataFrame(rows).groupby(['signal', 'season', 'name', 'group', 'tasks']).mean()
+    table['evaluation_inputs'] = 'archived_no_fills' if archived else 'archived_with_fills'
     if pool:
         table['mixture_seeds'] = len(seeds)
     print(table.to_csv(float_format='%.5f'), end='')
@@ -98,5 +101,6 @@ if __name__ == '__main__':
     parser.add_argument('experiment')
     parser.add_argument('names', nargs='*')
     parser.add_argument('--mixture', action='store_true')
+    parser.add_argument('--archived', action='store_true', help='Use saved forecasts replayed without archive fills')
     args = parser.parse_intermixed_args()
-    main(args.experiment, *args.names, pool=args.mixture)
+    main(args.experiment, *args.names, pool=args.mixture, archived=args.archived)
