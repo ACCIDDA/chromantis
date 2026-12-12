@@ -33,6 +33,11 @@ def calendar():
             if key != 'shift':
                 pairs[f'{name}.{key}'] = f'{name}.shift'
     write('cal', variants, pairs, 'Flu. Shift the training date up to 35 days, with no holiday columns, shifted holidays or true holidays. Compare with exact date plus holidays and no calendar. Same labels, perturbations and seeds.')
+    selected = {k: v for k, v in variants.items() if k.endswith(('.none', '.shift', '.exact'))}
+    write('repeat', selected, {k: v for k, v in pairs.items() if k in selected},
+          'Fresh flu fits with the same inputs, labels and optimization as the first calendar study. '
+          'Compare exact date plus holidays, date shifts of up to 35 days without holiday columns, '
+          'and no calendar. Freeze the ED rule from the exploratory study.', seeds=range(160, 176))
 
 
 def dynamics():
