@@ -147,6 +147,23 @@ class AttentionEncoder(nn.Module):
         return self.project(torch.cat((h.mean(1), h[:, -1]), -1))
 
 
+def weekly_state_summary(values, valid, locations):
+    """[batch, features, weeks] from visible states, with changes on matched observations only."""
+    states = valid.new_tensor([loc != 'US' for loc in locations])
+    observed = valid & states
+    count = observed.sum(-1).clamp_min(1)
+    clean = torch.where(observed, values, 0.)
+    mean = clean.sum(-1) / count
+    variance = torch.where(observed, (clean - mean[..., None]).square(), 0.).sum(-1) / count
+    paired = observed & observed.roll(1, 1)
+    paired[:, 0] = False
+    change = torch.where(paired, clean - clean.roll(1, 1), 0.)
+    pairs = paired.sum(-1).clamp_min(1)
+    total = states.sum().clamp_min(1)
+    return torch.cat([mean, variance.sqrt(), change.sum(-1) / pairs, (change > 0).sum(-1) / pairs,
+                      observed.sum(-1) / total, paired.sum(-1) / total], -1).transpose(1, 2)
+
+
 def pooled_context(context, observed, locations):
     """Equal-weight observed state/DC mean plus a separate native-US token."""
     states = context.new_tensor([loc != 'US' for loc in locations], dtype=torch.bool)
@@ -373,7 +390,7 @@ class Model(nn.Module):
                  predict_masked_signals=False, future_signal_covariates=None, season_context=False, holiday_calendar=False,
                  holiday_append=False, calendar_jitter=0, fixed_holidays=False,
                  turn_width=0., season_code=0, season_draw=False, adapter_width=0, pathogen_adapter=False,
-                 pathogen_inputs=False, input_pathogen=None):
+                 pathogen_inputs=False, input_pathogen=None, season_trace='none'):
         super().__init__()
         input_names, input_units, input_groups = map(list, (input_names, input_units, input_groups))
         target_names, target_units, target_groups = map(list, (target_names, target_units, target_groups))
@@ -544,9 +561,18 @@ class Model(nn.Module):
         if season_code:
             # Share the inferred state across locations. The encoder sees histories after
             # training-time masking, before local or national spatial exchange.
-            self.season_encoder = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, 16), nn.SiLU())
-            self.season_project = nn.Sequential(nn.Linear(32, season_code), nn.Tanh())
-            self.season_message = nn.Linear(season_code, width, bias=False)
+            if season_trace == 'none':
+                self.season_encoder = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, 16), nn.SiLU())
+                self.season_project = nn.Sequential(nn.Linear(32, season_code), nn.Tanh())
+                self.season_message = nn.Linear(season_code, width, bias=False)
+            else:
+                self.config['season_trace'] = season_trace
+                # Match the initial forecast and subsequent training draws of the no-message arm.
+                with torch.random.fork_rng(devices=[]):
+                    self.season_encoder = RecurrentEncoder(6 * inputs, 16)
+                    self.season_project = nn.Sequential(nn.Linear(16, season_code), nn.Tanh())
+                    self.season_message = nn.Linear(season_code, width, bias=False)
+                    nn.init.zeros_(self.season_message.weight)
             if season_draw:
                 self.season_log_scale = nn.Linear(season_code, season_code)
                 nn.init.zeros_(self.season_log_scale.weight)
@@ -839,12 +865,18 @@ class Model(nn.Module):
             coordinates[:, :2] /= 180
             context = context + self.coordinate_project(coordinates)[None]
         if config.get('season_code'):
-            state = self.season_encoder(context)
-            keep = valid.any(dim=(1, 2)) & valid.new_tensor([loc != 'US' for loc in locations])
-            weights = keep.to(state.dtype) / keep.sum(1, keepdim=True).clamp_min(1)
-            mean = (state * weights[..., None]).sum(1)
-            variance = ((state - mean[:, None]).square() * weights[..., None]).sum(1)
-            season = self.season_project(torch.cat((mean, variance), dim=-1))
+            if config.get('season_trace', 'none') != 'none':
+                trace = weekly_state_summary(values, valid, locations)
+                if config['season_trace'] == 'average':
+                    trace = trace.mean(-1, keepdim=True).expand_as(trace)
+                season = self.season_project(self.season_encoder(trace))
+            else:
+                state = self.season_encoder(context)
+                keep = valid.any(dim=(1, 2)) & valid.new_tensor([loc != 'US' for loc in locations])
+                weights = keep.to(state.dtype) / keep.sum(1, keepdim=True).clamp_min(1)
+                mean = (state * weights[..., None]).sum(1)
+                variance = ((state - mean[:, None]).square() * weights[..., None]).sum(1)
+                season = self.season_project(torch.cat((mean, variance), dim=-1))
             context = context + self.season_message(season)[:, None]
         if config['spatial'] in ('neighbors', 'distance', 'gravity', 'pooled', 'national_broadcast', 'gated_pool', 'attention', 'state_attention', 'region_attention'):
             observed = valid.any(dim=(1, 2))

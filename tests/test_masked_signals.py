@@ -4,7 +4,16 @@ import pytest
 import torch
 
 from chromantis.experiment.training import masked_signal_loss, sample_hidden_signals
-from chromantis.model.network import Model, checkpoint, load_model
+from chromantis.model.network import Model, checkpoint, load_model, weekly_state_summary
+
+
+def test_weekly_summary_excludes_us_and_requires_matched_observations_for_growth():
+    x = torch.tensor([[1., 5., 900.], [3., 999., 700.], [2., 6., 1200.]])[None, :, None, :]
+    mask = x != 999.
+    result = weekly_state_summary(x, mask, ['AK', 'DC', 'US'])[0]
+    expected = torch.tensor([[3., 3., 4.], [2., 0., 2.], [0., 2., -1.],
+                             [0., 1., 0.], [1., .5, 1.], [0., .5, .5]])
+    torch.testing.assert_close(result, expected)
 
 
 def build_model(covariate_encoder, **options):

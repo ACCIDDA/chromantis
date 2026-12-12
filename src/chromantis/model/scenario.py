@@ -72,6 +72,7 @@ CODES = {
     'autoencoder_corpus': {'ili', 'pathogens', 'ili_pathogens'},
     'autoencoder_pretrain_task': {'reconstruct', 'forecast', 'both'},
     'latent_model': {'fixed', 'cvae'},
+    'season_trace': {'none', 'ordered', 'average'},
 }
 
 # One line per field for the generated key `docs/reference/scenario.md`,
@@ -151,6 +152,7 @@ MEANING = {
     'season_context': 'Where the season stands from the admissions input window: own drop from the window maximum and weeks since it, and the national and 8-nearest-state means of those and of the share apparently past their peak (8 features; 2026-12-07).',
     'season_code': 'Number of learned coordinates summarizing cross-state trajectory histories at each issuance.',
     'season_draw': 'Also infer the scale of each shared random coordinate from those histories.',
+    'season_trace': 'Update a shared GRU from weekly cross-state summaries or feed it the same summaries averaged over time.',
     'turn_width': 'Positive values fit a smooth switch between two sampled growth rates. Width is measured in weeks.',
     'turn_weight': 'Training weight for whether the second fortnight exceeds the first and by how much.',
     'tail_share': 'For extended trajectories reserve this fraction of the weekly forecast loss for weeks 5 onward. Zero keeps ordinary horizon weighting.',
@@ -297,6 +299,7 @@ class Scenario:
     season_context: bool = False
     season_code: int = 0
     season_draw: bool = False
+    season_trace: str = 'none'
     turn_width: float = 0.
     turn_weight: float = 0.
     tail_share: float = 0.
@@ -394,6 +397,8 @@ class Scenario:
             raise ValueError('turn_weight requires sampled paths')
         if self.season_code < 0 or (self.season_code and self.encoder.startswith('series_')):
             raise ValueError('season_code needs a nonnegative size and panel encoder')
+        if self.season_trace != 'none' and not self.season_code:
+            raise ValueError('The recurrent season summary requires a positive season_code')
         if self.adapter_width < 0 or (self.pathogen_adapter and not self.adapter_width):
             raise ValueError('Use a positive adapter width for pathogen adapters')
         if self.adapter_width and (self.fit_partition != 'all' or self.encoder.startswith('series_')):
@@ -570,6 +575,7 @@ class Scenario:
                     ed_transform=self.ed_transform, geography=self.geography, coordinates=self.coordinates, dynamics=self.dynamics,
                     season_context=self.season_context, annual_calendar=self.annual_calendar, holiday_calendar=self.holiday_calendar,
                     turn_width=self.turn_width, season_code=self.season_code, season_draw=self.season_draw,
+                    **({'season_trace': self.season_trace} if self.season_trace != 'none' else {}),
                     adapter_width=self.adapter_width, pathogen_adapter=self.pathogen_adapter,
                     **({'pathogen_inputs': True} if self.pathogen_inputs else {}),
                     holiday_append=self.holiday_append, fixed_holidays=self.fixed_holidays, calendar_jitter=self.calendar_jitter,

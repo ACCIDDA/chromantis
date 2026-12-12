@@ -101,6 +101,24 @@ def season():
           'at each issuance. Compare deterministic vs sampled codes with matched lookback controls.', guards=False)
 
 
+def trace():
+    variants, pairs = {}, {}
+    parents = dict(BASE, ArCurve=change(BASE['Ar'], decoder='growth', turn_width=1.))
+    for family, recipe in parents.items():
+        for length in ([12] if family.startswith('Ar') else [12, 24]):
+            key = f'{family}.{length}'
+            variants[key] = change(recipe, lookback=length, calendar_jitter=35, stress_views=0)
+            for mode in ('average', 'ordered'):
+                variants[key + '.' + mode] = change(variants[key], season_trace=mode, season_code=4)
+                pairs[key + '.' + mode] = key
+    write('trace', variants, pairs, 'At each issuance, feed a small GRU the cross-state distribution of '
+          'observations and changes in each week of history. Compare the chronological trace, the same '
+          'GRU receiving time-averaged summaries, and the original local model without a GRU. Same raw '
+          'history available to the parent encoder in all three cases. Same training date shifts, '
+          'simulated preliminary histories, finalized targets and archived replay as rp11-season.',
+          seeds=range(200, 208), guards=False)
+
+
 def paths():
     # Same sampled architecture as Ar.standard in rp11-turn, retaining draws for timing and magnitude.
     base = change(BASE['Ar'], calendar_jitter=35, save_samples=1, stress_views=0)
@@ -118,4 +136,5 @@ if __name__ == '__main__':
     dynamics()
     confirm_turn()
     season()
+    trace()
     paths()
