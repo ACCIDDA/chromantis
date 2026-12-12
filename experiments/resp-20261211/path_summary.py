@@ -1,14 +1,14 @@
-"""Score rp11-path against the four-week model or compare models within one rp11-dynamics study."""
+"""Score intact flu paths. Optionally vary only the association of draws across weeks."""
+import argparse
 import json
 from pathlib import Path
-import sys
 
 import numpy as np
 
 from summarize import Problem, STATE_NAMES, LEVELS, read_jobs, seed_state, summarize, scored
 
 
-def path_scores(path, problem, season, support, weeks=12):
+def path_scores(path, problem, season, support, weeks=12, dependence=False):
     with np.load(path) as f:
         c = list(f['target_names']).index('nhsn_flu_admissions')
         dates = f['target_dates'].astype('datetime64[D]')
@@ -23,36 +23,48 @@ def path_scores(path, problem, season, support, weeks=12):
         row, loc = np.nonzero(use)
         truth = f['truth'][:, :, c][row, :, loc]
         samples = f['samples'][:, :, :, c][row, :, :, loc]
+        if weeks > 4:
+            later = f['quantiles'][:, :, 4:, c].transpose(1, 3, 2, 0)[row, loc]
     tasks = ref[row], locations[loc], truth
     if any(not np.array_equal(a, b) for a, b in zip(tasks, support.setdefault(season, tasks))):
         raise ValueError(f'Unmatched {weeks}-week windows in {path}')
     if set(locations[loc]) != set(STATE_NAMES) or not np.isfinite(samples).all():
         raise ValueError(f'Incomplete or invalid draws in {path}')
-    return evaluate(samples, truth)
-
-
-def evaluate(samples, truth):
-    # Rows are origin/location pairs. Preserve the week order within each draw.
     x = np.floor(samples.clip(min=0) + .5)
+    values = evaluate(x, truth)
+    if dependence:
+        # One permutation per task and week, common across recipes and seeds on matched rows.
+        # Sorting gives the opposite extreme where all weeks share a single percentile rank.
+        values += evaluate(np.random.default_rng(427).permuted(x, axis=1), truth)
+        values += evaluate(np.sort(x, axis=1), truth)
+    if weeks > 4:
+        values.append(scored(later.reshape(-1, len(LEVELS)), truth[:, 4:].ravel(), 'log').wis.mean())
+    return values
+
+
+def evaluate(x, truth):
+    # Each row is one origin/location. Inputs are already rounded counts.
     values = []
     for statistic, scale in ((np.argmax, 'natural'), (np.max, 'log'), (np.sum, 'log')):
         q = np.quantile(statistic(x, axis=-1), LEVELS, axis=1).T
         values.append(scored(q, statistic(truth, axis=-1), scale).wis.mean())
-    if truth.shape[-1] == 4:
-        def change(y):
-            return np.log1p(y[..., 2:].max(-1)) - np.log1p(y[..., :2].max(-1))
-        forecast, actual = change(x), change(truth)
-        probability = (forecast > 0).mean(1)
-        values += [scored(np.quantile(forecast, LEVELS, axis=1).T, actual, 'natural').wis.mean(),
-                   np.mean((probability - (actual > 0))**2)]
+    split = 2 if truth.shape[-1] == 4 else 4
+    def change(y):
+        return np.log1p(y[..., split:].max(-1)) - np.log1p(y[..., :split].max(-1))
+    forecast, actual = change(x), change(truth)
+    probability = (forecast > 0).mean(1)
+    step = np.abs(np.diff(np.log1p(x), axis=-1)).mean(1)
+    values += [scored(np.quantile(forecast, LEVELS, axis=1).T, actual, 'natural').wis.mean(),
+               np.mean((probability - (actual > 0))**2),
+               np.mean((step - np.abs(np.diff(np.log1p(truth), axis=-1)))**2)]
     return values
 
 
-def main(experiment='rp11-path'):
+def main(experiment='rp11-path', dependence=False):
     root = Path('data/experiments') / experiment
-    weeks = 12 if experiment == 'rp11-path' else 4
-    reference = root.with_name('rp11-turn') if weeks == 12 else root
     problem = Problem.load(root / 'problem.json')
+    weeks = len(problem.horizons)
+    reference = root.with_name('rp11-turn') if experiment == 'rp11-path' else root
     study = json.loads((root / 'study.json').read_text())
     panels = [json.loads((r / 'experiment.json').read_text())['dataset_sha256'] for r in (root, reference)]
     if panels[0] != panels[1] or Problem.load(reference / 'problem.json').folds != problem.folds:
@@ -73,22 +85,34 @@ def main(experiment='rp11-path'):
                     path = run / f'eval_{season}/corrected/forecasts.npz'
                     row = summarize(path, problem, season, weekly)[:2]
                     if directory == root:
-                        row += path_scores(path, problem, season, windows, weeks)
+                        row += path_scores(path, problem, season, windows, weeks, dependence)
                     folds.append(row)
                 scores.append(folds)
             results[name] = np.asarray(scores)
-    print('WIS, lower is better. First four weeks overall and near peak (log admissions), '
-          f'then first maximum week, log maximum and log total in complete {weeks}-week windows.')
-    if weeks == 4:
-        print('Final columns: WIS for the log difference of fortnight maxima and Brier score for a higher second maximum.')
+    print('Lower is better. First four weeks overall and near peak (log admission WIS).')
+    split = 2 if weeks == 4 else 4
+    print(f'Complete {weeks}-week paths. WIS for first maximum week, log maximum, log total and difference in '
+          f'log maxima after vs through week {split}. Then Brier score for a higher later maximum and '
+          'mean squared error of expected absolute weekly log changes.')
+    if dependence:
+        print('Six path scores in order for intact draws, shuffled draws and equal ranks across weeks.')
+    if weeks > 4:
+        print(f'Last column is weekly log admission WIS for weeks 5–{weeks} in complete windows.')
     for i, season in enumerate(problem.folds):
         print(season, 'weekly tasks', len(weekly[season][1]), 'complete windows', len(windows[season][0]))
         for name, values in results.items():
             print(name, values[:, i].mean(0).round(5))
-    print('Paired equal-season WIS differences and twice the standard error across seeds')
+    print('Paired equal-season score differences and twice the standard error across seeds')
+    if dependence:
+        for name in study['candidates']:
+            a = results[name]
+            for label, j in [('shuffled', 8), ('equal-rank', 14)]:
+                diff = (a[..., 2:8] - a[..., j:j+6]).mean(1)
+                print(name, 'intact minus', label, diff.mean(0).round(5),
+                      (2 * diff.std(0, ddof=1) / np.sqrt(len(diff))).round(5))
     pairs = list(study['parents'].items())
     pairs += [(k.replace('.free', '.gradual'), k) for k in study['parents'] if k.endswith('.free')]
-    if weeks == 12:
+    if reference != root:
         pairs += [(name, 'Ar.standard') for name in study['candidates']]
     else:
         pairs += [(name, name.split('.')[0] + '.standard.state') for name in study['candidates']
@@ -100,4 +124,7 @@ def main(experiment='rp11-path'):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('experiment', nargs='?', default='rp11-path')
+    parser.add_argument('--dependence', action='store_true')
+    main(**vars(parser.parse_args()))
