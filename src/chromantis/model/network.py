@@ -305,15 +305,16 @@ class GrowthHead(nn.Module):
     and the changes a_k per member, so the latent noise moves growth rates and paths can keep rising,
     crest or rebound. A zero output (the initialization) is a flat forecast at the anchor.
     """
-    def __init__(self, width, latent, local, horizons, blocks=0):
+    def __init__(self, width, latent, local, horizons, blocks=0, turn_width=0.):
         super().__init__()
+        self.turn_width = turn_width
         self.past = sum(h <= 0 for h in horizons)
         self.future = sum(h > 0 for h in horizons)
         if list(horizons) != sorted(horizons) or (self.future and list(horizons)[self.past:] != list(range(1, self.future + 1))):
             raise ValueError('Growth paths need sorted horizons with consecutive future weeks 1, 2, ...')
         self.level = 0 not in horizons
         self.decoder = ModulatedDecoder(width, latent, local, blocks or 2)
-        self.decoder.output = nn.Linear(width, self.past + self.level + 1 + self.future)
+        self.decoder.output = nn.Linear(width, self.past + self.level + (3 if turn_width else 1) + self.future)
         # Growth is summed twice into the path, so start near zero: a near-flat forecast at the anchor.
         nn.init.normal_(self.decoder.output.weight, std=.001)
         nn.init.zeros_(self.decoder.output.bias)
@@ -323,7 +324,17 @@ class GrowthHead(nn.Module):
         raw = self.decoder(h, z, local_z)[:, :, 0].permute(0, 1, 4, 3, 2)  # [M,N,D,T,L]
         offsets = raw[:, :, :self.past + self.level]
         level = offsets[:, :, -1]
-        rates = raw[:, :, self.past + self.level:].cumsum(2)[:, :, 1:]  # g_1..g_F
+        changes = raw[:, :, self.past + self.level:]
+        if self.turn_width:
+            # Each draw chooses two slopes and a transition time, possibly outside the window.
+            # Small weekly deviations allow a rebound or a holiday dip within either regime.
+            before, after, time = changes[:, :, :3].split(1, dim=2)
+            center = .5 + self.future / 2 + (self.future / 2 + 1) * torch.tanh(time)
+            weeks = torch.arange(1, self.future + 1, device=h.device, dtype=h.dtype)
+            gate = torch.sigmoid((weeks[:, None, None] - center) / self.turn_width)
+            rates = torch.lerp(before, after, gate) + .2 * changes[:, :, 3:]
+        else:
+            rates = changes.cumsum(2)[:, :, 1:]
         future = level[:, :, None] + rates.cumsum(2)
         paths = torch.cat((offsets[:, :, :self.past], future), 2).clamp(-12, 12)
         return anchor[None, :, None] + paths
@@ -360,7 +371,8 @@ class Model(nn.Module):
                  target_groups=(), target_input_indices=(), growth_anchor=False, decoder_blocks=0,
                  location_groups=None, bottleneck=0, reconstruct_inputs=False, latent_model='fixed', shared_wave='none',
                  predict_masked_signals=False, future_signal_covariates=None, season_context=False, holiday_calendar=False,
-                 holiday_append=False, calendar_jitter=0, fixed_holidays=False):
+                 holiday_append=False, calendar_jitter=0, fixed_holidays=False,
+                 turn_width=0., season_code=0, season_draw=False):
         super().__init__()
         input_names, input_units, input_groups = map(list, (input_names, input_units, input_groups))
         target_names, target_units, target_groups = map(list, (target_names, target_units, target_groups))
@@ -418,6 +430,7 @@ class Model(nn.Module):
                            head_sharing=head_sharing, annual_calendar=annual_calendar,
                            location_embedding=location_embedding, location_ids=location_ids or list(populations or {}),
                            season_context=bool(season_context), holiday_calendar=bool(holiday_calendar),
+                           turn_width=turn_width, season_code=season_code, season_draw=season_draw,
                            holiday_append=bool(holiday_append), calendar_jitter=int(calendar_jitter), fixed_holidays=bool(fixed_holidays))
         if spatial in ('state_attention', 'region_attention'):
             if not location_groups or any(loc not in location_groups for loc in self.config['location_ids']):
@@ -488,7 +501,7 @@ class Model(nn.Module):
             from .shared_wave import SharedWave
             self.wave = SharedWave(width, latent, local, decoder, decoder_blocks, shared_wave)
         elif decoder == 'growth':
-            self.growth_head = GrowthHead(width, latent, local, list(horizons), decoder_blocks)
+            self.growth_head = GrowthHead(width, latent, local, list(horizons), decoder_blocks, turn_width)
         else:
             self.output_heads = nn.ModuleList([ForecastHead(width, latent, local, decoder, decoder_blocks) for _ in self.output_groups])
         if heads == 'state_us':
@@ -527,6 +540,16 @@ class Model(nn.Module):
                 self.remote_geo = nn.Linear(2 * geography + location_embedding, width)
         if us_error == 'shared_factor':
             self.national_scale = nn.Parameter(softplus_inverse(.1).expand(targets).clone())
+        if season_code:
+            # Share the inferred state across locations. The encoder sees histories after
+            # training-time masking, before local or national spatial exchange.
+            self.season_encoder = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, 16), nn.SiLU())
+            self.season_project = nn.Sequential(nn.Linear(32, season_code), nn.Tanh())
+            self.season_message = nn.Linear(season_code, width, bias=False)
+            if season_draw:
+                self.season_log_scale = nn.Linear(season_code, season_code)
+                nn.init.zeros_(self.season_log_scale.weight)
+                nn.init.zeros_(self.season_log_scale.bias)
         # Autoencoder options (2026-10-24). `bottleneck`: the per-location, per-target
         # representation passes through a linear code of this size before the horizon
         # decoder. `reconstruct_inputs`: a head rebuilds every input history (all lookback
@@ -778,6 +801,14 @@ class Model(nn.Module):
             coordinates = context.new_tensor([[*COORDINATES.get(loc, [0., 0.]), float(loc != 'US')] for loc in locations])
             coordinates[:, :2] /= 180
             context = context + self.coordinate_project(coordinates)[None]
+        if config.get('season_code'):
+            state = self.season_encoder(context)
+            keep = valid.any(dim=(1, 2)) & valid.new_tensor([loc != 'US' for loc in locations])
+            weights = keep.to(state.dtype) / keep.sum(1, keepdim=True).clamp_min(1)
+            mean = (state * weights[..., None]).sum(1)
+            variance = ((state - mean[:, None]).square() * weights[..., None]).sum(1)
+            season = self.season_project(torch.cat((mean, variance), dim=-1))
+            context = context + self.season_message(season)[:, None]
         if config['spatial'] in ('neighbors', 'distance', 'gravity', 'pooled', 'national_broadcast', 'gated_pool', 'attention', 'state_attention', 'region_attention'):
             observed = valid.any(dim=(1, 2))
             if k:
@@ -839,6 +870,10 @@ class Model(nn.Module):
         h = self.norm(h[:, None, :, :, :] + self.horizon(offsets)[None, :, None, None, :])
         if z is None:
             z = torch.randn(members, n, config['latent'], device=x.device)
+        if config.get('season_draw'):
+            size = config['season_code']
+            scale = self.season_log_scale(season).clamp(-2, 2).exp()
+            z = torch.cat((season[None] + scale[None] * z[..., :size], z[..., size:]), dim=-1)
         if config.get('latent_model') == 'cvae':
             # The given or drawn z are standard-normal draws, shifted and scaled by the
             # learned prior, or by the posterior when future labels are given.

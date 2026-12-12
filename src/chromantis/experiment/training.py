@@ -79,13 +79,16 @@ def model_options(batch, problem, scenario, pop):
 
 def objective_weights(batch, problem, scenario, channels):
     weights = problem.target_weights(scenario.loss_weights)
-    if not scenario.reconstruction_labels:
+    if not scenario.reconstruction_labels and not scenario.tail_share:
         return loss_cell_weights(batch, weights)[:, :, channels]
     # Normalize the two objectives separately, so adding reconstruction ages does
     # not silently reduce the forecast objective or change its season weights.
     result = np.zeros_like(np.stack([e['target_values'] for e in batch]))
     h = np.asarray(problem.model_horizons(scenario))
-    for use, factor in ((h > 0, 1.), (h <= 0, scenario.joint_weight)):
+    groups = [((h > 0) & (h <= 4), 1 - scenario.tail_share), (h > 4, scenario.tail_share)] if scenario.tail_share else [(h > 0, 1.)]
+    if scenario.reconstruction_labels:
+        groups.append((h <= 0, scenario.joint_weight))
+    for use, factor in groups:
         subset = [dict(e, Y=e['Y'][use], target_dates=tuple(np.asarray(e['target_dates'])[use])) for e in batch]
         result[:, use] = factor * loss_cell_weights(subset, weights)
     return result[:, :, channels]
@@ -104,6 +107,24 @@ def fair_crps_draws(draws, truth):
     ordered = draws.sort(0).values
     weights = (2 * torch.arange(m, device=draws.device) - m + 1).to(draws.dtype).reshape(m, *([1] * (draws.dim() - 1)))
     return (draws - truth).abs().mean(0) - (ordered * weights).sum(0) / (m * (m - 1))
+
+
+def continuation_loss(draws, truth, present, weights):
+    """Compare the highest admission count in weeks 3–4 to that in weeks 1–2.
+
+    Use full paths only. Fair CRPS scores the signed log difference. A smooth
+    continuation event (about 10% transition width) adds a squared probability
+    loss with the Monte Carlo variance removed. No reconstructed week enters.
+    """
+    def change(x):
+        y = torch.log1p(x.clamp_min(0))
+        return y[..., 2:4, :].amax(-2) - y[..., :2, :].amax(-2)
+
+    obs, pred = change(truth), change(draws)
+    event = torch.sigmoid(10 * pred)
+    brier = (event.mean(0) - torch.sigmoid(10 * obs)).square() - event.var(0) / len(draws)
+    cells = fair_crps_draws(pred, obs) + brier
+    return (weights.sum(1) * torch.where(present.bool().all(1), cells, 0)).sum()
 
 
 PEAK_SHARPNESS = 10.  # soft peak week: softmax(10 x log(1 + admissions)) over the observed future weeks
@@ -391,6 +412,11 @@ def fit_component(train, validation, channels, component, options, problem, scen
                                                 torch.log1p(yb[:, :, chosen].clamp_min(0)), y_mask[ids][:, :, chosen])
                     loss = loss + scenario.log_loss_weight * (weights[ids][:, :, admissions] * log_score).sum() * scale
                 loss = loss + path_peak_loss(samples, yb, y_mask[ids], weights[ids], channels, problem, scenario, horizons) * scale
+                if scenario.turn_weight:
+                    # Keep early stopping on the same weekly and peak objectives as the parent.
+                    h = problem.future_indices(scenario)[:4]
+                    aux = continuation_loss(samples[:, :, h, 0], yb[:, h, 0], y_mask[ids][:, h, 0], weights[ids][:, h, 0])
+                    loss = loss + scenario.turn_weight * aux * scale
                 if total_weights is not None:
                     sum_score = four_week_sum_wis(samples, yb, y_mask[ids], horizons)
                     loss = loss + scenario.sum_wis_weight * (total_weights[ids] * sum_score / (4 * model.scale[:1])).sum() * scale

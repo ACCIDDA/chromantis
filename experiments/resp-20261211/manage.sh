@@ -20,6 +20,7 @@ for e in "$@"; do
                 rp11-*-early) p=us-flu-2022-23-prescribed-coverage;;
                 rp11-*-late) p=us-flu-2023-24-prescribed-coverage;;
                 rp11-joint*) p=us-respiratory-joint-short-term-coverage;;
+                rp11-path*) p=us-flu-12week-coverage;;
                 rp11-*) p=us-flu-short-term-coverage;;
                 *) exit 2;;
             esac

@@ -1,0 +1,115 @@
+"""After planner status or rank, run .venv/bin/python experiments/resp-20261211/joint_summary.py [rp11-joint]."""
+import csv
+import json
+from pathlib import Path
+import sys
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src'))
+from chromantis.data.geography import STATE_NAMES
+from chromantis.evaluation.standard import LEVELS, quantile_scores
+from chromantis.model.scenario import Scenario
+from chromantis.problem import Problem
+
+DISEASES = ('flu', 'covid', 'rsv')
+
+
+def scores(path, problem, season, support):
+    with np.load(path) as f:
+        q, y, valid = f['quantiles'], f['truth'], f['mask'].astype(bool)
+        levels, names = f['quantile_levels'], list(f['target_names'])
+        dates = f['target_dates'].astype('datetime64[D]')
+        ref = f['context_end'].astype('datetime64[D]') + 7
+        locs = f['locations'].astype(str)
+    if tuple(names) != problem.targets or not np.array_equal(levels, LEVELS):
+        raise ValueError(f'Unexpected targets or quantile levels in {path}')
+    if not np.array_equal(dates, ref[:, None] + 7 * np.arange(4)):
+        raise ValueError(f'Expected Hub horizons 0–3 in {path}')
+    valid &= (problem.fold_labels(dates.ravel()).reshape(dates.shape) == season)[..., None, None]
+    tasks = locs, dates, valid, y[valid]
+    if any(not np.array_equal(a, b) for a, b in zip(tasks, support.setdefault(season, tasks))):
+        raise ValueError(f'Unmatched evaluation tasks or outcomes in {path}')
+    month = ref.astype('datetime64[M]').astype(int) % 12 + 1
+    window = ((month >= 10) | (month <= 5))[:, None, None] & np.isin(locs, list(STATE_NAMES))
+    rows, counts = [], []
+    for disease in DISEASES:
+        metrics, sizes = [], []
+        for signal in (f'nhsn_{disease}_admissions', f'nssp_{disease}_proportion'):
+            c = names.index(signal)
+            seen, truth = valid[:, :, c], y[:, :, c]
+            use = window & seen
+            if set(locs[use.any((0, 1))]) != set(STATE_NAMES):
+                raise ValueError(f'Incomplete state/DC data for {signal} in {path}')
+            forecast, observed = q[:, :, :, c][:, use].astype(float), truth[use].astype(float)
+            count = problem.target_units[c] == 'count'
+            if count:
+                forecast, observed = np.log1p(forecast.clip(min=0)), np.log1p(observed)
+            wis = quantile_scores(forecast.T, observed, levels).wis.to_numpy()
+            if not np.isfinite(wis).all():
+                raise ValueError(f'Nonfinite {signal} WIS in {path}')
+            metrics.append(wis.mean() * (1 if count else 10000))
+            sizes.append(len(wis))
+            if count:
+                # Peak over the full held-out season, even for summer COVID peaks.
+                peak = dates.ravel()[np.where(seen, truth, -np.inf).reshape(-1, len(locs)).argmax(0)]
+                near = np.abs((dates[..., None] - peak).astype(int)) <= 14
+                metrics.append(wis[near[use]].mean() if near[use].any() else np.nan)
+                sizes.append(int(near[use].sum()))
+        rows.append(metrics)
+        counts.append(sizes)
+    return np.array(rows), counts
+
+
+def main(experiment='rp11-joint'):
+    root = Path('data/experiments') / experiment
+    problem = Problem.load(root / 'problem.json')
+    study = json.loads((root / 'study.json').read_text())
+    if problem.id != 'us-respiratory-joint-short-term-coverage' or problem.evaluation_draws != 1:
+        raise ValueError('Expected the joint respiratory problem with archived inputs')
+    results, support, counts = {}, {}, {}
+    with (root / 'runs.csv').open() as stream:
+        for run in csv.DictReader(stream):
+            name, seed = run['name'], int(run['seed'])
+            if run['status'] != 'complete':
+                continue
+            if (name, seed) in results or run['scenario'] != Scenario.from_string(study['candidates'][name]).scenario_string:
+                raise ValueError(f'Duplicate run or scenario mismatch for {name} seed {seed}')
+            folds = []
+            for season in problem.folds:
+                path = root / run['attempt'] / f'eval_{season}/corrected/forecasts.npz'
+                values, counts[season] = scores(path, problem, season, support)
+                folds.append(values)
+            results[name, seed] = np.stack(folds)
+
+    print('States/DC, October–May, horizons 0–3. Log admissions, peak ±14 days, ED share ×10000. Lower WIS is better.')
+    print('Tasks in that order. Peak dates use the full season, so summer peaks can be outside the scoring window.')
+    for season, size in counts.items():
+        print(season, dict(zip(DISEASES, size)))
+    print('Child / parent WIS by season and equal-season mean. Paired 2 SE reflects seed variation only.')
+    pairs = list(study['parents'].items())
+    pairs += [(child, child.replace('.separate-heads', '.shared')) for child, _ in pairs if child.endswith('.separate-heads')]
+    incomplete = False
+    for child, parent in pairs:
+        seeds = [s for s in study['seeds'] if (child, s) in results and (parent, s) in results]
+        print(f'{child} vs {parent}, paired seeds {seeds}')
+        if len(seeds) != len(study['seeds']):
+            print('INCOMPLETE, missing pairs', sorted(set(study['seeds']) - set(seeds)))
+            incomplete = True
+        if not seeds:
+            continue
+        a, b = [np.stack([results[name, s] for s in seeds]) for name in (child, parent)]
+        for i, disease in enumerate(DISEASES):
+            for j, metric in enumerate(('admissions', 'peak', 'ED')):
+                one, two = a[:, :, i, j], b[:, :, i, j]
+                delta = (one - two).mean(1)
+                factor = 100 / two.mean() if two.mean() > 0 else np.nan
+                se = 2 * delta.std(ddof=1) * factor / np.sqrt(len(seeds)) if len(seeds) > 1 else np.nan
+                splits = '  '.join(f'{s} {x:.4f}/{y:.4f}' for s, x, y in zip(problem.folds, one.mean(0), two.mean(0)))
+                print(f'  {disease:5s} {metric:10s} {splits}  mean {one.mean():.4f}/{two.mean():.4f} '
+                      f'{factor*delta.mean():+.2f}%  2 SE {se:.2f}%')
+    return int(incomplete)
+
+
+if __name__ == '__main__':
+    sys.exit(main(*sys.argv[1:]))

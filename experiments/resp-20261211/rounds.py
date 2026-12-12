@@ -4,7 +4,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 parents = json.loads((HERE.parent / 'flu-structure-20261207/round-01.json').read_text())['candidates']
-BASE = {name.split('.')[0] if not name.startswith('ref.') else 'B': spec for name, spec in list(parents.items())[:3]}
+BASE = {'Bq': parents['Bq.smp.ll1.nm10'], 'B': parents['ref.B.nm10'], 'Ar': parents['Ar.peak.nokinsa.nm10']}
 
 
 def change(recipe, **kw):
@@ -35,5 +35,60 @@ def calendar():
     write('cal', variants, pairs, 'Flu. Shift the training date up to 35 days, with no holiday columns, shifted holidays or true holidays. Compare with exact date plus holidays and no calendar. Same labels, perturbations and seeds.')
 
 
+def dynamics():
+    variants, pairs = {}, {}
+    for name in ('Ar', 'Bq'):
+        base = change(BASE[name], calendar_jitter=35)
+        variants[f'{name}.standard'] = base
+        growth = change(base, decoder='growth')
+        variants[f'{name}.growth'] = growth
+        pairs[f'{name}.growth'] = f'{name}.standard'
+        for key, kw in {
+            'abrupt': dict(turn_width=.25),
+            'gradual': dict(turn_width=1.),
+            'supervised': dict(turn_weight=.3),
+            'turn': dict(turn_width=.25, turn_weight=.3),
+            'smooth': dict(turn_width=1., turn_weight=.3),
+        }.items():
+            variants[f'{name}.{key}'] = change(growth, **kw)
+            pairs[f'{name}.{key}'] = f'{name}.growth'
+    write('turn', variants, pairs, 'Flu sampled paths. Factorial comparison of 3 growth rules and 2 supervision weights. '
+          'Keep both standard sampled parents. Only the first four future admission labels supervise continuation.', guards=False)
+
+
+def season():
+    variants, pairs = {}, {}
+    for name in ('Ar', 'Bq', 'B'):
+        # Cross-correcting 24-week contexts in Ar leaves very few eligible pairs.
+        for weeks in ((12,) if name == 'Ar' else (12, 24)):
+            base = change(BASE[name], calendar_jitter=35, lookback=weeks)
+            key = f'{name}.{weeks}'
+            variants[key] = base
+            if weeks != 12:
+                pairs[key] = f'{name}.12'
+            for label, size, draw in [('mean', 4, 0), ('draw', 4, 1), ('wide', 8, 1)]:
+                if name == 'B' and draw:
+                    continue
+                variants[f'{key}.{label}'] = change(base, season_code=size, season_draw=draw)
+                pairs[f'{key}.{label}'] = key
+    write('season', variants, pairs, 'Flu. Infer a shared state from the distribution of encoded histories across states '
+          'at each issuance. Compare deterministic vs sampled codes with matched lookback controls.', guards=False)
+
+
+def paths():
+    # Same sampled architecture as Ar.standard in rp11-turn, retaining draws for timing and magnitude.
+    base = change(BASE['Ar'], calendar_jitter=35, save_samples=1, stress_views=0)
+    variants = {'uniform': base, 'near': change(base, tail_share=.2),
+                'near_nopeak': change(base, tail_share=.2, peak_loss_weight=0),
+                'near_state': change(base, tail_share=.2, season_code=4, season_draw=1)}
+    write('path', variants, {'near': 'uniform', 'near_nopeak': 'near', 'near_state': 'near'},
+          'Twelve flu weeks from the same path. Compare flat horizon weighting to 80% on weeks 1-4, '
+          'and vary peak supervision or shared state. Use rp11-turn Ar.standard for matched four-week scores.',
+          guards=False)
+
+
 if __name__ == '__main__':
     calendar()
+    dynamics()
+    season()
+    paths()

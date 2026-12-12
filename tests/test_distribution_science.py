@@ -46,3 +46,41 @@ def test_sum_weights_equal_seasons_and_geographies():
     assert np.isclose(w[:2].sum(),.5) and np.isclose(w[2:].sum(),.5)
     assert np.isclose(w[:,:,:,2].sum(),.2)
     assert np.isclose(w[:,:,:,:2].sum(),.8)
+
+
+def test_continuation_score_uses_paired_paths_and_requires_both_fortnights():
+    from chromantis.experiment.training import continuation_loss
+    # One rising draw, one falling draw. Each exactly represents one possible observation.
+    # The unbiased two-member estimate equals zero if either draw is observed.
+    paths = torch.tensor([[0., 0., 3., 3.], [3., 3., 0., 0.]])[:, None, :, None]
+    truth = paths[0]
+    mask = torch.ones_like(truth, dtype=torch.bool)
+    weights = torch.full_like(truth, .25)
+    assert abs(continuation_loss(paths, truth, mask, weights)) < 1e-6
+    flat = paths.clone()
+    flat[:, :, 2:] = paths.flip(0)[:, :, 2:]
+    # Identical weekly marginals, different continuation probabilities.
+    assert continuation_loss(flat, truth, mask, weights) > 1
+    mask[:, 2] = False
+    assert continuation_loss(flat, truth, mask, weights) == 0
+
+
+def test_extended_paths_keep_requested_weekly_and_reconstruction_weights():
+    from chromantis.experiment.training import objective_weights
+    from chromantis.problem import Problem
+    from chromantis.model.scenario import Scenario
+    p = Problem.load('problems/us-flu-12week-coverage.json')
+    scenario = Scenario(tail_share=.2, reconstruction_labels=True, history_source='artificial', joint_weight=.1)
+    h = np.array(p.model_horizons(scenario))
+    batch = []
+    for year in (2023, 2024):
+        dates = np.datetime64(f'{year}-11-04') + 7*h
+        labels = np.ones((len(h), 2, 2, 3))
+        if year == 2023:
+            labels[-3:, :, 1, 0] = 0
+        batch.append(dict(Y=labels, target_dates=dates, target_values=labels[:, :, 0], locations=['AK','NC','US']))
+    w = objective_weights(batch, p, scenario, [0, 1])
+    assert np.allclose(w[:, h <= 0].sum((1, 2, 3)), .05)
+    assert np.allclose(w[:, (h >= 1) & (h <= 4)].sum((1, 2, 3)), .4)
+    assert np.allclose(w[:, h > 4].sum((1, 2, 3)), .1)
+    assert w[0, -3:, :, 0].sum() == 0

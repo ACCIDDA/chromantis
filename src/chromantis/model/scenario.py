@@ -149,6 +149,11 @@ MEANING = {
     'ed_transform': 'ED proportions in model space (`model/network.py`); scores stay in native units.',
     'geography': 'Adds log population and a native-US flag per location as features.',
     'season_context': 'Where the season stands from the admissions input window: own drop from the window maximum and weeks since it, and the national and 8-nearest-state means of those and of the share apparently past their peak (8 features; 2026-12-07).',
+    'season_code': 'Number of learned coordinates summarizing cross-state trajectory histories at each issuance.',
+    'season_draw': 'Also infer the scale of each shared random coordinate from those histories.',
+    'turn_width': 'Positive values fit a smooth switch between two sampled growth rates. Width is measured in weeks.',
+    'turn_weight': 'Training weight for whether the second fortnight exceeds the first and by how much.',
+    'tail_share': 'For extended trajectories reserve this fraction of the weekly forecast loss for weeks 5 onward. Zero keeps ordinary horizon weighting.',
     'dynamics': 'Recent-dynamics feature block (30 slope/acceleration/age/validity features); see architecture.md.',
     'loss_weights': 'Training target weights: the problem objective, count targets only, or proportion targets only.',
     'encoder': 'Temporal context encoder; see architecture.md.',
@@ -287,6 +292,11 @@ class Scenario:
     coordinates: bool = False
     dynamics: bool = True
     season_context: bool = False
+    season_code: int = 0
+    season_draw: bool = False
+    turn_width: float = 0.
+    turn_weight: float = 0.
+    tail_share: float = 0.
     loss_weights: str = 'objective'
     encoder: str = 'mlp'
     spatial: str = 'none'
@@ -369,6 +379,18 @@ class Scenario:
     signal_dropout: float = 0.
 
     def __post_init__(self):
+        if not 0 <= self.tail_share < 1:
+            raise ValueError('tail_share must be in [0, 1)')
+        if self.turn_width < 0 or (self.turn_width and self.decoder != 'growth'):
+            raise ValueError('turn_width must be nonnegative and requires the growth decoder')
+        if self.turn_weight < 0 or (self.turn_weight and (self.decoder not in ('legacy', 'residual2', 'growth')
+                                                        or self.encoder.startswith('series_'))):
+            raise ValueError('turn_weight requires sampled paths')
+        if self.season_code < 0 or (self.season_code and self.encoder.startswith('series_')):
+            raise ValueError('season_code needs a nonnegative size and panel encoder')
+        if self.season_draw and (not 0 < self.season_code <= self.latent or self.decoder.startswith('quantile')
+                                 or self.latent_model != 'fixed'):
+            raise ValueError('season_draw needs a sampled decoder and season_code between 1 and latent')
         for key in CODES:
             if getattr(self, key) not in CODES[key]:
                 raise ValueError(f'Invalid {key}: {getattr(self, key)!r}')
@@ -533,6 +555,7 @@ class Scenario:
                     noise=self.noise, head_sharing=self.head_sharing, count_transform=self.count_transform,
                     ed_transform=self.ed_transform, geography=self.geography, coordinates=self.coordinates, dynamics=self.dynamics,
                     season_context=self.season_context, annual_calendar=self.annual_calendar, holiday_calendar=self.holiday_calendar,
+                    turn_width=self.turn_width, season_code=self.season_code, season_draw=self.season_draw,
                     holiday_append=self.holiday_append, fixed_holidays=self.fixed_holidays, calendar_jitter=self.calendar_jitter,
                     location_embedding=self.location_embedding,
                     us_error=self.us_error, growth_anchor=self.growth_anchor, bottleneck=self.bottleneck,

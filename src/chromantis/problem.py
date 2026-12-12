@@ -411,6 +411,11 @@ class Problem:
             if inputs != self.targets or self.target_units != ("count", "proportion"):
                 raise ValueError("Future signal subset modes require one admissions and one ED input")
         self.target_weights(scenario.loss_weights)
+        if scenario.tail_share and len(self.horizons) <= 4:
+            raise ValueError('tail_share needs at least five future weeks')
+        if scenario.turn_weight and (self.target_units != ('count', 'proportion') or
+                                     self.horizons[:4] != (1, 2, 3, 4) or scenario.fit_partition == 'target'):
+            raise ValueError('Continuation loss needs paired admissions and ED with horizons 1–4')
         if scenario.sum_wis_weight and (len(self.horizons) != 4 or self.target_units[0] != "count"):
             raise ValueError("Sum WIS needs a four-horizon problem whose first target is a count")
         if self.evaluation_inputs == "prescribed" and not scenario.error_reference:
