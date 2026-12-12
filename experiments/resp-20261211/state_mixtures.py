@@ -1,4 +1,4 @@
-"""Compare equal-size mixtures for COVID season summaries or RSV sharing and spatial context."""
+"""Compare equal-size mixtures for the three diseases, season summaries and spatial context."""
 import argparse
 import json
 from pathlib import Path
@@ -6,12 +6,17 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from joint_summary import peak_dates
+from joint_summary import DISEASES, peak_dates
 from summarize import LEVELS, STATE_NAMES, Problem, Scenario, archived_fold, mixture, read_jobs, scored, seed_state
 
 
-def collect(repeat, archived, rsv=False, raw=False):
-    if rsv:
+def collect(repeat, archived, rsv=False, raw=False, independent=None, disease=None):
+    if independent:
+        studies = [independent.removeprefix('rp11-')]
+        path = Path('data/experiments') / independent / 'study.json'
+        seeds = sorted(json.loads(path.read_text())['seeds'])
+        target = f'nhsn_{disease}_admissions'
+    elif rsv:
         studies = ['joint-rsv-repeat'] if repeat else ['joint-slow', 'joint-adapt', 'joint-fast']
         seeds = list(range(280, 296) if repeat else range(152, 160))
         target = 'nhsn_rsv_admissions'
@@ -30,7 +35,10 @@ def collect(repeat, archived, rsv=False, raw=False):
         for job in read_jobs(root):
             name = job['name']
             arm = name.split('.')[-1]
-            if rsv:
+            if independent:
+                if Scenario.from_string(job['scenario']).fit_partition != 'pathogen':
+                    continue
+            elif rsv:
                 if arm not in ('shared', 'independent') or name.startswith('covid-T'):
                     continue
             elif not name.startswith('covid-T') or arm not in ('shared', 'independent', 'separate-heads'):
@@ -64,15 +72,20 @@ def collect(repeat, archived, rsv=False, raw=False):
                 assert np.isfinite(scores.wis).all()
                 windows = [('Oct–May', (month >= 10) | (month <= 5)),
                            ('Dec–May', (month == 12) | (month <= 5))]
-                if not rsv:
+                if target == 'nhsn_covid_admissions':
                     windows.extend([('All', month > 0), ('Jun–Sep', (month >= 6) & (month < 10))])
+                if independent:
+                    options = dict(encoder=recipe.encoder, spatial=recipe.spatial, decoder=recipe.decoder,
+                                   newest_mask=recipe.newest_mask, lr=recipe.lr, shifted_days=recipe.calendar_jitter,
+                                   season_coordinates=recipe.season_code, own_history_only=recipe.pathogen_inputs)
+                elif rsv:
+                    options = dict(spatial=recipe.spatial, newest_mask=recipe.newest_mask, lr=recipe.lr)
+                else:
+                    options = dict(shifted_days=recipe.calendar_jitter, season_coordinates=recipe.season_code)
                 for window, use in windows:
                     assert use.any() and (near & use).any()
-                    rows.append(dict(season=season, window=window, network=arm, members=len(seeds),
-                                     disease='rsv' if rsv else 'covid', tree_adjusted=not raw,
-                                     **(dict(spatial=recipe.spatial, newest_mask=recipe.newest_mask, lr=recipe.lr)
-                                        if rsv else dict(shifted_days=recipe.calendar_jitter,
-                                                         season_coordinates=recipe.season_code)),
+                    rows.append(dict(season=season, window=window, network=name if independent else arm,
+                                     members=len(seeds), disease=target.split('_')[1], tree_adjusted=not raw, **options,
                                      archive_fills=not archived, tasks=use.sum(), peak_tasks=(near & use).sum(),
                                      wis=scores.wis[use].mean(), peak_wis=scores.wis[near & use].mean(),
                                      coverage90=scores.covered_90[use].mean(),
@@ -175,12 +188,19 @@ if __name__ == '__main__':
     parser.add_argument('--repeat', action='store_true')
     parser.add_argument('--rsv', action='store_true')
     parser.add_argument('--raw', action='store_true')
+    parser.add_argument('--independent', help='Compare independently fitted models from a six-target study')
     parser.add_argument('--archived', action='store_true')
     parser.add_argument('--plot', action='store_true', help='Plot the original eight-seed screen')
     args = parser.parse_args()
     if args.plot and (args.repeat or args.archived or args.raw):
         parser.error('The screening plot requires the original models and gap-filled inputs')
-    table = collect(args.repeat, args.archived, args.rsv, args.raw)
+    if args.independent:
+        if args.repeat or args.rsv or args.plot or not args.independent.startswith('rp11-joint'):
+            parser.error('Use --independent rp11-joint... with optional --raw or --archived')
+        table = pd.concat([collect(False, args.archived, raw=args.raw, independent=args.independent, disease=d)
+                           for d in DISEASES], ignore_index=True)
+    else:
+        table = collect(args.repeat, args.archived, args.rsv, args.raw)
     if args.plot:
         if args.rsv:
             plot_rsv(table)
