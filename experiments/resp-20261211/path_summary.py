@@ -50,7 +50,7 @@ def evaluate(samples, truth):
 
 def main(experiment='rp11-path'):
     root = Path('data/experiments') / experiment
-    weeks = 4 if experiment.startswith('rp11-dynamics-') else 12
+    weeks = 12 if experiment == 'rp11-path' else 4
     reference = root.with_name('rp11-turn') if weeks == 12 else root
     problem = Problem.load(root / 'problem.json')
     study = json.loads((root / 'study.json').read_text())
@@ -87,6 +87,7 @@ def main(experiment='rp11-path'):
             print(name, values[:, i].mean(0).round(5))
     print('Paired equal-season WIS differences and twice the standard error across seeds')
     pairs = list(study['parents'].items())
+    pairs += [(k.replace('.free', '.gradual'), k) for k in study['parents'] if k.endswith('.free')]
     if weeks == 12:
         pairs += [(name, 'Ar.standard') for name in study['candidates']]
     else:

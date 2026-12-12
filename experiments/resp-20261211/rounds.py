@@ -12,10 +12,11 @@ def change(recipe, **kw):
     return ','.join(f'{k}={v}' for k, v in (options | kw).items())
 
 
-def write(name, variants, pairs, description, seeds=range(144, 152), guards=True):
+def write(name, variants, pairs, description, seeds=range(144, 152), guards=True, save_main=False):
     for suffix in (['', '-early', '-late'] if guards else ['']):
+        changes = dict(error_reference='2025-2026') if suffix else (dict(save_samples=1) if save_main else {})
         study = dict(description=description, parents=pairs, seeds=list(seeds),
-                     candidates={k: change(v, error_reference='2025-2026') if suffix else v for k, v in variants.items()})
+                     candidates={k: change(v, **changes) for k, v in variants.items()})
         (HERE / f'rp11-{name}{suffix}.json').write_text(json.dumps(study, indent=1) + '\n')
 
 
@@ -61,6 +62,26 @@ def dynamics():
           'Keep both standard sampled parents. Only the first four future admission labels supervise continuation.', guards=False)
 
 
+def confirm_turn():
+    variants, pairs = {}, {}
+    for family in ('Ar', 'Bq'):
+        for name, calendar in [('shift', dict(calendar_jitter=35)), ('exact', dict(holiday_append=1)),
+                               ('none', dict(annual_calendar=0))]:
+            key = f'{family}.{name}'
+            base = change(BASE[family], stress_views=0, **calendar)
+            variants[key + '.standard'] = base
+            variants[key + '.gradual'] = change(base, decoder='growth', turn_width=1.)
+            pairs[key + '.gradual'] = key + '.standard'
+            if name == 'shift':
+                variants[key + '.free'] = change(base, decoder='growth')
+                pairs[key + '.free'] = key + '.standard'
+    description = ('Flu replication on fresh seeds. Within each calendar and family compare the ordinary sampled '
+                   'decoder to a one-week transition between learned slopes, with no extra continuation loss. '
+                   'Use the free-growth control with shifted dates to isolate the effect of the transition.')
+    # Store trajectories only for the archived replay. Simulated-report checks score weekly quantiles.
+    write('turn-repeat', variants, pairs, description, range(184, 200), save_main=True)
+
+
 def season():
     variants, pairs = {}, {}
     for name in ('Ar', 'Bq', 'B'):
@@ -95,5 +116,6 @@ def paths():
 if __name__ == '__main__':
     calendar()
     dynamics()
+    confirm_turn()
     season()
     paths()
