@@ -235,6 +235,13 @@ def fit_component(train, validation, channels, component, options, problem, scen
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     augmentation_rng = np.random.default_rng(seed + 700000)
+    if scenario.release_dropout:
+        # Same withheld episodes across source comparisons, separate from minibatch and revision draws.
+        release_rng = np.random.default_rng(seed + 730000)
+        inputs = [scenario.release_unit in ('all', unit) for unit in train[0]['input_units']]
+        if not any(inputs):
+            raise ValueError('No input histories match the release unit')
+        release_channels = torch.tensor(inputs, device=device)
     selecting = validation is not None
     budget = scenario.epochs if epochs is None else epochs
     if augmenter is not None and augmenter.transport_missingness and 'covariate_trained' in options:
@@ -369,6 +376,11 @@ def fit_component(train, validation, channels, component, options, problem, scen
                     newest[:, -1] = (torch.rand(batch_values.shape[0], 1, batch_values.shape[-1], device=device)
                                      < scenario.newest_mask).expand(-1, batch_values.shape[2], -1)
                     hide = newest if hide is None else hide | newest
+                if scenario.release_dropout:
+                    withheld = torch.as_tensor(release_rng.random(len(ids)) < scenario.release_dropout, device=device)
+                    if hide is None:
+                        hide = torch.zeros_like(batch_available, dtype=torch.bool)
+                    hide[:, -1] |= withheld[:, None, None] & release_channels[None, :, None]
                 if scenario.signal_dropout:
                     # Whole-signal dropout (2026-12-07): with this probability an episode loses one whole input signal
                     # (an input history or a covariate; every week and location), chosen uniformly, so the forecast

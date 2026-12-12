@@ -67,6 +67,28 @@ def input_ablation():
           range(176, 184), False)
 
 
+def delayed_releases():
+    study = json.loads((HERE / 'rp11-joint.json').read_text())
+    variants, pairs = {}, {}
+    for name, recipe in study['candidates'].items():
+        family, arm = name.split('.')
+        if arm == 'separate-heads':
+            continue
+        parent = f'{family}-usual.{arm}'
+        variants[parent] = change(recipe, stress_views=0)
+        for label, unit in [('ed', 'proportion'), ('hospital', 'count'), ('both', 'all')]:
+            key = f'{family}-{label}.{arm}'
+            variants[key] = change(variants[parent], release_dropout=.5, release_unit=unit)
+            pairs[key] = parent
+    write('joint-delay', variants, pairs,
+          'Retrain independent and fully shared direct quantile models on all six histories. '
+          'For the same half of training episodes in expectation, hide the last ED week, '
+          'last admission week or both across all states and diseases. Keep the original '
+          'reporting simulation, tree training, finalized labels and early stopping unchanged. '
+          'Compare in the standard evaluation and replay the same fits without archive fills.',
+          range(232, 240), False)
+
+
 def trajectory():
     for label, factor in [('slow', .5), ('fast', 1.5)]:
         variants, pairs = {}, {}
@@ -93,4 +115,5 @@ def trajectory():
 if __name__ == '__main__':
     sharing()
     input_ablation()
+    delayed_releases()
     trajectory()

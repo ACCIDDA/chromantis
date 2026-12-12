@@ -73,6 +73,7 @@ CODES = {
     'autoencoder_pretrain_task': {'reconstruct', 'forecast', 'both'},
     'latent_model': {'fixed', 'cvae'},
     'season_trace': {'none', 'ordered', 'average'},
+    'release_unit': {'count', 'proportion', 'all'},
 }
 
 # One line per field for the generated key `docs/reference/scenario.md`,
@@ -116,6 +117,8 @@ MEANING = {
     'excess_weeks': 'Floor forecasts and observations in the additional score at the visible mean over this many recent weeks. Zero scores the full range.',
     'covariate_dropout': 'Probability a training episode has all covariates (e.g. Kinsa) hidden.',
     'training_target_lag': 'Hide this many most recent target-history weeks during fitting and inner validation; future prediction labels, covariates, and evaluation inputs are unchanged.',
+    'release_dropout': 'Training probability per episode of withholding the newest week of the selected input histories across all locations.',
+    'release_unit': 'Which newest reports to hide together during release dropout: counts, proportions or both.',
     'training_window': 'all = every non-held-out season; recent2 = two preceding seasons; last2 = latest two permitted non-held-out seasons (nested removal of oldest training season).',
     'stress_views': 'Also evaluate delayed-admission and covariate-missing input views of the same fitted model.',
     'ili_units': 'Own-source ILI proportions or auxiliary flu-head pseudo-tasks rescaled by fitting-only modern Q95 / historical ILI Q95.',
@@ -389,6 +392,8 @@ class Scenario:
     amplitude_sd: float = 0.
     # Newest-week masking (2026-11-22): probability each location's newest input week is hidden during training.
     newest_mask: float = 0.
+    release_dropout: float = 0.
+    release_unit: str = 'all'
     masked_signal_weight: float = 0.
     future_signal_weight: float = 0.
     future_signal_inputs: str = 'all'
@@ -544,6 +549,8 @@ class Scenario:
             raise ValueError('Growth paths need one shared head, no national factor and no growth anchor')
         if not 0 <= self.newest_mask < 1:
             raise ValueError('newest_mask must be in [0, 1)')
+        if not 0 <= self.release_dropout < 1 or (not self.release_dropout and self.release_unit != 'all'):
+            raise ValueError('Use release_dropout in [0, 1) and select a unit only with positive dropout')
         if not 0 <= self.amplitude_sd <= 1:
             raise ValueError('amplitude_sd must be in [0, 1]')
         if not self.input_set or not self.covariate_set:
