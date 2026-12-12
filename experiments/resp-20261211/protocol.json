@@ -9,6 +9,11 @@
   "season": "Pool mean and dispersion of learned state encodings before spatial exchange, excluding US. Recompute at every issuance. Test a deterministic 4-number message and a conditional distribution with 4 or 8 shared coordinates. Compare within lookback length because revision features can also change with length. Ar limited to 12 weeks because excluding whole contexts would empty a correction split at 24. Direct quantiles use deterministic code only.",
   "path": "First step toward consistent weekly and longer forecasts. Predict 12 weeks together with the small sampled network and compare first four weeks against rp11-turn Ar.standard. Hold labels fixed within 12-week variants. Compare ordinary loss to 80% near-term and 20% later weekly loss, then remove peak supervision or add sampled season state. Report timing and size of the 12-week maximum separately from the full-season peak.",
   "analysis": "Use summarize.py on matching flu studies, joint_summary.py after refreshing planner status, mixtures.py per calendar experiment, path_summary.py once both the 4-week reference and 12-week paths are complete. For each 3-family mixture use all 8 seeds, and for each 6-recipe mixture split even/odd seed positions between calendars then swap and average the two scores. Each forecast uses 24 members. Twelve-week timing uses first maximum of rounded counts and complete in-season windows only. Compare first four weeks on identical weekly tasks.",
+  "weekend_jobs": {
+    "12885335": ["rp11-joint-adapt"],
+    "12885336": ["rp11-dynamics-slow", "rp11-dynamics-fast"],
+    "12885337": ["rp11-joint-season", "rp11-joint-slow", "rp11-joint-fast"]
+  },
   "initial_jobs": {
     "12884566": [
       "rp11-cal",
