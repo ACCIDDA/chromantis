@@ -18,7 +18,7 @@ from chromantis.model.scenario import Scenario
 from chromantis.problem import Problem
 
 
-def summarize(path, problem, season, support):
+def tasks(path, problem, season, support):
     with np.load(path) as f:
         if not np.array_equal(f['quantile_levels'], LEVELS):
             raise ValueError(f'Unexpected quantile levels in {path}')
@@ -38,15 +38,26 @@ def summarize(path, problem, season, support):
     if keep.any(axis=(0, 1)).sum() != 51:
         raise ValueError(f'Incomplete state/DC coverage in {path}')
     # All draws, seeds and recipes must have identical observations and available tasks.
-    data = locs, dates, valid, y[valid]
+    peak = dates.ravel()[np.where(valid, y, -np.inf).reshape(-1, len(locs)).argmax(axis=0)]
+    # Models with different lookbacks or forecast lengths can have extra off-season origins.
+    # Require identical scored tasks and peak dates, including identical labels.
+    row, horizon, location = np.nonzero(keep)
+    data = locs, ref[row], horizon, location, y[keep], peak[location]
     if any(not np.array_equal(a, b) for a, b in zip(data, support.setdefault(season, data))):
         raise ValueError(f'Different evaluation tasks or labels in {path}')
-    peak = dates.ravel()[np.where(valid, y, -np.inf).reshape(-1, len(locs)).argmax(axis=0)]
     gap = (dates[..., None] - peak)[keep].astype(int)
-    wis = scored(q[:, keep].T, y[keep], 'log').wis.to_numpy()
+    return q[:, keep], y[keep], gap
+
+
+def metrics(q, y, gap):
+    wis = scored(q.T, y, 'log').wis.to_numpy()
     if not np.isfinite(wis).all() or gap.min() >= -14 or gap.max() <= 14 or not (abs(gap) <= 14).any():
-        raise ValueError(f'Invalid scores or missing epidemic phases in {path}')
+        raise ValueError('Invalid scores or missing epidemic phases')
     return [wis.mean(), wis[abs(gap) <= 14].mean(), wis[gap < -14].mean(), wis[gap > 14].mean()]
+
+
+def summarize(path, problem, season, support):
+    return metrics(*tasks(path, problem, season, support))
 
 
 def main():
@@ -57,7 +68,7 @@ def main():
     inputs = None
     for exp in args.experiments:
         root = Path('data/experiments') / exp
-        study = json.loads((HERE / f'{exp}.json').read_text())
+        study = json.loads((root / 'study.json').read_text())
         problem = Problem.load(root / 'problem.json')
         identity = problem.hash, json.loads((root / 'experiment.json').read_text())['dataset_sha256']
         if inputs and inputs != identity:
@@ -95,7 +106,11 @@ def main():
     print(f'{problem.id}, {problem.evaluation_inputs} inputs, held out {", ".join(problem.folds)}')
     print('State/DC log-admission WIS, lower is better. Equal seasons. 2 SE covers seed variation only.')
     incomplete = len(results) != len(planned)
-    for child, parent in parents.items():
+    pairs = list(parents.items())
+    # Directly isolate whether holidays move when the annual calendar is perturbed.
+    pairs += [(k, k.replace('.fixed', '.both')) for k in parents if k.endswith('.fixed')]
+    pairs += [(k, k.split('.')[0] + '.standard') for k, p in parents.items() if p.endswith('.growth')]
+    for child, parent in pairs:
         expected = {s for name, s in planned if name == child}
         paired = sorted(s for s in expected if (child, s) in results and (parent, s) in results)
         print(f'{child} vs {parent}, {len(paired)}/{len(expected)} paired seeds')
