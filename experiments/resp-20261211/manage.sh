@@ -8,9 +8,22 @@ shift
 (( $# )) || exit 2
 if [[ $action == launch ]]; then
     opts=()
+    # AFTER waits for a whole job. FOLLOW_ARRAY lets each GPU worker move on
+    # as its corresponding predecessor finishes, including a timeout or failure.
+    if [[ -n ${FOLLOW_ARRAY:-} ]]; then
+        [[ -z ${AFTER:-} && $FOLLOW_ARRAY =~ ^[0-9]+$ ]] || exit 2
+        AFTER=$FOLLOW_ARRAY
+    fi
     if [[ -n ${AFTER:-} ]]; then opts+=(--dependency="afterany:$AFTER"); fi
     for e in "$@"; do test -s "data/experiments/$e/jobs.csv"; done
-    LANES=${LANES:-4} sbatch --parsable "${opts[@]}" --time="${LIMIT:-05:00:00}" --job-name="$1" --array=0-5 scripts/flu_search.sbatch "$@"
+    job=$(LANES=${LANES:-4} sbatch --parsable "${opts[@]}" --time="${LIMIT:-05:00:00}" --job-name="$1" --array=0-5 scripts/flu_search.sbatch "$@")
+    echo "$job"
+    if [[ -n ${FOLLOW_ARRAY:-} ]]; then
+        for i in {0..5}; do
+            scontrol update JobId="${job%%;*}_$i" Dependency="afterany:${FOLLOW_ARRAY}_$i" >&2 ||
+                echo "Check worker $i of submitted job $job before retrying any submission" >&2
+        done
+    fi
     exit
 fi
 for e in "$@"; do
