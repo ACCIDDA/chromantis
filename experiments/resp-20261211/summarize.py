@@ -1,0 +1,120 @@
+"""Compare saved weekly flu forecasts, pooling disjoint seeds of the same problem.
+
+From the campaign root run .venv/bin/python experiments/resp-20261211/summarize.py EXPERIMENT [EXPERIMENT ...]
+"""
+import argparse
+import json
+from pathlib import Path
+import sys
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / 'src'))
+from chromantis.data.geography import STATE_NAMES
+from chromantis.evaluation.standard import LEVELS, scored
+from chromantis.experiment.planner import read_jobs, seed_state
+from chromantis.model.scenario import Scenario
+from chromantis.problem import Problem
+
+
+def summarize(path, problem, season, support):
+    with np.load(path) as f:
+        if not np.array_equal(f['quantile_levels'], LEVELS):
+            raise ValueError(f'Unexpected quantile levels in {path}')
+        channel = list(f['target_names']).index('nhsn_flu_admissions')
+        y = f['truth'][:, :4, channel]
+        q = f['quantiles'][:, :, :4, channel]
+        valid = f['mask'][:, :4, channel].astype(bool)
+        dates = f['target_dates'][:, :4].astype('datetime64[D]')
+        ref = f['context_end'].astype('datetime64[D]') + 7
+        locs = f['locations'].astype(str)
+
+    if not np.array_equal(dates, ref[:, None] + 7 * np.arange(4)):
+        raise ValueError(f'Expected Hub horizons 0–3 in {path}')
+    valid &= (problem.fold_labels(dates.ravel()).reshape(dates.shape) == season)[..., None]
+    month = ref.astype('datetime64[M]').astype(int) % 12 + 1
+    keep = valid & np.isin(locs, list(STATE_NAMES)) & ((month >= 10) | (month <= 5))[:, None, None]
+    if keep.any(axis=(0, 1)).sum() != 51:
+        raise ValueError(f'Incomplete state/DC coverage in {path}')
+    # All draws, seeds and recipes must have identical observations and available tasks.
+    data = locs, dates, valid, y[valid]
+    if any(not np.array_equal(a, b) for a, b in zip(data, support.setdefault(season, data))):
+        raise ValueError(f'Different evaluation tasks or labels in {path}')
+    peak = dates.ravel()[np.where(valid, y, -np.inf).reshape(-1, len(locs)).argmax(axis=0)]
+    gap = (dates[..., None] - peak)[keep].astype(int)
+    wis = scored(q[:, keep].T, y[keep], 'log').wis.to_numpy()
+    if not np.isfinite(wis).all() or gap.min() >= -14 or gap.max() <= 14 or not (abs(gap) <= 14).any():
+        raise ValueError(f'Invalid scores or missing epidemic phases in {path}')
+    return [wis.mean(), wis[abs(gap) <= 14].mean(), wis[gap < -14].mean(), wis[gap > 14].mean()]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('experiments', nargs='+')
+    args = parser.parse_args()
+    parents, scenarios, support, results, planned = {}, {}, {}, {}, set()
+    inputs = None
+    for exp in args.experiments:
+        root = Path('data/experiments') / exp
+        study = json.loads((HERE / f'{exp}.json').read_text())
+        problem = Problem.load(root / 'problem.json')
+        identity = problem.hash, json.loads((root / 'experiment.json').read_text())['dataset_sha256']
+        if inputs and inputs != identity:
+            raise ValueError('Pool only experiments with the same problem and panel')
+        inputs = identity
+        for child, parent in study['parents'].items():
+            if parents.setdefault(child, parent) != parent:
+                raise ValueError(f'Inconsistent parent for {child}')
+        jobs = {job['name']: job for job in read_jobs(root)}
+        for name, spec in study['candidates'].items():
+            scenario = Scenario.from_string(spec)
+            if scenarios.setdefault(name, scenario) != scenario or jobs[name]['scenario'] != scenario.scenario_string:
+                raise ValueError(f'Inconsistent scenario for {name}')
+            view = scenario.forecast_view
+            for seed in study['seeds']:
+                key = name, seed
+                if key in planned:
+                    raise ValueError(f'Overlapping seed {seed} for {name}')
+                planned.add(key)
+                attempt, record, done = seed_state(root, jobs[name]['scenario'], seed)
+                if not done:
+                    print(f'INCOMPLETE {exp} {name} seed {seed} ({record["status"]})')
+                    continue
+                try:
+                    folds = []
+                    for season in problem.folds:
+                        folder = attempt / f'eval_{season}'
+                        paths = [folder] + [folder / f'draw-{d}' for d in range(1, problem.evaluation_draws)]
+                        folds.append(np.mean([summarize(p / ('' if view == 'raw' else view) / 'forecasts.npz',
+                                                        problem, season, support) for p in paths], axis=0))
+                    results[key] = np.array(folds)
+                except FileNotFoundError as exc:
+                    print(f'INCOMPLETE {exc.filename}')
+
+    print(f'{problem.id}, {problem.evaluation_inputs} inputs, held out {", ".join(problem.folds)}')
+    print('State/DC log-admission WIS, lower is better. Equal seasons. 2 SE covers seed variation only.')
+    incomplete = len(results) != len(planned)
+    for child, parent in parents.items():
+        expected = {s for name, s in planned if name == child}
+        paired = sorted(s for s in expected if (child, s) in results and (parent, s) in results)
+        print(f'{child} vs {parent}, {len(paired)}/{len(expected)} paired seeds')
+        if not expected or len(paired) != len(expected):
+            print('INCOMPLETE, missing pairs', sorted(expected.difference(paired)))
+            incomplete = True
+        if not paired:
+            continue
+        a, b = [np.stack([results[name, s] for s in paired]) for name in (child, parent)]
+        for j, phase in enumerate(('all', 'peak ±14d', 'before', 'after')):
+            delta = (a - b)[:, :, j].mean(axis=1)
+            scale = 100 / b[:, :, j].mean()
+            se2 = 2 * delta.std(ddof=1) * scale / np.sqrt(len(paired)) if len(paired) > 1 else np.nan
+            splits = '  '.join(f'{s} {x:.4f}/{y:.4f}' for s, x, y in
+                               zip(problem.folds, a[:, :, j].mean(0), b[:, :, j].mean(0)))
+            print(f'  {phase:10s} {a[:, :, j].mean():.4f}/{b[:, :, j].mean():.4f}  '
+                  f'{delta.mean()*scale:+.2f}%  2 SE {se2:.2f}%  {splits}')
+    return int(incomplete)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

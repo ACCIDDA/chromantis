@@ -360,7 +360,7 @@ class Model(nn.Module):
                  target_groups=(), target_input_indices=(), growth_anchor=False, decoder_blocks=0,
                  location_groups=None, bottleneck=0, reconstruct_inputs=False, latent_model='fixed', shared_wave='none',
                  predict_masked_signals=False, future_signal_covariates=None, season_context=False, holiday_calendar=False,
-                 holiday_append=False, calendar_jitter=0):
+                 holiday_append=False, calendar_jitter=0, fixed_holidays=False):
         super().__init__()
         input_names, input_units, input_groups = map(list, (input_names, input_units, input_groups))
         target_names, target_units, target_groups = map(list, (target_names, target_units, target_groups))
@@ -418,7 +418,7 @@ class Model(nn.Module):
                            head_sharing=head_sharing, annual_calendar=annual_calendar,
                            location_embedding=location_embedding, location_ids=location_ids or list(populations or {}),
                            season_context=bool(season_context), holiday_calendar=bool(holiday_calendar),
-                           holiday_append=bool(holiday_append), calendar_jitter=int(calendar_jitter))
+                           holiday_append=bool(holiday_append), calendar_jitter=int(calendar_jitter), fixed_holidays=bool(fixed_holidays))
         if spatial in ('state_attention', 'region_attention'):
             if not location_groups or any(loc not in location_groups for loc in self.config['location_ids']):
                 raise ValueError('Grouped attention requires an explicit group for every location')
@@ -741,12 +741,14 @@ class Model(nn.Module):
         if config['annual_calendar']:
             if calendar.shape[-1] != 3:
                 raise ValueError('Calendar requires annual phase and Christmas timing')
+            real_date = calendar
             if self.training and config.get('calendar_jitter'):
                 calendar = jitter_calendar(calendar, config['calendar_jitter'])
             if config.get('holiday_calendar'):
                 calendar = holiday_features(calendar)
             elif config.get('holiday_append'):
-                calendar = torch.cat((calendar, holiday_features(calendar)), -1)
+                holidays = holiday_features(real_date if config.get('fixed_holidays') else calendar)
+                calendar = torch.cat((calendar, holidays), -1)
             extras.append(calendar[:, None, :].expand(-1, l, -1))
         if config['geography']:
             geo = torch.stack(((population / 100000).log(), x.new_tensor([loc == 'US' for loc in locations])), -1)

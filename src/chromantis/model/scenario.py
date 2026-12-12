@@ -178,6 +178,7 @@ MEANING = {
                         'and Thanksgiving within the newest reported weeks or the four target weeks; zero elsewhere), so the network can '
                         'learn holiday effects without the annual phase that encodes a typical season timing (2026-12-08).',
     'holiday_append': 'With annual_calendar: keep the three calendar features and append the holiday-window features (2026-12-08).',
+    'fixed_holidays': 'Build appended holiday windows from the real date before randomizing seasonal timing during training.',
     'calendar_jitter': 'Training only: shift each example\'s calendar date by a uniform random offset within +/- this many days, so '
                        'the network cannot tie the turn to a fixed date; off at validation and scoring (2026-12-08).',
     'location_embedding': 'Dimension of a learned location-ID embedding (0 = none).',
@@ -308,6 +309,7 @@ class Scenario:
     annual_calendar: bool = True
     holiday_calendar: bool = False
     holiday_append: bool = False
+    fixed_holidays: bool = False
     calendar_jitter: int = 0
     location_embedding: int = 0
     fit_partition: str = 'all'
@@ -476,6 +478,8 @@ class Scenario:
             raise ValueError('A future signal input view or covariate label needs a positive loss weight')
         if self.latent_model == 'cvae' and (self.decoder not in ('legacy', 'residual2') or self.encoder != 'mlp'):
             raise ValueError('A conditional-VAE latent needs a sampled MLP model')
+        if self.fixed_holidays and (not self.annual_calendar or not self.holiday_append or self.holiday_calendar or self.calendar_jitter <= 0):
+            raise ValueError('fixed_holidays needs annual_calendar, holiday_append and positive calendar_jitter')
         if not 0 <= self.signal_dropout < 1:
             raise ValueError('signal_dropout must be in [0, 1)')
         if self.decoder == 'growth' and (self.encoder in ('series_mlp', 'series_mixer') or self.heads != 'shared'
@@ -528,7 +532,9 @@ class Scenario:
         return dict(shared_wave=self.shared_wave, signal_features=self.signal_features, covariate_encoder=self.covariate_encoder, encoder=self.encoder, spatial=self.spatial, decoder=self.decoder, decoder_blocks=self.decoder_blocks, heads=self.heads,
                     noise=self.noise, head_sharing=self.head_sharing, count_transform=self.count_transform,
                     ed_transform=self.ed_transform, geography=self.geography, coordinates=self.coordinates, dynamics=self.dynamics,
-                    season_context=self.season_context, annual_calendar=self.annual_calendar, holiday_calendar=self.holiday_calendar, holiday_append=self.holiday_append, calendar_jitter=self.calendar_jitter, location_embedding=self.location_embedding,
+                    season_context=self.season_context, annual_calendar=self.annual_calendar, holiday_calendar=self.holiday_calendar,
+                    holiday_append=self.holiday_append, fixed_holidays=self.fixed_holidays, calendar_jitter=self.calendar_jitter,
+                    location_embedding=self.location_embedding,
                     us_error=self.us_error, growth_anchor=self.growth_anchor, bottleneck=self.bottleneck,
                     reconstruct_inputs=bool(self.autoencoder_weight or self.autoencoder_pretrain_steps),
                     latent_model=self.latent_model,
