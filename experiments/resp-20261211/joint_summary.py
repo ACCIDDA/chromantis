@@ -41,7 +41,7 @@ def peak_dates(root, problem):
     return peaks
 
 
-def scores(path, problem, season, support, peaks, full, intervals=False):
+def scores(path, problem, season, support, peaks, full, intervals=False, start_month=10):
     with np.load(path) as f:
         q, y, valid = f['quantiles'], f['truth'], f['mask'].astype(bool)
         levels, names = f['quantile_levels'], list(f['target_names'])
@@ -57,7 +57,7 @@ def scores(path, problem, season, support, peaks, full, intervals=False):
     if any(not np.array_equal(a, b) for a, b in zip(tasks, support.setdefault(season, tasks))):
         raise ValueError(f'Unmatched evaluation tasks or outcomes in {path}')
     month = ref.astype('datetime64[M]').astype(int) % 12 + 1
-    window = (full | (month >= 10) | (month <= 5))[:, None, None] & np.isin(locs, list(STATE_NAMES))
+    window = (full | (month >= start_month) | (month <= 5))[:, None, None] & np.isin(locs, list(STATE_NAMES))
     rows, counts = [], []
     for disease in DISEASES:
         metrics, sizes = [], []
@@ -90,7 +90,7 @@ def scores(path, problem, season, support, peaks, full, intervals=False):
     return np.array(rows), counts
 
 
-def main(experiment='rp11-joint', full=False, raw=False, intervals=False, archived=False):
+def main(experiment='rp11-joint', full=False, raw=False, intervals=False, archived=False, dec_may=False):
     root = Path('data/experiments') / experiment
     problem = Problem.load(root / 'problem.json')
     study = json.loads((root / 'study.json').read_text())
@@ -112,11 +112,14 @@ def main(experiment='rp11-joint', full=False, raw=False, intervals=False, archiv
                 attempt = root / run['attempt']
                 folder = archived_fold(root, attempt, season) if archived else attempt / f'eval_{season}'
                 path = folder / ('' if raw else 'corrected') / 'forecasts.npz'
-                values, counts[season] = scores(path, problem, season, support, peaks, full, intervals)
+                values, counts[season] = scores(path, problem, season, support, peaks, full, intervals,
+                                                12 if dec_may else 10)
                 folds.append(values)
             results[name, seed] = np.stack(folds)
 
     window = 'all available reference dates (secondary)' if full else 'October–May (primary)'
+    if dec_may:
+        window = 'December–May (secondary)'
     print(('Replayed without gap filling,' if archived else 'Archived inputs with gap filling,') +
           (' without tree adjustments.' if raw else ' with tree adjustments.'))
     print(f'States/DC, {window}, horizons 0–3.')
@@ -165,7 +168,9 @@ def main(experiment='rp11-joint', full=False, raw=False, intervals=False, archiv
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('experiment', nargs='?', default='rp11-joint')
-    parser.add_argument('--full', action='store_true')
+    window = parser.add_mutually_exclusive_group()
+    window.add_argument('--full', action='store_true')
+    window.add_argument('--dec-may', action='store_true')
     parser.add_argument('--raw', action='store_true')
     parser.add_argument('--archived', action='store_true')
     parser.add_argument('--intervals', action='store_true')

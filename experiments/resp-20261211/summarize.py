@@ -38,7 +38,7 @@ def archived_fold(root, attempt, season):
     return folder
 
 
-def tasks(path, problem, season, support, signal='nhsn_flu_admissions'):
+def tasks(path, problem, season, support, signal='nhsn_flu_admissions', start_month=10):
     with np.load(path) as f:
         if not np.array_equal(f['quantile_levels'], LEVELS):
             raise ValueError(f'Unexpected quantile levels in {path}')
@@ -54,7 +54,7 @@ def tasks(path, problem, season, support, signal='nhsn_flu_admissions'):
         raise ValueError(f'Expected Hub horizons 0–3 in {path}')
     valid &= (problem.fold_labels(dates.ravel()).reshape(dates.shape) == season)[..., None]
     month = ref.astype('datetime64[M]').astype(int) % 12 + 1
-    keep = valid & np.isin(locs, list(STATE_NAMES)) & ((month >= 10) | (month <= 5))[:, None, None]
+    keep = valid & np.isin(locs, list(STATE_NAMES)) & ((month >= start_month) | (month <= 5))[:, None, None]
     if keep.any(axis=(0, 1)).sum() != 51:
         raise ValueError(f'Incomplete state/DC coverage in {path}')
     # All draws, seeds and recipes must have identical observations and available tasks.
@@ -106,8 +106,8 @@ def print_intervals(a, b, seasons):
                   f'{delta.mean():+.4f}  2 SE {se:.4f}  {splits}')
 
 
-def summarize(path, problem, season, support, intervals=False):
-    q, y, gap = tasks(path, problem, season, support)
+def summarize(path, problem, season, support, intervals=False, start_month=10):
+    q, y, gap = tasks(path, problem, season, support, start_month=start_month)
     if intervals:
         return interval_metrics(np.log1p(q.astype(float).clip(min=0)), np.log1p(y.astype(float)), abs(gap) <= 14)
     return metrics(q, y, gap)
@@ -118,6 +118,7 @@ def main():
     parser.add_argument('experiments', nargs='+')
     parser.add_argument('--intervals', action='store_true')
     parser.add_argument('--archived', action='store_true', help='Replay saved models with no archive gap fills')
+    parser.add_argument('--dec-may', action='store_true', help='Exclude October and November archive gaps')
     args = parser.parse_args()
     parents, scenarios, support, results, planned = {}, {}, {}, {}, set()
     inputs = None
@@ -153,13 +154,15 @@ def main():
                         folder = archived_fold(root, attempt, season) if args.archived else attempt / f'eval_{season}'
                         paths = [folder] + [folder / f'draw-{d}' for d in range(1, problem.evaluation_draws)]
                         folds.append(np.mean([summarize(p / ('' if view == 'raw' else view) / 'forecasts.npz',
-                                                        problem, season, support, args.intervals) for p in paths], axis=0))
+                                                        problem, season, support, args.intervals, 12 if args.dec_may else 10)
+                                              for p in paths], axis=0))
                     results[key] = np.array(folds)
                 except FileNotFoundError as exc:
                     print(f'INCOMPLETE {exc.filename}')
 
     mode = 'replayed without archive fills' if args.archived else problem.evaluation_inputs
     print(f'{problem.id}, {mode} inputs, held out {", ".join(problem.folds)}')
+    print('December–May (secondary)' if args.dec_may else 'October–May (primary)')
     if args.intervals:
         print('State/DC admissions. Fraction covered, fraction outside each tail and 90% width in log(1 + admissions).')
     else:
