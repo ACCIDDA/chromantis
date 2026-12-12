@@ -1,0 +1,32 @@
+{
+ "description": "All arms read six histories and learn finalized admissions and ED shares for flu, COVID and RSV. RSV admissions before November 2, 2024 are masked. Each of 2024-25 and 2025-26 is held out in turn, training on the other three seasons of 2022-23 through 2025-26. All use simulated preliminary histories, reconstruction labels for the last four weeks and direct quantiles. Flu-B masks the latest week 10% of the time and shares information with neighbors. COVID-T uses a GRU, simulated errors 25% of the time and real report pairs for the trees. RSV-Bw uses an MLP. Both use national summaries. Each family compares three independent pathogen networks against one shared encoder with a shared or pathogen-specific decoder. Evaluation uses tree-adjusted archived Wednesday reports with gaps filled from later data. Score every disease separately, including ED share and peak weeks. Matched learning rate and stopping schedule across every sharing strategy: {'lr': 0.00025, 'patience': 40, 'epochs': 360}.",
+ "parents": {
+  "flu-B.shared": "flu-B.independent",
+  "flu-B.separate-heads": "flu-B.independent",
+  "covid-T.shared": "covid-T.independent",
+  "covid-T.separate-heads": "covid-T.independent",
+  "rsv-Bw.shared": "rsv-Bw.independent",
+  "rsv-Bw.separate-heads": "rsv-Bw.independent"
+ },
+ "seeds": [
+  152,
+  153,
+  154,
+  155,
+  156,
+  157,
+  158,
+  159
+ ],
+ "candidates": {
+  "flu-B.independent": "history_source=artificial,reconstruction_labels=1,error_signals=targets,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,spatial=neighbors,decoder=quantile,width=256,epochs=360,patience=40,lr=0.00025,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=0.5,stress_views=1,newest_mask=0.1",
+  "flu-B.shared": "history_source=artificial,reconstruction_labels=1,error_signals=targets,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,spatial=neighbors,decoder=quantile,width=256,epochs=360,patience=40,lr=0.00025,covariate_encoder=summary,input_normalization=b0,log_loss_weight=0.5,stress_views=1,newest_mask=0.1",
+  "flu-B.separate-heads": "history_source=artificial,reconstruction_labels=1,error_signals=targets,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,spatial=neighbors,decoder=quantile,width=256,epochs=360,patience=40,lr=0.00025,head_sharing=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=0.5,stress_views=1,newest_mask=0.1",
+  "covid-T.independent": "history_source=artificial,reconstruction_labels=1,error_signals=all,corrector_examples=real,input_set=target,correction_weeks=2,correction_ed=1,reporting_probability=0.25,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,encoder=gru,spatial=national_broadcast,decoder=quantile,width=256,epochs=360,patience=40,lr=0.00025,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=0.5,stress_views=1",
+  "covid-T.shared": "history_source=artificial,reconstruction_labels=1,error_signals=all,corrector_examples=real,input_set=target,correction_weeks=2,correction_ed=1,reporting_probability=0.25,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,encoder=gru,spatial=national_broadcast,decoder=quantile,width=256,epochs=360,patience=40,lr=0.00025,covariate_encoder=summary,input_normalization=b0,log_loss_weight=0.5,stress_views=1",
+  "covid-T.separate-heads": "history_source=artificial,reconstruction_labels=1,error_signals=all,corrector_examples=real,input_set=target,correction_weeks=2,correction_ed=1,reporting_probability=0.25,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,encoder=gru,spatial=national_broadcast,decoder=quantile,width=256,epochs=360,patience=40,lr=0.00025,head_sharing=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=0.5,stress_views=1",
+  "rsv-Bw.independent": "history_source=artificial,reconstruction_labels=1,error_signals=targets,correction_weeks=2,correction_ed=1,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,spatial=national_broadcast,decoder=quantile,width=256,epochs=360,patience=40,lr=0.00025,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=0.5,stress_views=1",
+  "rsv-Bw.shared": "history_source=artificial,reconstruction_labels=1,error_signals=targets,correction_weeks=2,correction_ed=1,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,spatial=national_broadcast,decoder=quantile,width=256,epochs=360,patience=40,lr=0.00025,covariate_encoder=summary,input_normalization=b0,log_loss_weight=0.5,stress_views=1",
+  "rsv-Bw.separate-heads": "history_source=artificial,reconstruction_labels=1,error_signals=targets,correction_weeks=2,correction_ed=1,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,spatial=national_broadcast,decoder=quantile,width=256,epochs=360,patience=40,lr=0.00025,head_sharing=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=0.5,stress_views=1"
+ }
+}

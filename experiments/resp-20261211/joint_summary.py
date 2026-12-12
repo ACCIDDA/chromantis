@@ -88,7 +88,13 @@ def main(experiment='rp11-joint'):
         print(season, dict(zip(DISEASES, size)))
     print('Child / parent WIS by season and equal-season mean. Paired 2 SE reflects seed variation only.')
     pairs = list(study['parents'].items())
-    pairs += [(child, child.replace('.separate-heads', '.shared')) for child, _ in pairs if child.endswith('.separate-heads')]
+    for child in study['candidates']:
+        family, arm = child.rsplit('.', 1)
+        if arm in ('shared', 'separate-heads'):
+            pairs.append((child, family + '.independent'))
+        if arm == 'separate-heads' or arm.startswith('specific'):
+            pairs.append((child, family + '.shared'))
+    pairs = list(dict.fromkeys(pairs))
     incomplete = False
     for child, parent in pairs:
         seeds = [s for s in study['seeds'] if (child, s) in results and (parent, s) in results]

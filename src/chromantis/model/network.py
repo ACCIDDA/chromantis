@@ -372,7 +372,7 @@ class Model(nn.Module):
                  location_groups=None, bottleneck=0, reconstruct_inputs=False, latent_model='fixed', shared_wave='none',
                  predict_masked_signals=False, future_signal_covariates=None, season_context=False, holiday_calendar=False,
                  holiday_append=False, calendar_jitter=0, fixed_holidays=False,
-                 turn_width=0., season_code=0, season_draw=False):
+                 turn_width=0., season_code=0, season_draw=False, adapter_width=0, pathogen_adapter=False):
         super().__init__()
         input_names, input_units, input_groups = map(list, (input_names, input_units, input_groups))
         target_names, target_units, target_groups = map(list, (target_names, target_units, target_groups))
@@ -583,6 +583,19 @@ class Model(nn.Module):
             # The native parameters and training RNG are identical to the no-head arm.
             with torch.random.fork_rng(devices=[]):
                 self.future_signal_head = nn.Linear(width, self.future_signal_horizons * self.future_signal_count)
+        if adapter_width:
+            self.config.update(adapter_width=adapter_width, pathogen_adapter=pathogen_adapter)
+            # Use the same initial forecast and RNG stream as the shared model. No biases,
+            # so tripling the shared width exactly matches three pathogen-specific updates.
+            labels = list(dict.fromkeys(target_groups)) if pathogen_adapter else ['all']
+            self.adapter_ids = [labels.index(g) for g in target_groups] if pathogen_adapter else [0] * targets
+            self.adapters = nn.ModuleList()
+            with torch.random.fork_rng(devices=[]):
+                for _ in labels:
+                    block = nn.Sequential(nn.Linear(width, adapter_width, bias=False), nn.SiLU(),
+                                          nn.Linear(adapter_width, width, bias=False))
+                    nn.init.zeros_(block[-1].weight)
+                    self.adapters.append(block)
 
     @staticmethod
     def _per_location(value, count, default):
@@ -856,6 +869,10 @@ class Model(nn.Module):
                 remote = self.spatial(remote.permute(0, 2, 1, 3).reshape(n * len(groups), l, -1),
                                       observed.permute(0, 2, 1).reshape(n * len(groups), l)).reshape(n, len(groups), l, -1).permute(0, 2, 1, 3)
             h = h + remote[:, :, config['target_remote']]
+        if config.get('adapter_width'):
+            update = (torch.stack([self.adapters[j](h[:, :, i]) for i, j in enumerate(self.adapter_ids)], 2)
+                      if config['pathogen_adapter'] else self.adapters[0](h))
+            h = h + update
         if config.get('bottleneck') or config.get('reconstruct_inputs'):
             code = self.bottleneck_down(h) if config.get('bottleneck') else h
             if config.get('bottleneck'):

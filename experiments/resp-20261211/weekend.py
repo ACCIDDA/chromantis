@@ -1,0 +1,74 @@
+"""Second round specified before the first full matched comparisons."""
+import json
+
+from rounds import BASE, HERE, change, write
+
+seeds = range(152, 160)
+
+
+def sharing():
+    study = json.loads((HERE / 'rp11-joint.json').read_text())
+    source = study['candidates']
+    description = study['description']
+    variants, pairs = dict(source), dict(study['parents'])
+    for name, recipe in source.items():
+        if not name.endswith('.shared'):
+            continue
+        family = name.split('.')[0]
+        for width in (8, 32):
+            common = f'{family}.common{3*width}'
+            specific = f'{family}.specific{width}'
+            variants[common] = change(recipe, adapter_width=3*width)
+            variants[specific] = change(recipe, adapter_width=width, pathogen_adapter=1)
+            pairs[common] = name
+            pairs[specific] = common
+    write('joint-adapt', variants, pairs, description +
+          ' Add residual updates before decoding, comparing one shared update to three of a third the width, '
+          'one per disease. All start at zero. Equal parameter counts within each pair.', seeds, False)
+
+    for label, settings in [('slow', dict(lr=.00025, patience=40, epochs=360)),
+                            ('fast', dict(lr=.001, patience=25, epochs=240))]:
+        variants = {k: change(v, **settings) for k, v in source.items()}
+        write('joint-' + label, variants, study['parents'], description +
+              f' Matched learning rate and stopping schedule across every sharing strategy: {settings}.',
+              seeds, False)
+
+    variants, pairs = {}, {}
+    for name, recipe in source.items():
+        for tag, size in [('plain', 0), ('state', 4)]:
+            family, arm = name.split('.')
+            key = f'{family}-{tag}.{arm}'
+            variants[key] = change(recipe, calendar_jitter=35, season_code=size)
+            if size:
+                pairs[key] = f'{family}-plain.{arm}'
+    write('joint-season', variants, pairs, description +
+          ' All use 35-day date perturbations in training. Test a four-dimensional season representation '
+          'within each sharing strategy, computed from all six histories across states.', seeds, False)
+
+
+def trajectory():
+    for label, factor in [('slow', .5), ('fast', 1.5)]:
+        variants, pairs = {}, {}
+        for family in ('Ar', 'Bq'):
+            recipe = BASE[family]
+            lr = float(dict(v.split('=') for v in recipe.split(','))['lr'])
+            base = change(recipe, calendar_jitter=35, lr=factor*lr, patience=35, epochs=320,
+                          save_samples=1, stress_views=0)
+            for model, params in [('standard', {}), ('growth', dict(decoder='growth')),
+                                  ('turn', dict(decoder='growth', turn_width=.25, turn_weight=.3)),
+                                  ('smooth', dict(decoder='growth', turn_width=1., turn_weight=.3))]:
+                key = family + '.' + model
+                variants[key] = change(base, **params)
+                variants[key + '.state'] = change(variants[key], season_code=4, season_draw=1)
+                pairs[key + '.state'] = key
+                if model != 'standard':
+                    pairs[key] = family + '.standard'
+        write('dynamics-' + label, variants, pairs,
+              f'Compare sampled weekly, growth and supervised transition decoders at {factor} times the '
+              'family learning rate. Cross each with and without sampled season state. Retain paths to '
+              'check remaining growth and continuation probability on identical four-week windows.', seeds, False)
+
+
+if __name__ == '__main__':
+    sharing()
+    trajectory()
