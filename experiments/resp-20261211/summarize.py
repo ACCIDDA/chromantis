@@ -18,11 +18,11 @@ from chromantis.model.scenario import Scenario
 from chromantis.problem import Problem
 
 
-def tasks(path, problem, season, support):
+def tasks(path, problem, season, support, signal='nhsn_flu_admissions'):
     with np.load(path) as f:
         if not np.array_equal(f['quantile_levels'], LEVELS):
             raise ValueError(f'Unexpected quantile levels in {path}')
-        channel = list(f['target_names']).index('nhsn_flu_admissions')
+        channel = list(f['target_names']).index(signal)
         y = f['truth'][:, :4, channel]
         q = f['quantiles'][:, :, :4, channel]
         valid = f['mask'][:, :4, channel].astype(bool)
