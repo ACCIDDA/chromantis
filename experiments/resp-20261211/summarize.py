@@ -116,6 +116,17 @@ def summarize(path, problem, season, support, intervals=False, start_month=10):
     return metrics(q, y, gap)
 
 
+def loss_pairs(names):
+    """Cross peak and continuation supervision while holding the decoder and learning rate fixed."""
+    for name in names:
+        for child, parent in [('both', 'peak'), ('both', 'continuation'),
+                              ('peak', 'weekly'), ('continuation', 'weekly')]:
+            if f'.{child}.' in name:
+                base = name.replace(f'.{child}.', f'.{parent}.')
+                if base in names:
+                    yield name, base
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('experiments', nargs='+')
@@ -173,6 +184,7 @@ def main():
     print('Equal seasons. 2 SE covers seed variation only.')
     incomplete = len(results) != len(planned)
     pairs = list(parents.items())
+    pairs.extend(loss_pairs(scenarios))
     # Directly isolate whether holidays move when the annual calendar is perturbed.
     pairs += [(k, k.replace('.fixed', '.both')) for k in parents if k.endswith('.fixed')]
     pairs += [(k, k.split('.')[0] + '.standard') for k, p in parents.items() if p.endswith('.growth')]

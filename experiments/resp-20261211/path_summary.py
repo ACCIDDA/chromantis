@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from summarize import Problem, STATE_NAMES, LEVELS, archived_fold, read_jobs, seed_state, summarize, scored
+from summarize import Problem, STATE_NAMES, LEVELS, archived_fold, loss_pairs, read_jobs, seed_state, summarize, scored
 
 
 def path_scores(path, problem, season, support, weeks=12, dependence=False):
@@ -114,6 +114,7 @@ def main(experiment='rp11-path', dependence=False, archived=False):
                 print(name, 'intact minus', label, diff.mean(0).round(5),
                       (2 * diff.std(0, ddof=1) / np.sqrt(len(diff))).round(5))
     pairs = list(study['parents'].items())
+    pairs.extend(loss_pairs(study['candidates']))
     pairs += [(k.replace('.free', '.gradual'), k) for k in study['parents'] if k.endswith('.free')]
     if experiment == 'rp11-log-paths':
         pairs += [(k, k.replace('.delay.', '.usual.')) for k in study['candidates']
@@ -135,10 +136,11 @@ def main(experiment='rp11-path', dependence=False, archived=False):
     else:
         pairs += [(name, name.split('.')[0] + '.standard.state') for name in study['candidates']
                   if name.endswith('.state') and not name.endswith('.standard.state')]
-    for child, parent in pairs:
+    for child, parent in dict.fromkeys(pairs):
         base = results[parent]
         diff = (results[child][..., :base.shape[-1]] - base).mean(1)
         print(child, 'minus', parent, diff.mean(0).round(5), (2 * diff.std(0, ddof=1) / np.sqrt(len(diff))).round(5))
+    return results
 
 
 if __name__ == '__main__':

@@ -167,6 +167,7 @@ MEANING = {
     'turn_width': 'Positive values fit a smooth switch between two sampled growth rates. Width is measured in weeks.',
     'path_basis': 'Interpret the same sampled output coordinates as log levels, weekly increments, or weekly changes in growth.',
     'turn_weight': 'Training weight for whether the second fortnight exceeds the first and by how much.',
+    'weekly_selection': 'Select epochs from the weekly validation loss alone when training also scores paths or peaks.',
     'tail_share': 'For extended trajectories reserve this fraction of the weekly forecast loss for weeks 5 onward. Zero keeps ordinary horizon weighting.',
     'dynamics': 'Recent-dynamics feature block (30 slope/acceleration/age/validity features); see architecture.md.',
     'loss_weights': 'Training target weights: the problem objective, count targets only, or proportion targets only.',
@@ -317,6 +318,7 @@ class Scenario:
     turn_width: float = 0.
     path_basis: str = 'acceleration'
     turn_weight: float = 0.
+    weekly_selection: bool = False
     tail_share: float = 0.
     loss_weights: str = 'objective'
     encoder: str = 'mlp'
@@ -463,6 +465,8 @@ class Scenario:
             raise ValueError('Path and peak losses need a sampled MLP-family model (joint draws)')
         if min(self.path_loss_weight, self.peak_loss_weight, self.peak_log_loss_weight) < 0:
             raise ValueError('Path and peak loss weights must be nonnegative')
+        if self.weekly_selection and not (self.path_loss_weight or self.peak_loss_weight or self.peak_log_loss_weight):
+            raise ValueError('Weekly selection is already used without a path or peak loss')
         if not 0 <= self.sum_wis_weight <= 1:
             raise ValueError('Sum WIS weight must be between zero and one')
         if self.sum_wis_weight and (self.decoder not in ('legacy', 'residual2', 'growth') or self.encoder in ('series_mlp', 'series_mixer')):

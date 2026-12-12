@@ -108,6 +108,33 @@ def log_paths():
           'Compare both filled and unfilled archives within each family.', range(248, 256), False)
 
 
+def flu_loss():
+    variants, pairs = {}, {}
+    for family in ('Ar', 'Bq'):
+        rate = float(dict(item.split('=') for item in BASE[family].split(','))['lr'])
+        for schedule, factor in [('half', .5), ('usual', 1.)]:
+            base = change(BASE[family], calendar_jitter=35, lr=rate*factor, epochs=320,
+                          patience=35, stress_views=0, save_samples=1)
+            for loss, peak, continuation in [('weekly', 0., 0.), ('peak', 1., 0.),
+                                             ('continuation', 0., .3), ('both', 1., .3)]:
+                key = f'{family}.{schedule}.{loss}'
+                recipe = change(base, peak_loss_weight=peak, turn_weight=continuation,
+                                weekly_selection=int(peak > 0))
+                variants[key + '.standard'] = recipe
+                variants[key + '.gradual'] = change(recipe, decoder='growth', turn_width=1.)
+                pairs[key + '.gradual'] = key + '.standard'
+                if loss != 'weekly':
+                    pairs[key + '.standard'] = f'{family}.{schedule}.weekly.standard'
+    write('flu-loss', variants, pairs,
+          'Train the small and wide sampled flu networks at their original and half learning rates. '
+          'Compare a weekly level decoder and a gradual growth transition, each with peak and continuation '
+          'supervision switched on or off independently. Use the same weekly validation rule within family, '
+          'including log admission loss and any reconstruction weeks. Preserve simulated preliminary inputs, '
+          'finalized flu admissions and ED labels, date jitter, recent masks and reporting corrections. '
+          'Score weekly forecasts, local maxima, timing and continuation on the archived seasons.',
+          range(256, 264), False)
+
+
 def season():
     variants, pairs = {}, {}
     for name in ('Ar', 'Bq', 'B'):
@@ -230,6 +257,7 @@ if __name__ == '__main__':
     dynamics()
     confirm_turn()
     log_paths()
+    flu_loss()
     season()
     trace()
     excess()

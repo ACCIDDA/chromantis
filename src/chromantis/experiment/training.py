@@ -494,7 +494,8 @@ def fit_component(train, validation, channels, component, options, problem, scen
                         log_score=prediction_loss(model,torch.log1p(samples[:,:,:,chosen].clamp_min(0)),
                             torch.log1p(vy[ids][:,:,chosen].clamp_min(0)),vy_mask[ids][:,:,chosen])
                         val += scenario.log_loss_weight * float((vweights[ids][:,:,admissions] * log_score).sum())
-                    val += float(path_peak_loss(samples, vy[ids], vy_mask[ids], vweights[ids], channels, problem, scenario, horizons))
+                    if not scenario.weekly_selection:
+                        val += float(path_peak_loss(samples, vy[ids], vy_mask[ids], vweights[ids], channels, problem, scenario, horizons))
             if not np.isfinite(val):
                 raise ValueError(f'Nonfinite validation loss at epoch {epoch + 1}, component {component}')
             if val < best:
