@@ -56,13 +56,37 @@ def metrics(q, y, gap):
     return [wis.mean(), wis[abs(gap) <= 14].mean(), wis[gap < -14].mean(), wis[gap > 14].mean()]
 
 
-def summarize(path, problem, season, support):
-    return metrics(*tasks(path, problem, season, support))
+def interval_metrics(q, y, near):
+    """Log admissions, [levels, tasks]. Keep ties inside the interval for count outcomes."""
+    lo, q1, q3, hi = q[[np.flatnonzero(np.isclose(LEVELS, p)).item() for p in (.05, .25, .75, .95)]]
+    if not (np.isfinite(q).all() and np.isfinite(y).all() and ((lo <= q1) & (q1 <= q3) & (q3 <= hi)).all()):
+        raise ValueError('Missing outcomes or invalid admission quantiles')
+    stats = np.stack([(q1 <= y) & (y <= q3), (lo <= y) & (y <= hi), y < lo, y > hi, hi - lo])
+    return np.stack([stats.mean(1), stats[:, near].mean(1) if near.any() else np.full(5, np.nan)])
+
+
+def print_intervals(a, b, seasons):
+    for j, phase in enumerate(('all', 'peak ±14d')):
+        for i, metric in enumerate(('cover50', 'cover90', 'below05', 'above95', 'logWidth90')):
+            one, two = a[:, :, j, i], b[:, :, j, i]
+            delta = (one - two).mean(1)
+            se = 2 * delta.std(ddof=1) / np.sqrt(len(delta)) if len(delta) > 1 else np.nan
+            splits = '  '.join(f'{s} {x:.4f}/{y:.4f}' for s, x, y in zip(seasons, one.mean(0), two.mean(0)))
+            print(f'  {phase:10s} {metric:10s} {one.mean():.4f}/{two.mean():.4f}  '
+                  f'{delta.mean():+.4f}  2 SE {se:.4f}  {splits}')
+
+
+def summarize(path, problem, season, support, intervals=False):
+    q, y, gap = tasks(path, problem, season, support)
+    if intervals:
+        return interval_metrics(np.log1p(q.astype(float).clip(min=0)), np.log1p(y.astype(float)), abs(gap) <= 14)
+    return metrics(q, y, gap)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('experiments', nargs='+')
+    parser.add_argument('--intervals', action='store_true')
     args = parser.parse_args()
     parents, scenarios, support, results, planned = {}, {}, {}, {}, set()
     inputs = None
@@ -98,13 +122,17 @@ def main():
                         folder = attempt / f'eval_{season}'
                         paths = [folder] + [folder / f'draw-{d}' for d in range(1, problem.evaluation_draws)]
                         folds.append(np.mean([summarize(p / ('' if view == 'raw' else view) / 'forecasts.npz',
-                                                        problem, season, support) for p in paths], axis=0))
+                                                        problem, season, support, args.intervals) for p in paths], axis=0))
                     results[key] = np.array(folds)
                 except FileNotFoundError as exc:
                     print(f'INCOMPLETE {exc.filename}')
 
     print(f'{problem.id}, {problem.evaluation_inputs} inputs, held out {", ".join(problem.folds)}')
-    print('State/DC log-admission WIS, lower is better. Equal seasons. 2 SE covers seed variation only.')
+    if args.intervals:
+        print('State/DC admissions. Fraction covered, fraction outside each tail and 90% width in log(1 + admissions).')
+    else:
+        print('State/DC log-admission WIS, lower is better.')
+    print('Equal seasons. 2 SE covers seed variation only.')
     incomplete = len(results) != len(planned)
     pairs = list(parents.items())
     # Directly isolate whether holidays move when the annual calendar is perturbed.
@@ -129,6 +157,9 @@ def main():
         if not paired:
             continue
         a, b = [np.stack([results[name, s] for s in paired]) for name in (child, parent)]
+        if args.intervals:
+            print_intervals(a, b, problem.folds)
+            continue
         for j, phase in enumerate(('all', 'peak ±14d', 'before', 'after')):
             delta = (a - b)[:, :, j].mean(axis=1)
             scale = 100 / b[:, :, j].mean()

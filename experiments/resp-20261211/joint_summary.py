@@ -13,6 +13,7 @@ from chromantis.evaluation.standard import LEVELS, quantile_scores
 from chromantis.experiment.provenance import sha256
 from chromantis.model.scenario import Scenario
 from chromantis.problem import Problem
+from summarize import interval_metrics, print_intervals
 
 DISEASES = ('flu', 'covid', 'rsv')
 
@@ -40,7 +41,7 @@ def peak_dates(root, problem):
     return peaks
 
 
-def scores(path, problem, season, support, peaks, full):
+def scores(path, problem, season, support, peaks, full, intervals=False):
     with np.load(path) as f:
         q, y, valid = f['quantiles'], f['truth'], f['mask'].astype(bool)
         levels, names = f['quantile_levels'], list(f['target_names'])
@@ -81,12 +82,15 @@ def scores(path, problem, season, support, peaks, full):
                 near = np.abs((dates[..., None] - peak).astype(int)) <= 14
                 metrics.append(wis[near[use]].mean() if near[use].any() else np.nan)
                 sizes.append(int(near[use].sum()))
+                if intervals:
+                    metrics = interval_metrics(forecast, observed, near[use])
+                    break
         rows.append(metrics)
         counts.append(sizes)
     return np.array(rows), counts
 
 
-def main(experiment='rp11-joint', full=False, raw=False):
+def main(experiment='rp11-joint', full=False, raw=False, intervals=False):
     root = Path('data/experiments') / experiment
     problem = Problem.load(root / 'problem.json')
     study = json.loads((root / 'study.json').read_text())
@@ -106,17 +110,21 @@ def main(experiment='rp11-joint', full=False, raw=False):
             folds = []
             for season in problem.folds:
                 path = root / run['attempt'] / f'eval_{season}' / ('' if raw else 'corrected') / 'forecasts.npz'
-                values, counts[season] = scores(path, problem, season, support, peaks, full)
+                values, counts[season] = scores(path, problem, season, support, peaks, full, intervals)
                 folds.append(values)
             results[name, seed] = np.stack(folds)
 
     window = 'all available reference dates (secondary)' if full else 'October–May (primary)'
     print('Archived inputs with gap filling,' + (' without tree adjustments.' if raw else ' with tree adjustments.'))
-    print(f'States/DC, {window}, horizons 0–3. Log admissions, peak ±14 days, ED share ×10000. Lower WIS is better.')
+    print(f'States/DC, {window}, horizons 0–3.')
+    if intervals:
+        print('Admissions overall and peak ±14 days. Fraction covered, misses in each tail and 90% width in log(1 + admissions).')
+    else:
+        print('Log admissions, peak ±14 days, ED share ×10000. Lower WIS is better.')
     print('Tasks in that order. Peaks use all observed weeks of each held-out season, including summer.')
     for season, size in counts.items():
         print(season, dict(zip(DISEASES, size)))
-    print('Child / parent WIS by season and equal-season mean. Paired 2 SE reflects seed variation only.')
+    print('Child / parent by season and equal-season mean. Paired 2 SE reflects seed variation only.')
     pairs = list(study['parents'].items())
     for child in study['candidates']:
         family, arm = child.rsplit('.', 1)
@@ -136,6 +144,10 @@ def main(experiment='rp11-joint', full=False, raw=False):
             continue
         a, b = [np.stack([results[name, s] for s in seeds]) for name in (child, parent)]
         for i, disease in enumerate(DISEASES):
+            if intervals:
+                print(disease)
+                print_intervals(a[:, :, i], b[:, :, i], problem.folds)
+                continue
             for j, metric in enumerate(('admissions', 'peak', 'ED')):
                 one, two = a[:, :, i, j], b[:, :, i, j]
                 delta = (one - two).mean(1)
@@ -152,4 +164,5 @@ if __name__ == '__main__':
     parser.add_argument('experiment', nargs='?', default='rp11-joint')
     parser.add_argument('--full', action='store_true')
     parser.add_argument('--raw', action='store_true')
+    parser.add_argument('--intervals', action='store_true')
     sys.exit(main(**vars(parser.parse_args())))
