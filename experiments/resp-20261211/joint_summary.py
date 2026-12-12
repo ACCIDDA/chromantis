@@ -136,6 +136,12 @@ def main(experiment='rp11-joint', full=False, raw=False, intervals=False, archiv
     pairs = list(study['parents'].items())
     for child in study['candidates']:
         family, arm = child.rsplit('.', 1)
+        if experiment == 'rp11-joint-design':
+            for variant, reference in [('-gru-', '-mlp-'), ('-national-', '-neighbors-'),
+                                       ('-levels.', '-quantiles.'), ('-turn.', '-levels.'),
+                                       ('-turn.', '-quantiles.')]:
+                if variant in child:
+                    pairs.append((child, child.replace(variant, reference)))
         if arm in ('shared', 'separate-heads'):
             pairs.append((child, family + '.independent'))
         if experiment == 'rp11-joint-rsv-repeat' and '-neighbors-' in family:

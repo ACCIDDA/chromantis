@@ -164,6 +164,33 @@ def confirm_rsv():
           'neighbor model with masking and learning rate 0.00025.', range(280, 296), False)
 
 
+def common_design():
+    source = json.loads((HERE / 'rp11-joint.json').read_text())['candidates']['flu-B.independent']
+    variants, pairs = {}, {}
+    for rate, lr in [('slow', .00025), ('base', .0005)]:
+        for encoder in ('mlp', 'gru'):
+            for area, spatial in [('neighbors', 'neighbors'), ('national', 'national_broadcast')]:
+                for shape, decoder in [('quantiles', 'quantile'), ('levels', 'legacy'), ('turn', 'growth')]:
+                    for summary in (0, 4):
+                        key = f'{rate}-{encoder}-{area}-{shape}.code{summary}'
+                        variants[key] = change(source, lr=lr, patience=40, epochs=360, encoder=encoder,
+                                               spatial=spatial, decoder=decoder, turn_width=int(shape == 'turn'),
+                                               season_code=summary, calendar_jitter=35, stress_views=0)
+                        if summary:
+                            pairs[key] = key.replace('code4', 'code0')
+                        elif shape != 'quantiles':
+                            pairs[key] = key.replace(shape, 'levels' if shape == 'turn' else 'quantiles')
+    write('joint-design', variants, pairs,
+          'Fit a distinct network per disease. All see six simulated preliminary histories, with 10% '
+          'newest-week masking per location and 35-day calendar jitter in training. Learn finalized '
+          'admissions and emergency visit shares for the previous and next four weeks. Hold out each of '
+          '2024-25 and 2025-26 from the four seasons starting in 2022. Mask RSV admissions before '
+          'November 2, 2024. Evaluate archived Wednesday inputs with reporting corrections and gap fills. '
+          'Cross MLP or GRU, neighbor or national exchange, direct quantiles or sampled levels or sampled '
+          'gradual growth transitions, and zero or four pooled season coordinates. Repeat every design '
+          'at two learning rates and assess accuracy separately by disease.', range(296, 304), False)
+
+
 def trajectory():
     for label, factor in [('slow', .5), ('fast', 1.5)]:
         variants, pairs = {}, {}
@@ -194,4 +221,5 @@ if __name__ == '__main__':
     empty_histories()
     confirm_state()
     confirm_rsv()
+    common_design()
     trajectory()
