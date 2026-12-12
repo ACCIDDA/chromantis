@@ -390,7 +390,7 @@ class Model(nn.Module):
                  predict_masked_signals=False, future_signal_covariates=None, season_context=False, holiday_calendar=False,
                  holiday_append=False, calendar_jitter=0, fixed_holidays=False,
                  turn_width=0., season_code=0, season_draw=False, adapter_width=0, pathogen_adapter=False,
-                 pathogen_inputs=False, input_pathogen=None, season_trace='none'):
+                 pathogen_inputs=False, input_pathogen=None, season_trace='none', local_weeks=0, long_season=False):
         super().__init__()
         input_names, input_units, input_groups = map(list, (input_names, input_units, input_groups))
         target_names, target_units, target_groups = map(list, (target_names, target_units, target_groups))
@@ -558,6 +558,8 @@ class Model(nn.Module):
                 self.remote_geo = nn.Linear(2 * geography + location_embedding, width)
         if us_error == 'shared_factor':
             self.national_scale = nn.Parameter(softplus_inverse(.1).expand(targets).clone())
+        if local_weeks:
+            self.config.update(local_weeks=local_weeks, long_season=long_season)
         if season_code:
             # Share the inferred state across locations. The encoder sees histories after
             # training-time masking, before local or national spatial exchange.
@@ -769,6 +771,14 @@ class Model(nn.Module):
             valid = valid & ~hide.bool()
             mask = valid.to(mask.dtype)
             values = torch.where(valid, values, 0)
+        if config.get('local_weeks'):
+            # Retain only observations visible at this issuance, including training-time masks.
+            if config['long_season']:
+                season_values, season_mask = values, mask
+            valid = valid & (torch.arange(p, device=x.device) >= p - config['local_weeks'])[None, :, None, None]
+            raw = torch.where(valid, raw, 0.)
+            mask = valid.to(mask.dtype)
+            values = torch.where(valid, values, 0.)
         fields = torch.stack([values, mask], dim=-1)
         fpc = fields.shape[-1]
         cov_fields = cov_summary = None
@@ -843,6 +853,13 @@ class Model(nn.Module):
             ids = torch.tensor([config['location_ids'].index(loc) for loc in locations], device=x.device)
             geo_features.append(self.location_id(ids)[None].expand(n, -1, -1))
         extras.extend(geo_features)
+        if config.get('long_season'):
+            # Same MLP parameters, calendar draw and geography as the local pass.
+            history = torch.stack([season_values, season_mask], -1).permute(0, 3, 1, 2, 4).reshape(n, l, -1)
+            pieces = [history, *extras]
+            if config['dynamics']:
+                pieces.append(recent_dynamics(season_values, season_mask).permute(0, 2, 1))
+            season_context = self.context(torch.cat(pieces, -1))
         if config['dynamics']:
             extras.append(recent_dynamics(values, mask).permute(0, 2, 1))
         if config.get('season_context'):
@@ -871,8 +888,9 @@ class Model(nn.Module):
                     trace = trace.mean(-1, keepdim=True).expand_as(trace)
                 season = self.season_project(self.season_encoder(trace))
             else:
-                state = self.season_encoder(context)
-                keep = valid.any(dim=(1, 2)) & valid.new_tensor([loc != 'US' for loc in locations])
+                state = self.season_encoder(season_context if config.get('long_season') else context)
+                observed = season_mask.bool() if config.get('long_season') else valid
+                keep = observed.any(dim=(1, 2)) & valid.new_tensor([loc != 'US' for loc in locations])
                 weights = keep.to(state.dtype) / keep.sum(1, keepdim=True).clamp_min(1)
                 mean = (state * weights[..., None]).sum(1)
                 variance = ((state - mean[:, None]).square() * weights[..., None]).sum(1)

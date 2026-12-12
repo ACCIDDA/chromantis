@@ -16,6 +16,41 @@ def test_weekly_summary_excludes_us_and_requires_matched_observations_for_growth
     torch.testing.assert_close(result, expected)
 
 
+def test_older_history_only_reaches_the_pooled_season_code():
+    torch.manual_seed(231)
+    full = Model(lookback=6, width=16, annual_calendar=False, dynamics=True, season_code=4,
+                 input_names=['admissions'], input_units=['count'], input_groups=['flu'],
+                 target_names=['admissions'], target_units=['count'], target_groups=['flu'],
+                 target_input_indices=[0]).eval()
+    saved = checkpoint(full, {})
+    saved['config'] = dict(saved['config'], local_weeks=3, long_season=True)
+    split = load_model(saved).eval()
+    saved['config']['long_season'] = False
+    recent = load_model(saved).eval()
+    x = torch.rand(2, 6, 1, 3)
+    visible = torch.ones_like(x, dtype=torch.bool)
+    visible[0, -3:, :, 0] = False
+    z = torch.randn(4, 2, 16)
+
+    def predict(model, values, hide=None):
+        return model(values=values, available=visible, z=z, locations=['NC', 'AK', 'US'], hide=hide)
+
+    early = torch.zeros_like(visible)
+    early[:, :3] = True
+    torch.testing.assert_close(predict(recent, x), predict(full, x, early))
+    torch.testing.assert_close(predict(recent, x), predict(split, x, early))
+    changed = x.clone()
+    changed[:, :3, :, -1] += 99
+    torch.testing.assert_close(predict(split, x), predict(split, changed))
+    changed[:, :3, :, 0] += 99
+    torch.testing.assert_close(predict(recent, x), predict(recent, changed))
+    assert not torch.allclose(predict(split, x), predict(split, changed))
+    # Once the message is removed, earlier observations must have no route into local forecasts.
+    with torch.no_grad():
+        split.season_message.weight.zero_()
+    torch.testing.assert_close(predict(split, x), predict(split, changed))
+
+
 def build_model(covariate_encoder, **options):
     return Model(lookback=3, width=16, dynamics=True, annual_calendar=False, spatial='pooled',
                  signal_features='multiscale', covariate_encoder=covariate_encoder,

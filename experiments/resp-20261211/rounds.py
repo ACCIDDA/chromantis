@@ -136,6 +136,31 @@ def excess():
           seeds=range(208, 216), guards=False)
 
 
+def split_history():
+    variants, pairs = {}, {}
+    for family in ('Bq', 'B'):
+        base = change(BASE[family], calendar_jitter=35, stress_views=0)
+        variants[family + '.12'] = change(base, lookback=12)
+        variants[family + '.24'] = change(base, lookback=24)
+        variants[family + '.recent'] = change(base, lookback=24, local_weeks=12)
+        pairs[family + '.24'] = pairs[family + '.recent'] = family + '.12'
+        for code, size, draw in [('mean', 4, 0), ('wide', 8, 1)]:
+            if family == 'B' and draw:
+                continue
+            key = family + '.' + code
+            for view in ('12', '24', 'recent'):
+                parent = family + '.' + view
+                variants[key + '.' + view] = change(variants[parent], season_code=size, season_draw=draw)
+                pairs[key + '.' + view] = parent
+            variants[key + '.split'] = change(variants[key + '.recent'], long_season=1)
+            pairs[key + '.split'] = key + '.recent'
+    write('split', variants, pairs, 'Flu. Give the shared season code 24 weeks while the local forecast '
+          'sees only the last 12. Compare against the same network with both windows masked to 12, both '
+          'unmasked, and a native 12-week fit. Mask inside the network after training augmentation, '
+          'keeping correction and input scaling identical across the three 24-week variants.',
+          seeds=range(216, 224), guards=False)
+
+
 def paths():
     # Same sampled architecture as Ar.standard in rp11-turn, retaining draws for timing and magnitude.
     base = change(BASE['Ar'], calendar_jitter=35, save_samples=1, stress_views=0)
@@ -155,4 +180,5 @@ if __name__ == '__main__':
     season()
     trace()
     excess()
+    split_history()
     paths()

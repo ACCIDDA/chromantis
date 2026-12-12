@@ -155,6 +155,8 @@ MEANING = {
     'season_code': 'Number of learned coordinates summarizing cross-state trajectory histories at each issuance.',
     'season_draw': 'Also infer the scale of each shared random coordinate from those histories.',
     'season_trace': 'Update a shared GRU from weekly cross-state summaries or feed it the same summaries averaged over time.',
+    'local_weeks': 'Only expose the most recent weeks to the neural network. Zero uses the full input window. Reporting corrections are unchanged.',
+    'long_season': 'Let the pooled season representation alone see the full window when local_weeks restricts local histories.',
     'turn_width': 'Positive values fit a smooth switch between two sampled growth rates. Width is measured in weeks.',
     'turn_weight': 'Training weight for whether the second fortnight exceeds the first and by how much.',
     'tail_share': 'For extended trajectories reserve this fraction of the weekly forecast loss for weeks 5 onward. Zero keeps ordinary horizon weighting.',
@@ -302,6 +304,8 @@ class Scenario:
     season_code: int = 0
     season_draw: bool = False
     season_trace: str = 'none'
+    local_weeks: int = 0
+    long_season: bool = False
     turn_width: float = 0.
     turn_weight: float = 0.
     tail_share: float = 0.
@@ -405,6 +409,12 @@ class Scenario:
             raise ValueError('season_code needs a nonnegative size and panel encoder')
         if self.season_trace != 'none' and not self.season_code:
             raise ValueError('The recurrent season summary requires a positive season_code')
+        if self.local_weeks and (not 0 < self.local_weeks < self.lookback or self.encoder != 'mlp'
+                                 or self.covariate_set != 'none' or self.signal_features != 'none'
+                                 or self.season_context or self.coordinates):
+            raise ValueError('Local truncation needs a shorter window and a plain MLP with no auxiliary histories')
+        if self.long_season and (not self.local_weeks or not self.season_code or self.season_trace != 'none'):
+            raise ValueError('long_season requires local truncation and a pooled season code')
         if self.adapter_width < 0 or (self.pathogen_adapter and not self.adapter_width):
             raise ValueError('Use a positive adapter width for pathogen adapters')
         if self.adapter_width and (self.fit_partition != 'all' or self.encoder.startswith('series_')):
@@ -582,6 +592,7 @@ class Scenario:
                     season_context=self.season_context, annual_calendar=self.annual_calendar, holiday_calendar=self.holiday_calendar,
                     turn_width=self.turn_width, season_code=self.season_code, season_draw=self.season_draw,
                     **({'season_trace': self.season_trace} if self.season_trace != 'none' else {}),
+                    **({'local_weeks': self.local_weeks, 'long_season': self.long_season} if self.local_weeks else {}),
                     adapter_width=self.adapter_width, pathogen_adapter=self.pathogen_adapter,
                     **({'pathogen_inputs': True} if self.pathogen_inputs else {}),
                     holiday_append=self.holiday_append, fixed_holidays=self.fixed_holidays, calendar_jitter=self.calendar_jitter,

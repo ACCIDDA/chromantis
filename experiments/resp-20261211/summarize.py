@@ -155,6 +155,11 @@ def main():
     # Check whether a longer season summary improves on the original short-history parent.
     pairs += [(k, p.replace('.24', '.12')) for k, p in parents.items()
               if p.endswith('.24') and p.replace('.24', '.12') in scenarios]
+    for child in parents:
+        if child.endswith('.split'):
+            family, code, _ = child.split('.')
+            pairs += [(child, parent) for parent in (family + '.12', family + '.recent',
+                      family + '.' + code + '.12', family + '.' + code + '.24')]
     # Hold one factor fixed when comparing the transition and its auxiliary loss.
     for family in ('Ar', 'Bq'):
         for new, base in [('turn', 'abrupt'), ('smooth', 'gradual'), ('turn', 'supervised'),
