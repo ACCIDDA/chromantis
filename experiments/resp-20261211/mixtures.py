@@ -58,13 +58,16 @@ def jackknife(rows):
     return np.sqrt((n - 1) / n * ((scores - scores.mean(0)) ** 2).sum(0))
 
 
-def main(experiment, option=None, forecast_view='corrected'):
+def main(experiment, option=None, forecast_view='corrected', ed_lag='0'):
     root = Path('data/experiments') / experiment
     problem = Problem.load(root / 'problem.json')
     seeds = json.loads((root / 'study.json').read_text())['seeds']
     history = None
-    if option not in (None, '--gate', '--confirm') or forecast_view not in ('half', 'corrected'):
-        raise ValueError('Expected EXPERIMENT [--gate|--confirm [half|corrected]]')
+    if (option not in (None, '--gate', '--confirm') or forecast_view not in ('half', 'corrected')
+            or ed_lag not in ('0', '1') or (ed_lag == '1' and not option)):
+        raise ValueError('Expected EXPERIMENT [--gate|--confirm [half|corrected [0|1]]]')
+    if option:
+        print('ED decision window ends', ed_lag, 'weeks before the latest context week')
     if option == '--confirm' and seeds != list(range(160, 176)):
         raise ValueError('Confirmation requires all 16 prespecified seeds')
     if problem.evaluation_inputs == 'reported' or option:
@@ -96,7 +99,7 @@ def main(experiment, option=None, forecast_view='corrected'):
         scores, losses, deleted = {}, {}, {}
         if option:
             from calendar_gate import unusual
-            decisions = unusual(panel, problem, scenario, season)
+            decisions = unusual(panel, problem, scenario, season, lag=int(ed_lag))
         for draw in range(problem.evaluation_draws):
             view = f'draw{draw}_{forecast_view}' if draw else forecast_view
             predictions = {}
