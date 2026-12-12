@@ -1,6 +1,7 @@
 """After planner status or rank, run .venv/bin/python experiments/resp-20261211/joint_summary.py [rp11-joint] [--full]."""
 import argparse
 import csv
+from dataclasses import replace
 from itertools import combinations
 import json
 from pathlib import Path
@@ -91,14 +92,9 @@ def scores(path, problem, season, support, peaks, full, intervals=False, start_m
     return np.array(rows), counts
 
 
-def main(experiment='rp11-joint', full=False, raw=False, intervals=False, archived=False, dec_may=False, outage=False):
-    root = Path('data/experiments') / experiment
-    problem = Problem.load(root / 'problem.json')
-    study = json.loads((root / 'study.json').read_text())
-    if problem.id != 'us-respiratory-joint-short-term-coverage' or problem.evaluation_draws != 1:
-        raise ValueError('Expected the joint respiratory problem with archived inputs')
+def read_scores(root, problem, study, support, full, raw, intervals, archived, dec_may, outage):
     peaks = peak_dates(root, problem)
-    results, support, counts = {}, {}, {}
+    results, counts = {}, {}
     with (root / 'runs.csv').open() as stream:
         # The planner atomically replaces runs.csv as workers finish. Take a snapshot
         # before reading forecast arrays to avoid stale NFS handles during a live run.
@@ -117,6 +113,42 @@ def main(experiment='rp11-joint', full=False, raw=False, intervals=False, archiv
                                                 12 if dec_may else 10)
                 folds.append(values)
             results[name, seed] = np.stack(folds)
+    return results, counts
+
+
+def check_inputs(study, own):
+    if study['seeds'] != own['seeds'] or study['candidates'].keys() != own['candidates'].keys():
+        raise ValueError('Expected the same designs and seeds for both input sets')
+    for name, spec in study['candidates'].items():
+        baseline = Scenario.from_string(spec)
+        restricted = Scenario.from_string(own['candidates'][name])
+        if (baseline.fit_partition != 'pathogen' or baseline.pathogen_inputs
+                or replace(baseline, pathogen_inputs=True) != restricted):
+            raise ValueError(f'Expected only other disease histories to change for {name}')
+
+
+def main(experiment='rp11-joint', full=False, raw=False, intervals=False, archived=False, dec_may=False,
+         outage=False, compare_inputs=False):
+    root = Path('data/experiments') / experiment
+    problem = Problem.load(root / 'problem.json')
+    study = json.loads((root / 'study.json').read_text())
+    if problem.id != 'us-respiratory-joint-short-term-coverage' or problem.evaluation_draws != 1:
+        raise ValueError('Expected the joint respiratory problem with archived inputs')
+    support = {}
+    options = support, full, raw, intervals, archived, dec_may, outage
+    if compare_inputs:
+        other = root.with_name(experiment + '-own')
+        own = json.loads((other / 'study.json').read_text())
+        check_inputs(study, own)
+        if (Problem.load(other / 'problem.json').hash != problem.hash or
+                len({json.loads((p / 'experiment.json').read_text())['dataset_sha256'] for p in (root, other)}) != 1):
+            raise ValueError('Different evaluation panels or problems')
+    results, counts = read_scores(root, problem, study, *options)
+    if compare_inputs:
+        restricted, _ = read_scores(other, problem, own, *options)
+        results.update({(name + '.own', seed): value for (name, seed), value in restricted.items()})
+        print('Separate networks retrained with own disease histories only vs all six series.'
+              ' Same reporting simulator, labels and tree inputs.')
 
     window = 'all available reference dates (secondary)' if full else 'October–May (primary)'
     if dec_may:
@@ -167,6 +199,8 @@ def main(experiment='rp11-joint', full=False, raw=False, intervals=False, archiv
                 if other in study['candidates']:
                     pairs.append((name, other))
     pairs = list(dict.fromkeys(pairs))
+    if compare_inputs:
+        pairs = [(name + '.own', name) for name in study['candidates']]
     incomplete = False
     for child, parent in pairs:
         seeds = [s for s in study['seeds'] if (child, s) in results and (parent, s) in results]
@@ -204,4 +238,6 @@ if __name__ == '__main__':
     replay.add_argument('--archived', action='store_true')
     replay.add_argument('--outage', action='store_true')
     parser.add_argument('--intervals', action='store_true')
+    parser.add_argument('--compare-inputs', action='store_true',
+                        help='Pair rp11-joint-design-own against rp11-joint-design for each architecture and seed')
     sys.exit(main(**vars(parser.parse_args())))
