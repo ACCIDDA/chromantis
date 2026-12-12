@@ -1,6 +1,7 @@
 """After planner status or rank, run .venv/bin/python experiments/resp-20261211/joint_summary.py [rp11-joint] [--full]."""
 import argparse
 import csv
+from itertools import combinations
 import json
 from pathlib import Path
 import sys
@@ -150,6 +151,15 @@ def main(experiment='rp11-joint', full=False, raw=False, intervals=False, archiv
             pairs.append((child, child.replace('-shift-state', '-exact-plain')))
         if family.endswith('-ed') and family[:-3] + '-default.' + arm in study['candidates']:
             pairs.append((child, family[:-3] + '-default.' + arm))
+    # A common design can be fitted separately for each disease. Match the treatment
+    # suffix within a study, including any calendar, masking or release-delay variant.
+    families = ('flu-B', 'covid-T', 'rsv-Bw')
+    for left, right in combinations(families, 2):
+        for name in study['candidates']:
+            if name.startswith(left) and name.endswith('.independent'):
+                other = right + name[len(left):]
+                if other in study['candidates']:
+                    pairs.append((name, other))
     pairs = list(dict.fromkeys(pairs))
     incomplete = False
     for child, parent in pairs:
