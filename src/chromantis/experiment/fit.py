@@ -416,6 +416,7 @@ def replay(fold, output, inputs, dataset, device='cpu'):
 
     `inputs='reported'`: the archived Wednesday reports at each Hub deadline (finalized
     values only where nothing was archived, as in the standard evaluation);
+    `'archived'`: the reports at each deadline with archive gaps left unavailable;
     `'synthetic'`: the fold's prescribed artificial histories. The dataset must be the
     panel the fold was fitted on. Writes the same view folders as `fit`, plus a manifest
     stating that no model was refitted."""
@@ -426,7 +427,12 @@ def replay(fold, output, inputs, dataset, device='cpu'):
         raise ValueError(f'{dataset} is not the panel {fold} was fitted on')
     scenario = Scenario.from_string(meta['scenario'])
     problem = Problem.load(meta['problem'])
-    if inputs == 'reported':
+    if inputs == 'archived':
+        if not problem.reporting_errors:
+            raise ValueError('Archived replay needs a panel with report vintages')
+        problem = replace(problem, evaluation_inputs='archived', evaluation_draws=1,
+                          evaluation_covariate_errors=False)
+    elif inputs == 'reported':
         if problem.evaluation_inputs == 'prescribed':
             # A fit scored on artificial histories, replayed on the archived reports (2026-10-14):
             # only the evaluation inputs change; the model, corrector and labels are the fit's own.
@@ -436,7 +442,7 @@ def replay(fold, output, inputs, dataset, device='cpu'):
         elif problem.evaluation_inputs != 'reported':
             raise ValueError('This problem does not define reported evaluation inputs')
     elif inputs != 'synthetic' or problem.evaluation_inputs != 'prescribed':
-        raise ValueError('Replay inputs are reported, or synthetic for a prescribed-revision fit')
+        raise ValueError('Replay inputs are reported, archived, or synthetic for a prescribed-revision fit')
     panel, held_out = load(dataset), meta['held_out_season']
     keep = np.isin(cv.week_roles(panel['dates'], problem, scenario, held_out), ['fit', 'validation'])
     model = load_model(torch.load(fold / 'model.pt', map_location='cpu', weights_only=False))

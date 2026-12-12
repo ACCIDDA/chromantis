@@ -14,9 +14,28 @@ sys.path.insert(0, str(HERE.parents[1] / 'src'))
 from chromantis.data.geography import STATE_NAMES
 from chromantis.evaluation.ensembles import combine
 from chromantis.evaluation.standard import LEVELS, scored
-from chromantis.experiment.planner import read_jobs, seed_state
+from chromantis.experiment.planner import read_jobs, replay_folder, seed_state
 from chromantis.model.scenario import Scenario
 from chromantis.problem import Problem
+
+
+def archived_fold(root, attempt, season):
+    folder = replay_folder(root, attempt, 'archived') / f'eval_{season}'
+    # Check the raw input masks. Tree adjustment can clear fill flags on the newest reports.
+    with np.load(attempt / f'eval_{season}/forecasts.npz') as original, np.load(folder / 'forecasts.npz') as strict:
+        for key in ('target_dates', 'context_end', 'locations', 'target_names', 'truth', 'mask'):
+            if not np.array_equal(original[key], strict[key]):
+                raise ValueError(f'Changed {key} during archived replay in {folder}')
+        deadlines = [k for k in original.files if k.startswith('forecast_cutoff_utc_')]
+        if not deadlines:
+            raise ValueError(f'No Hub deadlines in {folder}')
+        for deadline in deadlines:
+            hub = deadline.removeprefix('forecast_cutoff_utc_')
+            filled, available = f'filled_{hub}', f'available_{hub}'
+            if (not np.array_equal(strict[deadline], original[deadline]) or strict[filled].any()
+                    or not np.array_equal(strict[available], original[available] & ~original[filled])):
+                raise ValueError(f'Unexpected archive mask or deadline for {hub} in {folder}')
+    return folder
 
 
 def tasks(path, problem, season, support, signal='nhsn_flu_admissions'):
@@ -98,6 +117,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('experiments', nargs='+')
     parser.add_argument('--intervals', action='store_true')
+    parser.add_argument('--archived', action='store_true', help='Replay saved models with no archive gap fills')
     args = parser.parse_args()
     parents, scenarios, support, results, planned = {}, {}, {}, {}, set()
     inputs = None
@@ -130,7 +150,7 @@ def main():
                 try:
                     folds = []
                     for season in problem.folds:
-                        folder = attempt / f'eval_{season}'
+                        folder = archived_fold(root, attempt, season) if args.archived else attempt / f'eval_{season}'
                         paths = [folder] + [folder / f'draw-{d}' for d in range(1, problem.evaluation_draws)]
                         folds.append(np.mean([summarize(p / ('' if view == 'raw' else view) / 'forecasts.npz',
                                                         problem, season, support, args.intervals) for p in paths], axis=0))
@@ -138,7 +158,8 @@ def main():
                 except FileNotFoundError as exc:
                     print(f'INCOMPLETE {exc.filename}')
 
-    print(f'{problem.id}, {problem.evaluation_inputs} inputs, held out {", ".join(problem.folds)}')
+    mode = 'replayed without archive fills' if args.archived else problem.evaluation_inputs
+    print(f'{problem.id}, {mode} inputs, held out {", ".join(problem.folds)}')
     if args.intervals:
         print('State/DC admissions. Fraction covered, fraction outside each tail and 90% width in log(1 + admissions).')
     else:

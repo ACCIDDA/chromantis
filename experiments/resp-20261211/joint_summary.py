@@ -13,7 +13,7 @@ from chromantis.evaluation.standard import LEVELS, quantile_scores
 from chromantis.experiment.provenance import sha256
 from chromantis.model.scenario import Scenario
 from chromantis.problem import Problem
-from summarize import interval_metrics, print_intervals
+from summarize import archived_fold, interval_metrics, print_intervals
 
 DISEASES = ('flu', 'covid', 'rsv')
 
@@ -90,7 +90,7 @@ def scores(path, problem, season, support, peaks, full, intervals=False):
     return np.array(rows), counts
 
 
-def main(experiment='rp11-joint', full=False, raw=False, intervals=False):
+def main(experiment='rp11-joint', full=False, raw=False, intervals=False, archived=False):
     root = Path('data/experiments') / experiment
     problem = Problem.load(root / 'problem.json')
     study = json.loads((root / 'study.json').read_text())
@@ -109,13 +109,16 @@ def main(experiment='rp11-joint', full=False, raw=False, intervals=False):
                 raise ValueError(f'Duplicate run or scenario mismatch for {name} seed {seed}')
             folds = []
             for season in problem.folds:
-                path = root / run['attempt'] / f'eval_{season}' / ('' if raw else 'corrected') / 'forecasts.npz'
+                attempt = root / run['attempt']
+                folder = archived_fold(root, attempt, season) if archived else attempt / f'eval_{season}'
+                path = folder / ('' if raw else 'corrected') / 'forecasts.npz'
                 values, counts[season] = scores(path, problem, season, support, peaks, full, intervals)
                 folds.append(values)
             results[name, seed] = np.stack(folds)
 
     window = 'all available reference dates (secondary)' if full else 'October–May (primary)'
-    print('Archived inputs with gap filling,' + (' without tree adjustments.' if raw else ' with tree adjustments.'))
+    print(('Replayed without gap filling,' if archived else 'Archived inputs with gap filling,') +
+          (' without tree adjustments.' if raw else ' with tree adjustments.'))
     print(f'States/DC, {window}, horizons 0–3.')
     if intervals:
         print('Admissions overall and peak ±14 days. Fraction covered, misses in each tail and 90% width in log(1 + admissions).')
@@ -164,5 +167,6 @@ if __name__ == '__main__':
     parser.add_argument('experiment', nargs='?', default='rp11-joint')
     parser.add_argument('--full', action='store_true')
     parser.add_argument('--raw', action='store_true')
+    parser.add_argument('--archived', action='store_true')
     parser.add_argument('--intervals', action='store_true')
     sys.exit(main(**vars(parser.parse_args())))
