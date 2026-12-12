@@ -189,6 +189,15 @@ def common_design():
           'Cross MLP or GRU, neighbor or national exchange, direct quantiles or sampled levels or sampled '
           'gradual growth transitions, and zero or four pooled season coordinates. Repeat every design '
           'at two learning rates and assess accuracy separately by disease.', range(296, 304), False)
+    own = {name: change(recipe, pathogen_inputs=1) for name, recipe in variants.items()}
+    write('joint-design-own', own, pairs,
+          'Repeat the common design with other diseases hidden from each neural model during training '
+          'and evaluation. Keep the six-series reporting simulator and trees. Fit separate networks for '
+          'flu, COVID and RSV. Use the same simulated preliminary histories, 10% newest-week masking, '
+          '35-day training date shifts, and finalized admission and emergency visit labels as the six-input '
+          'fits. Hold out 2024-25 and 2025-26 in turn from 2022-23 through 2025-26. Mask RSV admissions '
+          'before November 2, 2024. Compare the same seeds and architectures on archived Wednesday inputs '
+          'with gap filling and with or without tree corrections.', range(296, 304), False)
 
 
 def trajectory():

@@ -436,10 +436,13 @@ class Scenario:
             raise ValueError('Use a positive adapter width for pathogen adapters')
         if self.adapter_width and (self.fit_partition != 'all' or self.encoder.startswith('series_')):
             raise ValueError('Adapters require jointly fitted panel encoders')
-        if self.pathogen_inputs and (self.decoder != 'quantile' or self.encoder.startswith('series_')
-                or self.covariate_set != 'none' or self.calendar_jitter or self.autoencoder_weight
-                or self.autoencoder_pretrain_steps or self.masked_signal_weight or self.future_signal_weight):
-            raise ValueError('Pathogen input masking requires a direct quantile panel model without auxiliary signals or date shifts')
+        if self.pathogen_inputs:
+            if (self.encoder.startswith('series_') or self.covariate_set != 'none' or self.autoencoder_weight
+                    or self.autoencoder_pretrain_steps or self.masked_signal_weight or self.future_signal_weight
+                    or self.latent_model != 'fixed'):
+                raise ValueError('Pathogen input masking needs a panel model without auxiliary signals or posterior labels')
+            if self.fit_partition == 'all' and (self.decoder != 'quantile' or self.calendar_jitter):
+                raise ValueError('Joint pathogen masking requires direct quantiles without random date shifts')
         if self.season_draw and (not 0 < self.season_code <= self.latent or self.decoder.startswith('quantile')
                                  or self.latent_model != 'fixed'):
             raise ValueError('season_draw needs a sampled decoder and season_code between 1 and latent')

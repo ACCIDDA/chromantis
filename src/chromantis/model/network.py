@@ -635,8 +635,12 @@ class Model(nn.Module):
             with torch.random.fork_rng(devices=[]):
                 self.future_signal_head = nn.Linear(width, self.future_signal_horizons * self.future_signal_count)
         if pathogen_inputs:
-            if decoder != 'quantile' or covariate_names or not set(target_groups) <= set(input_groups):
-                raise ValueError('Need direct quantiles and matching input and target pathogens')
+            if covariate_names or not set(target_groups) <= set(input_groups):
+                raise ValueError('Need matching input and target pathogens without covariates')
+            if input_pathogen is None and (decoder != 'quantile' or calendar_jitter):
+                raise ValueError('Joint pathogen masking requires direct quantiles without random date shifts')
+            if input_pathogen is not None and input_pathogen not in target_groups:
+                raise ValueError('The selected pathogen must have prediction targets')
             self.config.update(pathogen_inputs=True, input_pathogen=input_pathogen)
             labels = [input_pathogen] if input_pathogen is not None else list(dict.fromkeys(target_groups))
             self.pathogen_channels = [[i for i, g in enumerate(target_groups) if g == label] for label in labels]
@@ -694,7 +698,12 @@ class Model(nn.Module):
             if values is None or available is None:
                 raise ValueError('Provide either a packed x tensor, or values and available')
             x = torch.stack((values, available.bool().to(values.dtype)), dim=3)
-        if self.config.get('pathogen_inputs'):
+        if self.config.get('input_pathogen') is not None:
+            # One component per disease. Apply the mask before the usual single pass so
+            # dates, dropout and trajectory draws follow the same RNG order in both arms.
+            other = self.other_inputs[0][None, None, :, None]
+            hide = other if hide is None else other | hide.bool()
+        elif self.config.get('pathogen_inputs'):
             # Direct heads ignore z. Draw once to preserve the control's training RNG stream.
             if z is None:
                 z = torch.randn(members, x.shape[0], self.config['latent'], device=x.device)
@@ -704,8 +713,6 @@ class Model(nn.Module):
                 if hide is not None:
                     blocked = blocked | hide.bool()
                 result = self._forward(x, calendar, members=members, z=z, locations=locations, hide=blocked)
-                if len(self.pathogen_channels) == 1:
-                    return result
                 parts.append(result[:, :, :, channels])
                 order.extend(channels)
             return torch.cat(parts, 3)[:, :, :, [order.index(i) for i in range(len(order))]]

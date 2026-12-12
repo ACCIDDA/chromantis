@@ -89,3 +89,28 @@ def test_shared_weights_can_exclude_both_values_and_masks_of_other_pathogens():
             alternate = model(values=changed, available=visible, calendar=calendar)
             assert torch.equal(alternate[:, :, :, own], forecast[:, :, :, own])
             assert not torch.equal(alternate[:, :, :, ~own], forecast[:, :, :, ~own])
+
+
+def test_independent_pathogen_mask_matches_removing_histories_before_calendar_and_path_draws():
+    joint = Problem.load('problems/us-respiratory-joint-short-term-coverage.json')
+    opts = dict(lookback=6, width=16, calendar_jitter=35, season_code=4,
+                input_names=joint.targets, input_units=joint.target_units, input_groups=joint.target_groups,
+                target_names=joint.targets, target_units=joint.target_units, target_groups=joint.target_groups,
+                target_input_indices=range(6), scale=np.ones((6, 3)))
+    x = torch.rand(2, 6, 6, 3)
+    visible = torch.ones_like(x, dtype=torch.bool)
+    # COVID-19 admission and ED channels are separated in the six-history panel.
+    keep = torch.tensor([g == joint.target_groups[1] for g in joint.target_groups])
+    hidden = torch.zeros_like(visible)
+    hidden[:, -1, :, 0] = True
+    inputs = dict(hide=hidden, calendar=torch.zeros(2, 3), locations=['AK', 'NC', 'US'])
+    for decoder in ('quantile', 'legacy', 'growth'):
+        masked = Model(**opts, decoder=decoder, pathogen_inputs=True, input_pathogen=joint.target_groups[1])
+        direct = Model(**opts, decoder=decoder)
+        direct.load_state_dict(masked.state_dict())
+        with torch.random.fork_rng(devices=[]):
+            torch.manual_seed(41)
+            result = masked(values=x, available=visible, **inputs)
+            torch.manual_seed(41)
+            expected = direct(values=x * keep[:, None], available=visible & keep[:, None], **inputs)
+        assert torch.equal(result[:, :, :, keep], expected[:, :, :, keep])
