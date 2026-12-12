@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 import numpy as np
 
-from summarize import Problem, read_jobs, seed_state, tasks, metrics, scored, LEVELS
+from summarize import Problem, Scenario, read_jobs, seed_state, tasks, metrics, scored, LEVELS
 from calibration import archived_groups, aligned_groups, load, sha256
 from chromantis.evaluation.ensembles import combine, view_file
 
@@ -47,18 +47,26 @@ def deletion_range(a, b, ref):
     return np.array([changes.min(), changes.max()])
 
 
-def main(experiment):
+def main(experiment, option=None):
     root = Path('data/experiments') / experiment
     problem = Problem.load(root / 'problem.json')
     seeds = json.loads((root / 'study.json').read_text())['seeds']
     history = None
-    if problem.evaluation_inputs == 'reported':
+    if option not in (None, '--gate'):
+        raise ValueError('Only optional argument is --gate')
+    if problem.evaluation_inputs == 'reported' or option:
         config = json.loads((root / 'experiment.json').read_text())
         if sha256(config['dataset']) != config['dataset_sha256']:
             raise ValueError('Panel differs from the one used by the experiment')
-        history = archived_groups(load(config['dataset']), problem, problem.targets.index('nhsn_flu_admissions'))
+        panel = load(config['dataset'])
+        if problem.evaluation_inputs == 'reported':
+            history = archived_groups(panel, problem, problem.targets.index('nhsn_flu_admissions'))
     runs, support = {}, {}
     for job in read_jobs(root):
+        if option and job['name'].split('.')[-1] not in ('shift', 'exact'):
+            continue
+        if job['name'] == 'Bq.shift':
+            scenario = Scenario.from_string(job['scenario'])
         for seed in seeds:
             attempt, record, done = seed_state(root, job['scenario'], seed)
             if not done:
@@ -73,6 +81,9 @@ def main(experiment):
     total = {}
     for season in problem.folds:
         scores, losses = {}, {}
+        if option:
+            from calendar_gate import unusual
+            decisions = unusual(panel, problem, scenario, season)
         for draw in range(problem.evaluation_draws):
             view = f'draw{draw}_corrected' if draw else 'corrected'
             predictions = {}
@@ -80,8 +91,23 @@ def main(experiment):
                 predictions[key], y, gap = tasks(view_file(run, season, view), problem, season, support)
             if history is not None:
                 rising = aligned_groups(history, support[season]) == 'rising'
-            for name, group in groups(seeds):
-                q = mixture([predictions[k] for k in group])
+            def forecasts():
+                for name, group in groups(seeds):
+                    if option and name not in ('shift', 'exact', 'exact+shift'):
+                        continue
+                    q = mixture([predictions[k] for k in group])
+                    yield name, q
+                    if option and name == 'shift':
+                        shifted = q
+                    if option and name == 'exact+shift':
+                        yield 'adaptive', np.where(switch[None], shifted, q)
+            if option:
+                decision = next(decisions)
+                ref = support[season][1]
+                switch = np.array([decision.get(d, False) for d in ref])
+                print(season, draw, 'issuances', len(np.unique(ref)), 'classified',
+                      len(set(ref) & decision.keys()), 'switched', np.unique(ref[switch]).astype(str).tolist())
+            for name, q in forecasts():
                 out = scored(q.T, y, 'log')
                 losses.setdefault(name, []).append(out.wis.to_numpy())
                 values = metrics(q, y, gap) + [out.covered_90.mean(), out.covered_90[abs(gap) <= 14].mean()]
