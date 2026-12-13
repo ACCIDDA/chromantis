@@ -88,7 +88,8 @@ def main(experiment='rp11-path', dependence=False, archived=False, first_four=Fa
                     folder = archived_fold(directory, run, season) if archived else run / f'eval_{season}'
                     path = folder / 'corrected/forecasts.npz'
                     row = summarize(path, problem, season, weekly)[:2]
-                    if directory == root or first_four:
+                    # The original rp11-turn reference saved quantiles only.
+                    if directory == root or (first_four and experiment == 'rp11-path-shape'):
                         row += path_scores(path, problem, season, windows, weeks, dependence)
                     folds.append(row)
                 scores.append(folds)
@@ -103,6 +104,8 @@ def main(experiment='rp11-path', dependence=False, archived=False, first_four=Fa
         print('Six path scores in order for intact draws, shuffled draws and equal ranks across weeks.')
     if weeks > 4:
         print(f'Last column is weekly log admission WIS for weeks 5–{weeks} in complete windows.')
+    if reference != root and (not first_four or experiment == 'rp11-path'):
+        print('Four-week reference fits are compared on weekly WIS only.')
     for i, season in enumerate(problem.folds):
         print(season, 'weekly tasks', len(weekly[season][1]), 'complete windows', len(windows[season][0]))
         for name, values in results.items():
