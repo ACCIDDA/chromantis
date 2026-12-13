@@ -47,7 +47,7 @@ def aligned_groups(history, support):
     return np.array([history.get(d, {}).get(locs[i], 'missing') for d, i in zip(ref, loc)])
 
 
-def main(experiment, *names, pool=False, archived=False):
+def main(experiment, *names, pool=False, archived=False, pair=False):
     root = Path('data/experiments') / experiment
     config = json.loads((root / 'experiment.json').read_text())
     problem = Problem.load(root / 'problem.json')
@@ -59,21 +59,29 @@ def main(experiment, *names, pool=False, archived=False):
     panel = None if simulated else load(config['dataset'])
     jobs = {job['name']: job for job in read_jobs(root)}
     seeds = json.loads((root / 'study.json').read_text())['seeds']
+    if pair and (len(names) != 2 or names[0] == names[1] or len(seeds) % 2):
+        raise ValueError('Use two distinct configurations and an even seed count for --pair')
+    pool = pool or pair
     if pool and (len(set(seeds)) != len(seeds) or any(set(jobs[n]['seeds']) != set(seeds) for n in names or jobs)):
         raise ValueError('Use the same distinct seeds in every mixture')
+    groups = [(n, [(n, s) for s in (seeds if pool else jobs[n]['seeds'])]) for n in names or jobs]
+    if pair:
+        # Score two complementary mixtures separately and average scores, so every
+        # forecast has one member per seed and both configurations use every seed.
+        for parity in (0, 1):
+            groups.append(('+'.join(names), [(names[(i + parity) % 2], s) for i, s in enumerate(seeds)]))
     rows = []
     for c, signal in enumerate(problem.targets):
         if problem.target_units[c] != 'count':
             continue
         history = None if simulated else archived_groups(panel, problem, c)
         support, labels = {}, {}
-        for name in names or jobs:
-            job = jobs[name]
+        for name, members_by_seed in groups:
             runs = []
-            for seed in seeds if pool else job['seeds']:
-                run, _, done = seed_state(root, job['scenario'], seed)
+            for candidate, seed in members_by_seed:
+                run, _, done = seed_state(root, jobs[candidate]['scenario'], seed)
                 if not done:
-                    raise ValueError(f'Incomplete {name} seed {seed}')
+                    raise ValueError(f'Incomplete {candidate} seed {seed}')
                 runs.append(run)
             for season, draw in product(problem.folds, range(problem.evaluation_draws)):
                 members = []
@@ -111,6 +119,8 @@ if __name__ == '__main__':
     parser.add_argument('experiment')
     parser.add_argument('names', nargs='*')
     parser.add_argument('--mixture', action='store_true')
+    parser.add_argument('--pair', action='store_true',
+                        help='Compare two full seed mixtures and a same-size half-and-half mixture')
     parser.add_argument('--archived', action='store_true', help='Use saved forecasts replayed without archive fills')
     args = parser.parse_intermixed_args()
-    main(args.experiment, *args.names, pool=args.mixture, archived=args.archived)
+    main(args.experiment, *args.names, pool=args.mixture, archived=args.archived, pair=args.pair)
