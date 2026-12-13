@@ -43,13 +43,24 @@ def peak_dates(root, problem):
     return peaks
 
 
-def scores(path, problem, season, support, peaks, full, intervals=False, start_month=10):
+def has_history(f, problem, signal):
+    """Any visible admission in the model's lookback at this disease's deadline."""
+    hub = problem.target_hubs[problem.targets.index(signal)]
+    channel = list(f['input_names']).index(signal)
+    return f[f'available_{hub}'][:, :, channel].any(axis=1)[:, None, :]
+
+
+def scores(path, problem, season, support, peaks, full, intervals=False, start_month=10, require_history=False):
     with np.load(path) as f:
         q, y, valid = f['quantiles'], f['truth'], f['mask'].astype(bool)
         levels, names = f['quantile_levels'], list(f['target_names'])
         dates = f['target_dates'].astype('datetime64[D]')
         ref = f['context_end'].astype('datetime64[D]') + 7
         locs = f['locations'].astype(str)
+        if require_history:
+            for disease in DISEASES:
+                signal = f'nhsn_{disease}_admissions'
+                valid[:, :, names.index(signal)] &= has_history(f, problem, signal)
     if tuple(names) != problem.targets or not np.array_equal(levels, LEVELS):
         raise ValueError(f'Unexpected targets or quantile levels in {path}')
     if not np.array_equal(dates, ref[:, None] + 7 * np.arange(4)):
@@ -92,7 +103,7 @@ def scores(path, problem, season, support, peaks, full, intervals=False, start_m
     return np.array(rows), counts
 
 
-def read_scores(root, problem, study, support, full, raw, intervals, archived, dec_may, outage):
+def read_scores(root, problem, study, support, full, raw, intervals, archived, dec_may, outage, require_history=False):
     peaks = peak_dates(root, problem)
     results, counts = {}, {}
     with (root / 'runs.csv').open() as stream:
@@ -110,7 +121,7 @@ def read_scores(root, problem, study, support, full, raw, intervals, archived, d
                 folder = archived_fold(root, attempt, season, outage) if archived or outage else attempt / f'eval_{season}'
                 path = folder / ('' if raw else 'corrected') / 'forecasts.npz'
                 values, counts[season] = scores(path, problem, season, support, peaks, full, intervals,
-                                                12 if dec_may else 10)
+                                                12 if dec_may else 10, require_history)
                 folds.append(values)
             results[name, seed] = np.stack(folds)
     return results, counts
@@ -128,14 +139,14 @@ def check_inputs(study, own):
 
 
 def main(experiment='rp11-joint', full=False, raw=False, intervals=False, archived=False, dec_may=False,
-         outage=False, compare_inputs=False):
+         outage=False, compare_inputs=False, require_history=False):
     root = Path('data/experiments') / experiment
     problem = Problem.load(root / 'problem.json')
     study = json.loads((root / 'study.json').read_text())
     if problem.id != 'us-respiratory-joint-short-term-coverage' or problem.evaluation_draws != 1:
         raise ValueError('Expected the joint respiratory problem with archived inputs')
     support = {}
-    options = support, full, raw, intervals, archived, dec_may, outage
+    options = support, full, raw, intervals, archived, dec_may, outage, require_history
     if compare_inputs:
         other = root.with_name(experiment + '-own')
         own = json.loads((other / 'study.json').read_text())
@@ -153,6 +164,9 @@ def main(experiment='rp11-joint', full=False, raw=False, intervals=False, archiv
     window = 'all available reference dates (secondary)' if full else 'October–May (primary)'
     if dec_may:
         window = 'December–May (secondary)'
+    if require_history:
+        print('Secondary comparison restricted to admission forecasts with some admission history for that disease and location. ED tasks unchanged.')
+        window = window.replace('primary', 'secondary')
     print(('Replayed without admissions or gap filling,' if outage else
            'Replayed without gap filling,' if archived else 'Archived inputs with gap filling,') +
           (' without tree adjustments.' if raw else ' with tree adjustments.'))
@@ -238,6 +252,10 @@ if __name__ == '__main__':
     replay.add_argument('--archived', action='store_true')
     replay.add_argument('--outage', action='store_true')
     parser.add_argument('--intervals', action='store_true')
+    parser.add_argument('--require-history', action='store_true', help='Exclude admission tasks with no visible admission history')
     parser.add_argument('--compare-inputs', action='store_true',
                         help='Pair rp11-joint-design-own against rp11-joint-design for each architecture and seed')
-    sys.exit(main(**vars(parser.parse_args())))
+    args = parser.parse_args()
+    if args.require_history and args.outage:
+        parser.error('The full outage hides every admission history')
+    sys.exit(main(**vars(args)))

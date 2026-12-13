@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from joint_summary import DISEASES, peak_dates
+from joint_summary import DISEASES, has_history, peak_dates
 from summarize import LEVELS, STATE_NAMES, Problem, Scenario, archived_fold, mixture, read_jobs, scored, seed_state
 
 
@@ -62,7 +62,8 @@ def collect(repeat, archived, rsv=False, raw=False, independent=None, disease=No
                         valid &= (problem.fold_labels(dates.ravel()).reshape(dates.shape) == season)[..., None]
                         valid &= np.isin(locs, list(STATE_NAMES))
                         truth = f['truth'][:, :, c][valid]
-                        keys = dates, locs, valid, truth
+                        history = np.broadcast_to(has_history(f, problem, target), valid.shape)[valid]
+                        keys = dates, locs, valid, truth, history
                         assert all(np.array_equal(a, b) for a, b in zip(keys, support.setdefault(season, keys)))
                         members.append(f['quantiles'][:, :, :, c][:, valid])
                 scores = scored(mixture(members).T, truth, 'log')
@@ -71,6 +72,7 @@ def collect(repeat, archived, rsv=False, raw=False, independent=None, disease=No
                 month = ref[np.nonzero(valid)[0]].astype('datetime64[M]').astype(int) % 12 + 1
                 assert np.isfinite(scores.wis).all()
                 windows = [('Oct–May', (month >= 10) | (month <= 5)),
+                           ('Oct–May with admission history', ((month >= 10) | (month <= 5)) & history),
                            ('Dec–May', (month == 12) | (month <= 5))]
                 if target == 'nhsn_covid_admissions':
                     windows.extend([('All', month > 0), ('Jun–Sep', (month >= 6) & (month < 10))])
