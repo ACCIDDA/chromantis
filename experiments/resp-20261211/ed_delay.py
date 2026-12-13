@@ -46,6 +46,10 @@ def main(experiment):
                 else:
                     continue
                 results = {}
+                # Independent CPU replays can round forecasts on opposite sides
+                # of a half count. Measure differences where no input changed.
+                checked = changed = 0
+                largest = 0.
                 for model in (name, masked):
                     draws = [[], []]
                     for seed in seeds:
@@ -61,8 +65,10 @@ def main(experiment):
                                 local, anywhere = visible.setdefault(season, flags)
                                 if not np.array_equal(flags, (local, anywhere)):
                                     raise ValueError('Different ED availability across recipes')
-                        if not np.array_equal(draws[0][-1][:, ~anywhere], draws[1][-1][:, ~anywhere]):
-                            raise ValueError(f'Forecast changed without a release in {model}, {season}, {seed}')
+                        delta = np.abs(draws[0][-1][:, ~anywhere] - draws[1][-1][:, ~anywhere])
+                        checked += delta.size
+                        changed += np.count_nonzero(delta)
+                        largest = max(largest, delta.max(initial=0))
                     for delayed, members in enumerate(draws):
                         single = np.stack([scored(q.T, y, 'log').wis.to_numpy() for q in members])
                         mix = scored(mixture(members).T, y, 'log')
@@ -72,7 +78,9 @@ def main(experiment):
                     if not take.any():
                         continue
                     row = dict(disease=disease, season=season, training=name, plus_ed_mask=masked,
-                               group=group, tasks=take.sum(), unchanged_tasks=(take & ~anywhere).sum())
+                               group=group, tasks=take.sum(), unchanged_tasks=(take & ~anywhere).sum(),
+                               season_check_quantiles=checked, season_changed_quantiles=changed,
+                               season_max_abs_change=largest)
                     changes = []
                     for model, arm in [(name, 'original'), (masked, 'masked')]:
                         before, after = [results[model, d][0][:, take].mean(1) for d in (0, 1)]
