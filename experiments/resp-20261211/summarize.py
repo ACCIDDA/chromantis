@@ -116,6 +116,17 @@ def summarize(path, problem, season, support, intervals=False, start_month=10):
     return metrics(q, y, gap)
 
 
+def increment_pairs(names):
+    for name in names:
+        if name.endswith('.increments'):
+            yield name, name.replace('.increments', '.standard')
+            yield name, name.replace('.increments', '.levels')
+        if name.endswith('.free') and name.replace('.free', '.increments') in names:
+            yield name, name.replace('.free', '.standard')
+        if name.startswith('Bq.exact.') and 'Bq.shift.increments' in names:
+            yield name, name.replace('.exact.', '.shift.')
+
+
 def loss_pairs(names):
     """Cross peak and continuation supervision while holding the decoder and learning rate fixed."""
     for name in names:
@@ -185,6 +196,7 @@ def main():
     incomplete = len(results) != len(planned)
     pairs = list(parents.items())
     pairs.extend(loss_pairs(scenarios))
+    pairs.extend(increment_pairs(scenarios))
     # Directly isolate whether holidays move when the annual calendar is perturbed.
     pairs += [(k, k.replace('.fixed', '.both')) for k in parents if k.endswith('.fixed')]
     pairs += [(k, k.split('.')[0] + '.standard') for k, p in parents.items() if p.endswith('.growth')]

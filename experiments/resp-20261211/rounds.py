@@ -108,6 +108,27 @@ def log_paths():
           'Compare both filled and unfilled archives within each family.', range(248, 256), False)
 
 
+def confirm_increments():
+    variants, pairs = {}, {}
+    for label, options in [
+        ('shift', dict(calendar_jitter=35)),
+        ('slow', dict(calendar_jitter=35, lr=.00025, epochs=360, patience=40)),
+        ('exact', dict(holiday_append=1)),
+    ]:
+        key = 'Bq.' + label
+        base = change(BASE['Bq'], stress_views=0, **options)
+        variants[key + '.standard'] = base
+        for basis in ('levels', 'increments'):
+            variants[key + '.' + basis] = change(base, decoder='growth', path_basis=basis)
+            pairs[key + '.' + basis] = key + '.standard'
+    write('increments-repeat', variants, pairs,
+          'Repeat the wide sampled flu model with original weekly levels, log levels and weekly log changes. '
+          'All learn finalized recent and future flu admissions and ED shares from simulated preliminary histories. '
+          'Compare each decoder under shifted dates at the original and slower learning rates and under exact '
+          'dates with holidays at the original rate. Use equal-size mixtures and the same 16 fresh seeds.',
+          range(328, 344), save_main=True)
+
+
 def flu_loss():
     variants, pairs = {}, {}
     for family in ('Ar', 'Bq'):
@@ -298,6 +319,7 @@ if __name__ == '__main__':
     dynamics()
     confirm_turn()
     log_paths()
+    confirm_increments()
     flu_loss()
     season()
     trace()
