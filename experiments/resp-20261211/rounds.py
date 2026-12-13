@@ -172,6 +172,24 @@ def trace():
           seeds=range(200, 208), guards=False)
 
 
+def confirm_trace():
+    variants, pairs = {}, {}
+    for family, calendar in [('Ar', dict(calendar_jitter=35)), ('ArExact', dict(holiday_append=1))]:
+        key = family + '.12'
+        variants[key] = change(BASE['Ar'], lookback=12, stress_views=0, **calendar)
+        for mode in ('ordered', 'average'):
+            variants[key + '.' + mode] = change(variants[key], season_trace=mode, season_code=4)
+            pairs[key + '.' + mode] = key
+    for family in ('Bq', 'B'):
+        variants[family + '.12'] = change(BASE[family], lookback=12, calendar_jitter=35, stress_views=0)
+    write('trace-repeat', variants, pairs,
+          'Confirm the small sampled flu network trained on 12 weeks of simulated preliminary histories, '
+          'with or without a recurrent summary of state reports in chronological order or averaged over time. '
+          'Compare the original shifted dates and separately exact dates plus holidays. Keep finalized flu '
+          'admission and ED labels and peak loss fixed. Include shifted wide sampled and quantile references.',
+          seeds=range(304, 320))
+
+
 def excess():
     variants, pairs = {}, {}
     parents = dict(BASE, ArCurve=change(BASE['Ar'], decoder='growth', turn_width=1.))
@@ -260,6 +278,7 @@ if __name__ == '__main__':
     flu_loss()
     season()
     trace()
+    confirm_trace()
     excess()
     split_history()
     paths()

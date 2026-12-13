@@ -195,6 +195,9 @@ def main():
     pairs += [(k, k.replace('.gradual', '.standard')) for k in parents
               if k.endswith('.gradual') and k.replace('.gradual', '.standard') in scenarios]
     pairs += [(k, k.replace('.ordered', '.average')) for k in parents if k.endswith('.ordered')]
+    if 'ArExact.12.ordered' in scenarios:
+        pairs += [('Ar.12.ordered', ref) for ref in ('Bq.12', 'B.12')]
+        pairs += [(k, k.replace('ArExact.', 'Ar.')) for k in scenarios if k.startswith('ArExact.')]
     pairs += [(k, k.replace('.excess', '.full')) for k in parents if k.endswith('.excess')]
     # Check whether a longer season summary improves on the original short-history parent.
     pairs += [(k, p.replace('.24', '.12')) for k, p in parents.items()
