@@ -19,8 +19,11 @@ from chromantis.model.scenario import Scenario
 from chromantis.problem import Problem
 
 
-def archived_fold(root, attempt, season, outage=False):
-    folder = replay_folder(root, attempt, 'outage' if outage else 'archived') / f'eval_{season}'
+def archived_fold(root, attempt, season, outage=False, *, ed_delay=False):
+    if outage and ed_delay:
+        raise ValueError('Select a single reporting gap')
+    inputs = 'ed-delay' if ed_delay else 'outage' if outage else 'archived'
+    folder = replay_folder(root, attempt, inputs) / f'eval_{season}'
     # Check the raw input masks. Tree adjustment can clear fill flags on the newest reports.
     with np.load(attempt / f'eval_{season}/forecasts.npz') as original, np.load(folder / 'forecasts.npz') as strict:
         for key in ('target_dates', 'context_end', 'locations', 'target_names', 'truth', 'mask'):
@@ -35,6 +38,11 @@ def archived_fold(root, attempt, season, outage=False):
             expected = original[available] & ~original[filled]
             if outage:
                 expected[:, :, [str(name).endswith('_admissions') for name in original['target_names']]] = False
+            if ed_delay:
+                ed = np.char.startswith(original['input_names'].astype(str), 'nssp_')
+                if not ed.any() or not np.array_equal(strict['input_names'], original['input_names']):
+                    raise ValueError('Expected matching ED channels')
+                expected[:, -1, ed] = False
             if (not np.array_equal(strict[deadline], original[deadline]) or strict[filled].any()
                     or not np.array_equal(strict[available], expected)):
                 raise ValueError(f'Unexpected archive mask or deadline for {hub} in {folder}')

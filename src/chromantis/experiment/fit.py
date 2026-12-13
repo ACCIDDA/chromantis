@@ -221,15 +221,20 @@ def view_inputs(name,eps,corrector,problem,scenario,seed,members,direct):
     return [dict(e,mixture_episode=c) for e,c in zip(eps,changed)]  # half
 
 
-def hide_admissions(e):
-    """Remove all admission observations before reporting corrections, preserving forecast tasks."""
+def hide_reports(e, inputs):
+    """Apply a hypothetical reporting gap before corrections, preserving forecast tasks."""
     available = e['available'].copy()
-    available[:, np.asarray(e['input_units']) == 'count'] = False
+    if inputs == 'outage':
+        available[:, np.asarray(e['input_units']) == 'count'] = False
+    elif inputs == 'ed-delay':
+        available[-1, np.asarray(e['input_units']) == 'proportion'] = False
+    else:
+        raise ValueError(inputs)
     return dict(e, available=available, values=np.where(available, e['values'], 0),
                 filled=e['filled'] & available, known_final=e['known_final'] & available)
 
 
-def evaluate_views(model,corrector,problem,scenario,panel,held_out,seed,members,device,out,bank=None,first=None,resume=False,outage=False):
+def evaluate_views(model,corrector,problem,scenario,panel,held_out,seed,members,device,out,bank=None,first=None,resume=False,report_gap=None):
     """Held-out forecasts of one fitted fold for every input view (and artificial draw), per Hub deadline."""
     model.to(device)
     if scenario.reconstruction_labels:
@@ -248,8 +253,8 @@ def evaluate_views(model,corrector,problem,scenario,panel,held_out,seed,members,
                 pass
         def prepare(eps):
             histories = vintage(forecast_labels(problem,scenario,eps),bank,scenario,draw)
-            if outage:
-                histories = [hide_admissions(e) for e in histories]
+            if report_gap:
+                histories = [hide_reports(e, report_gap) for e in histories]
             return view_inputs(name,histories,corrector,problem,scenario,seed,members,direct)
         training.evaluate_hubs(model,panel,problem,scenario,held_out,seed,members,device,destination,prepare=prepare,first=first)
 
@@ -429,6 +434,7 @@ def replay(fold, output, inputs, dataset, device='cpu'):
     values only where nothing was archived, as in the standard evaluation);
     `'archived'`: the reports at each deadline with archive gaps left unavailable;
     `'outage'`: as archived, with all admissions removed before reporting corrections;
+    `'ed-delay'`: as archived, with the newest ED week hidden before reporting corrections;
     `'synthetic'`: the fold's prescribed artificial histories. The dataset must be the
     panel the fold was fitted on. Writes the same view folders as `fit`, plus a manifest
     stating that no model was refitted."""
@@ -439,13 +445,15 @@ def replay(fold, output, inputs, dataset, device='cpu'):
         raise ValueError(f'{dataset} is not the panel {fold} was fitted on')
     scenario = Scenario.from_string(meta['scenario'])
     problem = Problem.load(meta['problem'])
-    if inputs in ('archived', 'outage'):
+    gap = inputs if inputs in ('outage', 'ed-delay') else None
+    if inputs == 'archived' or gap:
         if not problem.reporting_errors:
             raise ValueError('Archived replay needs a panel with report vintages')
-        if inputs == 'outage' and (scenario.covariate_set != 'none' or
-                                   problem.input_names(scenario.input_set) != problem.targets or
-                                   set(problem.target_units) != {'count', 'proportion'}):
-            raise ValueError('Admission outage replay requires only admission counts and ED shares')
+        if gap and (scenario.covariate_set != 'none' or problem.input_names(scenario.input_set) != problem.targets
+                    or set(problem.target_units) != {'count', 'proportion'}
+                    or any(not t.startswith('nssp_') for t, u in zip(problem.targets, problem.target_units)
+                           if u == 'proportion')):
+            raise ValueError('Reporting gap replay requires only admission counts and ED shares')
         problem = replace(problem, evaluation_inputs='archived', evaluation_draws=1,
                           evaluation_covariate_errors=False)
     elif inputs == 'reported':
@@ -458,7 +466,7 @@ def replay(fold, output, inputs, dataset, device='cpu'):
         elif problem.evaluation_inputs != 'reported':
             raise ValueError('This problem does not define reported evaluation inputs')
     elif inputs != 'synthetic' or problem.evaluation_inputs != 'prescribed':
-        raise ValueError('Replay inputs are reported, archived, outage, or synthetic for a prescribed-revision fit')
+        raise ValueError('Replay inputs are reported, archived, outage, ed-delay, or synthetic for a prescribed-revision fit')
     panel, held_out = load(dataset), meta['held_out_season']
     keep = np.isin(cv.week_roles(panel['dates'], problem, scenario, held_out), ['fit', 'validation'])
     model = load_model(torch.load(fold / 'model.pt', map_location='cpu', weights_only=False))
@@ -466,7 +474,7 @@ def replay(fold, output, inputs, dataset, device='cpu'):
         corrector = pickle.load(f)
     out.mkdir(parents=True, exist_ok=True)
     evaluate_views(model, corrector, problem, scenario, panel, held_out, meta['seed'], meta['eval_members'], device, out,
-                   bank=evaluation_bank(panel, problem, scenario, held_out, keep), outage=inputs == 'outage')
+                   bank=evaluation_bank(panel, problem, scenario, held_out, keep), report_gap=gap)
     save(out / 'manifest.json', dict(replay_of=str(fold.resolve()), inputs=inputs, refit=False,
                                      scenario=meta['scenario'], problem=meta['problem'], problem_id=problem.id,
                                      problem_sha256=problem.hash, seed=meta['seed'], held_out_season=held_out,
