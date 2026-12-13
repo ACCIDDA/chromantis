@@ -47,8 +47,7 @@ def aligned_groups(history, support):
     return np.array([history.get(d, {}).get(locs[i], 'missing') for d, i in zip(ref, loc)])
 
 
-def empty_archive(path, hub, signal, support):
-    # Use the original archive in all three replays to keep the same tasks.
+def empty_history(path, hub, signal, support, exclude_fills):
     locs, ref, _, loc, *_ = support
     with np.load(path) as f:
         channel = list(f['input_names']).index(signal)
@@ -57,7 +56,9 @@ def empty_archive(path, hub, signal, support):
         if (not np.all(dates[1:] > dates[:-1]) or not np.array_equal(dates[rows], ref)
                 or not np.array_equal(f['locations'].astype(str), locs)):
             raise ValueError(f'Cannot align archived reports in {path}')
-        visible = f[f'available_{hub}'][:, :, channel] & ~f[f'filled_{hub}'][:, :, channel]
+        visible = f[f'available_{hub}'][:, :, channel]
+        if exclude_fills:
+            visible &= ~f[f'filled_{hub}'][:, :, channel]
         return ~visible.any(axis=1)[rows, loc]
 
 
@@ -89,7 +90,7 @@ def main(experiment, *names, pool=False, archived=False, pair=False, outage=Fals
         if problem.target_units[c] != 'count':
             continue
         history = None if panel is None else archived_groups(panel, problem, c)
-        support, labels, empty = {}, {}, {}
+        support, labels, empty, unseen = {}, {}, {}, {}
         for name, members_by_seed in groups:
             runs = []
             for candidate, seed in members_by_seed:
@@ -107,10 +108,14 @@ def main(experiment, *names, pool=False, archived=False, pair=False, outage=Fals
                     path = folder / 'corrected/forecasts.npz'
                     q, y, gap = tasks(path, problem, season, support, signal)
                     if experiment == 'rp11-joint-outage':
-                        absent = empty_archive(original / 'forecasts.npz', problem.target_hubs[c],
-                                               signal, support[season])
+                        # Archive status stays fixed across replays. Actual input status can change.
+                        args = problem.target_hubs[c], signal, support[season]
+                        absent = empty_history(original / 'forecasts.npz', *args, exclude_fills=True)
+                        hidden = empty_history(path, *args, exclude_fills=False)
                         if not np.array_equal(absent, empty.setdefault(season, absent)):
                             raise ValueError(f'Different archive support for {signal} in {path}')
+                        if not np.array_equal(hidden, unseen.setdefault(season, hidden)):
+                            raise ValueError(f'Different input support for {signal} in {path}')
                     members.append(q)
                 if history is not None and season not in labels:
                     labels[season] = aligned_groups(history, support[season])
@@ -123,6 +128,8 @@ def main(experiment, *names, pool=False, archived=False, pair=False, outage=Fals
                         data['zero_q99'] = (q[list(LEVELS).index(.99)] == 0).astype(float)
                         subsets['empty_archive'] = empty[season]
                         subsets['nonempty_archive'] = ~empty[season]
+                        subsets['no_admission_input'] = unseen[season]
+                        subsets['has_admission_input'] = ~unseen[season]
                     if season in labels:
                         subsets['complete'] = labels[season] != 'missing'
                         subsets.update({g: labels[season] == g for g in ['rising', 'stable', 'falling', 'missing']})
