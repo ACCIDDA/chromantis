@@ -1,0 +1,23 @@
+{
+ "description": "Small sampled flu network with simulated corrected histories and shifted training dates, final admissions and ED labels, and archived Wednesday evaluation with gap fills and tree corrections. Use peak weight two and select epochs on weekly validation only. Supervise the four-week maximum and its timing.",
+ "parents": {
+  "short.base.gradual": "short.base.plain",
+  "short.slow.gradual": "short.slow.plain"
+ },
+ "seeds": [
+  320,
+  321,
+  322,
+  323,
+  324,
+  325,
+  326,
+  327
+ ],
+ "candidates": {
+  "short.base.plain": "history_source=artificial,history_correction=1,error_signals=targets,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.05,correction_penalty=30.0,reporting_missingness=0,reporting_method=synchronous_phase_log,count_transform=sqrt,ed_transform=logit,loss_weights=objective,decoder_blocks=3,width=96,epochs=240,patience=35,lr=0.002,fit_partition=pathogen,covariate_encoder=summary,covariate_set=none,input_normalization=b0,log_loss_weight=0.5,corrector_examples=real,peak_loss_weight=2.0,newest_mask=0.1,stress_views=0,calendar_jitter=35,save_samples=1,weekly_selection=1",
+  "short.base.gradual": "history_source=artificial,history_correction=1,error_signals=targets,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.05,correction_penalty=30.0,reporting_missingness=0,reporting_method=synchronous_phase_log,count_transform=sqrt,ed_transform=logit,loss_weights=objective,decoder_blocks=3,width=96,epochs=240,patience=35,lr=0.002,fit_partition=pathogen,covariate_encoder=summary,covariate_set=none,input_normalization=b0,log_loss_weight=0.5,corrector_examples=real,peak_loss_weight=2.0,newest_mask=0.1,stress_views=0,calendar_jitter=35,save_samples=1,weekly_selection=1,decoder=growth,turn_width=1.0",
+  "short.slow.plain": "history_source=artificial,history_correction=1,error_signals=targets,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.05,correction_penalty=30.0,reporting_missingness=0,reporting_method=synchronous_phase_log,count_transform=sqrt,ed_transform=logit,loss_weights=objective,decoder_blocks=3,width=96,epochs=240,patience=35,lr=0.001,fit_partition=pathogen,covariate_encoder=summary,covariate_set=none,input_normalization=b0,log_loss_weight=0.5,corrector_examples=real,peak_loss_weight=2.0,newest_mask=0.1,stress_views=0,calendar_jitter=35,save_samples=1,weekly_selection=1",
+  "short.slow.gradual": "history_source=artificial,history_correction=1,error_signals=targets,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.05,correction_penalty=30.0,reporting_missingness=0,reporting_method=synchronous_phase_log,count_transform=sqrt,ed_transform=logit,loss_weights=objective,decoder_blocks=3,width=96,epochs=240,patience=35,lr=0.001,fit_partition=pathogen,covariate_encoder=summary,covariate_set=none,input_normalization=b0,log_loss_weight=0.5,corrector_examples=real,peak_loss_weight=2.0,newest_mask=0.1,stress_views=0,calendar_jitter=35,save_samples=1,weekly_selection=1,decoder=growth,turn_width=1.0"
+ }
+}

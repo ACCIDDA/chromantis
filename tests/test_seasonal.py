@@ -49,6 +49,36 @@ def test_path_scores_are_zero_for_exact_draws_and_ignore_unobserved_weeks():
     assert peak.item() > 0.9                                         # peak size is off by one log unit
 
 
+def test_first_peak_share_uses_future_weeks_and_preserves_weight_when_early_labels_are_missing():
+    from types import SimpleNamespace
+    import torch
+    from chromantis.experiment.training import path_peak_loss, path_scores
+    from chromantis.model.scenario import Scenario
+
+    # Week zero is reconstruction. The largest value in the first four future
+    # weeks differs from the maximum across all five weeks.
+    truth = torch.tensor([[[300.], [5.], [20.], [4.], [1.], [60.]]])
+    mask = torch.ones_like(truth, dtype=torch.bool)
+    draws = truth.expand(3, -1, -1, -1).clone()
+    draws[:, :, 2] = 8.
+    draws[:, :, 5] = 40.
+    weights = torch.full_like(truth, .2)
+    problem = SimpleNamespace(target_units=('count',))
+
+    def loss(share):
+        scenario = Scenario(peak_loss_weight=2., first_peak_share=share)
+        return path_peak_loss(draws.unsqueeze(3), truth.unsqueeze(2), mask.unsqueeze(2),
+                              weights.unsqueeze(2), [0], problem, scenario, range(6))
+
+    def peak(end):
+        return path_scores(draws[:, :, 1:end], truth[:, 1:end], mask[:, 1:end])[1].sum()
+    assert not torch.isclose(peak(5), peak(6))
+    assert torch.isclose(loss(.5), peak(5) + peak(6))
+    assert torch.isclose(loss(1.), 2 * peak(5))
+    mask[:, 1:5] = False
+    assert torch.isclose(loss(1.), 2 * peak(6))
+
+
 def test_fair_crps_draws_matches_the_cell_estimator():
     import torch
     from chromantis.experiment.training import fair_crps_draws

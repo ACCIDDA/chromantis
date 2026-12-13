@@ -270,6 +270,29 @@ def path_shape():
           'Compare first four weeks to the matched rp11-short-shape fits.', seeds, False)
 
 
+def peak_windows():
+    short, long, pairs = {}, {}, {}
+    for rate, lr in [('base', .002), ('slow', .001)]:
+        for head, options in [('plain', {}), ('gradual', dict(decoder='growth', turn_width=1.))]:
+            key = rate + '.' + head
+            recipe = change(BASE['Ar'], calendar_jitter=35, stress_views=0, save_samples=1,
+                            lr=lr, epochs=240, patience=35, peak_loss_weight=2., weekly_selection=1, **options)
+            short['short.' + key] = recipe
+            for label, share in [('all', 0.), ('half', .5), ('first', 1.)]:
+                long[key + '.' + label] = change(recipe, tail_share=.2, first_peak_share=share)
+                if share:
+                    pairs[key + '.' + label] = key + '.all'
+    design = ('Small sampled flu network with simulated corrected histories and shifted training dates, '
+              'final admissions and ED labels, and archived Wednesday evaluation with gap fills and tree corrections. '
+              'Use peak weight two and select epochs on weekly validation only. ')
+    seeds = range(320, 328)
+    write('short-peaks', short, {'short.' + r + '.gradual': 'short.' + r + '.plain' for r in ('base', 'slow')},
+          design + 'Supervise the four-week maximum and its timing.', seeds, False)
+    write('path-peaks', long, pairs, design + 'Train for 12 weeks, with 80% of weekly weight on the first four. '
+          'Supervise peak size and timing over all twelve weeks, the first four, or both with half weight each.',
+          seeds, False)
+
+
 if __name__ == '__main__':
     calendar()
     dynamics()
@@ -283,3 +306,4 @@ if __name__ == '__main__':
     split_history()
     paths()
     path_shape()
+    peak_windows()

@@ -112,6 +112,7 @@ MEANING = {
                         '(observed weeks only, divided by the square root of their number), so draws learn realistic joint paths (2026-10-11).',
     'peak_loss_weight': 'Sampled models: weight of the fair CRPS of each path\'s peak size (maximum log(1 + admissions) over the '
                         'observed future weeks) plus the fair CRPS of its soft peak week (softmax-weighted week position / horizons).',
+    'first_peak_share': 'Fraction of peak size and timing loss allocated to the first four forecast weeks when observed.',
     'peak_log_loss_weight': 'Sampled models: weight of negative log probability of the true future peak week, '
                             'using the mean softmax over sampled log-count paths; tied or missing peaks are excluded.',
     'log_loss_weight': 'Weight of an extra weekly admission loss (the trained admission targets) on the log(1 + count) scale, added to the native-scale loss.',
@@ -379,6 +380,7 @@ class Scenario:
     excess_weeks: int = 0
     path_loss_weight: float = 0.
     peak_loss_weight: float = 0.
+    first_peak_share: float = 0.
     peak_log_loss_weight: float = 0.
     covariate_dropout: float = 0.
     training_window: str = 'all'
@@ -468,6 +470,8 @@ class Scenario:
             raise ValueError('Path and peak losses need a sampled MLP-family model (joint draws)')
         if min(self.path_loss_weight, self.peak_loss_weight, self.peak_log_loss_weight) < 0:
             raise ValueError('Path and peak loss weights must be nonnegative')
+        if not 0 <= self.first_peak_share <= 1 or (self.first_peak_share and not self.peak_loss_weight):
+            raise ValueError('first_peak_share needs positive peak loss and a share between zero and one')
         if self.weekly_selection and not (self.path_loss_weight or self.peak_loss_weight or self.peak_log_loss_weight):
             raise ValueError('Weekly selection is already used without a path or peak loss')
         if not 0 <= self.sum_wis_weight <= 1:

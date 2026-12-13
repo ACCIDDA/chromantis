@@ -66,7 +66,7 @@ def main(experiment='rp11-path', dependence=False, archived=False, first_four=Fa
     root = Path('data/experiments') / experiment
     problem = Problem.load(root / 'problem.json')
     weeks = 4 if first_four else len(problem.horizons)
-    other = {'rp11-path': 'rp11-turn', 'rp11-path-shape': 'rp11-short-shape'}
+    other = {'rp11-path': 'rp11-turn', 'rp11-path-shape': 'rp11-short-shape', 'rp11-path-peaks': 'rp11-short-peaks'}
     reference = root.with_name(other.get(experiment, experiment))
     study = json.loads((root / 'study.json').read_text())
     panels = [json.loads((r / 'experiment.json').read_text())['dataset_sha256'] for r in (root, reference)]
@@ -89,7 +89,7 @@ def main(experiment='rp11-path', dependence=False, archived=False, first_four=Fa
                     path = folder / 'corrected/forecasts.npz'
                     row = summarize(path, problem, season, weekly)[:2]
                     # The original rp11-turn reference saved quantiles only.
-                    if directory == root or (first_four and experiment == 'rp11-path-shape'):
+                    if directory == root or (first_four and experiment != 'rp11-path'):
                         row += path_scores(path, problem, season, windows, weeks, dependence)
                     folds.append(row)
                 scores.append(folds)
@@ -136,6 +136,14 @@ def main(experiment='rp11-path', dependence=False, archived=False, first_four=Fa
                 pairs.append((name, f'{rate}.free.{loss[0]}'))
             if loss == ['energy']:
                 pairs.append((name, f'{rate}.{head}.peak2'))
+    elif experiment == 'rp11-path-peaks':
+        for name in study['candidates']:
+            rate, head, window = name.split('.')
+            pairs.append((name, f'short.{rate}.{head}'))
+            if head == 'gradual':
+                pairs.append((name, f'{rate}.plain.{window}'))
+            if window == 'half':
+                pairs.append((name, f'{rate}.{head}.first'))
     elif reference != root:
         pairs += [(name, 'Ar.standard') for name in study['candidates']]
     else:

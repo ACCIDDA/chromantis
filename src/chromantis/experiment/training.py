@@ -176,6 +176,13 @@ def path_peak_loss(samples, truth, mask, weights, channels, problem, scenario, h
     future = torch.as_tensor(np.asarray(horizons) > 0, device=samples.device)
     energy, peak = path_scores(samples[:, :, future, channels[k]], truth[:, future, channels[k]],
                               mask[:, future, channels[k]], log_counts=is_count)
+    if scenario.first_peak_share:
+        # Extending the forecast changes which maximum is learned. Keep the
+        # full-path loss wherever the first four weeks have no observed labels.
+        near = future & torch.as_tensor(np.asarray(horizons) <= 4, device=samples.device)
+        observed = mask[:, near, channels[k]]
+        _, early = path_scores(samples[:, :, near, channels[k]], truth[:, near, channels[k]], observed)
+        peak = torch.where(observed.bool().any(1), torch.lerp(peak, early, scenario.first_peak_share), peak)
     w = weights[:, future, k].sum(1)
     loss = scenario.path_loss_weight * energy + scenario.peak_loss_weight * peak
     if scenario.peak_log_loss_weight:
