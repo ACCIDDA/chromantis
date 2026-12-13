@@ -11,7 +11,9 @@ from summarize import Problem, STATE_NAMES, LEVELS, archived_fold, loss_pairs, r
 def path_scores(path, problem, season, support, weeks=12, dependence=False):
     with np.load(path) as f:
         c = list(f['target_names']).index('nhsn_flu_admissions')
-        dates = f['target_dates'].astype('datetime64[D]')
+        # Select the scoring horizon before checking completeness. The 12-week
+        # forecast can have missing outcomes after a fully observed first month.
+        dates = f['target_dates'][:, :weeks].astype('datetime64[D]')
         locations = f['locations'].astype(str)
         ref = f['context_end'].astype('datetime64[D]') + 7
         if not np.array_equal(dates, ref[:, None] + 7 * np.arange(weeks)):
@@ -19,12 +21,12 @@ def path_scores(path, problem, season, support, weeks=12, dependence=False):
         month = ref.astype('datetime64[M]').astype(int) % 12 + 1
         inside = (problem.fold_labels(dates.ravel()).reshape(dates.shape) == season).all(1)
         use = (inside & ((month >= 10) | (month <= 5)))[:, None] & np.isin(locations, list(STATE_NAMES))
-        use &= f['mask'][:, :, c].all(1)
+        use &= f['mask'][:, :weeks, c].all(1)
         row, loc = np.nonzero(use)
-        truth = f['truth'][:, :, c][row, :, loc]
-        samples = f['samples'][:, :, :, c][row, :, :, loc]
+        truth = f['truth'][:, :weeks, c][row, :, loc]
+        samples = f['samples'][:, :, :weeks, c][row, :, :, loc]
         if weeks > 4:
-            later = f['quantiles'][:, :, 4:, c].transpose(1, 3, 2, 0)[row, loc]
+            later = f['quantiles'][:, :, 4:weeks, c].transpose(1, 3, 2, 0)[row, loc]
     tasks = ref[row], locations[loc], truth
     if any(not np.array_equal(a, b) for a, b in zip(tasks, support.setdefault(season, tasks))):
         raise ValueError(f'Unmatched {weeks}-week windows in {path}')
@@ -60,10 +62,10 @@ def evaluate(x, truth):
     return values
 
 
-def main(experiment='rp11-path', dependence=False, archived=False):
+def main(experiment='rp11-path', dependence=False, archived=False, first_four=False):
     root = Path('data/experiments') / experiment
     problem = Problem.load(root / 'problem.json')
-    weeks = len(problem.horizons)
+    weeks = 4 if first_four else len(problem.horizons)
     other = {'rp11-path': 'rp11-turn', 'rp11-path-shape': 'rp11-short-shape'}
     reference = root.with_name(other.get(experiment, experiment))
     study = json.loads((root / 'study.json').read_text())
@@ -86,7 +88,7 @@ def main(experiment='rp11-path', dependence=False, archived=False):
                     folder = archived_fold(directory, run, season) if archived else run / f'eval_{season}'
                     path = folder / 'corrected/forecasts.npz'
                     row = summarize(path, problem, season, weekly)[:2]
-                    if directory == root:
+                    if directory == root or first_four:
                         row += path_scores(path, problem, season, windows, weeks, dependence)
                     folds.append(row)
                 scores.append(folds)
@@ -148,4 +150,6 @@ if __name__ == '__main__':
     parser.add_argument('experiment', nargs='?', default='rp11-path')
     parser.add_argument('--dependence', action='store_true')
     parser.add_argument('--archived', action='store_true')
+    parser.add_argument('--first-four', action='store_true',
+                        help='Score four-week path outcomes for both short and long forecasts on identical windows')
     main(**vars(parser.parse_args()))
