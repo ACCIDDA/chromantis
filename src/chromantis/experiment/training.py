@@ -716,13 +716,20 @@ def historical_panel(path, train, problem, scenario):
     flu admission and flu ED channels exist; COVID/RSV, covariates and the US (no national
     ILI series in the archive) are unavailable. Only the four future horizons are labels.
     This transfers the shape of past epidemics; it is not observed historical admissions."""
+    # Keep type-specific waves separate so no forecast can cross a source boundary.
+    keys = ('plus', 'plus_a', 'plus_b') if scenario.ili_series == 'types' else (scenario.ili_series,)
+    with np.load(path) as d:
+        dates = d['dates'].astype(str)
+        sources = [str(v).upper() for v in d['locations']]
+        if max(dates) >= '2022-08-01':
+            raise ValueError('Historical ILI must end before the modern panel')
+        return [e for key in keys for e in historical_episodes(
+            d[key].astype(float), dates, sources, train, problem, scenario)]
+
+
+def historical_episodes(ili, dates, sources, train, problem, scenario):
     from chromantis.dataset.episodes import episodes
     locations = list(train[0]['locations'])
-    with np.load(path) as d:
-        ili, dates = d['values'].astype(float), d['dates'].astype(str)
-        sources = [str(v).upper() for v in d['locations']]
-    if max(dates) >= '2022-08-01':
-        raise ValueError('Historical ILI must end before the modern panel')
     truth = unique_truth(train)  # [dates, C, value/available, L], fit-only truth
     dataset_names = [signal.name for signal in problem.dataset.signals]
     targets = np.full((len(dates), len(locations), len(dataset_names)), np.nan, dtype=np.float32)

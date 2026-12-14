@@ -108,6 +108,25 @@ def log_paths():
           'Compare both filled and unfilled archives within each family.', range(248, 256), False)
 
 
+def flu_history():
+    variants, pairs = {}, {}
+    for rate, options in [('base', {}), ('slow', dict(lr=.00025, epochs=360, patience=40))]:
+        base = change(BASE['Bq'], decoder='growth', path_basis='increments', calendar_jitter=35,
+                      stress_views=0, **options)
+        variants[rate + '.modern'] = base
+        for series in ('values', 'matched', 'positivity', 'plus', 'types'):
+            name = rate + '.' + series
+            variants[name] = change(base, ili_training='pretrain', ili_units='flu_scaled',
+                                    ili_path='data/processed/flu-history-2016.npz', ili_series=series, ili_steps=200)
+            pairs[name] = rate + '.modern'
+    write('flu-history', variants, pairs,
+          'Wide sampled flu MLP with weekly log changes, two optimization schedules. Compare modern training '
+          'alone to 200 prior updates predicting raw ILI since 2010, matched ILI since 2016, positivity, '
+          'ILI times positivity or that product plus separate A and B waves. Only pretraining changes. '
+          'All then learn finalized flu admissions and ED from simulated preliminary reports.',
+          range(344, 352), guards=False, save_main=True)
+
+
 def confirm_increments():
     variants, pairs = {}, {}
     for label, options in [
@@ -320,6 +339,7 @@ if __name__ == '__main__':
     confirm_turn()
     log_paths()
     confirm_increments()
+    flu_history()
     flu_loss()
     season()
     trace()

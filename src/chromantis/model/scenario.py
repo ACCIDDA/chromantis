@@ -58,6 +58,7 @@ CODES = {
     'corrector_examples': {'synthetic', 'real', 'synthetic_then_real'},
     'corrector_model': {'tree', 'mlp'},
     'ili_training': {'none', 'pretrain', 'joint'},
+    'ili_series': {'values', 'matched', 'positivity', 'plus', 'types'},
     'error_seasons': {'latest', 'all'},
     'training_window': {'all', 'recent2', 'last2'},
     'ili_units': {'own', 'flu_scaled'},
@@ -140,6 +141,7 @@ MEANING = {
                          'unobserved but its ED share is, scaled per location by fit-only Q95 ratio; 0 = off; 2026-10-14).',
     'ili_training': 'No historical transfer, forecasting pretraining, or joint forecasting on the pinned pre-2022 ILI archive.',
     'ili_path': 'Historical ILI auxiliary dataset; its hash is pinned by the experiment manager.',
+    'ili_series': 'Historical curves for MLP pretraining: raw or matched ILI, positivity, ILI times positivity (plus), or plus with separate A and B curves (types).',
     'ili_weight': 'Historical ILI loss weight for joint training after within-history normalization.',
     'growth_anchor': 'Add damped observed two-week transformed growth to the level anchor.',
     'reporting_method': 'Donor matching of artificial reporting errors; see dataset/reporting_error.py.',
@@ -289,6 +291,7 @@ class Scenario:
     correction_weeks: int = 8
     correction_ed: bool = False
     ili_training: str = 'none'
+    ili_series: str = 'values'
     ili_path: str = 'data/processed/historical_ili.npz'
     ili_weight: float = .25
     growth_anchor: bool = False
@@ -478,6 +481,8 @@ class Scenario:
             raise ValueError('Sum WIS weight must be between zero and one')
         if self.sum_wis_weight and (self.decoder not in ('legacy', 'residual2', 'growth') or self.encoder in ('series_mlp', 'series_mixer')):
             raise ValueError('Sum WIS requires a sampled model')
+        if self.ili_series != 'values' and (self.ili_training != 'pretrain' or self.encoder != 'mlp'):
+            raise ValueError('Historical lab curves require MLP pretraining')
         if self.ili_units != 'own' and self.ili_training == 'none':
             raise ValueError('Scaled ILI requires ILI training')
         if self.ed_pretrain_steps < 0 or (self.ed_pretrain_steps and (self.encoder != 'mlp' or self.ili_training != 'none')):
