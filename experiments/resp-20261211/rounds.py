@@ -148,6 +148,20 @@ def confirm_increments():
           range(328, 344), save_main=True)
 
 
+def confirm_positivity():
+    # The modern-only fits are already planned on these same seeds in increments-repeat.
+    study = json.loads((HERE / 'rp11-increments-repeat.json').read_text())
+    variants = {name.replace('.increments', '.positivity'): change(
+                    recipe, save_samples=0, ili_training='pretrain', ili_units='flu_scaled',
+                    ili_path='data/processed/flu-history-2016.npz', ili_series='positivity', ili_steps=200)
+                for name, recipe in study['candidates'].items() if name.endswith('.increments')}
+    write('positivity', variants, {},
+          'Pair each fit with the corresponding weekly log change model from increments-repeat on the same '
+          'seed, season, calendar and learning schedule. Add 200 updates forecasting clinical flu positivity '
+          'from 2016–22 before the identical modern fit. Inputs at evaluation are unchanged.',
+          study['seeds'], save_main=True)
+
+
 def flu_loss():
     variants, pairs = {}, {}
     for family in ('Ar', 'Bq'):
@@ -340,6 +354,7 @@ if __name__ == '__main__':
     log_paths()
     confirm_increments()
     flu_history()
+    confirm_positivity()
     flu_loss()
     season()
     trace()

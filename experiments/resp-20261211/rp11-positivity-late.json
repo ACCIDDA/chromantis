@@ -1,0 +1,27 @@
+{
+ "description": "Pair each fit with the corresponding weekly log change model from increments-repeat on the same seed, season, calendar and learning schedule. Add 200 updates forecasting clinical flu positivity from 2016\u201322 before the identical modern fit. Inputs at evaluation are unchanged.",
+ "parents": {},
+ "seeds": [
+  328,
+  329,
+  330,
+  331,
+  332,
+  333,
+  334,
+  335,
+  336,
+  337,
+  338,
+  339,
+  340,
+  341,
+  342,
+  343
+ ],
+ "candidates": {
+  "Bq.shift.positivity": "history_source=artificial,reconstruction_labels=1,error_signals=targets,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,loss_weights=objective,spatial=neighbors,width=256,epochs=240,patience=25,lr=0.0005,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=1.0,corrector_examples=real,newest_mask=0.1,stress_views=0,calendar_jitter=35,decoder=growth,path_basis=increments,save_samples=0,ili_training=pretrain,ili_units=flu_scaled,ili_path=data/processed/flu-history-2016.npz,ili_series=positivity,ili_steps=200,error_reference=2025-2026",
+  "Bq.slow.positivity": "history_source=artificial,reconstruction_labels=1,error_signals=targets,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,loss_weights=objective,spatial=neighbors,width=256,epochs=360,patience=40,lr=0.00025,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=1.0,corrector_examples=real,newest_mask=0.1,stress_views=0,calendar_jitter=35,decoder=growth,path_basis=increments,save_samples=0,ili_training=pretrain,ili_units=flu_scaled,ili_path=data/processed/flu-history-2016.npz,ili_series=positivity,ili_steps=200,error_reference=2025-2026",
+  "Bq.exact.positivity": "history_source=artificial,reconstruction_labels=1,error_signals=targets,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,loss_weights=objective,spatial=neighbors,width=256,epochs=240,patience=25,lr=0.0005,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=1.0,corrector_examples=real,newest_mask=0.1,stress_views=0,holiday_append=1,decoder=growth,path_basis=increments,save_samples=0,ili_training=pretrain,ili_units=flu_scaled,ili_path=data/processed/flu-history-2016.npz,ili_series=positivity,ili_steps=200,error_reference=2025-2026"
+ }
+}
