@@ -18,10 +18,10 @@ a scoring rule.
 | Item | Value |
 |---|---|
 | Public model | ACCIDDA-Chromantis |
-| Submitted | 31 October, 7, 14 (and a resubmission), 21 and 28 November, 5 and 12 December (file replaced the same day) 2026 |
+| Submitted | 31 October, 7, 14 (and a resubmission), 21 and 28 November, 5, 12 (file replaced the same day) and 19 December 2026 |
 | Current model | Nowcast mixing province trends fitted to the Hub and the INSP situation reports with a release-pair model, then three neural recipes × four seeds (12 fits) trained with artificial nowcast noise |
-| Latest file | 12 December 2026, [PR 181](https://github.com/InsightNet-US/BDBV-Modeling-Hub/pull/181), opened 7 December, file replaced 7 December, not merged yet |
-| What we submit | 77 locations (country, 8 provinces, the 68 health zones with at least one reported case), the five newest onset weeks (nowcast) and four weeks ahead, 100 trajectories, with `forecast_date` |
+| Latest file | 19 December 2026, [PR 208](https://github.com/InsightNet-US/BDBV-Modeling-Hub/pull/208), opened 15 December |
+| What we submit | 78 locations (country, 8 provinces, the 69 health zones with at least one reported case), the five newest onset weeks (nowcast) and four weeks ahead, 100 trajectories, with `forecast_date` |
 
 ## Current model
 
@@ -133,10 +133,9 @@ so a round folder keeps the release it was run on.
 **Steps.** The Hub posts a release on Sunday or Monday; files are accepted Sunday to Tuesday.
 
 1. `git -C production/hubs/BDBV-Modeling-Hub pull` on `main`.
-2. In `scripts/ebola_project.py` set `REFERENCE_DATE` (the coming Saturday), `FORECAST_DATE` (the
-   day the PR will be opened, checked by the Hub), `RELEASE` (the release's `as_of`), `LAST` (its
-   last onset week) and `TRAIN_UNTIL` (five weeks before `LAST`); in `scripts/build_ebola.py` set
-   `BDBV_INCOMPLETE_FROM` to two weeks before `LAST`. Default output folder in `scripts/ebola_fit.sbatch`.
+2. In `scripts/ebola_project.py` set the defaults `RELEASE` (the release's `as_of`) and `FORECAST_DATE` (the
+   day the PR will be opened, checked by the Hub); the reference date, last data week, training cutoff and
+   incomplete weeks follow from the release. Set the default output folder in `scripts/ebola_fit.sbatch`.
 3. `PYTHONPATH=src .venv/bin/python scripts/build_ebola.py` rebuilds `data/ebola/panel.npz`;
    `.venv/bin/python scripts/insp_sitreps.py download` then `parse` brings `data/ebola/insp-sitreps.csv`
    up to the latest posted situation report (the nowcast uses those uploaded by the end of `FORECAST_DATE`).
@@ -164,6 +163,51 @@ release) and `scripts/plot_ebola_performance.py data/ebola/hub-scores-<release>.
 
 Newest first.
 
+### Reference date 19 December 2026
+
+[PR 208](https://github.com/InsightNet-US/BDBV-Modeling-Hub/pull/208) was opened on 15 December 2026 at
+18:02 UTC (19:02 in Kinshasa, last day of the window) from branch `ACCIDDA-Chromantis-2026-12-19` of
+`jcblemai/BDBV-Modeling-Hub` (commit `34ceeba`), based on the Hub's `main` at `f39f710`, with
+`forecast_date` 2026-12-15.
+
+- **Model:** the same three recipes × four seeds (42–45), retrained with nowcast noise 0.5 on West Africa
+  2014–15, Kivu 2018–20 and BDBV weeks through 7 November 2026, latest values, labels 1–4 weeks ahead.
+  Nowcast as in the 12 December replacement file: half the draws from the province trends fitted to the
+  Hub and the INSP situation reports, half from the release-pair model. Fitted on `l40-gpu` (jlessler GPUs
+  busy with the flu search), jobs 13343027–29, from
+  `/hickory/proj/jlessler/projects/tapestry-all/ebola-20261219`, merged there.
+- **Operational inputs:** Hub release of 13 December, last data week ending 12 December, weeks from 28
+  November treated as incomplete. Panel SHA256
+  `61c703f56e4ca82c8560f938e95b8194e617a508924d18c8b79fca1effeb6c8b`. Situation reports through report
+  213 (reporting day 13 December, posted 15 December).
+- **Panel fix:** `scripts/build_ebola.py` chose the locations with cases after hiding the newest three
+  weeks, which dropped Walikale (CD-NK-34), whose only case is in the week ending 5 December. It now
+  counts cases before hiding them. Poko (CD-BU-09) is also new; CD-HU-09 no longer has any case in the
+  release and left the file.
+- **The release:** it added 272 cases to the week ending 5 December (now 389) and 78 to the week ending 28
+  November (440); the newest week is at 108; 27 zone-weeks went down by 33 cases in all. The situation
+  reports of the four main provinces added 441, 454, 480, 474 and 437 cases in the five weeks to 13
+  December: Ituri falling (227 to 153), Nord-Kivu rising (169 to 272), Haut-Uélé falling (35 to 11).
+- **File:** `data/ebola/ensemble-2026-12-19/hub/model-output/ACCIDDA-Chromantis/2026-12-19-ACCIDDA-Chromantis.csv`,
+  SHA256 `a662a9dae3ffd2023225d4461457ccadeba9d33e9136a72021625020c08afa32`, 70,200 sample rows
+  (100 × 78 locations × 9 weeks); country = sum of provinces = sum of health zones in every trajectory.
+- **This forecast (country):** nowcast medians 501, 520, 472, 501 and 454 for the weeks ending 14 November
+  to 12 December; forecast medians for 19 December to 9 January 430, 416, 408 and 399; 5–95% for 19
+  December 298–634. The lowest of the teams posted on the submission day (440–584). Nord-Kivu forecast
+  medians 239–234, below the 272 confirmed cases its situation reports added in the last week; Ituri
+  170–156; Haut-Uélé 12–8.
+- **Last round's check:** the 12 December file scored on the 13 December release, its nowcast weeks (7
+  November to 5 December, the two newest still growing; mean WIS, 23 sample quantiles, natural scale,
+  lower is better, each team on the location-weeks both submitted): best of all teams at every level.
+  Country 11.3 (next seabbs-renewal 15.2), provinces 2.10 (seabbs-renewal 2.75), health zones 0.57
+  against 0.65 for NAU-EpiPathsty on 320 shared zone-weeks.
+- **All rounds so far** (weeks at least two weeks old; `data/ebola/hub-scores-2026-12-13.csv`, figures in
+  `data/ebola/performance-2026-12-13/`): health-zone nowcasts 0.80 over 2,262 zone-weeks, better than
+  every team; health-zone forecasts 2.50 over 925, better than most teams, 1.05× seabbs-renewal and 1.11×
+  the baseline; national nowcasts 24.4 over 34 weeks, mid-pack; national forecasts 80.7 over 14 weeks,
+  2.2–2.6× ACCIDDA-insightcast, MOBS-GLEAM and the baseline, mostly from the 7 November file (too high)
+  and the 31 October and 21 November files (too low); the 28 November file scored 26.0.
+
 ### Reference date 12 December 2026
 
 [PR 181](https://github.com/InsightNet-US/BDBV-Modeling-Hub/pull/181) was opened on 7 December 2026 at
@@ -171,7 +215,7 @@ Newest first.
 Hub's `main` at `61f4353`, with `forecast_date` 2026-12-07. The first file (commit `27c6dc1`) used the
 nowcast of 5 December; it was replaced at 19:53 UTC the same day (commit `e4db00e`, 20:53 in Kinshasa)
 by the same 12 fits run from the new situation-report nowcast. Hub validation passed on both commits;
-not merged yet.
+merged on 8 December at 00:39 UTC.
 
 - **Model of the replacement file:** the same three recipes × four seeds (42–45), retrained with
   nowcast noise 0.5 on West Africa 2014–15, Kivu 2018–20 and BDBV weeks through 31 October 2026,

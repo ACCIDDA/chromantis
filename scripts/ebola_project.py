@@ -76,8 +76,8 @@ RECIPES = {
                            'noise=local,latent=4,epochs=160,batch_size=32,members=16,annual_calendar=0,weight_decay=0.0001,'
                            'covariate_encoder=growth,covariate_set=outbreak,log_loss_weight=1.0,forecast_view=raw',
 }
-RELEASE = '2026-12-06'       # default round: latest hub target-data release (`as_of`); the 5 Dec round used 29 Nov
-FORECAST_DATE = '2026-12-07'  # the day the model is run; the hub checks it against the PR date
+RELEASE = '2026-12-13'       # default round: latest hub target-data release (`as_of`); the 12 Dec round used 6 Dec
+FORECAST_DATE = '2026-12-15'  # the day the model is run; the hub checks it against the PR date
 TRAIN_WEEKS_BEHIND = 5       # training stops five weeks before the last data week: later BDBV weeks are still growing
 DRAWS = 100
 

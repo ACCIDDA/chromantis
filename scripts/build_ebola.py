@@ -47,6 +47,9 @@ def bdbv(hub, release):
     incomplete_from = str((pd.Timestamp(t.target_end_date.max()) - pd.Timedelta(weeks=INCOMPLETE_WEEKS)).date())
     level = t.location_type.map({'country': 'top', 'province': 'middle', 'health zone': 'local'})
     t = t.assign(level=level, week=pd.to_datetime(t.target_end_date))
+    # Locations with a case in any week of the release, counted before the newest weeks are hidden: a zone
+    # whose only case is recent stays in the panel (and in the nowcast and the submitted file).
+    t = t[t.groupby('location').observation.transform('sum') > 0]
     t.loc[t.target_end_date >= incomplete_from, 'observation'] = np.nan
     # Parents come from the codes alone (CD-TO-15 -> CD-TO -> CD), never from names: until 27 Oct
     # they were matched by name, and the health zone Tshopo (CD-TO-15) overwrote the province of the
@@ -111,9 +114,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     release = args.release or pd.read_csv(Path(args.hub) / 'target-data/time-series.csv').as_of.max()
     b, incomplete_from = bdbv(args.hub, release)
-    data = pd.concat([west_africa(), kivu(), b], ignore_index=True)
-    cases = data.groupby('location').observation.sum()
-    data = data[data.location.isin(cases[cases > 0].index)]
+    past = pd.concat([west_africa(), kivu()], ignore_index=True)
+    data = pd.concat([past[past.groupby('location').observation.transform('sum') > 0], b], ignore_index=True)
     if data.duplicated(['location', 'week']).any():
         raise ValueError('Duplicate location/week observations')
     if not (data.week.dt.dayofweek == 5).all():
