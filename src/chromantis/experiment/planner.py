@@ -321,10 +321,22 @@ def rank(folder, allow_incomplete=False, seeds=None, inputs=None, report=True):
     return destination
 
 
-def replay_runs(folder, inputs, device, seeds=None):
-    """Evaluate every completed run on `inputs` without refitting (`fit.replay`), fold by fold."""
+def replay_runs(folder, inputs, device, seeds=None, run_index=None):
+    """Evaluate saved runs on `inputs` without refitting, optionally one planned run per worker."""
     settings = json.loads((folder / 'experiment.json').read_text())
-    runs, _ = ranking_runs(folder, allow_incomplete=True, seeds=seeds)
+    if run_index is None:
+        runs, _ = ranking_runs(folder, allow_incomplete=True, seeds=seeds)
+    else:
+        if seeds is not None:
+            raise ValueError('Specify either --run-index or --seeds')
+        planned = [(job, seed) for job in read_jobs(folder) for seed in job['seeds']]
+        if not 0 <= run_index < len(planned):
+            raise ValueError(f'Invalid run index {run_index} for {len(planned)} planned runs')
+        job, seed = planned[run_index]
+        attempt, _, done = seed_state(folder, job['scenario'], seed)
+        if not done:
+            raise ValueError(f'No completed fit for {job["name"]}, seed {seed}')
+        runs = [dict(path=attempt, name=job['name'], seed=seed)]
     for run in runs:
         target = replay_folder(folder, run['path'], inputs)
         manifest = json.loads((run['path'] / 'manifest.json').read_text())
@@ -378,6 +390,7 @@ def main(argv=None):
                            help='replay: evaluation inputs; rank: rank those replays instead of the fits')
         if name == 'replay':
             p.add_argument('--device', choices=['cpu', 'mps', 'cuda'], default='cpu')
+            p.add_argument('--run-index', type=int, help='Zero-based index in jobs.csv order, one entry per seed')
         if name == 'rank':
             p.add_argument('--allow-incomplete', action='store_true')
             p.add_argument('--no-report', action='store_true', help='Write score tables only')
@@ -446,7 +459,7 @@ def main(argv=None):
     elif args.command == 'rank':
         print(rank(folder, args.allow_incomplete, args.seeds, args.inputs, report=not args.no_report))
     elif args.command == 'replay':
-        replay_runs(folder, args.inputs, args.device, args.seeds)
+        replay_runs(folder, args.inputs, args.device, args.seeds, args.run_index)
 
 
 if __name__ == '__main__':
