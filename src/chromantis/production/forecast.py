@@ -50,7 +50,7 @@ def read_release(path):
 
 
 def forecast_checkpoint(checkpoint, problem, dataset, issuance, output, view='corrected', members=MEMBERS,
-                        device='cpu', expected_sha256=None, correction_strength=1.0):
+                        device='cpu', expected_sha256=None, correction_strength=1.0, forecast_hub=None):
     checkpoint, output = Path(checkpoint), Path(output)
     if expected_sha256 and sha256(checkpoint / 'model.pt') != expected_sha256:
         raise ValueError(f'{checkpoint}/model.pt differs from the released checkpoint')
@@ -63,7 +63,13 @@ def forecast_checkpoint(checkpoint, problem, dataset, issuance, output, view='co
     problem.validate_scenario(scenario)
     if scenario.correction_noise:
         raise ValueError('Operational replay does not implement noisy-history recipes')
-    panel = for_hub(load(dataset), release_hub := next((h for h in problem.target_hubs if h), 'flusight'))
+    hubs = {h for h in problem.target_hubs if h}
+    if forecast_hub is None and len(hubs) > 1:
+        raise ValueError('Specify the forecast hub for a multiple-pathogen checkpoint')
+    release_hub = forecast_hub or next(iter(hubs), 'flusight')
+    if hubs and release_hub not in hubs:
+        raise ValueError('Forecast hub absent from training targets')
+    panel = for_hub(load(dataset), release_hub)
     problem.validate_panel(panel)
     panel_meta = json.loads(str(panel['metadata']))
     if panel_meta.get('omitted_sources'):
@@ -115,7 +121,7 @@ def forecast_release(release, dataset, issuance, out, device='cpu', jobs=4):
     """Replay every checkpoint of a release into `out/<recipe>/s<seed>/`; finished members are reused."""
     problem = Problem.load(release['problem'])
     hubs = {hub for hub in problem.target_hubs if hub}
-    if hubs != {release['hub']}:
+    if release['hub'] not in hubs:
         raise ValueError(f'Release hub {release["hub"]!r} does not match problem target hubs {sorted(hubs)}')
     tasks = []
     for recipe, members in release['recipes'].items():
@@ -129,7 +135,7 @@ def forecast_release(release, dataset, issuance, out, device='cpu', jobs=4):
     # recipes trained on uncorrected histories already learn the revisions, so they get 0).
     strength = release.get('correction_strength', 1.0)
     run = lambda task: forecast_checkpoint(task[0], problem, dataset, issuance, task[1], release['view'],
-                                           device=device, expected_sha256=task[2],
+                                           device=device, expected_sha256=task[2], forecast_hub=release['hub'],
                                            correction_strength=strength[task[3]] if isinstance(strength, dict) else strength)
     with ThreadPoolExecutor(jobs) as pool:
         list(pool.map(run, tasks))
