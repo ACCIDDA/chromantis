@@ -69,7 +69,7 @@ def states(hub):
     obs = pd.concat(obs)
     models = [hub, *NEW[hub], 'submitted']
     for name in NEW[hub]:
-        if not (ROOT/name/'2026-10-14').exists() and (ROOT/(name+'-preview')).exists():
+        if not any((ROOT/name/'2026-10-14').glob('*.csv')) and (ROOT/(name+'-preview')).exists():
             models.append(name+'-preview')
     for key in models:
         paths = (SUB.glob('2026-*/' + ('' if hub == 'flusight' else f'{hub}/') + '2026-*-ACCIDDA-Chromantis.csv')
