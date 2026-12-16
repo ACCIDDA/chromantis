@@ -163,6 +163,8 @@ MEANING = {
     'geography': 'Adds log population and a native-US flag per location as features.',
     'season_context': 'Where the season stands from the admissions input window: own drop from the window maximum and weeks since it, and the national and 8-nearest-state means of those and of the share apparently past their peak (8 features; 2026-12-07).',
     'season_code': 'Number of learned coordinates summarizing cross-state trajectory histories at each issuance.',
+    'season_bag': 'Fraction of training mass redistributed across seasons by a fixed exponential draw per season and seed, within each target.',
+    'far_share': 'Fraction of the first four forecast weeks’ training mass assigned to weeks three and four. Zero keeps the original weighting.',
     'season_draw': 'Also infer the scale of each shared random coordinate from those histories.',
     'season_trace': 'Update a shared GRU from weekly cross-state summaries or feed it the same summaries averaged over time.',
     'local_weeks': 'Only expose the most recent weeks to the neural network. Zero uses the full input window. Reporting corrections are unchanged.',
@@ -315,6 +317,8 @@ class Scenario:
     dynamics: bool = True
     season_context: bool = False
     season_code: int = 0
+    season_bag: float = 0.
+    far_share: float = 0.
     season_draw: bool = False
     season_trace: str = 'none'
     local_weeks: int = 0
@@ -416,6 +420,10 @@ class Scenario:
     signal_dropout: float = 0.
 
     def __post_init__(self):
+        if not 0 <= self.season_bag <= 1 or not 0 <= self.far_share < 1:
+            raise ValueError('Use season_bag in [0, 1] and far_share in [0, 1)')
+        if (self.season_bag or self.far_share) and (self.tail_share or self.sum_wis_weight):
+            raise ValueError('Season and horizon weighting require the weekly objective without tail or total loss')
         if self.extra_log_weight < 0 or not 0 <= self.excess_weeks <= self.lookback or (self.excess_weeks and not self.extra_log_weight):
             raise ValueError('Use nonnegative extra_log_weight and a window within lookback only when this weight is positive')
         if not 0 <= self.tail_share < 1:

@@ -1,0 +1,49 @@
+#!/bin/bash
+# Run from the Longleaf tapestry checkout. Each experiment has its own pinned code and panel.
+set -euo pipefail
+export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+D=experiments/resp-20261216
+P=(.venv/bin/python -m chromantis.experiment.planner)
+action=${1:?plan, launch, status or rank}
+shift
+if (( ! $# )); then set -- rp16-flu rp16-joint; fi
+previous=${AFTER:-}
+for e in "$@"; do
+    case "$e" in
+        rp16-flu) problem=us-flu-short-term-coverage; lanes=4; hours=8;;
+        rp16-joint) problem=us-respiratory-joint-short-term-coverage; lanes=3; hours=44;;
+        *) exit 2;;
+    esac
+    case "$action" in
+        plan)
+            if [[ -f data/experiments/$e/jobs.csv ]]; then
+                cmp "$D/$e.json" "data/experiments/$e/study.json"
+                echo "Keeping existing plan for $e"
+            else
+                "${P[@]}" plan -e "$e" --problem "problems/$problem.json" --study "$D/$e.json" --device cuda
+            fi;;
+        launch)
+            test -s "data/experiments/$e/jobs.csv"
+            count=$(.venv/bin/python -c "from chromantis.experiment.planner import read_jobs; from pathlib import Path; print(sum(len(j['seeds']) for j in read_jobs(Path('data/experiments/$e'))))")
+            deps=()
+            if [[ -n $previous ]]; then deps=(--dependency="afterany:$previous"); fi
+            deadline=2026-12-19T12:00:00
+            fit=$(LANES=$lanes GPUS=6 NTFY=0 sbatch --parsable "${deps[@]}" --deadline="$deadline" --time="$hours:00:00" --job-name="$e" --array=0-5 --partition=jlessler --qos=normal --gres=gpu:1 --nodes=1 --cpus-per-task=12 --mem=110G --output=output/slurm/%x-%A_%a.log --wrap="bash scripts/jlessler.sbatch $e --retry-failed")
+            previous=${fit%%;*}
+            echo "$e train $previous"
+            replay=$(REPLAY_BY_RUN=1 sbatch --parsable --dependency="afterok:$previous" --kill-on-invalid-dep=yes --deadline="$deadline" --time=04:00:00 --mem=10G --job-name="$e-archive" --array="0-$((count-1))%48" experiments/resp-20261211/archive.sbatch "$e")
+            echo "$e archived reports $replay"
+            for inputs in reported archived; do
+                parent=$previous
+                if [[ $inputs == archived ]]; then parent=${replay%%;*}; fi
+                sbatch --parsable --partition=general --dependency="afterok:$parent" --kill-on-invalid-dep=yes --deadline="$deadline" --time=03:00:00 --mem=48G --job-name="$e-$inputs-rank" --output=output/slurm/%x-%j.log --wrap="bash $D/manage.sh rank-$inputs $e"
+            done;;
+        status)
+            squeue -a -u "$USER" -h -o '%i %j %T %M %R' | grep " $e" || true
+            "${P[@]}" status -e "$e" | awk -F '\t' 'NF>=5 {a[$1]++;next} {print} END {for(k in a)print k,a[k]}';;
+        rank|rank-reported|rank-archived)
+            if [[ $action != rank-archived ]]; then "${P[@]}" rank -e "$e" --no-report --allow-incomplete; fi
+            if [[ $action != rank-reported ]]; then "${P[@]}" rank -e "$e" --inputs archived --no-report --allow-incomplete; fi;;
+        *) exit 2;;
+    esac
+done

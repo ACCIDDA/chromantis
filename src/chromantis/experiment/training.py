@@ -8,7 +8,7 @@ import torch
 from chromantis.dataset.episodes import calendar
 from chromantis.evaluation.quantiles import LEVELS
 from chromantis.model.network import Model, fair_crps_cells, IndependentBundle
-from chromantis.model.objective import loss_cell_weights, loss_scales
+from chromantis.model.objective import loss_cell_weights, loss_scales, training_mix
 
 EVAL_CHUNK = 32
 
@@ -308,7 +308,10 @@ def fit_component(train, validation, channels, component, options, problem, scen
             raise ValueError('Each future signal must have observed labels in the fit partition')
         if scenario.future_signal_inputs == 'subset':
             future_rng = torch.Generator(device=device).manual_seed(seed + 720000)
-    weights = torch.as_tensor(objective_weights(train, problem, scenario, channels), device=device)
+    weights = objective_weights(train, problem, scenario, channels)
+    if scenario.season_bag or scenario.far_share:
+        weights = training_mix(weights, train, horizons, seed - 10000 * component, scenario.season_bag, scenario.far_share)
+    weights = torch.as_tensor(weights, device=device)
     total_weights = torch.as_tensor(sum_wis_weights(train, horizons), device=device) if scenario.sum_wis_weight and 0 in channels else None
     if selecting:
         vvalues, vavailable, vy, vy_mask, vcal, vcov = to_tensors(validation, device)

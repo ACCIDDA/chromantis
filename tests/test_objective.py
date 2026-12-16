@@ -51,3 +51,19 @@ def test_loss_scales_use_native_values_unique_weeks_and_sparse_pooling():
     assert sparse[0, 0] == pytest.approx(10 / 26 + 1000 * 25 / 26)
     panel[1:, :, 0, 0] = float('nan')
     np.testing.assert_array_equal(loss_scales(panel, units), sparse)
+
+
+def test_season_draws_keep_sparse_targets_and_reconstruction_mass():
+    from chromantis.model.objective import training_mix
+    episodes = [dict(target_dates=[f'{year}-12-01'] * 5) for year in (2022, 2023, 2024)]
+    w = np.ones((3, 5, 2, 1), np.float32)
+    w[:2, :, 1] = 0  # One season with admissions.
+    w[0, 3:, 0] = 0  # No late labels in one season.
+    w[:, 0] *= .1
+    x = training_mix(w, episodes, [0, 1, 2, 3, 4], 421, .75, .7)
+    assert np.array_equal(x == 0, w == 0)
+    assert not np.allclose(x[:, 0, 0], w[:, 0, 0])
+    for use in (slice(0, 1), slice(1, 5)):
+        np.testing.assert_allclose(x[:, use].sum((0, 1)), w[:, use].sum((0, 1)), rtol=1e-6)
+    np.testing.assert_allclose(x[1:, 3:].sum(1), x[1:, 1:].sum(1) * .7, rtol=1e-6)
+    np.testing.assert_allclose(x[2, :, 1, 0], [.1, .6, .6, 1.4, 1.4])

@@ -78,3 +78,35 @@ def loss_cell_weights(episodes, channel_weights):
     if not seasons_used:
         raise ValueError('No supervised cells with positive objective weight')
     return result / seasons_used
+
+
+def training_mix(weights, episodes, horizons, seed, season_bag, far_share):
+    """Reweight only optimization. Preserve each target/location's total in each objective."""
+    h = np.asarray(horizons)
+    if sorted(h[h > 0]) != [1, 2, 3, 4]:
+        raise ValueError('training_mix requires four forecast weeks')
+    dates = np.array([[season(day) for day in e['target_dates']] for e in episodes])
+    out = weights.copy()
+    for future in (False, True):
+        active = (h > 0) == future
+        if not active.any():
+            continue
+        draws = np.ones(dates.shape)
+        for label in np.unique(dates[:, active]):
+            cells = (dates == label) & active[None, :]
+            if far_share and future:
+                far = cells & (h > 2)
+                near = cells & (h <= 2)
+                a, b = [weights[ix].sum(axis=0, dtype=np.float64) for ix in (near, far)]
+                for ix, mass, share in [(near, a, 1 - far_share), (far, b, far_share)]:
+                    out[ix] *= np.divide((a + b) * share, mass, out=np.ones_like(mass), where=(a > 0) & (b > 0))
+            if season_bag:
+                # Same draw for all states, horizons and targets, including the refit.
+                draws[cells] = np.random.default_rng([seed, int(label[:4]), 1612]).exponential()
+        if season_bag:
+            original = out[:, active].sum(axis=(0, 1), dtype=np.float64)
+            drawn = out[:, active] * draws[:, active, None, None]
+            mass = drawn.sum(axis=(0, 1))
+            scale = np.divide(original, mass, out=np.ones_like(mass), where=mass > 0)
+            out[:, active] = (1 - season_bag) * out[:, active] + season_bag * drawn * scale
+    return out
