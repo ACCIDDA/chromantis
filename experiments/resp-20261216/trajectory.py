@@ -1,0 +1,148 @@
+"""Evaluate intact four-week draws against two rearrangements with identical weekly forecasts."""
+from pathlib import Path
+import sys
+
+import numpy as np
+import pandas as pd
+
+from chromantis.experiment.planner import read_jobs, replay_folder, seed_state
+from fall import LEVELS, OUT, loss
+from seasons import CACHE, PROBLEM, sources
+from strict import replay_path
+
+ROOT = Path('data/experiments/rp16-flu')
+DEST = ROOT/'trajectories'
+
+
+def files(job, season, view):
+    if job is None:
+        paths = sources('holidays',season)
+        if view=='archived':
+            paths = [replay_path(p.parents[2])/p.relative_to(p.parents[2]) for p in paths]
+        return paths
+    paths = []
+    for seed in job['seeds']:
+        attempt, _, done = seed_state(ROOT,job['scenario'],seed)
+        assert done, (job['name'],seed)
+        if view=='archived':
+            attempt = replay_folder(ROOT,attempt,view)
+            assert (attempt/'manifest.json').is_file()
+        paths.append(attempt/f'eval_{season}'/'corrected'/'forecasts.npz')
+    return paths
+
+
+def draw_bank(paths, fixed, view):
+    assert len(set(paths))==len(paths)==8
+    dates = fixed['dates']
+    pieces = []
+    for p in paths:
+        with np.load(p) as f:
+            days = f['target_dates'].astype('datetime64[D]')
+            ix = np.searchsorted(days[:,0],dates[:,0])
+            np.testing.assert_array_equal(days[ix],dates)
+            np.testing.assert_array_equal(f['locations'],fixed['locations'])
+            np.testing.assert_array_equal(f['target_names'],fixed['targets'])
+            use = fixed['mask']
+            assert f['mask'][ix][use].all()
+            np.testing.assert_allclose(f['truth'][ix][use],fixed['truth'][use])
+            if view=='archived':
+                assert not f['filled_flusight'].any()
+            x = f['samples'][ix]
+            assert x.shape==(len(dates),512,4,2,len(fixed['locations']))
+            pieces.append(x)
+    draws = np.concatenate(pieces,axis=1)
+    assert np.isfinite(draws).all()
+    draws[:,:,:,0] = np.floor(draws[:,:,:,0].clip(min=0)+.5)
+    draws[:,:,:,1] = draws[:,:,:,1].clip(0,.25)
+    return draws
+
+
+def rearrange(draws, rng):
+    # Shuffle entire weekly vectors together, preserving each week's spatial and cross-target dependence.
+    yield 'intact',draws
+    order = np.stack([rng.permutation(len(draws)) for _ in range(4)],axis=1)
+    yield 'shuffle',draws[order,np.arange(4)]
+    # This extreme imposes a common percentile across weeks within each location and target.
+    yield 'equal_rank',np.sort(draws,axis=0)
+
+
+def metrics(x,y,count):
+    """x[task, draw, week], y[task, week]. Earliest maximum breaks ties."""
+    def wis(v,truth):
+        q = np.quantile(v,LEVELS,axis=1).T
+        return loss(q,truth)
+    when, day = x.argmax(2), y.argmax(1)
+    rps = sum(((when<=h).mean(1)-(day<=h))**2 for h in range(3))
+    def interior(a):
+        return a[...,1:3].max(-1)>np.maximum(a[...,0],a[...,3])
+    def late(a):
+        return a[...,2:].max(-1)>a[...,:2].max(-1)
+    crest = interior(x).mean(1)
+    up = late(x).mean(1)
+    scale = 1 if count else 100
+    p,t = x.max(2),y.max(1)
+    out = dict(peak_week_rps=rps,peak_wis=scale*wis(p,t),
+               interior_brier=(crest-interior(y))**2,interior_prob=crest,interior_actual=interior(y),
+               later_brier=(up-late(y))**2,later_prob=up,later_actual=late(y))
+    if count:
+        out.update(peak_logwis=wis(np.log1p(p),np.log1p(t)),total_wis=wis(x.sum(2),y.sum(1)),
+                   total_logwis=wis(np.log1p(x.sum(2)),np.log1p(y.sum(1))))
+    return pd.DataFrame(out)
+
+
+def collect(name,job):
+    blocks = []
+    for season in PROBLEM.folds:
+        with np.load(CACHE/f'flu-{season}.npz') as f:
+            fixed = dict((k,f[k]) for k in ['dates','mask','truth','targets','locations'])
+        dates,locs = fixed['dates'],fixed['locations']
+        for view in ['reported','archived']:
+            draws = draw_bank(files(job,season,view),fixed,view)
+            rng = np.random.default_rng(806)
+            for i,day in enumerate(dates[:,0]):
+                for kind,z in rearrange(draws[i],rng):
+                    for c,target in enumerate(fixed['targets']):
+                        take = fixed['mask'][i,:,c].all(0) & (locs!='US')
+                        if not take.any():
+                            continue
+                        y = fixed['truth'][i,:,c].T[take]
+                        x = z[:,:,c].transpose(2,0,1)[take]
+                        result = metrics(x,y,c==0)
+                        blocks.append(result.assign(name=name,season=season,inputs=view,kind=kind,
+                            ref=day,location=locs[take],target=target))
+            del draws
+            print(name,season,view,flush=True)
+    d = pd.concat(blocks,ignore_index=True)
+    DEST.mkdir(exist_ok=True)
+    d.to_csv(DEST/f'{name}.csv.gz',index=False)
+
+
+def rank(names):
+    keys = ['season','inputs','target','kind','ref','location']
+    frames = []
+    for name in names:
+        df = pd.read_csv(DEST/f'{name}.csv.gz')
+        support = df.set_index(keys,verify_integrity=True).index
+        if frames:
+            assert support.equals(reference)
+        else:
+            reference = support
+        frames.append(df)
+    d = pd.concat(frames,ignore_index=True)
+    stat = d.groupby(['name',*keys[:4]]).mean(numeric_only=True)
+    stat['n'] = d.groupby(['name',*keys[:4]]).size()
+    stat.to_csv(OUT/'flu-trajectories.csv')
+    print(stat.loc['existing-holidays'].round(5).to_string())
+
+
+if __name__=='__main__':
+    jobs = {'existing-holidays':None,**{j['name']:j for j in read_jobs(ROOT)}}
+    if sys.argv[1]=='collect':
+        name = list(jobs)[int(sys.argv[2])]
+        collect(name,jobs[name])
+    elif sys.argv[1]=='rank':
+        rank(jobs)
+    else:
+        todo = [i for i,k in enumerate(jobs) if not (DEST/f'{k}.csv.gz').is_file()]
+        print(len(jobs),'forecast ensembles,',len(todo),'remaining')
+        print(','.join(map(str,todo)))
