@@ -21,6 +21,7 @@ for e in "$@"; do
     case "$e" in
         rp16-flu) problem=us-flu-short-term-coverage; lanes=4; hours=8;;
         rp16-joint) problem=us-respiratory-joint-short-term-coverage; lanes=3; hours=44;;
+        rp16-cross) problem=us-respiratory-joint-short-term-coverage; lanes=3; hours=14;;
         *) exit 2;;
     esac
     case "$action" in
@@ -45,8 +46,14 @@ print(sum(len(job['seeds']) for job in read_jobs(Path('data/experiments/$e'))))"
                 --partition=jlessler --qos=normal --gres=gpu:1 --nodes=1 --cpus-per-task=12 \
                 --mem=110G --output=output/slurm/%x-%A_%a.log \
                 --wrap="bash scripts/jlessler.sbatch $e --retry-failed")
+            echo "$e train ${fit%%;*}"
+            if [[ -n $previous && ${FOLLOW_ARRAY:-0} == 1 ]]; then
+                for i in {0..5}; do
+                    scontrol update JobId="${fit%%;*}_$i" Dependency="afterany:${previous}_$i" ||
+                        echo "Worker $i still depends on the full array" >&2
+                done
+            fi
             previous=${fit%%;*}
-            echo "$e train $previous"
             replay=$(REPLAY_BY_RUN=1 sbatch --parsable --dependency="afterok:$previous" \
                 --kill-on-invalid-dep=yes --deadline="$deadline" --time=04:00:00 --mem=10G \
                 --job-name="$e-archive" --array="0-$((count-1))%48" \

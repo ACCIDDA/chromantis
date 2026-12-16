@@ -14,13 +14,16 @@ def live(study, name):
     return Scenario.from_string(json.loads((LIVE / study).read_text())['candidates'][name])
 
 
-def build(key, problem, models):
+def build(key, problem, models, *, cross=False):
     p = Problem.load(f'problems/{problem}.json')
     candidates, parents = {}, {}
+    mixes = [('equal', 0., 0.), ('seasons', .75, 0.), ('later', 0., .70), ('both', .75, .70)]
+    if cross:
+        mixes = mixes[:1]
     for architecture, model in models.items():
         for rate, lr in [('base', .0005), ('slow', .00025)]:
             base = f'{architecture}.{rate}'
-            for mix, bag, far in [('equal', 0., 0.), ('seasons', .75, 0.), ('later', 0., .70), ('both', .75, .70)]:
+            for mix, bag, far in mixes:
                 s = replace(model, lr=lr, season_bag=bag, far_share=far)
                 p.validate_scenario(s)
                 name = f'{base}.{mix}'
@@ -30,6 +33,17 @@ def build(key, problem, models):
     assert len(candidates) == len(set(candidates.values()))
     study = dict(description='Train on three of the 2022–23 through 2025–26 seasons, holding out 2024–25 and 2025–26 in turn. Simulated preliminary histories, revised four recent and four future weeks of admissions and ED labels. Vary season weights and weight on forecast horizons 2–3 in training only. Unchanged validation, reporting corrections and scoring.',
                  parents=parents, seeds=list(range(416, 424)), candidates=candidates)
+    if cross:
+        study['description'] = (
+            'Complete the spatial context by season summary comparison with rp16-joint equal weights. '
+            'Add national context with a four-dimensional summary and neighbors without a summary. '
+            'Separate disease GRUs, both growth and direct quantiles, paired seeds and rates. '
+            'Hold out 2024–25 and 2025–26 in turn, train on the other three seasons of 2022–23 '
+            'through 2025–26 using simulated preliminary reports and revised past four and future '
+            'four weeks of admission and ED labels. Evaluate Wednesday reports with and without gap fills.')
+        joint = json.loads((HERE / 'rp16-joint.json').read_text())
+        assert joint['seeds'] == study['seeds']
+        assert not set(candidates.values()).intersection(joint['candidates'].values())
     path = HERE / f'rp16-{key}.json'
     path.write_text(json.dumps(study, indent=2) + '\n')
     print(path, len(candidates), len(candidates) * len(study['seeds']))
@@ -49,6 +63,12 @@ def main():
         'neighbors-growth': nearby,
         'neighbors-direct': replace(nearby, decoder='quantile', turn_width=0),
     })
+    build('cross', 'us-respiratory-joint-short-term-coverage', {
+        'national-summary-growth': replace(national, season_code=4),
+        'national-summary-direct': replace(national, season_code=4, decoder='quantile', turn_width=0),
+        'neighbors-plain-growth': replace(nearby, season_code=0),
+        'neighbors-plain-direct': replace(nearby, season_code=0, decoder='quantile', turn_width=0),
+    }, cross=True)
 
 
 if __name__ == '__main__':
