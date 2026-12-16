@@ -67,7 +67,11 @@ def states(hub):
         print(t, 'latest', d.date.max())
         obs.append(d.assign(target=t).rename(columns={'date':'target_end_date', 'value':'observation'}))
     obs = pd.concat(obs)
-    for key in [hub, *NEW[hub], 'submitted']:
+    models = [hub, *NEW[hub], 'submitted']
+    for name in NEW[hub]:
+        if not (ROOT/name/'2026-10-14').exists() and (ROOT/(name+'-preview')).exists():
+            models.append(name+'-preview')
+    for key in models:
         paths = (SUB.glob('2026-*/' + ('' if hub == 'flusight' else f'{hub}/') + '2026-*-ACCIDDA-Chromantis.csv')
                  if key == 'submitted' else (ROOT/key).glob('2026-*/2026-*-ACCIDDA-Chromantis.csv'))
         for p in sorted(paths):

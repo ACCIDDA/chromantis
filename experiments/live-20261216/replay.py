@@ -19,7 +19,7 @@ NEW = {'holidays': ('flusight', 'Bq.exact.levels'), 'shifted': ('flusight', 'Bq.
        'neighbors': ('rsv', 'own.base-gru-neighbors-turn.code4')}
 
 
-def release_for(key):
+def release_for(key, preview=False):
     if key in OLD:
         return read_release(f'production/releases/{OLD[key]}.json')
     hub, recipe = NEW[key]
@@ -39,7 +39,9 @@ def release_for(key):
         if seed in records:
             raise ValueError(f'Check duplicate seed {seed}')
         records[seed] = dict(checkpoint=str(path.parent), sha256=sha256(path.parent / 'model.pt'))
-    if sorted(records) != study['seeds']:
+    if preview:
+        records = {k:v for k,v in records.items() if k in study['seeds'][:4]}
+    if sorted(records) != (study['seeds'][:4] if preview else study['seeds']):
         raise ValueError(f'{key}: available seeds {sorted(records)}')
     desc = study['description'] + ' ' + recipe + '. Simulated preliminary admission and ED histories, finalized past four and future four weeks as labels. Full tree correction at prediction.'
     spec = dict(name='live16-' + key, model_abbr='Chromantis', hub=hub, problem=problem, rule='mixture',
@@ -67,12 +69,15 @@ def predict(task):
     return recipe, target
 
 
-def run(key, today, plan):
-    spec = release_for(key)
+def run(key, today, plan, preview):
+    if preview and (key not in NEW or today):
+        raise ValueError('Only new model backtests allow a four-seed preview')
+    spec = release_for(key, preview)
+    label = key + '-preview' if preview else key
     hub = spec['hub']
     dates = [date(2026, 12, 16)] if today else [date(2026, 10, 14) + timedelta(weeks=i) for i in range(9)]
-    (OUT / key).mkdir(exist_ok=True, parents=True)
-    (OUT / key / 'release.json').write_text(json.dumps(spec, indent=2) + '\n')
+    (OUT / label).mkdir(exist_ok=True, parents=True)
+    (OUT / label / 'release.json').write_text(json.dumps(spec, indent=2) + '\n')
     with ProcessPoolExecutor(int(os.environ.get('SLURM_CPUS_PER_TASK', 4))) as pool:
         for day in reversed(dates):
             folder = Path(f'data/operational-{day:%Y%m%d}/processed')
@@ -87,7 +92,7 @@ def run(key, today, plan):
             members = {name: [] for name in spec['recipes']}
             for name, path in pool.map(predict, jobs):
                 members[name].append(path)
-            print(export(spec, members, HUBS[hub]['clone'], OUT / key / str(day), samples=today and hub != 'flusight'), flush=True)
+            print(export(spec, members, HUBS[hub]['clone'], OUT / label / str(day), samples=today and hub != 'flusight'), flush=True)
 
 
 if __name__ == '__main__':
@@ -95,5 +100,6 @@ if __name__ == '__main__':
     parser.add_argument('key', choices=[*OLD, *NEW])
     parser.add_argument('--today', action='store_true')
     parser.add_argument('--plan', action='store_true')
+    parser.add_argument('--preview', action='store_true')
     args = parser.parse_args()
-    run(args.key, args.today, args.plan)
+    run(args.key, args.today, args.plan, args.preview)
