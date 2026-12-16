@@ -4,9 +4,9 @@ import numpy as np
 import pandas as pd
 from score import ROOT, KEYS, LEVELS, metrics
 
-def pair(ref, day):
+def pair(ref, day, root=ROOT):
     def load(key):
-        path = ROOT/key/day/f'{ref}-ACCIDDA-Chromantis.csv'
+        path = root/key/day/f'{ref}-ACCIDDA-Chromantis.csv'
         d = pd.read_csv(path, dtype={'location':str})
         assert d.output_type.eq('quantile').all()
         return d.set_index([*KEYS,'horizon','output_type','output_type_id']).sort_index()
@@ -48,9 +48,12 @@ def score():
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('--today',action='store_true')
-    if p.parse_args().today:
-        folder = ROOT/'equal/2026-12-16'
+    p.add_argument('--early',action='store_true',help='Use the Dec 16 flu-only snapshot')
+    args = p.parse_args()
+    if args.today:
+        root = ROOT/'early' if args.early else ROOT
+        folder = root/'equal/2026-12-16'
         folder.mkdir(parents=True,exist_ok=True)
-        pair('2026-12-19','2026-12-16').to_csv(folder/'2026-12-19-ACCIDDA-Chromantis.csv',index=False)
+        pair('2026-12-19','2026-12-16',root).to_csv(folder/'2026-12-19-ACCIDDA-Chromantis.csv',index=False)
     else:
         score()
