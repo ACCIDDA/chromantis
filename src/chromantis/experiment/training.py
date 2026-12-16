@@ -264,7 +264,20 @@ def fit_component(train, validation, channels, component, options, problem, scen
     if scenario.pathogen_inputs and scenario.fit_partition != 'all':
         # IndependentBundle selects only this component's channels. Avoid evaluating unused masks.
         options = dict(options, input_pathogen=problem.target_groups[channels[0]])
+    paths = []
+    if scenario.continuations != 'none':
+        from chromantis.model.continuations import build_library, exclusions
+        if tuple(problem.target_units)!=('count','proportion') or tuple(problem.horizons)!=(1,2,3,4) or len(channels)!=2:
+            raise ValueError('Continuation library needs one admissions and ED pair with four forecasts')
+        if scenario.continuations=='paths':
+            paths = build_library(*unique_truth(train, with_dates=True),options['location_ids'],options['populations'])
+        options = dict(options,continuations=scenario.continuations,path_sizes=[len(x) for x in paths])
+        exclude = exclusions(train,device)
+        if selecting:
+            vexclude = exclusions(validation,device)
     model = factory(horizons=horizons, scale=loss_scales(unique_truth(train), problem.target_units), **options).to(device)
+    for c,bank in enumerate(paths):
+        getattr(model.continuations,f'paths{c}').copy_(bank)
     signal_rng = None
     if scenario.masked_signal_weight:
         signal_rng = torch.Generator(device=device).manual_seed(seed + 710000)
@@ -412,7 +425,8 @@ def fit_component(train, validation, channels, component, options, problem, scen
                     if k:
                         batch_cov = torch.where(gone[:, None, c:, None, None], torch.zeros_like(batch_cov), batch_cov)
                 samples = model(values=batch_values, available=batch_available, calendar=cal[ids], hide=hide,
-                                covariates=batch_cov, locations=list(train[0]['locations']), members=scenario.members)
+                                covariates=batch_cov, locations=list(train[0]['locations']), members=scenario.members,
+                                **({'exclude_years':exclude[ids]} if scenario.continuations!='none' else {}))
                 score = prediction_loss(model, samples[:, :, :, channels], yb[:, :, channels], y_mask[ids][:, :, channels])
                 loss = (weights[ids] * score / model.scale[channels]).sum() * scale
                 if scenario.autoencoder_weight:
@@ -495,7 +509,8 @@ def fit_component(train, validation, channels, component, options, problem, scen
                         min(scenario.batch_size, max(1, 8192 // (scenario.validation_members * weeks)))):
                     samples = model(values=vvalues[ids], available=vavailable[ids], calendar=vcal[ids],
                                     covariates=None if vcov is None else vcov[ids],
-                                    locations=list(validation[0]['locations']), members=scenario.validation_members)
+                                    locations=list(validation[0]['locations']), members=scenario.validation_members,
+                                    **({'exclude_years':vexclude[ids]} if scenario.continuations!='none' else {}))
                     score = prediction_loss(model, samples[:, :, :, channels], vy[ids][:, :, channels], vy_mask[ids][:, :, channels])
                     val += float((vweights[ids] * score / model.scale[channels]).sum())
                     admissions = [i for i, c in enumerate(channels) if problem.target_units[c] == 'count']

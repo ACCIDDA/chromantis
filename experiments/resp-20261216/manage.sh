@@ -18,10 +18,14 @@ if [[ $action == launch ]]; then
     done
 fi
 for e in "$@"; do
+    workers=6; gpu=(--partition=jlessler --qos=normal --cpus-per-task=12 --mem=110G)
     case "$e" in
         rp16-flu) problem=us-flu-short-term-coverage; lanes=4; hours=8;;
         rp16-joint) problem=us-respiratory-joint-short-term-coverage; lanes=3; hours=44;;
         rp16-cross) problem=us-respiratory-joint-short-term-coverage; lanes=3; hours=14;;
+        rp16-covid-paths)
+            problem=us-covid-short-term-coverage; lanes=2; hours=12; workers=4
+            gpu=(--partition=l40-gpu --qos=gpu_access --cpus-per-task=4 --mem=36G);;
         *) exit 2;;
     esac
     case "$action" in
@@ -41,14 +45,14 @@ print(sum(len(job['seeds']) for job in read_jobs(Path('data/experiments/$e'))))"
             deps=()
             if [[ -n $previous ]]; then deps=(--dependency="afterany:$previous"); fi
             deadline=2026-12-19T12:00:00
-            fit=$(LANES=$lanes GPUS=6 NTFY=0 sbatch --parsable "${deps[@]}" \
-                --deadline="$deadline" --time="$hours:00:00" --job-name="$e" --array=0-5 \
-                --partition=jlessler --qos=normal --gres=gpu:1 --nodes=1 --cpus-per-task=12 \
-                --mem=110G --output=output/slurm/%x-%A_%a.log \
+            fit=$(LANES=$lanes GPUS=$workers NTFY=0 sbatch --parsable "${deps[@]}" \
+                --deadline="$deadline" --time="$hours:00:00" --job-name="$e" --array="0-$((workers-1))" \
+                "${gpu[@]}" --gres=gpu:1 --nodes=1 \
+                --output=output/slurm/%x-%A_%a.log \
                 --wrap="bash scripts/jlessler.sbatch $e --retry-failed")
             echo "$e train ${fit%%;*}"
             if [[ -n $previous && ${FOLLOW_ARRAY:-0} == 1 ]]; then
-                for i in {0..5}; do
+                for ((i=0; i<workers; i++)); do
                     scontrol update JobId="${fit%%;*}_$i" Dependency="afterany:${previous}_$i" ||
                         echo "Worker $i still depends on the full array" >&2
                 done

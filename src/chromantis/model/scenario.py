@@ -74,6 +74,7 @@ CODES = {
     'autoencoder_pretrain_task': {'reconstruct', 'forecast', 'both'},
     'latent_model': {'fixed', 'cvae'},
     'season_trace': {'none', 'ordered', 'average'},
+    'continuations': {'none', 'prefix', 'paths'},
     'path_basis': {'levels', 'increments', 'acceleration'},
     'release_unit': {'count', 'proportion', 'all'},
     'empty_anchor': {'default', 'scale', 'ed'},
@@ -162,6 +163,7 @@ MEANING = {
     'ed_transform': 'ED proportions in model space (`model/network.py`); scores stay in native units.',
     'geography': 'Adds log population and a native-US flag per location as features.',
     'season_context': 'Where the season stands from the admissions input window: own drop from the window maximum and weeks since it, and the national and 8-nearest-state means of those and of the share apparently past their peak (8 features; 2026-12-07).',
+    'continuations': 'Add a six-week summary, optionally with mean and spread of matched four-week changes from other seasons.',
     'season_code': 'Number of learned coordinates summarizing cross-state trajectory histories at each issuance.',
     'season_bag': 'Fraction of training mass redistributed across seasons by a fixed exponential draw per season and seed, within each target.',
     'far_share': 'Fraction of the first four forecast weeks’ training mass assigned to weeks three and four. Zero keeps the original weighting.',
@@ -317,6 +319,7 @@ class Scenario:
     dynamics: bool = True
     season_context: bool = False
     season_code: int = 0
+    continuations: str = 'none'
     season_bag: float = 0.
     far_share: float = 0.
     season_draw: bool = False
@@ -435,6 +438,12 @@ class Scenario:
         if self.turn_weight < 0 or (self.turn_weight and (self.decoder not in ('legacy', 'residual2', 'growth')
                                                         or self.encoder.startswith('series_'))):
             raise ValueError('turn_weight requires sampled paths')
+        if self.continuations != 'none' and (self.lookback < 6 or self.fit_partition != 'pathogen'
+                or self.input_set != 'target' or self.encoder not in ('mlp','gru') or not self.annual_calendar
+                or self.history_source!='artificial' or self.history_correction or self.ili_training!='none'
+                or self.autoencoder_pretrain_steps or self.ed_pretrain_steps or self.state_pretrain_steps
+                or self.masked_signal_weight or self.future_signal_weight or self.latent_model!='fixed'):
+            raise ValueError('Continuation features require independent panel fits with target histories and an annual calendar')
         if self.season_code < 0 or (self.season_code and self.encoder.startswith('series_')):
             raise ValueError('season_code needs a nonnegative size and panel encoder')
         if self.season_trace != 'none' and not self.season_code:

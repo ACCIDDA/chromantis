@@ -20,7 +20,9 @@ def evaluate(root, job):
         runs.append(attempt)
     assert len(runs)==len(set(runs))
     strict = [replay_folder(root,r,'archived') for r in runs]
-    diseases = ['flu'] if root.name=='rp16-flu' else list(PAIRS)
+    spec = json.loads((root/'problem.json').read_text())
+    diseases = [d for d in PAIRS if f'nhsn_{d}_admissions' in spec['targets']]
+    assert diseases
     cache = root/'paired'/job['name']
     cache.mkdir(parents=True,exist_ok=True)
     rows, issues = [], []

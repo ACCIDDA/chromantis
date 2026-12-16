@@ -398,7 +398,7 @@ class Model(nn.Module):
                  holiday_append=False, calendar_jitter=0, fixed_holidays=False,
                  turn_width=0., season_code=0, season_draw=False, adapter_width=0, pathogen_adapter=False,
                  pathogen_inputs=False, input_pathogen=None, season_trace='none', local_weeks=0, long_season=False,
-                 empty_anchor='default', path_basis='acceleration'):
+                 empty_anchor='default', path_basis='acceleration', continuations='none', path_sizes=()):
         super().__init__()
         input_names, input_units, input_groups = map(list, (input_names, input_units, input_groups))
         target_names, target_units, target_groups = map(list, (target_names, target_units, target_groups))
@@ -660,6 +660,11 @@ class Model(nn.Module):
                     nn.init.zeros_(block[-1].weight)
                     self.adapters.append(block)
 
+        if continuations != 'none':
+            from .continuations import Continuations
+            self.config.update(continuations=continuations,path_sizes=path_sizes)
+            self.continuations = Continuations(continuations,path_sizes,location_ids,populations,width)
+
     @staticmethod
     def _per_location(value, count, default):
         if value is None:
@@ -686,7 +691,7 @@ class Model(nn.Module):
         return {name: float(F.softplus(value.detach())) for name, value in self.named_parameters() if name.endswith('local_scale')}
 
     def forward(self, x=None, calendar=None, members=8, z=None, locations=None, local_z=None, national_z=None,
-                covariates=None, *, values=None, available=None, hide=None, future=None):
+                covariates=None, *, values=None, available=None, hide=None, future=None, exclude_years=None):
         """Native samples [member, episode, output week, component target, location].
 
         Either pass a pre-packed `x` [N,P,C,2,L] (value, availability), or pass
@@ -717,7 +722,7 @@ class Model(nn.Module):
                 order.extend(channels)
             return torch.cat(parts, 3)[:, :, :, [order.index(i) for i in range(len(order))]]
         return self._forward(x, calendar, members=members, z=z, locations=locations,
-                              local_z=local_z, national_z=national_z, covariates=covariates, hide=hide, future=future)
+                              local_z=local_z, national_z=national_z, covariates=covariates, hide=hide, future=future, exclude_years=exclude_years)
 
     def masked_signal_prediction(self, values, available, calendar, locations, covariates, masked_signals):
         """Predict hidden input histories from a separate shared-context pass.
@@ -762,7 +767,7 @@ class Model(nn.Module):
         return out
 
     def _forward(self, x, calendar, members=8, z=None, locations=None, local_z=None, national_z=None,
-                 covariates=None, hide=None, future=None, masked_signals=None, predict_future_signals=False):
+                 covariates=None, hide=None, future=None, masked_signals=None, predict_future_signals=False, exclude_years=None):
         n, p, c, _, l = x.shape
         config = self.config
         targets = len(config['target_names'])
@@ -869,6 +874,10 @@ class Model(nn.Module):
             real_date = calendar
             if self.training and config.get('calendar_jitter'):
                 calendar = jitter_calendar(calendar, config['calendar_jitter'])
+            if config.get('continuations'):
+                if list(locations)!=config['location_ids']:
+                    raise ValueError('Mismatched continuation library locations')
+                path_context = self.continuations(raw,valid,calendar,exclude_years)
             if config.get('holiday_calendar'):
                 calendar = holiday_features(calendar)
             elif config.get('holiday_append'):
@@ -894,6 +903,8 @@ class Model(nn.Module):
         if config.get('season_context'):
             extras.append(season_context_features(values, valid, config['target_input_indices'][0], locations))
         context = self.context(torch.cat([context, *extras], -1))
+        if config.get('continuations'):
+            context = context + path_context
         if predict_future_signals:
             return self.future_signal_head(context).reshape(n, l, self.future_signal_horizons,
                                                            self.future_signal_count).permute(0, 2, 3, 1)

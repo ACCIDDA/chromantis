@@ -49,6 +49,33 @@ def build(key, problem, models, *, cross=False):
     print(path, len(candidates), len(candidates) * len(study['seeds']))
 
 
+def covid_paths(national):
+    p = Problem.load('problems/us-covid-short-term-coverage.json')
+    candidates, parents = {}, {}
+    # This is a two-channel COVID-only panel, so the no-feature comparison is fitted again.
+    for decoder in ('growth','quantile'):
+        for rate,lr in [('base',.0005),('slow',.00025)]:
+            base = f'{decoder}.{rate}'
+            for mode in ('none','prefix','paths'):
+                model = replace(national, decoder=decoder, turn_width=float(decoder=='growth'),
+                                lr=lr, continuations=mode)
+                p.validate_scenario(model)
+                name = f'{base}.{mode}'
+                candidates[name] = model.scenario_string
+                if mode!='none':
+                    parents[name] = f'{base}.none'
+    assert len(set(candidates.values())) == len(candidates)
+    study = dict(description=(
+        'COVID-only national GRU fitted on three of 2022–23 to 2025–26 with 2024–25 and 2025–26 '
+        'held out in turn. Simulated preliminary inputs, revised recent and future four weeks of '
+        'admissions and ED labels. Compare no additions with six-week local and neighbor summaries '
+        'and with those summaries plus mean and spread of four-week changes from 128 matched '
+        'historical prefixes. Match within the training split and exclude the query seasons during '
+        'optimization and epoch selection. Evaluate Wednesday inputs with and without gap fills.'),
+        candidates=candidates,parents=parents,seeds=list(range(424,432)))
+    (HERE/'rp16-covid-paths.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def main():
     flu = live('live16-flu.json', 'Bq.exact.levels')
     build('flu', 'us-flu-short-term-coverage', {
@@ -56,6 +83,7 @@ def main():
         'holiday-jitter': replace(flu, calendar_jitter=35, fixed_holidays=True),
     })
     national = live('live16-gru.json', 'own.slow-gru-national-turn.code0')
+    covid_paths(national)
     nearby = live('live16-gru.json', 'own.base-gru-neighbors-turn.code4')
     build('joint', 'us-respiratory-joint-short-term-coverage', {
         'national-growth': national,
