@@ -22,6 +22,7 @@ route; the plain, weekend, replay, nowcast, pipeline and finalization routes wer
 from dataclasses import asdict, replace
 from pathlib import Path
 import pickle
+from zipfile import BadZipFile
 import numpy as np
 import torch
 from chromantis.dataset import cv
@@ -249,7 +250,7 @@ def evaluate_views(model,corrector,problem,scenario,panel,held_out,seed,members,
                 with np.load(destination/'forecasts.npz') as prior:
                     for key in prior.files:prior[key]  # Reject an interrupted archive write.
                 continue
-            except (OSError, ValueError, EOFError):
+            except (OSError, ValueError, EOFError, BadZipFile):
                 pass
         def prepare(eps):
             histories = vintage(forecast_labels(problem,scenario,eps),bank,scenario,draw)
@@ -427,7 +428,7 @@ def calibrate(selector,corrector,inner,panel,problem,scenario,held_out,keep,seed
         seasons=sorted({cv.season(e['context_dates'][-1]) for e in eps}),applied_to='corrected'))
 
 
-def replay(fold, output, inputs, dataset, device='cpu'):
+def replay(fold, output, inputs, dataset, device='cpu', *, resume=False):
     """Evaluate one saved fold (`model.pt`, `nowcaster.pkl`) on other evaluation inputs, without refitting.
 
     `inputs='reported'`: the archived Wednesday reports at each Hub deadline (finalized
@@ -437,7 +438,8 @@ def replay(fold, output, inputs, dataset, device='cpu'):
     `'ed-delay'`: as archived, with the newest ED week hidden before reporting corrections;
     `'synthetic'`: the fold's prescribed artificial histories. The dataset must be the
     panel the fold was fitted on. Writes the same view folders as `fit`, plus a manifest
-    stating that no model was refitted."""
+    stating that no model was refitted. Set resume only when continuing the
+    same interrupted replay in its original directory."""
     import json
     fold, out = Path(fold), Path(output)
     meta = json.loads((fold / 'manifest.json').read_text())
@@ -474,7 +476,7 @@ def replay(fold, output, inputs, dataset, device='cpu'):
         corrector = pickle.load(f)
     out.mkdir(parents=True, exist_ok=True)
     evaluate_views(model, corrector, problem, scenario, panel, held_out, meta['seed'], meta['eval_members'], device, out,
-                   bank=evaluation_bank(panel, problem, scenario, held_out, keep), report_gap=gap)
+                   bank=evaluation_bank(panel, problem, scenario, held_out, keep), report_gap=gap, resume=resume)
     save(out / 'manifest.json', dict(replay_of=str(fold.resolve()), inputs=inputs, refit=False,
                                      scenario=meta['scenario'], problem=meta['problem'], problem_id=problem.id,
                                      problem_sha256=problem.hash, seed=meta['seed'], held_out_season=held_out,

@@ -61,7 +61,7 @@ def replay_member(run):
         if not (dest/'manifest.json').exists():
             # The older November fits recorded problem paths relative to their own checkout.
             with chdir(root.parents[2]):
-                replay(attempt/fold, dest, 'archived', dataset, 'cpu')
+                replay(attempt/fold, dest, 'archived', dataset, 'cpu', resume=True)
         check(run/fold, dest)
         print(run,season,'verified',flush=True)
 

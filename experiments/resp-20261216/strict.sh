@@ -7,6 +7,21 @@ case "${1:?plan, launch, status or rank}" in
     plan|status|rank)
         if [[ $1 == status ]]; then squeue -ah -u "$USER" -o '%i %j %T %M %R' | grep rp16-strict || true; fi
         "${P[@]}" "$1";;
+    continue)
+        # The three-Hub GRUs need more than two hours on the older CPU nodes.
+        # Preserve the original array and its downstream jobs. Only finish missing views.
+        prior=${AFTER:?original replay array}
+        join=${COMBINE:?waiting combine array}
+        [[ $(squeue -ah -j "$join" -o '%j %T' | sort -u) == 'rp16-strict-combine PENDING' ]]
+        if squeue -ah -u "$USER" -o '%j' | grep -x rp16-strict-resume; then exit 1; fi
+        cases=$("${P[@]}" status | tail -1)
+        if [[ -z $cases ]]; then exit 0; fi
+        job=$(sbatch --parsable --partition=general --time=05:00:00 --mem=12G \
+            --deadline=2026-12-19T12:00:00 --job-name=rp16-strict-resume --array="$cases%32" \
+            --dependency="afterany:$prior" --output=output/slurm/%x-%A_%a.log \
+            --wrap=".venv/bin/python $D/strict.py member \$SLURM_ARRAY_TASK_ID")
+        echo "Continue $job"
+        scontrol update JobId="$join" Dependency="afterok:${job%%;*}";;
     launch)
         if squeue -ah -u "$USER" -o '%j' | grep -E '^rp16-strict(-combine|-rank)?$'; then exit 1; fi
         cases=$("${P[@]}" plan | tail -1)
