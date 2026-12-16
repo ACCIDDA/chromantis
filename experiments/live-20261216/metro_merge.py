@@ -9,7 +9,7 @@ ref = '2026-12-19'
 ca = pd.read_parquet(ROOT/'california'/f'{ref}-california.parquet')
 tasks = json.loads((ROOT/'source/tasks.json').read_text())['rounds'][-1]['model_tasks']
 schema = pq.read_schema('production/submissions/2026-12-12/metrocast/2026-12-12-ACCIDDA-Chromantis.parquet').remove_metadata()
-for n in (50,75):
+for n in (50,75,100):
     draft(n)
     ed = pd.read_parquet(ROOT/f'ed-{n}.parquet')
     assert not set(ca.output_type_id) & set(ed.output_type_id)

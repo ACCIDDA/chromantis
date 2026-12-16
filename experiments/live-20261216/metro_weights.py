@@ -1,19 +1,19 @@
 """Check sensitivity to trajectory selection, holding each week's two local ED forecasts fixed."""
 import numpy as np
 import pandas as pd
-from score import ROOT, SUB, KEYS, LEVELS
+from score import ROOT, KEYS, LEVELS, metro_paths
 
 obs = pd.read_csv('production/hubs/flu-metrocast/target-data/latest-data.csv').set_index(KEYS[1:]).observation
 ids = [f'S{i}' for i in range(1,101)]
 rows = []
-for path in sorted(SUB.glob('2026-*/metrocast/winner/*.parquet')):
+for path, full, filed in metro_paths():
     def read(p):
         d = pd.read_parquet(p)
         for k in KEYS[:2]:
             d[k] = d[k].astype(str)
         return d.pivot(index=KEYS, columns='output_type_id', values='value')[ids]
     a = read(path).join(obs, how='inner').dropna()
-    b = read(next((path.parents[1] / 'fullseason').glob('*.parquet'))).loc[a.index]
+    b = read(full).loc[a.index]
     y = a.observation.to_numpy()
     ref = a.index[0][0]
     x, z = a[ids].to_numpy(), b.to_numpy()

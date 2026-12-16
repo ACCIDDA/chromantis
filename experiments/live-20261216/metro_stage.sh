@@ -20,6 +20,15 @@ h = m[m.target=='Flu hosp admits'].groupby('location').target_end_date.max()
 assert len(h)==7 and (h=='2026-12-05').all(), h
 d = pd.read_csv('production/hubs/FluSight-forecast-hub/target-data/time-series.csv', dtype={'location':str})
 x = d[(d.location=='06') & (d.target=='wk inc flu hosp') & (d.as_of==d.as_of.max())].set_index('target_end_date').observation
+# Both weeks must come from one publication. The weekly file was posted before the revision archive.
+latest = pd.read_csv('production/hubs/FluSight-forecast-hub/target-data/target-hospital-admissions.csv',dtype={'location':str})
+ca = latest[latest.location=='06'].set_index('date').value
+if x.index.max() < '2026-12-12':
+    print('Using FluSight weekly NHSN file for both weeks')
+    x = ca
+else:
+    for day in ['2026-12-05','2026-12-12']:
+        assert x[day] == ca[day], 'Check California data revision'
 assert x.index.max()=='2026-12-12' and x['2026-12-05']>0
 g = x['2026-12-12']/x['2026-12-05']
 print(x.tail(3),g)

@@ -50,7 +50,9 @@ def mixture(a, b, n):
 def draft(n):
     a,b = load_pair(ROOT)
     assert a.index[0][0]=='2026-12-19'
-    if n==50:
+    if n==100:
+        d = a
+    elif n==50:
         # Reproduce the original equal mix including its fixed seed and splice.
         rng = np.random.default_rng(0)
         i,j = [np.sort(rng.choice(100,50,replace=False)) for _ in range(2)]
@@ -85,5 +87,5 @@ def draft(n):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('weight',type=int,choices=(50,75))
+    parser.add_argument('weight',type=int,choices=(50,75,100))
     draft(parser.parse_args().weight)

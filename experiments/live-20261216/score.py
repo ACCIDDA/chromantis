@@ -28,12 +28,24 @@ def metrics(q, obs, model):
     return result
 
 
+def metro_paths():
+    # October 24 used different folders and kept the first four-week version under the default name.
+    for root in sorted(SUB.glob('2026-*/metrocast')):
+        ref = root.parent.name
+        if not '2026-10-24' <= ref <= '2026-12-12':
+            continue
+        stem = f'{ref}-ACCIDDA-Chromantis'
+        if ref == '2026-10-24':
+            yield root/(stem+'.parquet'), root/'full-season'/(stem+'-fullseason.parquet'), root/(stem+'-submitted.parquet')
+        else:
+            yield root/'winner'/(stem+'.parquet'), root/'fullseason'/(stem+'-fullseason.parquet'), root/(stem+'.parquet')
+
+
 def metro():
     from metro import mixture
     obs = pd.read_csv('production/hubs/flu-metrocast/target-data/latest-data.csv')
-    for path in sorted(SUB.glob('2026-*/metrocast/winner/*.parquet')):
-        root = path.parents[1]
-        ref = root.parent.name
+    for path, full, filed in metro_paths():
+        ref = filed.name[:10]
         def array(p):
             a = pd.read_parquet(p)
             for col in KEYS[:2]:
@@ -44,8 +56,8 @@ def metro():
             assert a.notna().sum(axis=1).eq(100).all()
             return metrics(a.quantile(LEVELS, axis=1).T, obs, name)
         a = array(path)
-        b = array(next((root / 'fullseason').glob('*.parquet'))).loc[a.index]
-        sent = array(root / f'{ref}-ACCIDDA-Chromantis.parquet')
+        b = array(full).loc[a.index]
+        sent = array(filed)
         for target, g in sent.groupby(level='target'):
             yield score(g.dropna(axis=1, how='all'), 'submitted')
         for n in (50,75):
