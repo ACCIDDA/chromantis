@@ -73,7 +73,9 @@ def trajectories(recipes, n, rng):
 def export(release, members, hub, out, samples=False):
     """`members` {recipe: [operational forecast folders]} from `forecast.forecast_release`."""
     if samples and release.get('recipe_targets'):
-        raise ValueError('Target-routed releases support marginal quantiles, not joint sample trajectories')
+        required = set(HUBS[release['hub']]['targets'])
+        if any(set(targets) != required for targets in release['recipe_targets'].values()):
+            raise ValueError('Joint samples require each routed recipe to supply all targets of its Hub')
     if not re.fullmatch(r'[A-Za-z0-9_+]{1,16}', release['model_abbr']):
         raise ValueError('Invalid model abbreviation')
     if release['rule'] not in ('vincent', 'mixture'):
@@ -175,12 +177,12 @@ def export(release, members, hub, out, samples=False):
         if release['rule'] != 'mixture' or any(sorted(r['channels']) != sorted(exported) for r in recipes):
             raise ValueError('Trajectories need a mixture whose recipes all predict every exported target')
         rng = np.random.default_rng(int(sha256(Path(release['problem']))[:8], 16))
-        channels = range(recipes[0]['values'].shape[-2])
-        paths = trajectories([dict(quantiles=np.stack([combine([r], c, 'mixture')[:, 0] if c in exported else
-                                                       np.zeros_like(combine([r], next(iter(exported)), 'mixture')[:, 0])
-                                                       for c in channels], -2),
-                                   samples=None if r['samples'] is None else r['samples'][:, 0]) for r in recipes], SAMPLES, rng)
-        for channel, (target, unit, maximum, task) in exported.items():
+        # For a multi-pathogen checkpoint, rank intact draws on just this Hub's targets.
+        channels = list(exported)
+        paths = trajectories([dict(quantiles=np.stack([combine([r], c, 'mixture')[:, 0] for c in channels], -2),
+                                   samples=None if r['samples'] is None else np.take(r['samples'][:, 0], channels, axis=-2))
+                              for r in recipes], SAMPLES, rng)
+        for channel, (target, unit, maximum, task) in enumerate(exported.values()):
             if 'sample' not in task['output_type']:
                 raise ValueError(f'{target}: the Hub takes no samples')
             v = paths[:, :, channel]
