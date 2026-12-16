@@ -24,7 +24,9 @@ CA=$LL/metrocast-ca-20261109
 mkdir -p "$O/ca-run/data/metrocast-california/source" "$O/ca-run/data/metrocast/source"
 cd "$O/ca-run"
 for f in .venv scripts src problems datasets data/experiments; do ln -sfn "$CA/$f" "$f"; done
-cp "$O/source/tasks.json" data/metrocast/source/
+mkdir -p data/processed
+cp "$CA/data/processed/historical_ili.npz" data/processed/
+cp "$O"/source/{tasks.json,locations.csv} data/metrocast/source/
 S=data/metrocast-california/source
 cp "$CA"/"$S"/*_flu_data_share_* "$S/"
 cp "$O/source/latest-data.csv" "$S/hub-latest-data.csv"

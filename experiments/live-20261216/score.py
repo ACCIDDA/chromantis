@@ -42,7 +42,7 @@ def metro_paths():
 
 
 def metro():
-    from metro import mixture
+    from metro import IDS, mixture
     obs = pd.read_csv('production/hubs/flu-metrocast/target-data/latest-data.csv')
     for path, full, filed in metro_paths():
         ref = filed.name[:10]
@@ -55,18 +55,17 @@ def metro():
         def score(a, name):
             assert a.notna().sum(axis=1).eq(100).all()
             return metrics(a.quantile(LEVELS, axis=1).T, obs, name)
-        a = array(path)
-        b = array(full).loc[a.index]
+        a = array(path)[IDS]
+        b = array(full).loc[a.index, IDS]
         sent = array(filed)
         for target, g in sent.groupby(level='target'):
             yield score(g.dropna(axis=1, how='all'), 'submitted')
         for n in (50,75):
             yield score(mixture(a,b,n), f'representative{n}')
         for n in [0, 25, 50, 75, 100]:
-            ids = [f'S{i}' for i in range(1,101)]
             rng = np.random.default_rng(0)
-            x = a[rng.choice(ids, n, replace=False)]
-            z = b[rng.choice(ids, 100-n, replace=False)]
+            x = a[rng.choice(IDS, n, replace=False)]
+            z = b[rng.choice(IDS, 100-n, replace=False)]
             yield score(pd.concat([x, z], axis=1, ignore_index=True), f'short{n}')
 
 
