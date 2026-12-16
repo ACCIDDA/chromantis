@@ -14,6 +14,13 @@ import pandas as pd
 from chromantis.dataset.extract import Revisions, _publication_times, resolve, revisions
 
 
+def test_flusight_archive_switch_does_not_duplicate_or_drop_vintages(tmp_path):
+    source = SelectedData(tmp_path)
+    csv, parquet = 'target-data/time-series.csv', 'target-data/time-series.parquet'
+    for names, expected in [([csv], csv), ([parquet], parquet), ([csv, parquet], parquet)]:
+        assert [n for n in names if source.table_decision('hub_flusight_current', n, names)[0]] == [expected]
+
+
 def test_git_committer_cutoff_revisions_and_whole_snapshot_deletion(tmp_path):
     repo = tmp_path / 'git'
     repo.mkdir()
@@ -39,7 +46,11 @@ def test_git_committer_cutoff_revisions_and_whole_snapshot_deletion(tmp_path):
     raw = RawDataRepository(tmp_path / 'data')
     raw.initialize({spec.key: spec})
     mirror = HubMirror(repo / '.git')
-    tip = mirror.resolve('main')
+    tip = mirror.resolve(mirror.updated_branch('main'))
+    # A regular clone fetches the new publication without advancing the checked-out branch.
+    git('update-ref', 'refs/remotes/origin/main', tip)
+    git('update-ref', 'refs/heads/main', 'HEAD~1')
+    assert mirror.resolve(mirror.updated_branch('main')) == tip != mirror.resolve('main')
     with raw.begin_snapshot(spec) as snapshot:
         history = write_history(mirror, spec, tip, snapshot)
         snapshot.commit(selector={'commit': tip}, source_state={'commit': tip, 'commit_time': mirror.commit_time(tip)})
