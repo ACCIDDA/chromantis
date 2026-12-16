@@ -69,7 +69,7 @@ def predict(task):
     return recipe, target
 
 
-def run(key, today, plan, preview, early=False):
+def run(key, today, plan, preview, early=False, opener=False):
     global OUT
     if early:
         if not today or key not in ('b7','flusight','holidays','shifted'):
@@ -81,6 +81,10 @@ def run(key, today, plan, preview, early=False):
     label = key + '-preview' if preview else key
     hub = spec['hub']
     dates = [date(2026, 12, 16)] if today else [date(2026, 10, 14) + timedelta(weeks=i) for i in range(9)]
+    if opener:
+        if today or preview or hub != 'flusight':
+            raise ValueError('October 7 replay is for flu only')
+        dates = [date(2026,10,7)]
     (OUT / label).mkdir(exist_ok=True, parents=True)
     (OUT / label / 'release.json').write_text(json.dumps(spec, indent=2) + '\n')
     with ProcessPoolExecutor(int(os.environ.get('SLURM_CPUS_PER_TASK', 4))) as pool:
@@ -89,6 +93,9 @@ def run(key, today, plan, preview, early=False):
             data = folder / ('panel-rsv.npz' if hub == 'rsv' else 'panel-coverage.npz')
             if key == 'b7' or (not data.exists() and day < date(2026, 11, 25)):
                 data = folder / 'panel.npz'
+            if opener:
+                data = Path('data/operational-b6-pinned-20261007/processed/panel.npz')
+                assert sha256(data)=='68962ec56c8246469bb71c416f9e2abc593d7b68469dd5f4817caf71743029cc'
             assert data.exists(), data
             jobs = [(key, spec, name, entry, str(day), data) for name, group in spec['recipes'].items() for entry in group]
             print(key, day, data, len(jobs), flush=True)
@@ -107,5 +114,6 @@ if __name__ == '__main__':
     parser.add_argument('--plan', action='store_true')
     parser.add_argument('--preview', action='store_true')
     parser.add_argument('--early', action='store_true')
+    parser.add_argument('--opener', action='store_true')
     args = parser.parse_args()
-    run(args.key, args.today, args.plan, args.preview, args.early)
+    run(args.key, args.today, args.plan, args.preview, args.early, args.opener)
