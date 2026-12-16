@@ -69,7 +69,12 @@ def predict(task):
     return recipe, target
 
 
-def run(key, today, plan, preview):
+def run(key, today, plan, preview, early=False):
+    global OUT
+    if early:
+        if not today or key not in ('b7','flusight','holidays','shifted'):
+            raise ValueError('Early snapshot only covers flu on December 16')
+        OUT = OUT/'early'
     if preview and (key not in NEW or today):
         raise ValueError('Only new model backtests allow a four-seed preview')
     spec = release_for(key, preview)
@@ -80,7 +85,7 @@ def run(key, today, plan, preview):
     (OUT / label / 'release.json').write_text(json.dumps(spec, indent=2) + '\n')
     with ProcessPoolExecutor(int(os.environ.get('SLURM_CPUS_PER_TASK', 4))) as pool:
         for day in reversed(dates):
-            folder = Path(f'data/operational-{day:%Y%m%d}/processed')
+            folder = Path('data/live16-flu-early/processed') if early else Path(f'data/operational-{day:%Y%m%d}/processed')
             data = folder / ('panel-rsv.npz' if hub == 'rsv' else 'panel-coverage.npz')
             if key == 'b7' or (not data.exists() and day < date(2026, 11, 25)):
                 data = folder / 'panel.npz'
@@ -101,5 +106,6 @@ if __name__ == '__main__':
     parser.add_argument('--today', action='store_true')
     parser.add_argument('--plan', action='store_true')
     parser.add_argument('--preview', action='store_true')
+    parser.add_argument('--early', action='store_true')
     args = parser.parse_args()
-    run(args.key, args.today, args.plan, args.preview)
+    run(args.key, args.today, args.plan, args.preview, args.early)
