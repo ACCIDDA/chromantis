@@ -5,6 +5,7 @@ D=experiments/resp-20261216
 case "${2:-seasons}" in
     seasons) study=seasons; name=rp16-baselines;;
     paths) study=paths; name=rp16-paths;;
+    weekly) study=weekly; name=rp16-weekly;;
     *) exit 2;;
 esac
 case "${1:?plan, launch, status or rank}" in
@@ -14,7 +15,9 @@ case "${1:?plan, launch, status or rank}" in
     launch)
         if squeue -ah -u "$USER" -o '%j' | grep -E "^$name(-rank)?$"; then exit 1; fi
         opts=(--partition=general --time=00:45:00 --mem=10G --deadline=2026-12-19T12:00:00)
-        job=$(sbatch --parsable "${opts[@]}" --job-name=$name --array="${CASES:-0-5}" \
+        dep=()
+        if [[ -n ${AFTER:-} ]]; then dep=(--dependency="afterok:$AFTER" --kill-on-invalid-dep=yes); fi
+        job=$(sbatch --parsable "${opts[@]}" "${dep[@]}" --job-name=$name --array="${CASES:-0-5}" \
               --output=output/slurm/%x-%A_%a.log --wrap=".venv/bin/python $D/$study.py collect \$SLURM_ARRAY_TASK_ID")
         echo "$job"
         sbatch "${opts[@]}" --job-name=$name-rank --dependency="afterok:${job%%;*}" \

@@ -22,7 +22,7 @@ def loss(q, y):
 
 
 def scale(q, factor, count):
-    mid = q[:, MED:MED+1]
+    mid = q[..., MED:MED+1]
     v = mid + (q - mid) * factor
     return np.floor(v.clip(min=0) + .5) if count else v.clip(0, 1)
 
