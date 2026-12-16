@@ -100,9 +100,39 @@ def flu_changes(flu):
     (HERE/'rp16-flu-changes.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def flu_sources(flu):
+    problem = Problem.load('problems/us-flu-short-term-coverage.json')
+    candidates,parents = {},{}
+    for rate,lr in [('base',.0005),('slow',.00025)]:
+        model = replace(flu,lr=lr)
+        candidates[rate+'.none'] = model.scenario_string
+        for steps in [200,600]:
+            for source in ['modern_pair','lab_pair','matched_lab_pair','matched_rate_pair']:
+                name = f'{rate}.{steps}.{source}'
+                variant = replace(model,ili_training='pretrain',ili_units='own',ili_series=source,
+                                  ili_path='data/processed/flu-sources-20261216.npz',ili_steps=steps)
+                problem.validate_scenario(variant)
+                candidates[name] = variant.scenario_string
+                parents[name] = (rate+'.none' if source=='modern_pair' else
+                                 f'{rate}.{steps}.matched_lab_pair' if source=='matched_rate_pair'
+                                 else f'{rate}.{steps}.modern_pair')
+    assert len(set(candidates.values()))==18
+    study = dict(description=(
+        'Flu holiday MLP, shared encoder with temporary heads predicting each input source four weeks ahead. '
+        'Compare ordinary fitting, extra encoder updates on modern fitting weeks, and paired historical '
+        'lab positivity and ILI before August 2022. On identical state-weeks compare lab positivity and '
+        'FluSurv-NET rates alongside ILI. Discard auxiliary heads, then fit the same sampled network on '
+        'simulated preliminary histories and revised admissions and ED labels from three seasons of '
+        '2022–23 through 2025–26. Hold out 2024–25 and 2025–26 in turn and replay Wednesday inputs with '
+        'and without filling gaps.'),
+        candidates=candidates,parents=parents,seeds=list(range(440,448)))
+    (HERE/'rp16-flu-sources.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def main():
     flu = live('live16-flu.json', 'Bq.exact.levels')
     flu_changes(flu)
+    flu_sources(flu)
     build('flu', 'us-flu-short-term-coverage', {
         'holiday': flu,
         'holiday-jitter': replace(flu, calendar_jitter=35, fixed_holidays=True),

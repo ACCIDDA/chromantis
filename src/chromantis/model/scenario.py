@@ -58,7 +58,8 @@ CODES = {
     'corrector_examples': {'synthetic', 'real', 'synthetic_then_real'},
     'corrector_model': {'tree', 'mlp'},
     'ili_training': {'none', 'pretrain', 'joint'},
-    'ili_series': {'values', 'matched', 'positivity', 'plus', 'types'},
+    'ili_series': {'values', 'matched', 'positivity', 'plus', 'types',
+                   'modern_pair', 'lab_pair', 'matched_lab_pair', 'matched_rate_pair'},
     'error_seasons': {'latest', 'all'},
     'training_window': {'all', 'recent2', 'last2'},
     'ili_units': {'own', 'flu_scaled'},
@@ -142,7 +143,7 @@ MEANING = {
                          'unobserved but its ED share is, scaled per location by fit-only Q95 ratio; 0 = off; 2026-10-14).',
     'ili_training': 'No historical transfer, forecasting pretraining, or joint forecasting on the pinned pre-2022 ILI archive.',
     'ili_path': 'Historical ILI auxiliary dataset; its hash is pinned by the experiment manager.',
-    'ili_series': 'Historical curves for MLP pretraining: raw or matched ILI, positivity, ILI times positivity (plus), or plus with separate A and B curves (types).',
+    'ili_series': 'Historical curves for MLP pretraining. Pair modes use temporary heads to predict each source in its own units.',
     'ili_weight': 'Historical ILI loss weight for joint training after within-history normalization.',
     'growth_anchor': 'Add damped observed two-week transformed growth to the level anchor.',
     'reporting_method': 'Donor matching of artificial reporting errors; see dataset/reporting_error.py.',
@@ -532,7 +533,11 @@ class Scenario:
             raise ValueError('Historical source loss weight must be nonnegative')
         if self.decoder in ('quantile', 'quantile_small') and (self.noise != 'global' or self.us_error != 'none'):
             raise ValueError('Direct quantiles cannot add sampled output noise')
-        if self.ili_training != 'none' and self.encoder not in ('series_mlp', 'series_mixer') and \
+        if self.ili_series.endswith('_pair'):
+            if (self.ili_units != 'own' or self.decoder != 'growth' or self.input_set!='target'
+                    or self.covariate_set!='none' or self.continuations!='none' or self.state_pretrain_steps):
+                raise ValueError('Source-specific pretraining needs a growth MLP using paired target histories')
+        elif self.ili_training != 'none' and self.encoder not in ('series_mlp', 'series_mixer') and \
                 (self.encoder != 'mlp' or self.ili_training != 'pretrain' or self.ili_units != 'flu_scaled'):
             raise ValueError('Historical ILI needs a shared series encoder, or flu-scaled panel pretraining of a flu MLP')
         if self.encoder in ('series_mlp', 'series_mixer') and (self.fit_partition != 'all' or self.spatial != 'none'):

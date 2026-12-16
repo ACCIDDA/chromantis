@@ -778,7 +778,8 @@ class Model(nn.Module):
         return out
 
     def _forward(self, x, calendar, members=8, z=None, locations=None, local_z=None, national_z=None,
-                 covariates=None, hide=None, future=None, masked_signals=None, predict_future_signals=False, exclude_years=None):
+                 covariates=None, hide=None, future=None, masked_signals=None, predict_future_signals=False, exclude_years=None,
+                 source_context=False):
         n, p, c, _, l = x.shape
         config = self.config
         targets = len(config['target_names'])
@@ -808,6 +809,9 @@ class Model(nn.Module):
         if offset is not None:
             transformed = transformed - offset[None, None, :, :]
         values = torch.where(valid, transformed / input_scale[None, None, :, :], 0)
+        if source_context:
+            # Historical sources are already scaled separately, with missing cells masked.
+            values = raw
         clean = (values, valid)
         if masked_signals is not None:
             hidden_inputs = masked_signals[:, None, :c, None]
@@ -1005,6 +1009,8 @@ class Model(nn.Module):
             if config.get('reconstruct_inputs'):
                 rebuilt = self.reconstruct(code.mean(2)).reshape(n, l, p, c).permute(0, 2, 3, 1)
                 self.last_reconstruction = (rebuilt, *clean)
+        if source_context:
+            return self.norm(h)
         pooled = h.mean((1, 2))
         wave_context = h.mean(2)
         growth_context = h

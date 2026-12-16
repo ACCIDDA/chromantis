@@ -303,6 +303,10 @@ def fit_component(train, validation, channels, component, options, problem, scen
         pretrain_panel(model, state_pretrain_panel(train, problem, scenario), problem, scenario,
                        channels, seed, device, scenario.state_pretrain_steps, 'state_ed_pretrain')
         torch.manual_seed(seed)
+    elif scenario.ili_series.endswith('_pair'):
+        from .source_pairs import pretrain
+        pretrain(model, train, problem, scenario, seed, device)
+        torch.manual_seed(seed)
     elif scenario.ili_training != 'none' and scenario.encoder == 'mlp':
         pretrain_panel(model, historical_panel(scenario.ili_path, train, problem, scenario), problem, scenario,
                        channels, seed, device, scenario.ili_steps, 'historical_panel_pretrain')
