@@ -31,7 +31,7 @@ def files(job, season, view):
     return paths
 
 
-def draw_bank(paths, fixed, view):
+def draw_bank(paths, fixed, view, *, continuous=False):
     assert len(set(paths))==len(paths)==8
     dates = fixed['dates']
     pieces = []
@@ -52,6 +52,8 @@ def draw_bank(paths, fixed, view):
             pieces.append(x)
     draws = np.concatenate(pieces,axis=1)
     assert np.isfinite(draws).all()
+    if continuous:
+        return draws
     draws[:,:,:,0] = np.floor(draws[:,:,:,0].clip(min=0)+.5)
     draws[:,:,:,1] = draws[:,:,:,1].clip(0,.25)
     return draws

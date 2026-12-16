@@ -6,6 +6,7 @@ case "${2:-seasons}" in
     seasons) study=seasons; name=rp16-baselines;;
     paths) study=paths; name=rp16-paths;;
     weekly) study=weekly; name=rp16-weekly;;
+    coupling) study=coupling; name=rp16-coupling;;
     *) exit 2;;
 esac
 case "${1:?plan, launch, status or rank}" in
@@ -14,6 +15,10 @@ case "${1:?plan, launch, status or rank}" in
         .venv/bin/python "$D/$study.py" "$1";;
     launch)
         if squeue -ah -u "$USER" -o '%j' | grep -E "^$name(-rank)?$"; then exit 1; fi
+        if [[ $study == coupling ]]; then
+            CASES=$(.venv/bin/python "$D/$study.py" plan | tail -1)
+            if [[ -z $CASES ]]; then exit 0; fi
+        fi
         opts=(--partition=general --time=00:45:00 --mem=10G --deadline=2026-12-19T12:00:00)
         dep=()
         if [[ -n ${AFTER:-} ]]; then dep=(--dependency="afterok:$AFTER" --kill-on-invalid-dep=yes); fi
