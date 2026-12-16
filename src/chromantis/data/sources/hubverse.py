@@ -104,6 +104,14 @@ class HubMirror:
     def resolve(self, ref: str) -> str:
         return self.run("rev-parse", "--verify", f"{ref}^{{commit}}").strip()
 
+    def updated_branch(self, branch: str) -> str:
+        # A normal clone updates origin/main while a bare --mirror updates heads/main.
+        # Never read a stale local working branch after fetching the remote.
+        remote = f"refs/remotes/origin/{branch}"
+        if remote in self.run("for-each-ref", "--format=%(refname)", remote).splitlines():
+            return remote
+        return f"refs/heads/{branch}"
+
     def commit_at(self, ref: str, cutoff: str | date | datetime) -> str:
         if isinstance(cutoff, str):
             if len(cutoff) == 10:
@@ -315,10 +323,10 @@ class HubverseFetcher:
     ):
         remote_url = str(spec.config["remote_url"])
         default_branch = str(spec.config["default_branch"])
-        selected_ref = ref or default_branch
         archive_paths = tuple(str(item) for item in spec.config["archive_paths"])
         mirror = HubMirror(repository.mirrors_dir / f"{spec.key}.git")
         mirror.sync(remote_url)
+        selected_ref = ref or mirror.updated_branch(default_branch)
         commit = (
             mirror.commit_at(selected_ref, as_of)
             if as_of is not None
