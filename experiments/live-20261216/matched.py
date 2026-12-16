@@ -38,19 +38,19 @@ def live(hub):
         np.testing.assert_allclose(a,b,rtol=1e-9,atol=1e-10)
     return q,obs
 
-def fitted(hub):
+def fitted(hub,folder):
     q={}
     # Score all models on the same labels from the challenger's frozen fitting panel.
     for k in MODELS[hub]:
-        with np.load(F/(k+'.npz')) as a:
+        with np.load(folder/(k+'.npz')) as a:
             pathogen='flu' if hub=='flusight' else hub
             targets=[f'wk inc {pathogen} hosp',f'wk inc {pathogen} prop ed visits']
             locations=GEO.loc[a['locs']].to_numpy()
             dates=a['dates'].astype(str)
-            assert dates.shape==(36,4)
+            assert dates.shape==((36 if folder==F else 18),4)
             assert (pd.to_datetime(a['days'])+pd.Timedelta(days=3)==pd.to_datetime(dates[:,0])).all()
             # Include the same issue/horizon combinations as were observable on Dec 16.
-            ids=np.indices((36,4,2,52)).reshape(4,-1)
+            ids=np.indices((len(dates),4,2,52)).reshape(4,-1)
             w,h,t,l=ids[:,(ids[0]%9+ids[1])<9]
             idx=pd.MultiIndex.from_arrays([dates[w,0],dates[w,h],locations[l],np.array(targets)[t]],names=KEYS)
             q[k]=pd.DataFrame(a['q'][:,w,h,t,l].T,index=idx,columns=LEVELS).sort_index()
@@ -59,7 +59,7 @@ def fitted(hub):
                 obs=truth.reset_index()[KEYS[1:]+['observation']].drop_duplicates()
                 assert not obs.duplicated(KEYS[1:]).any()
             if k==hub:baseline=truth
-            else:print(hub,k,'different training labels',sum(~np.isclose(baseline,truth,equal_nan=True)))
+            else:print(folder.name,hub,k,'different labels',sum(~np.isclose(baseline,truth,equal_nan=True)))
     return q,obs
 
 def compare(hub,q,obs,period,base):
@@ -89,14 +89,15 @@ def run():
         if hub=='covid':
             del q['submitted']
             scores.append(compare(hub,q,obs,'nine issues',hub))
-        if (F/'losses.csv').exists():
-            q,obs=fitted(hub)
-            scores.append(compare(hub,q,obs,'training seasons',hub))
+        for folder,period in [(ROOT/'heldout','held out'),(F,'training seasons')]:
+            if not all((folder/(k+'.npz')).exists() for k in MODELS[hub]):continue
+            q,obs=fitted(hub,folder)
+            scores.append(compare(hub,q,obs,period,hub))
             if hub=='covid':
                 refs=sorted(q[hub].index.get_level_values('reference_date').unique())
                 keep=[d for j,d in enumerate(refs) if j%9>=3]
                 tail={k:a[a.index.get_level_values('reference_date').isin(keep)] for k,a in q.items()}
-                scores.append(compare(hub,tail,obs,'training seasons six',hub))
+                scores.append(compare(hub,tail,obs,period+' six',hub))
     df=pd.concat(scores,ignore_index=True)
     rows=[]
     for (period,hub,area,t),g in df.groupby(['period','hub','area','target']):
@@ -129,6 +130,9 @@ def run():
         keys=['hub','model','area','target','fit_period']
         fit=out[out.period.str.startswith('training')].rename(columns={'period':'fit_period'})
         report=report.merge(fit[keys+['wis','logwis','n','issues']],on=keys,how='left',suffixes=('','_fit'),validate='m:1')
+        held=out[out.period.str.startswith('held out')].copy()
+        held['fit_period']=held.period.str.replace('held out','training seasons')
+        report=report.merge(held[keys+['wis','logwis','n','issues']],on=keys,how='left',suffixes=('','_heldout'),validate='m:1')
         report['mean_final_training_loss']=report.model.map(single)
         report.to_csv(S/'submission-with-fit-columns.csv',index=False)
 
