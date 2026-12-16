@@ -25,7 +25,7 @@ def sources(model, season):
         return [Path(p)/f'eval_{season}'/view/'forecasts.npz' for p in saved['sources']]
 
 
-def read_model(paths, refs, locs, targets):
+def read_model(paths, refs, locs, targets, *, return_members=False):
     members = []
     for path in paths:
         with np.load(path) as f:
@@ -46,7 +46,7 @@ def read_model(paths, refs, locs, targets):
     q[:,:,:,0] = np.floor(q[:,:,:,0]+.5)
     if 'nhsn_flu_admissions' in targets:
         q[:,:,:,1] = np.minimum(q[:,:,:,1], .25)
-    return q
+    return (q, values) if return_members else q
 
 
 def collect(disease, season):

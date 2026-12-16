@@ -1,0 +1,115 @@
+"""Score equal-seed mixtures and paired training differences on matched full-season tasks."""
+import json
+from pathlib import Path
+import sys
+
+import numpy as np
+import pandas as pd
+
+from chromantis.experiment.planner import read_jobs, seed_state, replay_folder
+from fall import OUT, scale, scores
+from seasons import PAIRS, PROBLEM, read_model
+from strict import DEST as FIXED, check
+
+
+def evaluate(root, job):
+    runs = []
+    for seed in job['seeds']:
+        attempt, _, done = seed_state(root,job['scenario'],seed)
+        assert done, (job['name'],seed)
+        runs.append(attempt)
+    assert len(runs)==len(set(runs))
+    strict = [replay_folder(root,r,'archived') for r in runs]
+    diseases = ['flu'] if root.name=='rp16-flu' else list(PAIRS)
+    cache = root/'paired'/job['name']
+    cache.mkdir(parents=True,exist_ok=True)
+    rows, issues = [], []
+    for season in PROBLEM.folds:
+        fold = 'eval_'+season
+        for r,s in zip(runs,strict):
+            assert (s/'manifest.json').is_file()
+            check(r/fold,s/fold)
+        for view,paths in [('reported',runs),('archived',strict)]:
+            files = [r/fold/'corrected'/'forecasts.npz' for r in paths]
+            for disease in diseases:
+                with np.load(FIXED/view/f'{disease}-{season}.npz') as fixed:
+                    dates,locs,targets = fixed['dates'],fixed['locations'],fixed['targets']
+                    mix, members = read_model(files,dates[:,0],locs,targets,return_members=True)
+                    np.savez_compressed(cache/f'{disease}-{season}-{view}.npz',q=mix,dates=dates,locations=locs,targets=targets)
+                    for c,target in enumerate(targets):
+                        count = c==0
+                        mask = fixed['mask'][:,:,c]
+                        i,h,l = np.nonzero(mask)
+                        state = locs[l]!='US'
+                        y = fixed['truth'][:,:,c][mask]
+                        ref = dates[i,0]
+                        age = fixed['age'][i,c,l]
+                        # Use the same scorable weeks and outcomes for all held-out forecasts.
+                        peak = dates.ravel()[np.where(mask,fixed['truth'][:,:,c],-np.inf).reshape(-1,len(locs)).argmax(0)]
+                        near = np.abs((dates[i,h]-peak[l]).astype(int))<=14
+                        parts = dict(states=state,US=~state,later=h>=2,peak=near,late_peak=near&(h>=2),
+                                     fresh=age==0,stale=age>0,absent=age<0,
+                                     summer=np.isin(pd.DatetimeIndex(dates[i,h]).month,[6,7,8]))
+                        parts.update({f'h{j}':h==j for j in range(4)})
+                        a,b = (fixed[k][:,:,:,c][:,mask].T for k in PAIRS[disease][:2])
+                        q = mix[:,:,:,c][:,mask].T
+                        models = dict(mixture=q, parent=a, challenger=b, half=scale((a+b)/2,1.,count),
+                                      parent_plus_mixture=scale((a+q)/2,1.,count))
+                        if disease=='flu':
+                            models['calendar_free'] = fixed['flusight'][:,:,:,c][:,mask].T
+                        for seed,member in zip(job['seeds'],members):
+                            v = scale(member[:,:,:,c][:,mask].T,1.,count)
+                            models[str(seed)] = v.clip(max=.25) if disease=='flu' and not count else v
+                        for kind,p in models.items():
+                            stat = scores(p,y,count)
+                            details = dict(name=job['name'],season=season,inputs=view,target=target,kind=kind)
+                            for group,take in parts.items():
+                                if group!='US':
+                                    take = take & state
+                                if take.any():
+                                    rows.append(dict(**details,group=group,n=take.sum(),**stat[take].mean().to_dict()))
+                            if kind in ('mixture','parent_plus_mixture','half'):
+                                by = stat[state].assign(ref=ref[state],n=1).groupby('ref')[['n','wis','logwis']].sum()
+                                for day,r in by.iterrows():
+                                    issues.append(dict(**details,ref=day.date(),n=int(r.n),wis_sum=r.wis,
+                                                       logwis_sum=r.logwis if count else np.nan))
+    pd.DataFrame(issues).to_csv(cache/'issues.csv',index=False)
+    pd.DataFrame(rows).to_csv(cache/'scores.csv',index=False)
+    print(job['name'],len(rows),'scores',flush=True)
+
+
+def rank(root,jobs):
+    study = json.loads((root/'study.json').read_text())
+    data = pd.concat(pd.read_csv(root/'paired'/j['name']/'scores.csv',dtype={'kind':str}) for j in jobs)
+    groups = ['season','inputs','target','group']
+    assert data.groupby(groups).n.nunique().eq(1).all()
+    assert data.groupby(groups).name.nunique().eq(len(jobs)).all()
+    keys = ['name',*groups]
+    seeds = data[data.kind.str.isdigit()].copy()
+    assert seeds.groupby(keys).size().eq(len(study['seeds'])).all()
+    # Compare each treatment to the same rate, decoder and seed without either training change.
+    seeds['reference'] = seeds.name.map(study['parents']).fillna(seeds.name)
+    paired = seeds.merge(seeds[['name',*groups,'kind','wis','logwis']].rename(columns={'name':'reference'}),
+                         on=['reference',*groups,'kind'],suffixes=('','_base'),validate='m:1')
+    assert len(paired)==len(seeds)
+    paired['delta'] = paired.wis-paired.wis_base
+    paired['log_delta'] = paired.logwis-paired.logwis_base
+    stats = paired.groupby(keys).agg(seed_mean=('wis','mean'),seed_sd=('wis','std'),reference=('reference','first'),
+                                     delta=('delta','mean'),delta_sd=('delta','std'),log_delta=('log_delta','mean'),
+                                     log_delta_sd=('log_delta','std')).reset_index()
+    summary = data[~data.kind.str.isdigit()].merge(stats,on=keys,validate='m:1')
+    summary.loc[summary.kind!='mixture',stats.columns[len(keys):]] = np.nan
+    summary.to_csv(OUT/f'{root.name}-paired.csv',index=False)
+    q = summary[(summary.kind=='mixture') & (summary.group=='states') & (summary.inputs=='archived')]
+    print(q.groupby(['target','season'])[['name','wis']].apply(lambda v:v.nsmallest(3,'wis')).to_string())
+
+
+if __name__=='__main__':
+    root = Path('data/experiments')/sys.argv[1]
+    jobs = read_jobs(root)
+    if sys.argv[2]=='collect':
+        evaluate(root,jobs[int(sys.argv[3])])
+    elif sys.argv[2]=='rank':
+        rank(root,jobs)
+    else:
+        print(len(jobs),'configurations,',sum((root/'paired'/j['name']/'scores.csv').is_file() for j in jobs),'scored')
