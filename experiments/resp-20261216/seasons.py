@@ -93,10 +93,10 @@ def collect(disease, season):
                         age=age, targets=target, **q)
 
 
-def summarize(disease, season):
+def summarize(disease, season, cache=CACHE):
     parent, new, *others = PAIRS[disease]
     rows, weeks = [], []
-    with np.load(CACHE/f'{disease}-{season}.npz') as f:
+    with np.load(cache/f'{disease}-{season}.npz') as f:
         locs, dates = f['locations'], f['dates']
         for c, signal in enumerate(f['targets']):
             count = c == 0
