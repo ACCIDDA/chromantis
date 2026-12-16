@@ -1,0 +1,25 @@
+{
+  "description": "Refit 2022-23 through 2025-26. Hold 2026-27 out of fitting. Use the national version for COVID and neighbors plus season summary for RSV. Separate disease weights.",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57
+  ],
+  "candidates": {
+    "own.slow-gru-national-turn.code0": "history_source=artificial,reconstruction_labels=1,error_signals=targets,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,spatial=national_broadcast,decoder=growth,width=256,epochs=360,patience=40,lr=0.00025,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=0.5,stress_views=0,newest_mask=0.1,encoder=gru,turn_width=1,season_code=0,calendar_jitter=35,pathogen_inputs=1",
+    "own.base-gru-neighbors-turn.code4": "history_source=artificial,reconstruction_labels=1,error_signals=targets,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,spatial=neighbors,decoder=growth,width=256,epochs=360,patience=40,lr=0.0005,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=0.5,stress_views=0,newest_mask=0.1,encoder=gru,turn_width=1,season_code=4,calendar_jitter=35,pathogen_inputs=1"
+  }
+}
