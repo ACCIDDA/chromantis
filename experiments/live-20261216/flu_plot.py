@@ -15,8 +15,10 @@ colors = ['#006f66','#bb5b21','#4b70b5','#9b7898','#424d59']
 fig, axes = plt.subplots(2,2,figsize=(12,8.3))
 fig.subplots_adjust(left=.075,right=.96,top=.77,bottom=.27,wspace=.22,hspace=.48)
 fig.text(.05,.94,'Flu   /   State and DC forecast error, 2026–27',size=19,weight='bold',color='#20324b')
-fig.text(.05,.894,('Four fits per new model, preliminary' if suffix else 'Sixteen fits per new model')+
-         '    •    Outcomes through '+d.target_end_date.max()+'    •    Weighted interval score (WIS), lower is better',size=11)
+latest = d.groupby('target').target_end_date.max()
+dates = '    •    '.join(('Admissions' if t.endswith('hosp') else 'ED')+' through '+day for t,day in latest.items())
+fig.text(.05,.894,('4 fits per new model, preliminary' if suffix else '16 fits per new model')+
+         '    •    '+dates+'    •    Weighted interval score (WIS), lower is better',size=10)
 for a,(target,stat,unit,by,mult) in zip(axes.flat,[
     ('hosp','wis','Admissions', 'reference_date',1),('hosp','wis','Admissions by horizon','h',1),
     ('hosp','logwis','Admissions on the log(1 + count) scale','reference_date',1),
