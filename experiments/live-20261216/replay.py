@@ -13,7 +13,7 @@ from chromantis.production.export import export
 from chromantis.production.hubs import HUBS
 
 OUT = Path('production/output/live-20261216')
-OLD = dict(flusight='masked-a-cal0-cs050-20261202', covid='covid-blend-20261202', rsv='rsv-four-cs050')
+OLD = dict(b7='b7-cs050', flusight='masked-a-cal0-cs050-20261202', covid='covid-blend-20261202', rsv='rsv-four-cs050')
 NEW = {'holidays': ('flusight', 'Bq.exact.levels'), 'shifted': ('flusight', 'Bq.shift.levels'),
        'national': ('covid', 'own.slow-gru-national-turn.code0'),
        'neighbors': ('rsv', 'own.base-gru-neighbors-turn.code4')}
@@ -77,7 +77,7 @@ def run(key, today, plan):
         for day in reversed(dates):
             folder = Path(f'data/operational-{day:%Y%m%d}/processed')
             data = folder / ('panel-rsv.npz' if hub == 'rsv' else 'panel-coverage.npz')
-            if not data.exists() and day < date(2026, 11, 25):
+            if key == 'b7' or (not data.exists() and day < date(2026, 11, 25)):
                 data = folder / 'panel.npz'
             assert data.exists(), data
             jobs = [(key, spec, name, entry, str(day), data) for name, group in spec['recipes'].items() for entry in group]

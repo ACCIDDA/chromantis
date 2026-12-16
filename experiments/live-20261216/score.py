@@ -10,7 +10,7 @@ from chromantis.production.hubs import HUBS, truth
 ROOT = Path('production/output/live-20261216')
 SUB = Path('production/submissions')
 KEYS = ['reference_date', 'target_end_date', 'location', 'target']
-NEW = dict(flusight=['holidays', 'shifted'], covid=['national'], rsv=['neighbors'])
+NEW = dict(flusight=['holidays', 'shifted', 'b7'], covid=['national'], rsv=['neighbors'])
 
 
 def metrics(q, obs, model):
