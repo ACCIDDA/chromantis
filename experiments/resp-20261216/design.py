@@ -76,8 +76,33 @@ def covid_paths(national):
     (HERE/'rp16-covid-paths.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def flu_changes(flu):
+    problem = Problem.load('problems/us-flu-short-term-coverage.json')
+    candidates, parents = {}, {}
+    for rate,lr in [('base',.0005),('slow',.00025)]:
+        for noise in (False,True):
+            for weight in (0.,.5,2.):
+                model = replace(flu,lr=lr,weekly_noise=noise,change_weight=weight)
+                problem.validate_scenario(model)
+                name = f"{rate}.{'weekly' if noise else 'shared'}.change{weight:g}"
+                candidates[name] = model.scenario_string
+                if noise or weight:
+                    parents[name] = f'{rate}.shared.change0'
+    assert len(set(candidates.values())) == 12
+    study = dict(description=(
+        'Fit the flu holiday MLP with a sampled level decoder, neighboring states and simulated preliminary '
+        'reports on the other three of 2022–23 through 2025–26. Hold out 2024–25 and 2025–26 separately. '
+        'Keep revised admissions and ED shares as reconstruction and forecast labels. Cross independent '
+        'weekly deviations on top of the shared trajectory with two weights on predicting signed changes '
+        'between all six pairs of forecast weeks. Keep epoch selection on ordinary weekly validation scores. '
+        'Replay archived Wednesday reports with and without filling gaps.'),
+        candidates=candidates,parents=parents,seeds=list(range(432,440)))
+    (HERE/'rp16-flu-changes.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def main():
     flu = live('live16-flu.json', 'Bq.exact.levels')
+    flu_changes(flu)
     build('flu', 'us-flu-short-term-coverage', {
         'holiday': flu,
         'holiday-jitter': replace(flu, calendar_jitter=35, fixed_holidays=True),

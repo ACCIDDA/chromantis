@@ -121,6 +121,23 @@ def fair_crps_draws(draws, truth):
     return (draws - truth).abs().mean(0) - (ordered * weights).sum(0) / (m * (m - 1))
 
 
+def change_loss(draws, truth, present, weights, units):
+    """Fair CRPS of changes in log(1+count) or log(1+ED share / 0.001).
+
+    Inputs are the four forecast weeks only. Each observed endpoint splits its
+    ordinary weight equally among its three potential partners. A missing label
+    removes all pairs that rely on it.
+    """
+    left, right = torch.triu_indices(4, 4, offset=1, device=draws.device)
+    unit = truth.new_tensor([1. if u=='count' else .001 for u in units])[:,None]
+    keep = present.bool()
+    y = torch.log1p(torch.where(keep, truth, 0.).clamp_min(0) / unit)
+    x = torch.log1p(torch.where(keep[None], draws, 0.).clamp_min(0) / unit)
+    score = fair_crps_draws(x[:,:,right]-x[:,:,left], y[:,right]-y[:,left])
+    pair_weight = (weights[:,left]+weights[:,right])/3
+    return (pair_weight * torch.where(keep[:,left] & keep[:,right], score, 0.)).sum()
+
+
 def continuation_loss(draws, truth, present, weights):
     """Compare the highest admission count in weeks 3–4 to that in weeks 1–2.
 
@@ -480,6 +497,12 @@ def fit_component(train, validation, channels, component, options, problem, scen
                                        visible[:, :, inputs], scenario.excess_weeks)
                     loss = loss + scenario.extra_log_weight * (weights[ids][:, h][:, :, admissions] * aux).sum() * scale
                 loss = loss + path_peak_loss(samples, yb, y_mask[ids], weights[ids], channels, problem, scenario, horizons) * scale
+                if scenario.change_weight:
+                    h = problem.future_indices(scenario)[:4]
+                    aux = change_loss(samples[:,:,h][:,:,:,channels], yb[:,h][:,:,channels],
+                                      y_mask[ids][:,h][:,:,channels], weights[ids][:,h],
+                                      [problem.target_units[c] for c in channels])
+                    loss = loss + scenario.change_weight * aux * scale
                 if scenario.turn_weight:
                     # Keep early stopping on the same weekly and peak objectives as the parent.
                     h = problem.future_indices(scenario)[:4]

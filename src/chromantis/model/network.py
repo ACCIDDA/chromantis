@@ -322,7 +322,7 @@ class GrowthHead(nn.Module):
     and the changes a_k per member, so the latent noise moves growth rates and paths can keep rising,
     crest or rebound. A zero output (the initialization) is a flat forecast at the anchor.
     """
-    def __init__(self, width, latent, local, horizons, blocks=0, turn_width=0., path_basis='acceleration'):
+    def __init__(self, width, latent, local, horizons, blocks=0, turn_width=0., path_basis='acceleration', weekly_noise=False):
         super().__init__()
         self.turn_width = turn_width
         self.path_basis = path_basis
@@ -336,6 +336,10 @@ class GrowthHead(nn.Module):
         # Growth is summed twice into the path, so start near zero: a near-flat forecast at the anchor.
         nn.init.normal_(self.decoder.output.weight, std=.001)
         nn.init.zeros_(self.decoder.output.bias)
+        if weekly_noise:
+            # Keep the original decoder initialization and shared epidemic draw.
+            self.noise_weights = nn.Parameter(torch.zeros(self.future, width))
+            self.noise_bias = nn.Parameter(torch.full((self.future,), -2.))
 
     def forward(self, h, z, local_z, anchor):
         """h [N,1,L,T,W], anchor [N,T,L] on the log/logit path scale -> paths [M,N,H,T,L]."""
@@ -360,6 +364,11 @@ class GrowthHead(nn.Module):
         else:
             rates = changes.cumsum(2)[:, :, 1:]
             future = level[:, :, None] + rates.cumsum(2)
+        if hasattr(self, 'noise_weights'):
+            # Context varies by location, target and issue. Only the future weeks receive shocks.
+            logits = torch.nn.functional.linear(h[:, 0], self.noise_weights, self.noise_bias)
+            sd = torch.sigmoid(logits.permute(0, 3, 2, 1))
+            future = future + sd[None] * torch.randn_like(future)
         paths = torch.cat((offsets[:, :, :self.past], future), 2).clamp(-12, 12)
         return anchor[None, :, None] + paths
 
@@ -398,7 +407,7 @@ class Model(nn.Module):
                  holiday_append=False, calendar_jitter=0, fixed_holidays=False,
                  turn_width=0., season_code=0, season_draw=False, adapter_width=0, pathogen_adapter=False,
                  pathogen_inputs=False, input_pathogen=None, season_trace='none', local_weeks=0, long_season=False,
-                 empty_anchor='default', path_basis='acceleration', continuations='none', path_sizes=()):
+                 empty_anchor='default', path_basis='acceleration', continuations='none', path_sizes=(), weekly_noise=False):
         super().__init__()
         input_names, input_units, input_groups = map(list, (input_names, input_units, input_groups))
         target_names, target_units, target_groups = map(list, (target_names, target_units, target_groups))
@@ -541,7 +550,9 @@ class Model(nn.Module):
         elif decoder == 'growth':
             if path_basis != 'acceleration':
                 self.config['path_basis'] = path_basis
-            self.growth_head = GrowthHead(width, latent, local, list(horizons), decoder_blocks, turn_width, path_basis)
+            if weekly_noise:
+                self.config['weekly_noise'] = True
+            self.growth_head = GrowthHead(width, latent, local, list(horizons), decoder_blocks, turn_width, path_basis, weekly_noise)
         else:
             self.output_heads = nn.ModuleList([ForecastHead(width, latent, local, decoder, decoder_blocks) for _ in self.output_groups])
         if heads == 'state_us':

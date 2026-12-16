@@ -21,6 +21,9 @@ for e in "$@"; do
     workers=6; gpu=(--partition=jlessler --qos=normal --cpus-per-task=12 --mem=110G)
     case "$e" in
         rp16-flu) problem=us-flu-short-term-coverage; lanes=4; hours=8;;
+        rp16-flu-changes)
+            problem=us-flu-short-term-coverage; lanes=3; hours=8; workers=4
+            gpu=(--partition=l40-gpu --qos=gpu_access --cpus-per-task=6 --mem=48G);;
         rp16-joint) problem=us-respiratory-joint-short-term-coverage; lanes=3; hours=44;;
         rp16-cross) problem=us-respiratory-joint-short-term-coverage; lanes=3; hours=14;;
         rp16-covid-paths)

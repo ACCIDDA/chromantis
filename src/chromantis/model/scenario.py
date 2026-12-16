@@ -174,6 +174,8 @@ MEANING = {
     'turn_width': 'Positive values fit a smooth switch between two sampled growth rates. Width is measured in weeks.',
     'path_basis': 'Interpret the same sampled output coordinates as log levels, weekly increments, or weekly changes in growth.',
     'turn_weight': 'Training weight for whether the second fortnight exceeds the first and by how much.',
+    'change_weight': 'Training weight for fair CRPS of signed changes between all pairs of the first four forecast weeks.',
+    'weekly_noise': 'Learn independent weekly deviations around each sampled growth path on the log count and logit share scales.',
     'weekly_selection': 'Select epochs from the weekly validation loss alone when training also scores paths or peaks.',
     'tail_share': 'For extended trajectories reserve this fraction of the weekly forecast loss for weeks 5 onward. Zero keeps ordinary horizon weighting.',
     'dynamics': 'Recent-dynamics feature block (30 slope/acceleration/age/validity features); see architecture.md.',
@@ -329,6 +331,8 @@ class Scenario:
     turn_width: float = 0.
     path_basis: str = 'acceleration'
     turn_weight: float = 0.
+    change_weight: float = 0.
+    weekly_noise: bool = False
     weekly_selection: bool = False
     tail_share: float = 0.
     loss_weights: str = 'objective'
@@ -433,6 +437,8 @@ class Scenario:
             raise ValueError('tail_share must be in [0, 1)')
         if self.turn_width < 0 or (self.turn_width and self.decoder != 'growth'):
             raise ValueError('turn_width must be nonnegative and requires the growth decoder')
+        if self.change_weight < 0 or ((self.change_weight or self.weekly_noise) and self.decoder != 'growth'):
+            raise ValueError('Weekly deviations and nonnegative change weights require sampled growth paths')
         if self.path_basis != 'acceleration' and (self.decoder != 'growth' or self.turn_width):
             raise ValueError('Alternative path bases require the growth decoder without a transition')
         if self.turn_weight < 0 or (self.turn_weight and (self.decoder not in ('legacy', 'residual2', 'growth')
@@ -646,6 +652,7 @@ class Scenario:
                     season_context=self.season_context, annual_calendar=self.annual_calendar, holiday_calendar=self.holiday_calendar,
                     turn_width=self.turn_width, season_code=self.season_code, season_draw=self.season_draw,
                     **({'path_basis': self.path_basis} if self.path_basis != 'acceleration' else {}),
+                    **({'weekly_noise': True} if self.weekly_noise else {}),
                     **({'season_trace': self.season_trace} if self.season_trace != 'none' else {}),
                     **({'local_weeks': self.local_weeks, 'long_season': self.long_season} if self.local_weeks else {}),
                     **({'empty_anchor': self.empty_anchor} if self.empty_anchor != 'default' else {}),

@@ -10,7 +10,7 @@ from fall import LEVELS, OUT, loss
 from seasons import CACHE, PROBLEM, sources
 from strict import replay_path
 
-ROOT = Path('data/experiments/rp16-flu')
+ROOT = Path('data/experiments')/(sys.argv[2] if __name__=='__main__' else 'rp16-flu')
 DEST = ROOT/'trajectories'
 
 
@@ -131,14 +131,15 @@ def rank(names):
     d = pd.concat(frames,ignore_index=True)
     stat = d.groupby(['name',*keys[:4]]).mean(numeric_only=True)
     stat['n'] = d.groupby(['name',*keys[:4]]).size()
-    stat.to_csv(OUT/'flu-trajectories.csv')
-    print(stat.loc['existing-holidays'].round(5).to_string())
+    stat.to_csv(OUT/f"{ROOT.name.removeprefix('rp16-')}-trajectories.csv")
+    print(stat.xs(('archived','nhsn_flu_admissions','intact'),level=('inputs','target','kind')).round(5).to_string())
 
 
 if __name__=='__main__':
-    jobs = {'existing-holidays':None,**{j['name']:j for j in read_jobs(ROOT)}}
+    jobs = {'existing-holidays':None} if ROOT.name=='rp16-flu' else {}
+    jobs.update({j['name']:j for j in read_jobs(ROOT)})
     if sys.argv[1]=='collect':
-        name = list(jobs)[int(sys.argv[2])]
+        name = list(jobs)[int(sys.argv[3])]
         collect(name,jobs[name])
     elif sys.argv[1]=='rank':
         rank(jobs)

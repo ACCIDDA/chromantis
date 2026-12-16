@@ -2,22 +2,23 @@
 set -euo pipefail
 export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 D=experiments/resp-20261216
-name=rp16-flu-trajectories
+e=${2:-rp16-flu}
+name=$e-trajectories
 case "${1:?plan, launch, status or rank}" in
     plan|status|rank)
         if [[ $1 == status ]]; then squeue -ah -u "$USER" -o '%i %j %T %M %R' | grep "$name" || true; fi
-        .venv/bin/python "$D/trajectory.py" "$1";;
+        .venv/bin/python "$D/trajectory.py" "$1" "$e";;
     launch)
         if squeue -ah -u "$USER" -o '%j' | grep -E "^$name(-rank)?$"; then exit 1; fi
-        cases=$(.venv/bin/python "$D/trajectory.py" plan | tail -1)
+        cases=$(.venv/bin/python "$D/trajectory.py" plan "$e" | tail -1)
         if [[ -z $cases ]]; then exit 0; fi
         opts=(--partition=general --time=01:00:00 --mem=6G --deadline=2026-12-19T12:00:00 --kill-on-invalid-dep=yes)
         dep=()
         if [[ -n ${AFTER:-} ]]; then dep=(--dependency="afterok:$AFTER"); fi
         job=$(sbatch --parsable "${opts[@]}" "${dep[@]}" --job-name="$name" --array="$cases%12" \
-              --output=output/slurm/%x-%A_%a.log --wrap=".venv/bin/python $D/trajectory.py collect \$SLURM_ARRAY_TASK_ID")
+              --output=output/slurm/%x-%A_%a.log --wrap=".venv/bin/python $D/trajectory.py collect $e \$SLURM_ARRAY_TASK_ID")
         echo "$job"
         sbatch "${opts[@]}" --job-name="$name-rank" --dependency="afterok:${job%%;*}" \
-           --output=output/slurm/%x-%j.log --wrap="bash $D/trajectory.sh rank";;
+           --output=output/slurm/%x-%j.log --wrap="bash $D/trajectory.sh rank $e";;
     *) exit 2;;
 esac
