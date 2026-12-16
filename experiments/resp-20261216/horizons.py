@@ -9,7 +9,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'live-20261216'))
 from matched import KEYS, LEVELS, MODELS, REFS, ROOT, fitted, live, metrics
 
 OUT = Path('output/resp-20261216')
-OUT.mkdir(parents=True, exist_ok=True)
 
 
 def external(model):
@@ -38,8 +37,9 @@ def compare(hub, archive):
     for frame in q.values():
         common = common.intersection(frame.index)
     if archive and hub == 'covid':
+        # Match the last six weeks of each nine-week window to the filed COVID dates.
         dates = sorted(common.get_level_values('reference_date').unique())
-        common = common[common.get_level_values('reference_date').isin([d for i,d in enumerate(dates) if i % 9 >= 3])]
+        common = common[common.get_level_values('reference_date').isin([d for i, d in enumerate(dates) if i % 9 >= 3])]
     scores = pd.concat([metrics(frame.loc[common], obs, name) for name, frame in q.items()])
     scores = scores[(scores.location != 'US') & scores.target.str.endswith('hosp')].copy()
     assert scores.groupby(KEYS).model.nunique().eq(len(q)).all()
@@ -49,9 +49,15 @@ def compare(hub, archive):
     return scores
 
 
-scores = pd.concat(compare(hub, archive) for hub in MODELS for archive in [True, False])
-cols = ['hub', 'evaluation', 'fall', 'model', 'h']
-summary = pd.concat([scores, scores.assign(h='all')]).groupby(cols).agg(
-    n=('wis', 'size'), wis=('wis', 'mean'), logwis=('logwis', 'mean'), coverage90=('c90', 'mean'))
-summary.to_csv(OUT / 'admissions-by-horizon.csv')
-print(summary.xs(('flusight', '2026-27 replay and filings', '2026'), level=cols[:3]).logwis.unstack().round(4))
+def main():
+    scores = pd.concat(compare(hub, archive) for hub in MODELS for archive in [True, False])
+    cols = ['hub', 'evaluation', 'fall', 'model', 'h']
+    summary = pd.concat([scores, scores.assign(h='all')]).groupby(cols).agg(
+        n=('wis', 'size'), wis=('wis', 'mean'), logwis=('logwis', 'mean'), coverage90=('c90', 'mean'))
+    OUT.mkdir(parents=True, exist_ok=True)
+    summary.to_csv(OUT / 'admissions-by-horizon.csv')
+    print(summary.xs(('flusight', '2026-27 replay and filings', '2026'), level=cols[:3]).logwis.unstack().round(4))
+
+
+if __name__ == '__main__':
+    main()

@@ -35,16 +35,21 @@ def build(key, problem, models):
     print(path, len(candidates), len(candidates) * len(study['seeds']))
 
 
-flu = live('live16-flu.json', 'Bq.exact.levels')
-build('flu', 'us-flu-short-term-coverage', {
-    'holiday': flu,
-    'holiday-jitter': replace(flu, calendar_jitter=35, fixed_holidays=True),
-})
-national = live('live16-gru.json', 'own.slow-gru-national-turn.code0')
-nearby = live('live16-gru.json', 'own.base-gru-neighbors-turn.code4')
-build('joint', 'us-respiratory-joint-short-term-coverage', {
-    'national-growth': national,
-    'national-direct': replace(national, decoder='quantile', turn_width=0),
-    'neighbors-growth': nearby,
-    'neighbors-direct': replace(nearby, decoder='quantile', turn_width=0),
-})
+def main():
+    flu = live('live16-flu.json', 'Bq.exact.levels')
+    build('flu', 'us-flu-short-term-coverage', {
+        'holiday': flu,
+        'holiday-jitter': replace(flu, calendar_jitter=35, fixed_holidays=True),
+    })
+    national = live('live16-gru.json', 'own.slow-gru-national-turn.code0')
+    nearby = live('live16-gru.json', 'own.base-gru-neighbors-turn.code4')
+    build('joint', 'us-respiratory-joint-short-term-coverage', {
+        'national-growth': national,
+        'national-direct': replace(national, decoder='quantile', turn_width=0),
+        'neighbors-growth': nearby,
+        'neighbors-direct': replace(nearby, decoder='quantile', turn_width=0),
+    })
+
+
+if __name__ == '__main__':
+    main()
