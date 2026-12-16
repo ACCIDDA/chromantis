@@ -1,0 +1,190 @@
+{
+  "release": {
+    "name": "live16-holidays",
+    "model_abbr": "Chromantis",
+    "hub": "flusight",
+    "problem": "problems/us-flu-production-coverage.json",
+    "rule": "mixture",
+    "view": "corrected",
+    "description": "Refit 2022-23 through 2025-26. Hold 2026-27 out of fitting. Compare actual dates with holidays against shifted dates for the same log level model. Bq.exact.levels. Simulated preliminary admission and ED histories, finalized past four and future four weeks as labels. Full tree correction at prediction.",
+    "recipes": {
+      "Bq.exact.levels": [
+        {
+          "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s42/attempt-001/eval_2026-2027",
+          "sha256": "551a3c53e720d2c430d6ba768d17457cbeb33c11b0b822ff2ce025481c2143d8"
+        },
+        {
+          "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s43/attempt-001/eval_2026-2027",
+          "sha256": "ab6f582cabbbc25f7c3ff05831e5b492619816b8fa1796218f5abfe9b67d432e"
+        },
+        {
+          "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s44/attempt-001/eval_2026-2027",
+          "sha256": "6b70eb94080c68cd6ab3045880a4fb27f911affeec50c5e48fd52b042be93053"
+        },
+        {
+          "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s45/attempt-001/eval_2026-2027",
+          "sha256": "0761ce60ab1eaceee32b7107f08648089a54d546eefac9bf503fb066cdf8840c"
+        },
+        {
+          "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s46/attempt-001/eval_2026-2027",
+          "sha256": "a8a2139417464669c02b2a8255a9f8de8a86e5f91618a05eb48503ddfc270cc4"
+        },
+        {
+          "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s47/attempt-001/eval_2026-2027",
+          "sha256": "dfa7e8db45cd93a9825abf5b998999c504770d58a09c47da50259ff6d9a1c3f5"
+        },
+        {
+          "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s48/attempt-001/eval_2026-2027",
+          "sha256": "5f3e619711a1c75bdab8d80e04902b81da028709fc41694c9ed90e3ad9f96590"
+        },
+        {
+          "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s49/attempt-001/eval_2026-2027",
+          "sha256": "5658bd540d956629abc95a2c9fd14aadfb162a39b571470eb15b5064f139873d"
+        },
+        {
+          "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s50/attempt-001/eval_2026-2027",
+          "sha256": "fca9c291359d5513f2d95a61b8ddde05036da5e064e49bf172a7b04ee38b2062"
+        },
+        {
+          "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s51/attempt-001/eval_2026-2027",
+          "sha256": "1422fc1d59fbe8292dcd74cef372d170aff949325e7570501b65afd5f7e67323"
+        },
+        {
+          "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s52/attempt-001/eval_2026-2027",
+          "sha256": "b1c348210fae0b5387ca7ade3161497ee55058a003a447c23123fdfb6e7af516"
+        },
+        {
+          "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s53/attempt-001/eval_2026-2027",
+          "sha256": "0548bdde229c83f754ad0da9f32fbc45dc195ad041d2f3ebe13e4775c8aac2f8"
+        },
+        {
+          "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s54/attempt-001/eval_2026-2027",
+          "sha256": "ac1863d529eab41094f5c01677728c4f1533ac6dfad187fab22939892db498c9"
+        },
+        {
+          "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s55/attempt-001/eval_2026-2027",
+          "sha256": "5b922040408290ad8690ba1ebb339e4dee5015bdfe5197b21728f2e67fda1d12"
+        },
+        {
+          "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s56/attempt-001/eval_2026-2027",
+          "sha256": "79d48e10afee0bc629bbf1d4c987db30fbfc9612ecbec8986c0ca0dab1bd4988"
+        },
+        {
+          "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s57/attempt-001/eval_2026-2027",
+          "sha256": "3da96fcbe6012ee004a52011785b3e697073bbb16109f38579e16ad6d889a343"
+        }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "recipe": "Bq.exact.levels",
+      "directory": "production/output/live-20261216/holidays/2026-12-16/Bq.exact.levels/s42",
+      "checkpoint_sha256": "551a3c53e720d2c430d6ba768d17457cbeb33c11b0b822ff2ce025481c2143d8",
+      "forecast_sha256": "18259c5ce4d76efcccfb5bbf72c46cf62b34a73a6e3d9aeda1143668cb1ab4d5"
+    },
+    {
+      "recipe": "Bq.exact.levels",
+      "directory": "production/output/live-20261216/holidays/2026-12-16/Bq.exact.levels/s43",
+      "checkpoint_sha256": "ab6f582cabbbc25f7c3ff05831e5b492619816b8fa1796218f5abfe9b67d432e",
+      "forecast_sha256": "88be300b5f082dc6beaf780164418b66cb853977c080ee260709b185738300b8"
+    },
+    {
+      "recipe": "Bq.exact.levels",
+      "directory": "production/output/live-20261216/holidays/2026-12-16/Bq.exact.levels/s44",
+      "checkpoint_sha256": "6b70eb94080c68cd6ab3045880a4fb27f911affeec50c5e48fd52b042be93053",
+      "forecast_sha256": "3313ef816d58566470f55ccad423384f3aad76c522b0f8ced2d531e4017d6463"
+    },
+    {
+      "recipe": "Bq.exact.levels",
+      "directory": "production/output/live-20261216/holidays/2026-12-16/Bq.exact.levels/s45",
+      "checkpoint_sha256": "0761ce60ab1eaceee32b7107f08648089a54d546eefac9bf503fb066cdf8840c",
+      "forecast_sha256": "6836dfb9276e5277a53e6567c683e278a8ff8b9df6212315e38921ee41c53ad5"
+    },
+    {
+      "recipe": "Bq.exact.levels",
+      "directory": "production/output/live-20261216/holidays/2026-12-16/Bq.exact.levels/s46",
+      "checkpoint_sha256": "a8a2139417464669c02b2a8255a9f8de8a86e5f91618a05eb48503ddfc270cc4",
+      "forecast_sha256": "d40b6d33d7e3e33d9959e8d67d1501d7af0c6446b34b74dffad1a622765c3e29"
+    },
+    {
+      "recipe": "Bq.exact.levels",
+      "directory": "production/output/live-20261216/holidays/2026-12-16/Bq.exact.levels/s47",
+      "checkpoint_sha256": "dfa7e8db45cd93a9825abf5b998999c504770d58a09c47da50259ff6d9a1c3f5",
+      "forecast_sha256": "ccde58014086cec55a8582db1a041ca503d41a8081390bf00873c2fa6d47d5c6"
+    },
+    {
+      "recipe": "Bq.exact.levels",
+      "directory": "production/output/live-20261216/holidays/2026-12-16/Bq.exact.levels/s48",
+      "checkpoint_sha256": "5f3e619711a1c75bdab8d80e04902b81da028709fc41694c9ed90e3ad9f96590",
+      "forecast_sha256": "55d2eb8949bafd777e24ad5d3ee43c07a4678bd99f60e3c2b0f7a94dfd1aaaed"
+    },
+    {
+      "recipe": "Bq.exact.levels",
+      "directory": "production/output/live-20261216/holidays/2026-12-16/Bq.exact.levels/s49",
+      "checkpoint_sha256": "5658bd540d956629abc95a2c9fd14aadfb162a39b571470eb15b5064f139873d",
+      "forecast_sha256": "32f38a58510917343b2d0e7df4b707f39267f42ddabd1e3356dd6e0d15eac8c8"
+    },
+    {
+      "recipe": "Bq.exact.levels",
+      "directory": "production/output/live-20261216/holidays/2026-12-16/Bq.exact.levels/s50",
+      "checkpoint_sha256": "fca9c291359d5513f2d95a61b8ddde05036da5e064e49bf172a7b04ee38b2062",
+      "forecast_sha256": "8c723ddd57f1f801667ac66f7a7ed0b342a45e0bb263cb8a3c978ad908fd877e"
+    },
+    {
+      "recipe": "Bq.exact.levels",
+      "directory": "production/output/live-20261216/holidays/2026-12-16/Bq.exact.levels/s51",
+      "checkpoint_sha256": "1422fc1d59fbe8292dcd74cef372d170aff949325e7570501b65afd5f7e67323",
+      "forecast_sha256": "28faa3953f441a7a7c4abfa37dc878c9346b0ec07213eb005d0bfa94609dee30"
+    },
+    {
+      "recipe": "Bq.exact.levels",
+      "directory": "production/output/live-20261216/holidays/2026-12-16/Bq.exact.levels/s52",
+      "checkpoint_sha256": "b1c348210fae0b5387ca7ade3161497ee55058a003a447c23123fdfb6e7af516",
+      "forecast_sha256": "8d77472325214f1ed7d347cb547767701512b33a1eafe5d834b59cb55f357564"
+    },
+    {
+      "recipe": "Bq.exact.levels",
+      "directory": "production/output/live-20261216/holidays/2026-12-16/Bq.exact.levels/s53",
+      "checkpoint_sha256": "0548bdde229c83f754ad0da9f32fbc45dc195ad041d2f3ebe13e4775c8aac2f8",
+      "forecast_sha256": "53823244974d4ed36c47eca7ae9b14df3e8a3751f56c28253c8d5d778054f853"
+    },
+    {
+      "recipe": "Bq.exact.levels",
+      "directory": "production/output/live-20261216/holidays/2026-12-16/Bq.exact.levels/s54",
+      "checkpoint_sha256": "ac1863d529eab41094f5c01677728c4f1533ac6dfad187fab22939892db498c9",
+      "forecast_sha256": "714762bbae332e14f316b8c42d8ef282d88be7fe9753ebb07dce8571f90a47eb"
+    },
+    {
+      "recipe": "Bq.exact.levels",
+      "directory": "production/output/live-20261216/holidays/2026-12-16/Bq.exact.levels/s55",
+      "checkpoint_sha256": "5b922040408290ad8690ba1ebb339e4dee5015bdfe5197b21728f2e67fda1d12",
+      "forecast_sha256": "76bbf32a97785694fbe0a5ac67e224308f4b5421ff4052ea666842797eb58482"
+    },
+    {
+      "recipe": "Bq.exact.levels",
+      "directory": "production/output/live-20261216/holidays/2026-12-16/Bq.exact.levels/s56",
+      "checkpoint_sha256": "79d48e10afee0bc629bbf1d4c987db30fbfc9612ecbec8986c0ca0dab1bd4988",
+      "forecast_sha256": "20144c8a94de3c6a20211aaabc09403ca57ff0858dd0cbc6fc1a438edb9c1f58"
+    },
+    {
+      "recipe": "Bq.exact.levels",
+      "directory": "production/output/live-20261216/holidays/2026-12-16/Bq.exact.levels/s57",
+      "checkpoint_sha256": "3da96fcbe6012ee004a52011785b3e697073bbb16109f38579e16ad6d889a343",
+      "forecast_sha256": "05fe61a711e5a02701572086e47cda90891548fe56285f3551844bdd13be5ddc"
+    }
+  ],
+  "adjustments": [],
+  "rows": 9568,
+  "issuance": "2026-12-16",
+  "operational_panel_sha256": "6a4f187fdef97b587ffd8d2caf7650727521a3e205faec75cfec76cfad6cae71",
+  "hub_tasks_sha256": "1d24e40548e1b4ab09743f9e205dd665060abd011f6ad6544acc757cf5321fa3",
+  "output_sha256": "88894fade2689205ce9dc4eabba06ee43b391ea5ea3b6b50e39cb20ba2d4332d",
+  "problem": "problems/us-flu-production-coverage.json",
+  "problem_sha256": "ee8207c377e154aa10e3f16824fba7f21c258994daf639a224ab0b5fcdd9937b",
+  "definition": {
+    "note": "Refit 2022-23 through 2025-26. Hold 2026-27 out of fitting. Compare actual dates with holidays against shifted dates for the same log level model. Bq.exact.levels. Simulated preliminary admission and ED histories, finalized past four and future four weeks as labels. Full tree correction at prediction."
+  },
+  "trajectories": null,
+  "parquet_sha256": "a53dbdca42f9f42b3636076a1daf04d6e768a7beec85466b1e10191fece910fa"
+}
