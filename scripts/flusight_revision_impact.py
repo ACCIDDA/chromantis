@@ -86,7 +86,7 @@ for r in nus.rday.unique():  # each NSSP release that first carries a new week e
         keep[(pd.Timestamp(w) + pd.Timedelta(days=4)).strftime('%Y-%m-%d')] = r
     seen.add(w)
 ed = pd.concat([asof(ned, r).assign(report=w) for w, r in keep.items()])
-ts = pd.read_csv(f'{HUB}/target-data/time-series.csv', dtype={'location': str})
+ts = pd.read_parquet(f'{HUB}/target-data/time-series.parquet')
 ts = ts.drop_duplicates(['target', 'as_of', 'location', 'target_end_date'], keep='last')
 hed = ts[(ts.target == 'wk inc flu prop ed visits') & ts.location.isin(STATES + ['US'])]
 hed = hed.rename(columns={'as_of': 'report', 'target_end_date': 'week', 'observation': 'value'})[['report', 'location', 'week', 'value']]

@@ -5,7 +5,7 @@ For every weekly report (Wednesday release), the newest week (first report, lag 
 for k = 1, 2, 4 and "about final" (first report 10-16 weeks later).
 
 Sources (all local):
-- NHSN flu admissions by state, as of each report: FluSight hub `target-data/time-series.csv`. In 2023-24 and
+- NHSN flu admissions by state, as of each report: FluSight hub `target-data/time-series.parquet`. In 2023-24 and
   2024-25 the hub labels each report with the Saturday ending its newest week; the data are those released the
   following Wednesday (checked: state values equal Delphi's Wednesday archive), so report date = label + 4 days.
 - Hospitals reporting (Delphi NHSN archive, `hosprep_confirmed_admissions_flu_ew`, from 19 Nov 2024): coverage =
@@ -50,7 +50,7 @@ def in_season(week):
 
 
 # ---------- as-of tables: value[(report, location, week)] ----------
-ts = pd.read_csv(f'{HUB}/target-data/time-series.csv', dtype={'location': str})
+ts = pd.read_parquet(f'{HUB}/target-data/time-series.parquet')
 ts = ts.drop_duplicates(['target', 'as_of', 'location', 'target_end_date'], keep='last')  # 27 May 2026 is stored twice
 adm = ts[(ts.target == 'wk inc flu hosp') & ts.location.isin(STATES)].copy()
 ao = pd.to_datetime(adm.as_of)

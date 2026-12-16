@@ -22,7 +22,7 @@ from .lineage import NHSN_DELPHI, series_lineage
 from .geography import observation_geography
 from .tables import Artifact, RawTables, TableSource
 
-POLICY_VERSION = "6"
+POLICY_VERSION = "7"
 FAMILY_TITLES = {
     "nhsn": "NHSN · Hospital surveillance",
     "nssp": "NSSP · Emergency department surveillance",
@@ -105,7 +105,7 @@ def flusurv_label(signal: str) -> str:
 
 
 HUB_FILES = {
-    "hub_flusight_current": ("target-data/time-series.csv",),
+    "hub_flusight_current": ("target-data/time-series.parquet",),
     "hub_covid_current": ("target-data/time-series.parquet",),
     "hub_rsv_current": ("target-data/time-series.parquet",),
     "hub_flusight_legacy": ("data-truth/truth-Incident Hospitalizations.csv",),
@@ -381,6 +381,14 @@ class SelectedRecord:
                 for column in self.values}
 
 
+def _hub_files(key: str, names: Sequence[str]) -> tuple[str, ...]:
+    # From Dec 16, 2026 the CSV remains in the FluSight repo but stops updating.
+    # Old snapshots contain only the CSV. Never ingest both as separate releases.
+    if key == "hub_flusight_current" and "target-data/time-series.parquet" not in names and "target-data/time-series.csv" in names:
+        return ("target-data/time-series.csv",)
+    return HUB_FILES.get(key, ())
+
+
 class SelectedData(RawTables):
     """Post-intake table/measure selection shared by the explorer and downstream."""
     def __init__(self, data_root: str | Path):
@@ -396,7 +404,7 @@ class SelectedData(RawTables):
 
     def table_decision(self, key: str, name: str, names: Sequence[str]) -> tuple[bool, str]:
         if key in HUB_FILES:
-            accepted = name in HUB_FILES[key]
+            accepted = name in _hub_files(key, names)
             return accepted, "canonical hub truth" if accepted else "duplicate, auxiliary, or derived hub output"
         if key == "hub_rsvnet":
             candidates = sorted(n for n in names if re.fullmatch(r"target-data/\d{4}-\d{2}-\d{2}_rsvnet_hospitalization.csv", n))
@@ -410,7 +418,7 @@ class SelectedData(RawTables):
         with tarfile.open(artifact.path, "r:gz") as archive:
             members = [m for m in archive if m.isfile()]
             names = [m.name for m in members]
-            for required in HUB_FILES.get(str(artifact.dataset["key"]), ()):
+            for required in _hub_files(str(artifact.dataset["key"]), names):
                 if required not in names:
                     self.audit.append({"dataset_key": artifact.dataset["key"], "source_path": required,
                                        "status": "unavailable", "message": "Canonical truth file absent; no provider substitution"})

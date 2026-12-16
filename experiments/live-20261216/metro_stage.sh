@@ -18,7 +18,7 @@ print(ed.value_counts())
 assert (ed=='2026-12-12').sum() >= 90, 'Waiting for weekly ED update'
 h = m[m.target=='Flu hosp admits'].groupby('location').target_end_date.max()
 assert len(h)==7 and (h=='2026-12-05').all(), h
-d = pd.read_csv('production/hubs/FluSight-forecast-hub/target-data/time-series.csv', dtype={'location':str})
+d = pd.read_parquet('production/hubs/FluSight-forecast-hub/target-data/time-series.parquet')
 x = d[(d.location=='06') & (d.target=='wk inc flu hosp') & (d.as_of==d.as_of.max())].set_index('target_end_date').observation
 # Both weeks must come from one publication. The weekly file was posted before the revision archive.
 latest = pd.read_csv('production/hubs/FluSight-forecast-hub/target-data/target-hospital-admissions.csv',dtype={'location':str})

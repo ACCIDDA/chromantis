@@ -77,8 +77,8 @@ from chromantis.data.selection import SelectedData, describe, selected_row
 
 # Target channels: NHSN admissions and NSSP ED proportions, each from its Hub
 # (native `as_of` snapshots + Git history) and from the Delphi archive. The Hubs
-# distribute both target kinds in the same file (FluSight `target-data/time-series.csv`,
-# the COVID and RSV hubs' `target-data/time-series.parquet`), so the three NSSP
+# distribute both target kinds in `target-data/time-series.parquet` (CSV in
+# older FluSight snapshots), so the three NSSP
 # channels take the same Hub as their admissions channel; the fourth entry is the
 # `selection.describe` origin column that picks the target out of that file.
 # Hub ED values are proportions (0-1), Delphi's are percentages (divided by 100).
