@@ -56,6 +56,12 @@ def evaluate(root, job):
                                      fresh=age==0,stale=age>0,absent=age<0,
                                      summer=np.isin(pd.DatetimeIndex(dates[i,h]).month,[6,7,8]))
                         parts.update({f'h{j}':h==j for j in range(4)})
+                        if root.name in ('rp16-flu-wave-confirm','rp16-flu-delays'):
+                            # Use the archive's availability before retrospective fills in both views.
+                            admissions,ed = fixed['age'][i,:,l].T
+                            parts.update(both_current=(admissions==0)&(ed==0),
+                                         ed_only_gap=(admissions==0)&(ed!=0),
+                                         admissions_gap=admissions!=0)
                         if disease=='rsv' and season=='2024-2025':
                             parts['startup'] = ref < np.datetime64('2024-11-09')
                             parts['after-startup'] = ~parts['startup']
