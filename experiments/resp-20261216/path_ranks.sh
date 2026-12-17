@@ -13,6 +13,12 @@ if [[ $PERSISTENCE == 1 ]]; then
     [[ $BLEND == 1 && $CONFIRM == 0 ]]
     name=rp16-blend-persistence
 fi
+if [[ -n ${RISES:-} ]]; then
+    [[ $BLEND == 0 && $CONFIRM == 0 && $PERSISTENCE == 0 ]]
+    [[ $RISES == flu || $RISES == rsv || $RISES == covid ]]
+    name=rp16-$RISES-rises
+    script=rises
+fi
 case "${1:?plan, launch, status or rank}" in
     plan|status|rank)
         if [[ $1 == status ]]; then squeue -ah -u "$USER" -o '%i %j %T %M %R' | grep "$name" || true; fi

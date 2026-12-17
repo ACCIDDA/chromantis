@@ -1,0 +1,228 @@
+"""Predict whether a rise visible at issue time will reverse, slow or continue at least as fast."""
+import json
+import os
+from pathlib import Path
+import sys
+
+import numpy as np
+import pandas as pd
+
+from chromantis.dataset.build import for_hub, load
+from chromantis.experiment.planner import read_jobs
+from chromantis.experiment.provenance import sha256
+from blend_paths import SMOOTH, margins, match_quantiles, smooth_orders
+from coupling import tree_quantiles
+from fall import LEVELS, OUT, loss
+from issue_uncertainty import compare
+from refit import fixed_margins, weekly
+from seasons import PAIRS, PROBLEM
+from strict import DEST as STRICT
+from trajectory import draw_bank, files, metrics
+
+DISEASE = os.environ['RISES']
+STUDY = STRICT.with_name(dict(flu='rp16-flu-confirm',rsv='rp16-rsv-paths',covid='rp16-covid-turns')[DISEASE])
+ROOT = STUDY/'rises'
+CASES = [(s,v,r) for s in PROBLEM.folds for v in ('archived','reported') for r in ('base','slow')]
+METHODS = ['usual','changes','equal_paths','trend']
+
+
+def templates(rate):
+    return dict(flu=[f'{rate}.shared.change0',f'{rate}.weekly.change2'],
+                rsv=[f'turn.{rate}.usual',f'turn.{rate}.changes'],
+                covid=[f'growth.{rate}.paths.usual',f'growth.{rate}.paths.changes'])[DISEASE]
+
+
+def prefix(panel,fixed):
+    # Always use real archived values to define the comparison, including in the filled replay.
+    np.testing.assert_array_equal(panel['locations'],fixed['locations'])
+    dates = fixed['dates'][:,0]
+    history = dates[:,None]+7*np.arange(-5,0)
+    issued = panel['issuance_dates'].astype('datetime64[D]')
+    days = panel['dates'].astype('datetime64[D]')
+    ix,h = np.searchsorted(issued,dates-3),np.searchsorted(days,history)
+    np.testing.assert_array_equal(issued[ix],dates-3)
+    np.testing.assert_array_equal(days[h],history)
+    c = [list(panel['target_names']).index(n) for n in fixed['targets']]
+    x = panel['asof_targets'][ix[:,None],h][:,:,:,c].transpose(0,1,3,2)
+    age = fixed['age']
+    np.testing.assert_array_equal(np.isfinite(x[:,-1]),age==0)
+    np.testing.assert_array_equal(np.isfinite(x[:,-2]) & ~np.isfinite(x[:,-1]),age==1)
+    # Require four consecutive observations. In 2024–25 most ED series are one week late.
+    z = np.where(age[:,None]==0,x[:,1:],x[:,:4])
+    before = z[:,:2].mean(1)
+    delta = z[:,2:].mean(1)-before
+    floor = np.array([5.,.0005])[:,None]
+    rise = np.isin(age,[0,1]) & (delta>=np.maximum(.1*before,floor))
+    return np.where(rise,delta,np.nan)
+
+
+def direction(x,y,past,count):
+    # x is [state, member, week]. Compare weeks 2–3 with weeks 0–1.
+    change = lambda z: z[...,2:].mean(-1)-z[...,:2].mean(-1)
+    future,actual = change(x),change(y)
+    decline = (future<0).mean(1)
+    continued = (future>=past[:,None]).mean(1)
+    down,up = actual<0,actual>=past
+    # Ranked probability score for decline, slower or flat, and continued growth.
+    rps = (decline-down)**2+(continued-up)**2
+    scale = 1 if count else 100
+    return dict(direction_rps=rps,decline_prob=decline,decline_actual=down,
+                continue_prob=continued,continue_actual=up,
+                change_wis=scale*loss(np.quantile(future,LEVELS,axis=1).T,actual))
+
+
+def common(fixed,season,view):
+    if DISEASE=='flu':
+        return margins(fixed,tree_quantiles(season,view))['half_gaps']
+    a,b = PAIRS[DISEASE][:2]
+    fixed['half'] = (fixed[a]+fixed[b])/2
+    fixed['half'][:,:,:,0] = np.floor(fixed['half'][:,:,:,0]+.5)
+    q = fixed_margins(DISEASE,fixed)
+    return q['half_admissions_neighbors_ed' if DISEASE=='rsv' else 'covid_admissions_half_ed']
+
+
+def couple(first,second,q):
+    # Shared transformations across all seeds. Never mix members independently by week.
+    a,b = [np.argsort(v,axis=0,kind='stable') for v in (first,second)]
+    usual,changes = match_quantiles(a,q),match_quantiles(b,q)
+    mix = np.concatenate([usual,changes])
+    np.testing.assert_array_equal(np.quantile(mix,LEVELS,axis=0),q)
+    _,trend = next(smooth_orders(b,{'trend':SMOOTH['trend']}))
+    return dict(usual=usual,changes=changes,equal_paths=mix,trend=match_quantiles(trend,q))
+
+
+def collect(season,view,rate):
+    root = STRICT/'rv-s-r01' if DISEASE=='rsv' else STRICT
+    with np.load(root/view/f'{DISEASE}-{season}.npz') as f:
+        fixed = dict(f)
+    meta = json.loads((STUDY/'experiment.json').read_text())
+    assert sha256(meta['dataset'])==meta['dataset_sha256']
+    panel = for_hub(load(meta['dataset']),'flusight' if DISEASE=='flu' else DISEASE)
+    past = prefix(panel,fixed)
+    q = common(fixed,season,view)
+    jobs = {j['name']:j for j in read_jobs(STUDY)}
+    names = templates(rate)
+    seeds = jobs[names[0]]['seeds']
+    assert seeds==jobs[names[1]]['seeds'] and len(seeds)==8
+    banks = [draw_bank(files(jobs[k],season,view,STUDY),fixed,view,continuous=True) for k in names]
+    ids = np.random.default_rng(968).choice(4096,128,replace=False)
+    examples = {k:[] for k in METHODS}
+    rows,seed_rows = [],[]
+    for i,day in enumerate(fixed['dates'][:,0]):
+        # Repeat the direction assessment seed by seed on the same weekly distributions.
+        # Sorting within each seed here keeps changes in spread between fits out of this check.
+        eligible = np.isfinite(past[i]) & fixed['mask'][i].all(0) & (fixed['locations']!='US')
+        if eligible.any():
+            for j,seed in enumerate(seeds):
+                sel = slice(512*j,512*(j+1))
+                individual = couple(banks[0][i,sel],banks[1][i,sel],q[:,i])
+                for method,z in individual.items():
+                    for c,target in enumerate(fixed['targets']):
+                        keep = eligible[c]
+                        if not keep.any():
+                            continue
+                        x = z[:,:,c].transpose(2,0,1)[keep]
+                        y = fixed['truth'][i,:,c].T[keep]
+                        stat = direction(x,y,past[i,c,keep],c==0)
+                        seed_rows.append(dict(seed=seed,model=method,target=target,n=len(y),ref=day,
+                                              direction_rps=stat['direction_rps'].mean()))
+        for method,z in couple(banks[0][i],banks[1][i],q[:,i]).items():
+            keep = np.r_[ids[:64],4096+ids[:64]] if method=='equal_paths' else ids
+            examples[method].append(z[keep])
+            for c,target in enumerate(fixed['targets']):
+                take = fixed['mask'][i,:,c].all(0)
+                if not take.any():
+                    continue
+                y = fixed['truth'][i,:,c].T[take]
+                x = z[:,:,c].transpose(2,0,1)[take]
+                v = past[i,c,take]
+                result = metrics(x,y,c==0)
+                rise = np.isfinite(v)
+                if rise.any():
+                    for key,values in direction(x[rise],y[rise],v[rise],c==0).items():
+                        result.loc[rise,key] = values.astype(float)
+                rows.append(result.assign(target=target,model=method,ref=day,location=fixed['locations'][take],
+                                          age=fixed['age'][i,c,take],rising=rise))
+    folder = ROOT/f'{season}-{view}-{rate}'
+    folder.mkdir(parents=True,exist_ok=True)
+    np.savez_compressed(folder/'examples.npz',**{k:np.stack(v) for k,v in examples.items()},
+                        seeds=seeds,templates=names,member=ids,equal_paths_member=np.r_[ids[:64],4096+ids[:64]],
+                        **{k:fixed[k] for k in ['dates','targets','locations','mask','truth','age']},past=past)
+    weekly_rows,_ = weekly(q,fixed,dict(model='common'))
+    pd.DataFrame(weekly_rows).to_csv(folder/'weekly.csv',index=False)
+    pd.DataFrame(seed_rows).to_csv(folder/'seed.csv',index=False)
+    pd.concat(rows).to_csv(folder/'tmp.csv.gz',index=False)
+    (folder/'tmp.csv.gz').replace(folder/'paths.csv.gz')
+
+
+def rank():
+    summaries,uncertainty,weekly_rows,seed_rows = [],[],[],[]
+    pairs = [('changes','usual'),('trend','changes'),('trend','usual'),
+             ('equal_paths','changes'),('equal_paths','usual')]
+    for s,v,r in CASES:
+        folder = ROOT/f'{s}-{v}-{r}'
+        info = dict(season=s,inputs=v,rate=r)
+        weekly_rows.append(pd.read_csv(folder/'weekly.csv').assign(**info))
+        d = pd.read_csv(folder/'paths.csv.gz')
+        seed = pd.read_csv(folder/'seed.csv')
+        seed['total'] = seed.direction_rps*seed.n
+        totals = seed.groupby(['target','model','seed'])[['n','total']].sum()
+        check = d[d.rising & (d.location!='US')].groupby(['target','model']).size()
+        assert totals.n.eq(check.reindex(totals.index.droplevel('seed')).to_numpy()).all()
+        assert totals.groupby(['target','model']).size().eq(8).all()
+        seed_rows.append(totals.assign(direction_rps=totals.total/totals.n,**info).reset_index())
+        grouped = d.groupby(['ref','target','location'])
+        assert grouped.size().eq(len(METHODS)).all() and grouped.model.nunique().eq(len(METHODS)).all()
+        assert grouped.rising.nunique().eq(1).all() and d.direction_rps.notna().eq(d.rising).all()
+        assert grouped[['decline_actual','continue_actual']].nunique().le(1).all().all()
+        for event in ('decline','continue'):
+            assert d[event+'_actual'].notna().eq(d.rising).all()
+        for (target,area),g in d.groupby(['target',np.where(d.location=='US','US','states')]):
+            for name,take in dict(all=g.age.notna(),rising=g.rising,current=g.rising&(g.age==0),
+                                  delayed=g.rising&(g.age==1)).items():
+                if not take.any():
+                    continue
+                data = g[take]
+                meta = dict(**info,target=target,area=area,group=name)
+                by = data.groupby('model')
+                stat = by.mean(numeric_only=True).assign(n=by.size(),weeks=by.ref.nunique(),**meta)
+                if name=='all':
+                    # Direction is defined only for a reported rise.
+                    stat.loc[:,['direction_rps','decline_prob','decline_actual','continue_prob',
+                                'continue_actual','change_wis']] = np.nan
+                summaries.append(stat.reset_index())
+                if area!='states' or name not in ('all','rising'):
+                    continue
+                by = data.groupby(['ref','model'])
+                issues = by.mean(numeric_only=True).assign(n=by.size())
+                dates = pd.date_range(data.ref.min(),data.ref.max(),freq='7D').strftime('%Y-%m-%d')
+                idx = pd.MultiIndex.from_product([dates,METHODS],names=['ref','model'])
+                padded = issues.reindex(idx,fill_value=0).reset_index()
+                metrics_ = ['peak_week_rps','peak_wis','large_brier','reversal_brier','total_wis']
+                if name=='rising':
+                    metrics_ += ['direction_rps','change_wis']
+                for metric in metrics_:
+                    if issues[metric].notna().all():
+                        for row in compare(padded,pairs,metric,**meta):
+                            uncertainty.append(dict(row,issues=data.ref.nunique()))
+    d = pd.concat(summaries)
+    dest = OUT/(STUDY.name+'-rises')
+    d.to_csv(str(dest)+'.csv',index=False)
+    pd.DataFrame(uncertainty).to_csv(str(dest)+'-uncertainty.csv',index=False)
+    pd.concat(weekly_rows).to_csv(str(dest)+'-weekly.csv',index=False)
+    pd.concat(seed_rows).to_csv(str(dest)+'-seeds.csv',index=False)
+    print(d.query("group=='rising' and area=='states' and inputs=='archived' and rate=='base'").pivot(
+        index=['season','target','n'],columns='model',values='direction_rps').round(5).to_string())
+
+
+if __name__=='__main__':
+    if sys.argv[1]=='collect':
+        collect(*CASES[int(sys.argv[2])])
+    elif sys.argv[1]=='rank':
+        rank()
+    else:
+        names = {j['name'] for j in read_jobs(STUDY)}
+        assert all(set(templates(r))<=names for _,_,r in CASES)
+        todo = [i for i,(s,v,r) in enumerate(CASES) if not (ROOT/f'{s}-{v}-{r}'/'paths.csv.gz').exists()]
+        print(len(CASES),'paired path comparisons,',len(todo),'remaining')
+        print(','.join(map(str,todo)))
