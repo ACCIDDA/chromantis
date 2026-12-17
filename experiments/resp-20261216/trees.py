@@ -89,24 +89,24 @@ def design(eps, unit):
     return X, np.broadcast_to(anchor[:,None],X.shape[:-1])
 
 
-def training(panel,season):
-    full = cv.fold(panel,P,S,season)
-    keep = np.isin(cv.week_roles(panel['dates'],P,S,season),['fit','validation'])
+def training(panel,season,problem=P):
+    full = cv.fold(panel,problem,S,season)
+    keep = np.isin(cv.week_roles(panel['dates'],problem,S,season),['fit','validation'])
     allowed = set(panel['dates'][keep].astype(str))
-    indices = [list(panel['target_names']).index(t) for t in P.targets]
+    indices = [list(panel['target_names']).index(t) for t in problem.targets]
     unit = np.nanquantile(panel['targets'][keep][:,:,indices],.95,axis=0).T
     unit = np.maximum(unit,np.array([1.,.001])[:,None])
     assert np.isfinite(unit).all()
-    bank = ReportingErrors(panel,P,S,season,keep)
-    train = forecast_labels(P,S,full.train)
-    folds = cv.training_seasons(P,S,season)
+    bank = ReportingErrors(panel,problem,S,season,keep)
+    train = forecast_labels(problem,S,full.train)
+    folds = cv.training_seasons(problem,S,season)
     labels = np.stack([e['target_values'] for e in train])
     mask = np.stack([e['target_available'] for e in train]).astype(bool)
     for e in train:
         assert all(d in allowed for d,ok in zip(e['target_dates'],e['target_available']) if ok.any())
         assert all(d in allowed for d,ok in zip(e['context_dates'],e['available']) if ok.any())
     years = np.array([folds.index(cv.season(e['context_dates'][-1])) for e in train])
-    for bag in BAGS:
+    for bag in range(len(folds)+1):
         simulated = bank.batch(train,np.random.default_rng(552+bag))
         X,base = design(simulated,unit)
         # Include one equally weighted fit and one double-weight fit per training season.

@@ -84,6 +84,11 @@ def collect(season,view,name):
 
 def rank():
     summary,uncertainty = [],[]
+    metrics_to_compare = ['peak_week_rps','peak_wis','interior_brier','later_brier','total_wis']
+    columns = SCORES
+    if 'existing' not in TEMPLATES:
+        columns = SCORES+['reversal_brier','reversal_prob','reversal_actual']
+        metrics_to_compare.append('reversal_brier')
     if 'existing' in TEMPLATES:
         prior = pd.read_csv(OUT/'flu-coupled-paths.csv').query("group=='all'")
     for season,view in CASES:
@@ -104,10 +109,10 @@ def rank():
                 if b.empty:
                     continue
                 by = b.groupby('model')
-                summary.append(by[SCORES].mean().assign(**meta,group=group,n=by.size()).reset_index())
+                summary.append(by[columns].mean().assign(**meta,group=group,n=by.size()).reset_index())
             by = states.groupby(['ref','model'])
-            issues = by[SCORES].mean().assign(n=by.size()).reset_index()
-            for metric in ['peak_week_rps','peak_wis','interior_brier','later_brier','total_wis']:
+            issues = by[columns].mean().assign(n=by.size()).reset_index()
+            for metric in metrics_to_compare:
                 if issues[metric].notna().all():
                     uncertainty.extend(compare(issues,PAIRS,metric,**meta))
     results = pd.concat(summary)

@@ -4,7 +4,11 @@ export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 D=experiments/resp-20261216
 name=rp16-trees
 script=trees
-if [[ ${LAB:-0} == 1 ]]; then
+if [[ ${FALL:-0} == 1 ]]; then
+    [[ ${LAB:-0} == 0 ]]
+    name=rp16-fall-trees
+    script=fall_trees
+elif [[ ${LAB:-0} == 1 ]]; then
     name=rp16-clinical
     script=lab_trees
     for season in 2024-2025 2025-2026; do
@@ -25,10 +29,11 @@ case "${1:?plan, launch, status or rank}" in
             year=$((2024+i))
             if [[ $script == trees && ! -s data/experiments/$name/$year-$((year+1))-test.npz ]]; then parts+=("$i"); fi
         done
+        if [[ $script == fall_trees && ! -s data/experiments/$name/test.npz ]]; then parts+=(0); fi
         dep=()
         if (( ${#parts[@]} )); then
             prep=$(sbatch --parsable "${opts[@]}" --job-name="$name-prepare" --array="$(IFS=,; echo "${parts[*]}")" \
-                --output=output/slurm/%x-%A_%a.log --wrap=".venv/bin/python $D/trees.py prepare \$SLURM_ARRAY_TASK_ID")
+                --output=output/slurm/%x-%A_%a.log --wrap=".venv/bin/python $D/$script.py prepare \$SLURM_ARRAY_TASK_ID")
             echo "Prepare $prep"
             dep=(--dependency="afterok:${prep%%;*}")
         fi
@@ -36,6 +41,6 @@ case "${1:?plan, launch, status or rank}" in
             --output=output/slurm/%x-%A_%a.log --wrap=".venv/bin/python $D/$script.py fit \$SLURM_ARRAY_TASK_ID")
         echo "Fit $job"
         sbatch "${opts[@]}" --job-name="$name-rank" --dependency="afterok:${job%%;*}" \
-           --output=output/slurm/%x-%j.log --wrap="LAB=${LAB:-0} bash $D/trees.sh rank";;
+           --output=output/slurm/%x-%j.log --wrap="FALL=${FALL:-0} LAB=${LAB:-0} bash $D/trees.sh rank";;
     *) exit 2;;
 esac

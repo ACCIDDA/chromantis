@@ -125,11 +125,17 @@ def metrics(x,y,count):
         return a[...,1:3].max(-1)>np.maximum(a[...,0],a[...,3])
     def late(a):
         return a[...,2:].max(-1)>a[...,:2].max(-1)
+    def turns(z):
+        # At least one strict rise then fall or fall then rise. Flat weeks break a turn.
+        delta = np.diff(z,axis=-1)
+        return ((delta[...,1:]*delta[...,:-1])<0).any(-1)
+    reversal = turns(x).mean(1)
     crest = interior(x).mean(1)
     up = late(x).mean(1)
     scale = 1 if count else 100
     p,t = x.max(2),y.max(1)
     out = dict(peak_week_rps=rps,peak_wis=scale*wis(p,t),
+               reversal_brier=(reversal-turns(y))**2,reversal_prob=reversal,reversal_actual=turns(y),
                interior_brier=(crest-interior(y))**2,interior_prob=crest,interior_actual=interior(y),
                later_brier=(up-late(y))**2,later_prob=up,later_actual=late(y))
     if count:

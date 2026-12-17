@@ -84,13 +84,7 @@ def path_scores(samples,fixed,info):
             x = samples[i,:,:,c].transpose(2,0,1)[take]
             y = fixed['truth'][i,:,c].T[take]
             s = metrics(x,y,c==0)
-            # Strict reversals in either direction. A flat week breaks the sequence.
-            def turns(z):
-                delta = np.diff(z,axis=-1)
-                return ((delta[...,1:]*delta[...,:-1])<0).any(-1)
-            prob = turns(x).mean(1)
-            blocks.append(s.assign(**info,ref=day,target=target,location=fixed['locations'][take],
-                          reversal_prob=prob,reversal_actual=turns(y),reversal_brier=(prob-turns(y))**2))
+            blocks.append(s.assign(**info,ref=day,target=target,location=fixed['locations'][take]))
     return pd.concat(blocks,ignore_index=True)
 
 
@@ -141,7 +135,9 @@ def weekly(q,fixed,info):
         y = fixed['truth'][:,:,c][mask]
         result = scores(q[:,:,:,c][:,mask].T,y,c==0)
         age = fixed['age'][i,c,l]
+        both = (fixed['age'][i,:,l]==0).all(1)
         groups = dict(states=state,US=~state,fresh=state&(age==0),stale=state&(age>0),
+                      both_fresh=state&both,either_gap=state&~both,
                       absent=state&(age<0),later=state&(h>=2),latest_three=state&(i>=len(DAYS)-3))
         groups.update({f'h{j}':state&(h==j) for j in range(4)})
         for group,take in groups.items():
@@ -153,7 +149,7 @@ def weekly(q,fixed,info):
 
 
 def rank(root,disease,jobs):
-    rows,issues,paths,uncertainty = [],[],[],[]
+    rows,issues,paths = [],[],[]
     base = ['b7' if disease=='flu' else disease,REFERENCE[disease],'half','submitted']
     if disease=='flu':
         base.append('flusight')
@@ -190,10 +186,14 @@ def rank(root,disease,jobs):
             r,w = weekly(q,fixed,dict(inputs=view,model=name))
             rows.extend(r)
             issues.extend(w)
+    write_scores(root,rows,issues,paths,[(j['name'],ref) for j in jobs for ref in base])
+
+
+def write_scores(root,rows,issues,paths,pairs):
+    uncertainty = []
     summary = pd.DataFrame(rows)
     weeks = pd.concat(issues)
     for (view,target),g in weeks.groupby(['inputs','target']):
-        pairs = [(j['name'],ref) for j in jobs for ref in base]
         for metric in ['wis','logwis']:
             if g[metric].notna().all():
                 uncertainty.extend(compare(g,pairs,metric,inputs=view,target=target))
