@@ -1,5 +1,6 @@
 """Can the flu ED distribution use longer boosting without losing coverage in the tails?"""
 from itertools import product
+import os
 import sys
 
 import numpy as np
@@ -26,6 +27,10 @@ JOBS = list(product(range(10),RATES))
 TARGET = 'nssp_flu_proportion'
 PAIRS = [('long','short'),('tails','long'),('mix','tails'),('mix','long')]
 PAIRS += [(m,b) for m in ('long','tails','mix') for b in ('half','half_gaps')]
+LEVEL = os.getenv('LEVEL')=='1'
+DEST = ROOT.with_name('rp16-ed-level') if LEVEL else ROOT
+if LEVEL:
+    PAIRS = [(m,b) for m in ('shift','scale','shift_late','quarter') for b in ('half','mix')]
 
 
 def prepare():
@@ -93,6 +98,18 @@ def forecasts(season,view,fixed):
     half = m['half'][:,:,:,1]
     options = dict(half=half,half_gaps=m['half_gaps'][:,:,:,1],short=early,long=late,
                    tails=tails,mix=(tails+half)/2)
+    if LEVEL:
+        # One adjustment per location and issue. A common offset preserves
+        # differences, a common ratio preserves relative changes (before clipping).
+        mix = options['mix']
+        mid = list(LEVELS).index(.5)
+        level = half[mid].mean(axis=1,keepdims=True)
+        delta = mix[mid].mean(axis=1,keepdims=True)-level
+        shift = (half+delta).clip(0,.25)
+        scale = (half*(1+delta/np.maximum(level,.0005))).clip(0,.25)
+        late = fixed['age'][:,1,None,:]!=0
+        options = dict(half=half,half_gaps=options['half_gaps'],mix=mix,shift=shift,scale=scale,
+                       shift_late=np.where(late,shift,mix),quarter=(half+mix)/2)
     result = {}
     for name,values in options.items():
         q = m['half_gaps'].copy()
@@ -144,8 +161,8 @@ def score_paths(season,view,fixed,models):
                 for k,a in direction(v[rising],y[rising],delta[rising],False).items():
                     d.loc[rising,k] = a.astype(float)
             rows.append(d.assign(ref=ref,model=name,location=fixed['locations'][take],rising=rising))
-    folder = ROOT/f'{season}-{view}'
-    folder.mkdir(exist_ok=True)
+    folder = DEST/f'{season}-{view}'
+    folder.mkdir(parents=True,exist_ok=True)
     np.savez_compressed(folder/'examples.npz',**{k:np.stack(v) for k,v in examples.items()},member=ids,
         **{k:fixed[k] for k in ('dates','locations','targets','mask','truth','age')})
     paths = pd.concat(rows,ignore_index=True)
@@ -184,7 +201,7 @@ def rank():
                             (old.model==f'usual-all-{name}-tree')&(old.group=='states')]
                 actual = next(r['wis'] for r in rows if r['target']==TARGET and r['group']=='states')
                 np.testing.assert_allclose(actual,check.wis.item(),rtol=1e-7)
-        pairs = PAIRS+([(m,'submitted') for m in ('long','tails','mix')] if season==SEASON else [])
+        pairs = PAIRS+([(m,'submitted') for m in models if m!='submitted'] if season==SEASON else [])
         tests.extend(compare(pd.concat(issues).query('target==@TARGET'),pairs,**meta))
         for area,g in d.groupby(np.where(d.location=='US','US','states')):
             for group,take in [('all',g),('rising',g[g.rising])]:
@@ -210,9 +227,10 @@ def rank():
                             tests.append(dict(row,issues=take.ref.nunique()))
         print(season,view,'scored',flush=True)
     scores = pd.DataFrame(summaries)
-    scores.to_csv(OUT/'flu-ed-trees.csv',index=False)
-    pd.concat(paths).to_csv(OUT/'flu-ed-trees-paths.csv',index=False)
-    pd.DataFrame(tests).to_csv(OUT/'flu-ed-trees-uncertainty.csv',index=False)
+    prefix = 'flu-ed-level' if LEVEL else 'flu-ed-trees'
+    scores.to_csv(OUT/f'{prefix}.csv',index=False)
+    pd.concat(paths).to_csv(OUT/f'{prefix}-paths.csv',index=False)
+    pd.DataFrame(tests).to_csv(OUT/f'{prefix}-uncertainty.csv',index=False)
     print(scores[scores.group=='states'].pivot(index=['season','inputs'],columns='model',values='wis').round(5))
 
 
@@ -223,6 +241,10 @@ if __name__=='__main__':
         fit(int(sys.argv[2]))
     elif sys.argv[1]=='rank':
         rank()
+    elif LEVEL:
+        assert all((ROOT/f'pred-{i}.npz').is_file() for i in range(len(JOBS)))
+        for s,v in [*CASES,(SEASON,'archived')]:
+            print(s,v,'scored' if (DEST/f'{s}-{v}'/'paths.csv.gz').exists() else 'pending')
     else:
         todo = [i for i in range(len(JOBS)) if not (ROOT/f'pred-{i}.npz').is_file()]
         print(len(JOBS),'four-season ED tree fits,',len(todo),'remaining')

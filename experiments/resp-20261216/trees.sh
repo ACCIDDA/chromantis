@@ -4,7 +4,11 @@ export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 D=experiments/resp-20261216
 name=rp16-trees
 script=trees
-if [[ ${ED:-0} == 1 ]]; then
+if [[ ${LEVEL:-0} == 1 ]]; then
+    name=rp16-ed-level
+    script=ed_trees
+    test -s output/resp-20261216/flu-ed-trees.csv
+elif [[ ${ED:-0} == 1 ]]; then
     [[ ${FALL:-0} == 0 && ${LAB:-0} == 0 && ${COMMUTE:-0} == 0 && ${DELAY:-0} == 0 ]]
     name=rp16-ed-trees
     script=ed_trees
@@ -38,6 +42,13 @@ case "${1:?plan, launch, status or rank}" in
         .venv/bin/python "$D/$script.py" "$1";;
     launch)
         if squeue -ah -u "$USER" -o '%j' | grep -E "^$name(-prepare|-rank)?$"; then exit 1; fi
+        if [[ $name == rp16-ed-level ]]; then
+            if [[ -s output/resp-20261216/flu-ed-level-uncertainty.csv ]]; then exit 0; fi
+            .venv/bin/python "$D/$script.py" plan
+            sbatch --partition=general --time=01:00:00 --mem=8G --deadline=2026-12-19T12:00:00 \
+                --job-name="$name-rank" --output=output/slurm/%x-%j.log --wrap="LEVEL=1 bash $D/trees.sh rank"
+            exit
+        fi
         cases=$(.venv/bin/python "$D/$script.py" plan | tail -1)
         if [[ -z $cases ]]; then exit 0; fi
         opts=(--partition=general --time=03:00:00 --mem=6G --deadline=2026-12-19T12:00:00 --kill-on-invalid-dep=yes)
