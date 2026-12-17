@@ -133,5 +133,11 @@ if __name__=='__main__':
         if root.name=='rp16-flu-wave-confirm':
             from transfer_blend import analyze
             analyze(root.name)
+        if root.name in ('rp16-joint','rp16-cross','rp16-flu'):
+            from factorial import analyze
+            if root.name!='rp16-cross':
+                analyze(root.name.removeprefix('rp16-'))
+            if root.name!='rp16-flu' and all((OUT/f'rp16-{s}-paired.csv').exists() for s in ('joint','cross')):
+                analyze('cross')
     else:
         print(len(jobs),'configurations,',sum((root/'paired'/j['name']/'scores.csv').is_file() for j in jobs),'scored')
