@@ -93,6 +93,19 @@ def collect(disease, season):
                         age=age, targets=target, **q)
 
 
+def phase(end,locations,y):
+    # Retrospective phase uses the local peak among scorable weeks and centered
+    # two-week movement. Neither is available to the forecaster.
+    obs = pd.DataFrame(dict(day=end, loc=locations, y=y)).drop_duplicates()
+    table = obs.pivot(index='day', columns='loc', values='y').sort_index()
+    table = table.reindex(pd.date_range(table.index.min(), table.index.max(), freq='7D'))
+    peak = table.idxmax().loc[locations].to_numpy().astype('datetime64[D]')
+    near = abs((end-peak).astype(int)) <= 14
+    change = (table.shift(-1)-table.shift(1)).to_numpy()[table.index.get_indexer(end),
+                                                          table.columns.get_indexer(locations)]
+    return dict(peak=near,rise=(change>0)&~near,decline=(change<0)&~near)
+
+
 def summarize(disease, season, cache=CACHE):
     parent, new, *others = PAIRS[disease]
     rows, weeks = [], []
@@ -107,18 +120,9 @@ def summarize(disease, season, cache=CACHE):
             age = f['age'][i,c,l]
             pop = POP.loc[locs].to_numpy()[l]
             state = locs[l] != 'US'
-            # Retrospective phase uses the local peak among scorable weeks and centered
-            # two-week movement. Neither is available to the forecaster.
-            obs = pd.DataFrame(dict(day=end, loc=locs[l], y=y)).drop_duplicates()
-            table = obs.pivot(index='day', columns='loc', values='y').sort_index()
-            table = table.reindex(pd.date_range(table.index.min(), table.index.max(), freq='7D'))
-            peak = table.idxmax().loc[locs[l]].to_numpy().astype('datetime64[D]')
-            near = abs((end-peak).astype(int)) <= 14
-            change = (table.shift(-1)-table.shift(1)).to_numpy()[table.index.get_indexer(end),
-                                                                  table.columns.get_indexer(locs[l])]
             groups = dict(states=state, US=~state, fresh=age==0, stale=age>0, absent=age<0,
                           large=pop>=10_000_000, smaller=pop<10_000_000,
-                          peak=near, rise=(change>0)&~near, decline=(change<0)&~near,
+                          **phase(end,locs[l],y),
                           summer=np.isin(pd.DatetimeIndex(end).month, [6,7,8]), later=h>=2)
             groups.update({f'h{j}': h==j for j in range(4)})
             if disease == 'rsv' and season == '2024-2025':

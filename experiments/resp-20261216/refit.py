@@ -15,7 +15,7 @@ from fall import LEVELS, OUT, ROOT, scores
 from fall_inputs import DAYS, REFERENCE, SEASON, snapshots
 from fall_tasks import benchmark, views
 from issue_uncertainty import compare
-from seasons import read_model
+from seasons import phase, read_model
 from trajectory import metrics
 
 
@@ -138,8 +138,11 @@ def weekly(q,fixed,info):
         both = (fixed['age'][i,:,l]==0).all(1)
         groups = dict(states=state,US=~state,fresh=state&(age==0),stale=state&(age>0),
                       both_fresh=state&both,either_gap=state&~both,
-                      absent=state&(age<0),later=state&(h>=2),latest_three=state&(i>=len(DAYS)-3))
+                      absent=state&(age<0),later=state&(h>=2),latest_three=state&(i>=len(fixed['dates'])-3))
         groups.update({f'h{j}':state&(h==j) for j in range(4)})
+        # Short fall windows cannot identify the peak of the complete season.
+        if len(fixed['dates'])>=50:
+            groups.update({k:state&take for k,take in phase(fixed['dates'][i,h],locs,y).items()})
         for group,take in groups.items():
             if take.any():
                 rows.append(dict(**info,target=target,group=group,n=take.sum(),**result[take].mean().to_dict()))
