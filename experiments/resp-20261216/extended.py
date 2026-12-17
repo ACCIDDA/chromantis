@@ -90,6 +90,38 @@ def shifts(fixed,view):
         yield 'observed',stale,age[stale].astype(int)
 
 
+def complete_windows(long,q,members,meta):
+    """Score weeks 1–4, 5–8 and 9–12 for exactly the same locations and forecast dates."""
+    # Choose dates by the original admission archive even in the gap-filled replay.
+    # Labels enter eligibility only. No forecast may use them to pick a trajectory.
+    take = long['mask'].all(1) & (long['age'][:,0,None,:]==0)
+    ix = np.flatnonzero(take.any((1,2)))
+    assert 5<len(ix)<50
+    loc = long['locations']
+    for start in (0,4,8):
+        h = slice(start,start+4)
+        period = dict(meta,delay=f'current_{start+1}_{start+4}')
+        test = subset(long,ix)
+        test['dates'] = test['dates'][:,h]
+        test['truth'] = test['truth'][:,h]
+        test['mask'] = np.broadcast_to(take[ix,None],test['truth'].shape)
+        assert (test['mask']<=long['mask'][ix,h]).all()
+        rows,issues = weekly(q[:,ix,h],test,period)
+        # Store the original issue, even for the last four target weeks.
+        for g in issues:
+            g['ref'] = g.ref-pd.Timedelta(weeks=start)
+        seeds = []
+        for c,target in enumerate(test['targets']):
+            use = test['mask'][:,:,c] & (loc!='US')
+            y = test['truth'][:,:,c][use]
+            assert len(y)==4*take[:,c,loc!='US'].sum()
+            for seed,v in enumerate(members,488):
+                value = scores(v[:,ix,h][:,:,:,c][:,use].T,y,c==0)
+                seeds.append(dict(**period,seed=seed,target=target,n=len(y),
+                                  wis=value.wis.mean(),logwis=value.logwis.mean()))
+        yield [r for r in rows if r['group'] in ('states','US','h0','h1','h2','h3')],issues,seeds
+
+
 def collect(season,prefix,mode):
     DEST.mkdir(parents=True,exist_ok=True)
     folder = DEST/f'{season}-{prefix}.{mode}'
@@ -111,6 +143,12 @@ def collect(season,prefix,mode):
             paths.append(g.mean(numeric_only=True).assign(n=g.size()).reset_index())
 
         record(x,long,dict(meta,delay='full12'))
+        eligible = long['mask'] & (long['age'][:,None,0,None,:]==0)
+        record(x,dict(long,mask=eligible),dict(meta,delay='current_full12'))
+        for r,w,s in complete_windows(long,q,members,meta):
+            rows.extend(r)
+            issues.extend(w)
+            seeds.extend(s)
         for delay,ix,lags in shifts(short,view):
             info = dict(meta,delay=delay)
             src = ix-lags
@@ -145,8 +183,30 @@ def collect(season,prefix,mode):
     pd.DataFrame(rows).to_csv(folder/'weekly.csv',index=False)
 
 
+def same_calendar(d):
+    # Match the forecast weeks 52 weeks apart. Separately show the summer
+    # 2025 wave, which has no summer 2024 counterpart with admission reports.
+    data = d[d.delay.str.startswith('current_')].copy()
+    dates = pd.to_datetime(data.ref)
+    first = data.season=='2024-2025'
+    offset = pd.Timedelta(weeks=52)
+    shared = set(dates[first]) & set(dates[~first]-offset)
+    assert len(shared)==24
+    matched = dates.where(first,dates-offset).isin(shared)
+    summer = (~first)&(dates<pd.Timestamp('2025-10-01'))
+    assert not (matched & summer).any() and dates[summer].nunique()==8
+    data['period'] = np.select([matched,summer],['matched','summer_2025'],default='other')
+    for metric in ['wis','logwis']:
+        data[metric] *= data.n
+    by = data[data.period!='other'].groupby(KEYS+['model','period'])
+    totals = by[['wis','logwis','n']].sum(min_count=1)
+    totals[['wis','logwis']] = totals[['wis','logwis']].div(totals.n,axis=0)
+    totals.assign(issues=by.size()).to_csv(OUT/'covid-extended-calendar.csv')
+
+
 def rank():
     pairs = [(m,'block') for m in MODES if m!='block'] + [('joint',m) for m in ('weekly','four','twelve')]
+    pairs += [('four','weekly'),('twelve','weekly')]
     for suffix in ['weekly','seeds','issues','paths']:
         d = pd.concat(pd.read_csv(DEST/f'{s}-{p}.{m}'/(suffix+'.csv'),dtype={'delay':str}) for s,p,m in CASES)
         keys = KEYS+dict(weekly=['group'],seeds=['seed'],issues=['ref'],paths=['area','ref'])[suffix]
@@ -158,6 +218,8 @@ def rank():
         if suffix in ('weekly','seeds'):
             d.to_csv(OUT/f'covid-extended-{suffix}.csv',index=False)
             continue
+        if suffix=='issues':
+            same_calendar(d)
         if suffix=='paths':
             # Three states lack complete admission labels early in 2024–25.
             group = KEYS+['area','model']
