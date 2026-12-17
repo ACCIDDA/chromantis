@@ -265,6 +265,9 @@ def rank():
     data.to_csv(OUT/f'{PREFIX}-weekly.csv',index=False)
     print(data.query("model in @keep and inputs=='archived' and group=='states'").pivot(
         index=['season','target'],columns='model',values='wis').round(4).to_string())
+    if CONFIRM:
+        from resp_shape import paired
+        paired(PREFIX)
 
 
 if __name__=='__main__':
