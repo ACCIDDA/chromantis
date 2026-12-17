@@ -4,7 +4,11 @@ export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 D=experiments/resp-20261216
 name=rp16-trees
 script=trees
-if [[ ${PAIR_ED:-0} == 1 ]]; then
+if [[ ${RESP:-0} == 1 ]]; then
+    name=rp16-resp-trees
+    script=resp_trees
+    test -s output/resp-20261216/hub-weeks.csv
+elif [[ ${PAIR_ED:-0} == 1 ]]; then
     name=rp16-ed-pairs
     script=ed_pairs
     test -s output/resp-20261216/flu-ed-mask.csv
@@ -61,9 +65,18 @@ case "${1:?plan, launch, status or rank}" in
         cases=$(.venv/bin/python "$D/$script.py" plan | tail -1)
         if [[ -z $cases ]]; then exit 0; fi
         mem=6G
-        if [[ $script == ed_mask || $script == ed_pairs ]]; then mem=12G; fi
+        if [[ $script == ed_mask || $script == ed_pairs || $script == resp_trees ]]; then mem=12G; fi
         opts=(--partition=general --time=03:00:00 --mem="$mem" --deadline=2026-12-19T12:00:00 --kill-on-invalid-dep=yes)
         parts=()
+        if [[ $script == resp_trees ]]; then
+            i=0
+            for disease in rsv covid; do
+                for season in 2024-2025 2025-2026; do
+                    if [[ ! -s data/experiments/$name/$disease-$season/test.npz ]]; then parts+=("$i"); fi
+                    i=$((i+1))
+                done
+            done
+        fi
         if [[ $script == ed_pairs ]]; then
             for i in 0 1 2; do
                 year=$((2024+i))
@@ -89,6 +102,6 @@ case "${1:?plan, launch, status or rank}" in
             --output=output/slurm/%x-%A_%a.log --wrap=".venv/bin/python $D/$script.py fit \$SLURM_ARRAY_TASK_ID")
         echo "Fit $job"
         sbatch "${opts[@]}" --job-name="$name-rank" --dependency="afterok:${job%%;*}" \
-            --output=output/slurm/%x-%j.log --wrap="PAIR_ED=${PAIR_ED:-0} MASK_ED=${MASK_ED:-0} FALL=${FALL:-0} LAB=${LAB:-0} COMMUTE=${COMMUTE:-0} DELAY=${DELAY:-0} ED=${ED:-0} bash $D/trees.sh rank";;
+            --output=output/slurm/%x-%j.log --wrap="RESP=${RESP:-0} PAIR_ED=${PAIR_ED:-0} MASK_ED=${MASK_ED:-0} FALL=${FALL:-0} LAB=${LAB:-0} COMMUTE=${COMMUTE:-0} DELAY=${DELAY:-0} ED=${ED:-0} bash $D/trees.sh rank";;
     *) exit 2;;
 esac

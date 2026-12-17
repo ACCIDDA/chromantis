@@ -89,17 +89,17 @@ def design(eps, unit):
     return X, np.broadcast_to(anchor[:,None],X.shape[:-1])
 
 
-def training(panel,season,problem=P,*,seed=552,ed_delay=False):
-    full = cv.fold(panel,problem,S,season)
-    keep = np.isin(cv.week_roles(panel['dates'],problem,S,season),['fit','validation'])
+def training(panel,season,problem=P,*,seed=552,ed_delay=False,scenario=S,outages=False):
+    full = cv.fold(panel,problem,scenario,season)
+    keep = np.isin(cv.week_roles(panel['dates'],problem,scenario,season),['fit','validation'])
     allowed = set(panel['dates'][keep].astype(str))
     indices = [list(panel['target_names']).index(t) for t in problem.targets]
     unit = np.nanquantile(panel['targets'][keep][:,:,indices],.95,axis=0).T
     unit = np.maximum(unit,np.array([1.,.001])[:,None])
     assert np.isfinite(unit).all()
-    bank = ReportingErrors(panel,problem,S,season,keep)
-    train = forecast_labels(problem,S,full.train)
-    folds = cv.training_seasons(problem,S,season)
+    bank = ReportingErrors(panel,problem,scenario,season,keep)
+    train = forecast_labels(problem,scenario,full.train)
+    folds = cv.training_seasons(problem,scenario,season)
     labels = np.stack([e['target_values'] for e in train])
     mask = np.stack([e['target_available'] for e in train]).astype(bool)
     for e in train:
@@ -114,6 +114,15 @@ def training(panel,season,problem=P,*,seed=552,ed_delay=False):
             for i in np.flatnonzero(hide):
                 report = simulated[i]['available'].copy()
                 report[-1,1,:] = False
+                simulated[i] = dict(simulated[i],available=report)
+        if outages:
+            # Same preliminary values, labels and weights. In one quarter of episodes
+            # hide one to six weeks or all history nationally, with equal probability.
+            rng = np.random.default_rng(seed+bag+730000)
+            lengths = rng.integers(1,13,len(simulated))
+            for i in np.flatnonzero(rng.random(len(simulated))<.25):
+                report = simulated[i]['available'].copy()
+                report[-(lengths[i] if lengths[i]<=6 else len(report)):] = False
                 simulated[i] = dict(simulated[i],available=report)
         X,base = design(simulated,unit)
         # Include one equally weighted fit and one double-weight fit per training season.
