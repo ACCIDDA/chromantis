@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from chromantis.experiment.source_pairs import historical_pair
+from chromantis.experiment.source_pairs import historical_pair, simulated_pair
 
 
 def test_rate_and_lab_pretraining_share_state_weeks_and_exclude_modern_dates():
@@ -23,3 +23,16 @@ def test_rate_and_lab_pretraining_share_state_weeks_and_exclude_modern_dates():
     panel['dates'] += 730
     with pytest.raises(ValueError):
         windows('matched_rate_pair')
+
+
+def test_simulated_labels_never_cross_seasons_or_change_state_order():
+    values = np.arange(2*19*2*3,dtype=float).reshape(2,19,2,3)
+    values[1,12,0,1] = np.nan
+    data = dict(days=np.datetime64('2021-07-03')+7*np.arange(19),locations=['NY','CA','US'],
+                async_pair=values)
+    windows,days = simulated_pair(data,['CA','NY'],12,'async_pair')
+    assert len(windows)==8
+    for i in range(8):
+        season,start = divmod(i,4)
+        assert days[i]==str(data['days'][start+11])
+        np.testing.assert_array_equal(windows[i],values[season,start:start+16][:,:,[1,0]])

@@ -160,10 +160,39 @@ def flu_sources(flu):
     (HERE/'rp16-flu-sources.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def flu_waves(flu):
+    problem = Problem.load('problems/us-flu-short-term-coverage.json')
+    candidates,parents = {},{}
+    for rate,lr in [('base',.0005),('slow',.00025)]:
+        model = replace(flu,lr=lr)
+        candidates[rate+'.none'] = model.scenario_string
+        for steps in [200,600]:
+            for source,reference in [('modern_pair',None),('winter_pair','modern_pair'),
+                                     ('varied_pair','winter_pair'),('async_pair','varied_pair')]:
+                name = f'{rate}.{steps}.{source}'
+                variant = replace(model,ili_training='pretrain',ili_units='own',ili_series=source,
+                                  ili_path='data/processed/flu-waves-20261216.npz',ili_steps=steps)
+                problem.validate_scenario(variant)
+                candidates[name] = variant.scenario_string
+                parents[name] = f'{rate}.{steps}.{reference}' if reference else rate+'.none'
+    assert len(set(candidates.values()))==18
+    study = dict(description=(
+        'Pretrain the flu holiday MLP encoder to forecast two synthetic signals using temporary heads. '
+        'Compare single winter peaks, early or late or double peaks, and those diverse peaks with '
+        'geographically correlated timing shifts. Compare no pretraining and equally many extra steps '
+        'on the modern training split. Discard pretraining heads. Fit on simulated preliminary reports '
+        'and revised recent and future four weeks of admissions and ED shares from the other three of '
+        '2022–23 through 2025–26. Hold out 2024–25 and 2025–26 separately. Replay Wednesday inputs '
+        'with and without gap fills.'),
+        candidates=candidates,parents=parents,seeds=list(range(456,464)))
+    (HERE/'rp16-flu-waves.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def main():
     flu = live('live16-flu.json', 'Bq.exact.levels')
     flu_changes(flu)
     flu_sources(flu)
+    flu_waves(flu)
     build('flu', 'us-flu-short-term-coverage', {
         'holiday': flu,
         'holiday-jitter': replace(flu, calendar_jitter=35, fixed_holidays=True),

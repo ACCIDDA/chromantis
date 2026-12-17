@@ -40,6 +40,21 @@ def historical_pair(data, locations, lookback, source):
     return v[spans],dates[start+lookback-1].astype(str)
 
 
+def simulated_pair(data, locations, lookback, source):
+    """Cut windows inside each simulated year before pooling independent years."""
+    values = data[source]
+    days = data['days'].astype('datetime64[D]')
+    names = list(data['locations'])
+    if (values.shape[1:]!=(len(days),2,len(names)) or len(days)<lookback+4
+            or not (np.diff(days).astype(int)==7).all() or len(set(names))!=len(names)):
+        raise ValueError('Expected simulated seasons of paired weekly signals')
+    values = np.take(values,[names.index(k) for k in locations],axis=-1)
+    start = np.arange(len(days)-lookback-3)
+    spans = start[:,None]+np.arange(lookback+4)
+    x = values[:,spans].reshape(-1,lookback+4,2,len(locations))
+    return x,np.tile(days[start+lookback-1].astype(str),len(values))
+
+
 def batches(model, train, problem, scenario, device):
     from .training import to_tensors
 
@@ -55,7 +70,8 @@ def batches(model, train, problem, scenario, device):
         z = model._model_space(raw,population,[0,1])
     else:
         with np.load(scenario.ili_path) as data:
-            values,days = historical_pair(data,locs,p,source)
+            reader = simulated_pair if source in ('winter_pair','varied_pair','async_pair') else historical_pair
+            values,days = reader(data,locs,p,source)
         cal = torch.as_tensor(calendar(days),device=device)
         z = torch.as_tensor(values,device=device)
         seen = z.isfinite()
