@@ -107,6 +107,37 @@ def covid_outages(national):
     (HERE/'rp16-covid-outages.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def rsv_paths(nearby):
+    problem = Problem.load('problems/us-rsv-short-term-coverage.json')
+    candidates,parents = {},{}
+    for rate,lr in [('base',.0005),('slow',.00025)]:
+        for decoder in ['turn','levels']:
+            base = f'{decoder}.{rate}'
+            model = replace(nearby,lr=lr,save_samples=True,turn_width=float(decoder=='turn'),
+                            path_basis='levels' if decoder=='levels' else 'acceleration')
+            # Match the two path parameterizations on both report masking and observation noise.
+            for label,drop,weight in [('usual',0.,0.),('gaps',.25,0.),('changes',0.,2.),
+                                      ('gaps_light',.25,.5),('gaps_changes',.25,2.)]:
+                variant = replace(model,release_dropout=drop,long_outages=bool(drop),
+                                  weekly_noise=bool(weight),change_weight=weight)
+                problem.validate_scenario(variant)
+                name = f'{base}.{label}'
+                candidates[name] = variant.scenario_string
+                if label!='usual':
+                    parents[name] = base+('.gaps' if drop and weight else '.usual')
+    assert len(set(candidates.values()))==20
+    study = dict(description=(
+        'Separate RSV GRUs with neighbor summaries and a shared season code. Compare changing growth '
+        'rates and directly sampled weekly levels. Both use simulated preliminary reports and revised '
+        'recent and future four weeks of RSV admissions and ED labels. Hold out 2024–25 and 2025–26 '
+        'in turn from 2022–23 through 2025–26. Admissions before November 2, 2024 are unavailable in '
+        'both histories and labels. Test hiding one to six weeks or all twelve weeks across the country '
+        'in 25% of training episodes, with or without weekly deviations and a loss on forecast changes. '
+        'Replay Wednesday reports with gaps unavailable and with retrospective fills.'),
+        candidates=candidates,parents=parents,seeds=list(range(464,472)))
+    (HERE/'rp16-rsv-paths.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def flu_changes(flu):
     problem = Problem.load('problems/us-flu-short-term-coverage.json')
     candidates, parents = {}, {}
@@ -201,6 +232,7 @@ def main():
     covid_paths(national)
     covid_outages(national)
     nearby = live('live16-gru.json', 'own.base-gru-neighbors-turn.code4')
+    rsv_paths(nearby)
     build('joint', 'us-respiratory-joint-short-term-coverage', {
         'national-growth': national,
         'national-direct': replace(national, decoder='quantile', turn_width=0),

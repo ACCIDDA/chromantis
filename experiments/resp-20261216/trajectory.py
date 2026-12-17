@@ -13,7 +13,7 @@ from strict import replay_path
 
 ROOT = Path('data/experiments')/(sys.argv[2] if __name__=='__main__' else 'rp16-flu')
 DEST = ROOT/'trajectories'
-DISEASE = 'covid' if ROOT.name.startswith('rp16-covid-') else 'flu'
+DISEASE = ROOT.name.split('-')[1]
 
 
 def files(job, season, view, root=ROOT):
@@ -76,7 +76,8 @@ def draw_bank(paths, fixed, view, *, continuous=False, originals=None):
     assert len(set(paths))==len(paths)==8
     dates = fixed['dates']
     pieces = []
-    hub = 'covid' if 'nhsn_covid_admissions' in fixed['targets'] else 'flusight'
+    disease = fixed['targets'][0].split('_')[1]
+    hub = 'flusight' if disease=='flu' else disease
     for j,p in enumerate(paths):
         with np.load(p) as f:
             days = f['target_dates'].astype('datetime64[D]')
@@ -147,7 +148,7 @@ def collect(name,job):
         for view in ['reported','archived']:
             originals = files(job,season,'reported') if ROOT.name=='rp16-covid-paths' else None
             draws = draw_bank(files(job,season,view),fixed,view,originals=originals)
-            if DISEASE=='covid':
+            if DISEASE in ('covid','rsv'):
                 member = np.random.default_rng(968).choice(draws.shape[1],128,replace=False)
                 np.savez_compressed(DEST/f'{name}-{season}-{view}.npz',samples=draws[:,member],
                                     member=member,seeds=job['seeds'],**fixed)

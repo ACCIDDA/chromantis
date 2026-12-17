@@ -53,6 +53,9 @@ def evaluate(root, job):
                                      fresh=age==0,stale=age>0,absent=age<0,
                                      summer=np.isin(pd.DatetimeIndex(dates[i,h]).month,[6,7,8]))
                         parts.update({f'h{j}':h==j for j in range(4)})
+                        if disease=='rsv' and season=='2024-2025':
+                            parts['startup'] = ref < np.datetime64('2024-11-09')
+                            parts['after-startup'] = ~parts['startup']
                         a,b = (fixed[k][:,:,:,c][:,mask].T for k in PAIRS[disease][:2])
                         q = mix[:,:,:,c][:,mask].T
                         models = dict(mixture=q, parent=a, challenger=b, half=scale((a+b)/2,1.,count),
