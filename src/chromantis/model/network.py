@@ -322,7 +322,8 @@ class GrowthHead(nn.Module):
     and the changes a_k per member, so the latent noise moves growth rates and paths can keep rising,
     crest or rebound. A zero output (the initialization) is a flat forecast at the anchor.
     """
-    def __init__(self, width, latent, local, horizons, blocks=0, turn_width=0., path_basis='acceleration', weekly_noise=False):
+    def __init__(self, width, latent, local, horizons, blocks=0, turn_width=0., path_basis='acceleration',
+                 weekly_noise=False, weekly_rho=0., learn_rho=False):
         super().__init__()
         self.turn_width = turn_width
         self.path_basis = path_basis
@@ -340,6 +341,26 @@ class GrowthHead(nn.Module):
             # Keep the original decoder initialization and shared epidemic draw.
             self.noise_weights = nn.Parameter(torch.zeros(self.future, width))
             self.noise_bias = nn.Parameter(torch.full((self.future,), -2.))
+            self.weekly_rho = weekly_rho
+            if learn_rho:
+                self.rho_weights = nn.Parameter(torch.zeros(1,width))
+                self.rho_bias = nn.Parameter(torch.zeros(1))
+
+    def weekly_draws(self, h, innovations):
+        if hasattr(self,'rho_weights'):
+            logits = F.linear(h[:,0], self.rho_weights, self.rho_bias)
+            rho = .95 * torch.sigmoid(logits.squeeze(-1).transpose(1,2))
+        elif self.weekly_rho:
+            rho = h.new_tensor(self.weekly_rho)
+        else:
+            return innovations
+        # Standardize before applying the context-dependent weekly scales.
+        # The first shock and every subsequent shock have conditional variance one.
+        scale = (1-rho.square()).sqrt()
+        shocks = [innovations[:,:,0]]
+        for eps in innovations[:,:,1:].unbind(2):
+            shocks.append(rho*shocks[-1]+scale*eps)
+        return torch.stack(shocks,dim=2)
 
     def forward(self, h, z, local_z, anchor):
         """h [N,1,L,T,W], anchor [N,T,L] on the log/logit path scale -> paths [M,N,H,T,L]."""
@@ -368,7 +389,7 @@ class GrowthHead(nn.Module):
             # Context varies by location, target and issue. Only the future weeks receive shocks.
             logits = torch.nn.functional.linear(h[:, 0], self.noise_weights, self.noise_bias)
             sd = torch.sigmoid(logits.permute(0, 3, 2, 1))
-            future = future + sd[None] * torch.randn_like(future)
+            future = future + sd[None] * self.weekly_draws(h,torch.randn_like(future))
         paths = torch.cat((offsets[:, :, :self.past], future), 2).clamp(-12, 12)
         return anchor[None, :, None] + paths
 
@@ -407,7 +428,8 @@ class Model(nn.Module):
                  holiday_append=False, calendar_jitter=0, fixed_holidays=False,
                  turn_width=0., season_code=0, season_draw=False, adapter_width=0, pathogen_adapter=False,
                  pathogen_inputs=False, input_pathogen=None, season_trace='none', local_weeks=0, long_season=False,
-                 empty_anchor='default', path_basis='acceleration', continuations='none', path_sizes=(), weekly_noise=False):
+                 empty_anchor='default', path_basis='acceleration', continuations='none', path_sizes=(),
+                 weekly_noise=False, weekly_rho=0., learn_rho=False):
         super().__init__()
         input_names, input_units, input_groups = map(list, (input_names, input_units, input_groups))
         target_names, target_units, target_groups = map(list, (target_names, target_units, target_groups))
@@ -552,7 +574,12 @@ class Model(nn.Module):
                 self.config['path_basis'] = path_basis
             if weekly_noise:
                 self.config['weekly_noise'] = True
-            self.growth_head = GrowthHead(width, latent, local, list(horizons), decoder_blocks, turn_width, path_basis, weekly_noise)
+                if weekly_rho:
+                    self.config['weekly_rho'] = weekly_rho
+                if learn_rho:
+                    self.config['learn_rho'] = True
+            self.growth_head = GrowthHead(width, latent, local, list(horizons), decoder_blocks, turn_width,
+                                          path_basis, weekly_noise, weekly_rho, learn_rho)
         else:
             self.output_heads = nn.ModuleList([ForecastHead(width, latent, local, decoder, decoder_blocks) for _ in self.output_groups])
         if heads == 'state_us':

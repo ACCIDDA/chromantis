@@ -216,6 +216,35 @@ def flu_changes(flu):
     (HERE/'rp16-flu-confirm.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def flu_persistence(flu):
+    problem = Problem.load('problems/us-flu-short-term-coverage.json')
+    candidates,parents = {},{}
+    for rate,lr in [('base',.0005),('slow',.00025)]:
+        baseline = replace(flu,lr=lr)
+        candidates[rate+'.shared'] = baseline.scenario_string
+        for mode,rho in [('independent',0.),('moderate',.475),('strong',.8),('learned',0.)]:
+            for loss,share in [('pairs',0.),('mixed',.5)]:
+                variant = replace(baseline,weekly_noise=True,weekly_rho=rho,learn_rho=mode=='learned',
+                                  change_weight=2.,curvature_share=share)
+                problem.validate_scenario(variant)
+                name = f'{rate}.{mode}.{loss}'
+                candidates[name] = variant.scenario_string
+                parents[name] = rate+('.shared' if mode=='independent' and not share else '.independent.pairs')
+    assert len(set(candidates.values()))==18
+    study = dict(description=(
+        'Flu holiday MLP, sampled levels, eight new paired seeds. Fit the other three seasons of 2022–23 '
+        'through 2025–26, holding out 2024–25 and 2025–26 separately. Keep simulated preliminary inputs '
+        'and revised admissions and ED labels for four recent and four future weeks. Vary lag-one '
+        'correlation of weekly deviations from zero to 0.475, 0.8 or learned from context. Retain loss '
+        'weight 2 for changes or split it equally between signed changes and second differences. '
+        'Primary comparison at 0.0005 is learned correlation with the split loss versus independent '
+        'deviations with the signed change loss. Score large reversals and peak timing with fixed weekly '
+        'B7–holiday quantiles, using pooled tree quantiles when either latest report is missing. Compare '
+        'trend smoothing, native forecast WIS, peak size, totals and gap-filled inputs separately.'),
+        candidates=candidates,parents=parents,seeds=list(range(496,504)))
+    (HERE/'rp16-flu-persistence.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def flu_delays(flu):
     problem = Problem.load('problems/us-flu-short-term-coverage.json')
     candidates,parents = {},{}
@@ -303,6 +332,7 @@ def flu_waves(flu):
 def main():
     flu = live('live16-flu.json', 'Bq.exact.levels')
     flu_changes(flu)
+    flu_persistence(flu)
     flu_delays(flu)
     flu_sources(flu)
     flu_waves(flu)

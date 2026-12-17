@@ -23,7 +23,14 @@ ROOT = Path('data/experiments')/('rp16-blend-confirm' if CONFIRM else 'rp16-blen
 STUDY = ROOT.with_name('rp16-flu-confirm' if CONFIRM else 'rp16-flu-changes')
 CONTROL,CHANGE = 'base.shared.change0','base.weekly.change2'
 JOBS = [(s,v,k) for s,v in CASES for k in [CONTROL,CHANGE]]
-if not CONFIRM:
+PERSISTENCE = os.getenv('PERSISTENCE')=='1'
+if PERSISTENCE:
+    ROOT = ROOT.with_name('rp16-blend-persistence')
+    STUDY = ROOT.with_name('rp16-flu-persistence')
+    CONTROL,CHANGE = 'base.shared','base.independent.pairs'
+    TEMPLATES = [job['name'] for job in read_jobs(STUDY)]
+    JOBS = [(s,v,k) for s,v in CASES for k in TEMPLATES]
+elif not CONFIRM:
     JOBS.append((SEASON,'archived','holidays'))
 
 
@@ -103,6 +110,8 @@ def collect(season,view,template):
         job = next(j for j in read_jobs(STUDY) if j['name']==template)
         x = draw_bank(files(job,season,view,STUDY),fixed,view,continuous=True)
     qs = margins(fixed,tree)
+    if PERSISTENCE:
+        qs = {'half_gaps':qs['half_gaps']}
     ids = np.random.default_rng(968).choice(x.shape[1],128,replace=False)
     examples = {m:[] for m in qs}
     paths,rows,weeks = [],[],[]
@@ -116,8 +125,9 @@ def collect(season,view,template):
             examples[name].append(y[ids])
             if window['mask'][0].all(0).any():
                 paths.append(path_scores(y[None],window,dict(model=name,template=template)))
-        if CONFIRM and template==CHANGE:
-            for variant,adjusted in smooth_orders(order,SMOOTH):
+        if (CONFIRM or PERSISTENCE) and template==CHANGE:
+            weights = {'trend':SMOOTH['trend']} if PERSISTENCE else SMOOTH
+            for variant,adjusted in smooth_orders(order,weights):
                 y = match_quantiles(adjusted,qs['half_gaps'][:,i])
                 examples.setdefault(variant,[]).append(y[ids])
                 if window['mask'][0].all(0).any():
@@ -148,22 +158,26 @@ def rank():
         rows.append(first.assign(**meta))
         weeks = pd.read_csv(folders[0]/'issues.csv')
         pairs = [('half_gaps',m) for m in ['half','holiday_gaps','tree']]
-        for target,g in weeks.groupby('target'):
+        for target,g in ([] if PERSISTENCE else weeks.groupby('target')):
             for metric in ['wis','logwis']:
                 if g[metric].notna().all():
                     uncertainty.extend(compare(g,pairs,metric,**meta,target=target))
         d = pd.concat([pd.read_csv(f/'paths.csv.gz') for f in folders])
         by = d.assign(area=np.where(d.location=='US','US','states')).groupby(['target','area','model','template'])
         paths.append(by.mean(numeric_only=True).assign(n=by.size(),**meta).reset_index())
-        if len(folders)==2:
+        if len(folders)>=2:
             for (target,margin),g in d[d.location!='US'].groupby(['target','model']):
                 by = g.groupby(['ref','template'])
                 issues = by.mean(numeric_only=True).assign(n=by.size()).reset_index().rename(columns={'template':'model'})
                 pairs = [(CHANGE,CONTROL)]
+                if PERSISTENCE:
+                    pairs += [(k,base) for k in TEMPLATES for base in [CHANGE,'trend'] if k!=base]
+                    pairs += [(k,k.replace('.mixed','.pairs')) for k in TEMPLATES
+                              if k.endswith('.mixed') and k.replace('.mixed','.pairs')!=CHANGE]
                 if CONFIRM and margin=='half_gaps':
                     pairs += [(k,CHANGE) for k in SMOOTH]+[('trend',k) for k in [CONTROL,'shared_trend','mean']]
                 metrics = ['peak_week_rps','peak_wis','total_wis','interior_brier','reversal_brier','later_brier']
-                if CONFIRM:
+                if CONFIRM or PERSISTENCE:
                     metrics.append('large_brier')
                 for metric in metrics:
                     if issues[metric].notna().all():

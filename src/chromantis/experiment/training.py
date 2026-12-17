@@ -121,7 +121,7 @@ def fair_crps_draws(draws, truth):
     return (draws - truth).abs().mean(0) - (ordered * weights).sum(0) / (m * (m - 1))
 
 
-def change_loss(draws, truth, present, weights, units):
+def change_loss(draws, truth, present, weights, units, curvature_share=0.):
     """Fair CRPS of changes in log(1+count) or log(1+ED share / 0.001).
 
     Inputs are the four forecast weeks only. Each observed endpoint splits its
@@ -135,7 +135,17 @@ def change_loss(draws, truth, present, weights, units):
     x = torch.log1p(torch.where(keep[None], draws, 0.).clamp_min(0) / unit)
     score = fair_crps_draws(x[:,:,right]-x[:,:,left], y[:,right]-y[:,left])
     pair_weight = (weights[:,left]+weights[:,right])/3
-    return (pair_weight * torch.where(keep[:,left] & keep[:,right], score, 0.)).sum()
+    pairs = (pair_weight * torch.where(keep[:,left] & keep[:,right], score, 0.)).sum()
+    if not curvature_share:
+        return pairs
+    # Split each interior week's original mass between the two overlapping triples.
+    # If any of a triple's three labels is missing, its score receives no weight.
+    triple_score = fair_crps_draws(x.diff(n=2,dim=2), y.diff(n=2,dim=1))
+    inner = weights[:,1:3].sum(1,keepdim=True)/2
+    triple_weight = weights[:,[0,3]] + inner
+    complete = keep[:,:2] & keep[:,1:3] & keep[:,2:4]
+    curvature = (triple_weight * torch.where(complete,triple_score,0.)).sum()
+    return (1-curvature_share)*pairs + curvature_share*curvature
 
 
 def continuation_loss(draws, truth, present, weights):
@@ -514,7 +524,7 @@ def fit_component(train, validation, channels, component, options, problem, scen
                     h = problem.future_indices(scenario)[:4]
                     aux = change_loss(samples[:,:,h][:,:,:,channels], yb[:,h][:,:,channels],
                                       y_mask[ids][:,h][:,:,channels], weights[ids][:,h],
-                                      [problem.target_units[c] for c in channels])
+                                      [problem.target_units[c] for c in channels], scenario.curvature_share)
                     loss = loss + scenario.change_weight * aux * scale
                 if scenario.turn_weight:
                     # Keep early stopping on the same weekly and peak objectives as the parent.

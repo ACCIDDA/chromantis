@@ -8,6 +8,11 @@ export BLEND=${BLEND:-0}
 if [[ $BLEND == 1 ]]; then name=rp16-blend; script=blend_paths; fi
 export CONFIRM=${CONFIRM:-0}
 if [[ $CONFIRM == 1 ]]; then name+=-confirm; fi
+export PERSISTENCE=${PERSISTENCE:-0}
+if [[ $PERSISTENCE == 1 ]]; then
+    [[ $BLEND == 1 && $CONFIRM == 0 ]]
+    name=rp16-blend-persistence
+fi
 case "${1:?plan, launch, status or rank}" in
     plan|status|rank)
         if [[ $1 == status ]]; then squeue -ah -u "$USER" -o '%i %j %T %M %R' | grep "$name" || true; fi

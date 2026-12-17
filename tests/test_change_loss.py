@@ -20,3 +20,30 @@ def test_changes_score_signed_pairs_within_draw_and_skip_missing_labels():
     torch.testing.assert_close(value,expected)
     value.backward()
     assert draws.grad.isfinite().all() and not draws.grad[:,:,2].any()
+
+
+def test_curvature_keeps_weekly_mass_and_requires_complete_triples():
+    truth = torch.tensor([0.,1.,7.,63.])[None,:,None,None]
+    draws = torch.zeros(3,*truth.shape,requires_grad=True)
+    # Both second differences are log(2). Each interior label splits its weight.
+    weights = torch.tensor([1.,2.,4.,8.]).reshape_as(truth)
+    for missing, mass in [(None,15.),(0,11.),(3,4.),(1,0.)]:
+        labels = truth.clone()
+        if missing is not None:
+            labels[:,missing] = float('nan')
+        val = change_loss(draws,labels,labels.isfinite(),weights,('count',),curvature_share=1.)
+        torch.testing.assert_close(val,mass*torch.log(torch.tensor(2.)))
+
+
+def test_weekly_shocks_preserve_each_marginal_variance():
+    from chromantis.model.network import GrowthHead
+    # Transform a basis of independent innovations. Its Gram matrix is the exact conditional covariance.
+    h = torch.zeros(2,1,3,2,8)
+    eps = torch.eye(4)[:,None,:,None,None].expand(4,2,4,2,3)
+    for rho,learn in [(0.,False),(.8,False),(.475,True)]:
+        head = GrowthHead(8,2,0,[1,2,3,4],weekly_noise=True,weekly_rho=0. if learn else rho,learn_rho=learn)
+        z = head.weekly_draws(h,eps)
+        covariance = torch.einsum('mnhcl,mnkcl->nclhk',z,z)
+        t = torch.arange(4)
+        desired = rho**(t[:,None]-t).abs()
+        torch.testing.assert_close(covariance,desired.expand_as(covariance))

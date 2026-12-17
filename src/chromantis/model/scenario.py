@@ -178,7 +178,10 @@ MEANING = {
     'path_basis': 'Interpret the same sampled output coordinates as log levels, weekly increments, or weekly changes in growth.',
     'turn_weight': 'Training weight for whether the second fortnight exceeds the first and by how much.',
     'change_weight': 'Training weight for fair CRPS of signed changes between all pairs of the first four forecast weeks.',
-    'weekly_noise': 'Learn independent weekly deviations around each sampled growth path on the log count and logit share scales.',
+    'weekly_noise': 'Learn the scale of weekly deviations around each sampled growth path on log count and logit share scales.',
+    'weekly_rho': 'Lag-one correlation of the standardized weekly deviations.',
+    'learn_rho': 'Predict weekly correlation from local context, bounded between zero and 0.95.',
+    'curvature_share': 'Fraction of the change loss allocated to scores of consecutive second differences.',
     'weekly_selection': 'Select epochs from the weekly validation loss alone when training also scores paths or peaks.',
     'tail_share': 'For extended trajectories reserve this fraction of the weekly forecast loss for weeks 5 onward. Zero keeps ordinary horizon weighting.',
     'dynamics': 'Recent-dynamics feature block (30 slope/acceleration/age/validity features); see architecture.md.',
@@ -336,6 +339,9 @@ class Scenario:
     turn_weight: float = 0.
     change_weight: float = 0.
     weekly_noise: bool = False
+    weekly_rho: float = 0.
+    learn_rho: bool = False
+    curvature_share: float = 0.
     weekly_selection: bool = False
     tail_share: float = 0.
     loss_weights: str = 'objective'
@@ -443,6 +449,11 @@ class Scenario:
             raise ValueError('turn_width must be nonnegative and requires the growth decoder')
         if self.change_weight < 0 or ((self.change_weight or self.weekly_noise) and self.decoder != 'growth'):
             raise ValueError('Weekly deviations and nonnegative change weights require sampled growth paths')
+        if not 0 <= self.curvature_share <= 1 or (self.curvature_share and not self.change_weight):
+            raise ValueError('Curvature requires a fraction of a positive change weight')
+        if (not 0 <= self.weekly_rho < 1 or (self.learn_rho and self.weekly_rho)
+                or ((self.weekly_rho or self.learn_rho) and not self.weekly_noise)):
+            raise ValueError('Choose fixed or learned correlation with weekly deviations enabled')
         if self.path_basis != 'acceleration' and (self.decoder != 'growth' or self.turn_width):
             raise ValueError('Alternative path bases require the growth decoder without a transition')
         if self.turn_weight < 0 or (self.turn_weight and (self.decoder not in ('legacy', 'residual2', 'growth')
@@ -663,6 +674,8 @@ class Scenario:
                     turn_width=self.turn_width, season_code=self.season_code, season_draw=self.season_draw,
                     **({'path_basis': self.path_basis} if self.path_basis != 'acceleration' else {}),
                     **({'weekly_noise': True} if self.weekly_noise else {}),
+                    **({'weekly_rho': self.weekly_rho} if self.weekly_rho else {}),
+                    **({'learn_rho': True} if self.learn_rho else {}),
                     **({'season_trace': self.season_trace} if self.season_trace != 'none' else {}),
                     **({'local_weeks': self.local_weeks, 'long_season': self.long_season} if self.local_weeks else {}),
                     **({'empty_anchor': self.empty_anchor} if self.empty_anchor != 'default' else {}),
