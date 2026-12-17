@@ -16,7 +16,7 @@ DEST = ROOT/'trajectories'
 DISEASE = 'covid' if ROOT.name.startswith('rp16-covid-') else 'flu'
 
 
-def files(job, season, view):
+def files(job, season, view, root=ROOT):
     if job is None:
         paths = sources('holidays',season)
         if view=='archived':
@@ -24,10 +24,10 @@ def files(job, season, view):
         return paths
     paths = []
     for seed in job['seeds']:
-        attempt, _, done = seed_state(ROOT,job['scenario'],seed)
+        attempt, _, done = seed_state(root,job['scenario'],seed)
         assert done, (job['name'],seed)
         if view=='archived':
-            attempt = replay_folder(ROOT,attempt,view)
+            attempt = replay_folder(root,attempt,view)
             assert (attempt/'manifest.json').is_file()
         paths.append(attempt/f'eval_{season}'/'corrected'/'forecasts.npz')
     return paths
