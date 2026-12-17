@@ -151,8 +151,53 @@ def weekly(q,fixed,info):
     return rows,issues
 
 
+def fixed_margins(disease,fixed):
+    """Use the same weekly forecasts for every trajectory template, independent of outcomes."""
+    if disease=='flu':
+        from blend_paths import margins, fall_trees
+        q = margins(fixed,fall_trees(fixed))
+        return {m:q[m] for m in ['half','half_gaps','tree']}
+    if disease=='covid':
+        counts,ed = 'covid','half'
+    else:
+        assert disease=='rsv'
+        counts,ed = 'half','neighbors'
+    mixed = fixed[counts].copy()
+    mixed[:,:,:,1] = fixed[ed][:,:,:,1]
+    return {'half':fixed['half'],f'{counts}_admissions_{ed}_ed':mixed}
+
+
+def projected(x,folder,view,fixed,template,seeds,forecasts):
+    """Change the weekly scale of each complete path. Keep the same members across weeks and outcomes."""
+    from blend_paths import match_quantiles, smooth_orders, SMOOTH
+    ids = np.random.default_rng(968).choice(x.shape[1],128,replace=False)
+    examples,stats = {},[]
+    for i,day in enumerate(x):
+        order = np.argsort(day,axis=0,kind='stable')
+        window = {k:fixed[k][i:i+1] for k in ['dates','mask','truth']}
+        window.update({k:fixed[k] for k in ['targets','locations']})
+        orders = {'intact':order}
+        if 'half_gaps' in forecasts:
+            orders.update(smooth_orders(order,{'trend':SMOOTH['trend']}))
+        for name,q in forecasts.items():
+            for method,ranks in orders.items():
+                if method!='intact' and name!='half_gaps':
+                    continue
+                samples = match_quantiles(ranks,q[:,i])
+                examples.setdefault(name+'__'+method,[]).append(samples[ids])
+                if window['mask'][0].all(0).any():
+                    info = dict(inputs=view,template=template,margin=name,ordering=method)
+                    stats.append(path_scores(samples[None],window,info))
+    folder.mkdir(parents=True,exist_ok=True)
+    np.savez_compressed(folder/'matched.npz',**{k:np.stack(v) for k,v in examples.items()},
+                        seeds=seeds,member=ids,template=template,levels=LEVELS,
+                        **{k:fixed[k] for k in ['locations','dates','targets','mask','truth','age']})
+    return pd.concat(stats,ignore_index=True)
+
+
 def rank(root,disease,jobs):
     rows,issues,paths = [],[],[]
+    matched = []
     base = ['b7' if disease=='flu' else disease,REFERENCE[disease],'half','submitted']
     if disease=='flu':
         base.append('flusight')
@@ -163,8 +208,16 @@ def rank(root,disease,jobs):
         ref = REFERENCE[disease]
         expected = [e['forecast_cutoff_utc'] for e in snapshots(disease,view)]
         assert not set(models).intersection(j['name'] for j in jobs)
-        paths.append(summarize_paths(reference_draws(disease,view,fixed),root/'fall'/ref/view,
-                                    disease,view,fixed,ref,list(range(42,58))))
+        forecasts = fixed_margins(disease,fixed)
+        for name,q in forecasts.items():
+            if name in models:
+                np.testing.assert_array_equal(q,models[name])
+            models[name] = q
+        def evaluate(x,folder,name,seeds):
+            # Use continuous ranks before rounding the native admission draws.
+            matched.append(projected(x,folder,view,fixed,name,seeds,forecasts))
+            paths.append(summarize_paths(x,folder,disease,view,fixed,name,seeds))
+        evaluate(reference_draws(disease,view,fixed),root/'fall'/ref/view,ref,list(range(42,58)))
         for job in jobs:
             name = job['name']
             folder = root/'fall'/name/view
@@ -183,13 +236,22 @@ def rank(root,disease,jobs):
                     draws.append(f['samples'])
             x = np.concatenate(draws,axis=1)
             del draws
-            paths.append(summarize_paths(x,folder,disease,view,fixed,name,job['seeds']))
+            evaluate(x,folder,name,job['seeds'])
             del x
         for name,q in models.items():
             r,w = weekly(q,fixed,dict(inputs=view,model=name))
             rows.extend(r)
             issues.extend(w)
-    write_scores(root,rows,issues,paths,[(j['name'],ref) for j in jobs for ref in base])
+    data = pd.concat(matched,ignore_index=True)
+    keys = ['inputs','target','margin','ordering','ref','location']
+    assert not data.duplicated(keys+['template']).any()
+    assert data.groupby(keys).template.nunique().eq(data.template.nunique()).all()
+    data.to_csv(root/'fall'/'matched-path-scores.csv.gz',index=False)
+    by = data.assign(area=np.where(data.location=='US','US','states')).groupby(
+        ['inputs','target','area','margin','ordering','template'])
+    by.mean(numeric_only=True).assign(n=by.size()).to_csv(OUT/f'{root.name}-matched-paths.csv')
+    pairs = [(name,b) for name in models if name not in base for b in base]
+    write_scores(root,rows,issues,paths,pairs)
 
 
 def write_scores(root,rows,issues,paths,pairs):
