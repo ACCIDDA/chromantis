@@ -21,7 +21,7 @@ for e in "$@"; do
     workers=6; gpu=(--partition=jlessler --qos=normal --cpus-per-task=12 --mem=110G)
     case "$e" in
         rp16-flu) problem=us-flu-short-term-coverage; lanes=4; hours=8;;
-        rp16-flu-changes|rp16-flu-sources|rp16-flu-waves|rp16-flu-confirm)
+        rp16-flu-changes|rp16-flu-sources|rp16-flu-waves|rp16-flu-confirm|rp16-flu-delays)
             problem=us-flu-short-term-coverage; lanes=3; hours=8; workers=4
             gpu=(--partition=l40-gpu --qos=gpu_access --cpus-per-task=6 --mem=48G);;
         rp16-joint) problem=us-respiratory-joint-short-term-coverage; lanes=3; hours=44;;

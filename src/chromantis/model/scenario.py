@@ -127,6 +127,7 @@ MEANING = {
     'release_dropout': 'Training probability per episode of withholding the newest reports across all locations.',
     'release_unit': 'Which newest reports to hide together during release dropout: counts, proportions or both.',
     'long_outages': 'When withholding reports, hide either the entire history or the latest one to six weeks with equal probability.',
+    'ed_delay': 'Training probability of one extra week of ED delay across all locations, beyond any common release gap.',
     'empty_anchor': 'When no admissions are visible, start from the usual constant, 20% of the fit-only Q95, or the latest visible ED share scaled by the ratio of fit-only Q95s.',
     'training_window': 'all = every non-held-out season; recent2 = two preceding seasons; last2 = latest two permitted non-held-out seasons (nested removal of oldest training season).',
     'stress_views': 'Also evaluate delayed-admission and covariate-missing input views of the same fitted model.',
@@ -421,6 +422,7 @@ class Scenario:
     release_dropout: float = 0.
     release_unit: str = 'all'
     long_outages: bool = False
+    ed_delay: float = 0.
     empty_anchor: str = 'default'
     masked_signal_weight: float = 0.
     future_signal_weight: float = 0.
@@ -608,6 +610,8 @@ class Scenario:
             raise ValueError('Use release_dropout in [0, 1) and select a unit only with positive dropout')
         if self.long_outages and (not self.release_dropout or self.lookback < 7):
             raise ValueError('Long outages require release dropout and at least seven weeks')
+        if not 0 <= self.ed_delay < 1 or (self.ed_delay and self.release_unit != 'all'):
+            raise ValueError('Use ed_delay in [0, 1) with common release gaps only')
         if self.empty_anchor != 'default' and (self.decoder != 'quantile' or self.encoder.startswith('series_')):
             raise ValueError('Alternative empty-history anchors require panel quantiles')
         if not 0 <= self.amplitude_sd <= 1:

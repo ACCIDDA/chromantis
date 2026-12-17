@@ -254,18 +254,35 @@ def four_week_sum_wis(samples, truth, mask, horizons):
     return quantile_loss(q, y, valid)
 
 
+def release_mask(scenario, units, shape, release_rng, delay_rng, device):
+    """Number of trailing reports to hide per episode and signal, shared by all states."""
+    n, weeks = shape
+    channels = np.array([scenario.release_unit in ('all', unit) for unit in units])
+    if not channels.any():
+        raise ValueError('No input histories match the release unit')
+    spans = (release_rng.random(n) < scenario.release_dropout).astype(int)
+    if scenario.long_outages:
+        lengths = release_rng.integers(1, 13, size=n)
+        spans *= np.where(lengths > 6, weeks, lengths)
+    gaps = spans[:, None] * channels
+    if scenario.ed_delay:
+        ed = np.asarray(units) == 'proportion'
+        if not ed.any():
+            raise ValueError('ED delay requires a proportion input')
+        gaps[:, ed] += (delay_rng.random(n) < scenario.ed_delay)[:, None]
+    age = torch.arange(weeks, 0, -1, device=device)
+    return (age[:, None] <= torch.as_tensor(gaps, device=device)[:, None, :])[..., None]
+
+
 def fit_component(train, validation, channels, component, options, problem, scenario, seed, device, epochs=None, augmenter=None):
     seed = seed + 10000 * component
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     augmentation_rng = np.random.default_rng(seed + 700000)
-    if scenario.release_dropout:
-        # Same withheld episodes across source comparisons, separate from minibatch and revision draws.
+    if scenario.release_dropout or scenario.ed_delay:
+        # Use separate streams so that adding an ED delay never changes the common outages.
         release_rng = np.random.default_rng(seed + 730000)
-        inputs = [scenario.release_unit in ('all', unit) for unit in train[0]['input_units']]
-        if not any(inputs):
-            raise ValueError('No input histories match the release unit')
-        release_channels = torch.tensor(inputs, device=device)
+        delay_rng = np.random.default_rng(seed + 740000)
     selecting = validation is not None
     budget = scenario.epochs if epochs is None else epochs
     if augmenter is not None and augmenter.transport_missingness and 'covariate_trained' in options:
@@ -420,18 +437,10 @@ def fit_component(train, validation, channels, component, options, problem, scen
                     newest[:, -1] = (torch.rand(batch_values.shape[0], 1, batch_values.shape[-1], device=device)
                                      < scenario.newest_mask).expand(-1, batch_values.shape[2], -1)
                     hide = newest if hide is None else hide | newest
-                if scenario.release_dropout:
-                    withheld = torch.as_tensor(release_rng.random(len(ids)) < scenario.release_dropout, device=device)
-                    if hide is None:
-                        hide = torch.zeros_like(batch_available, dtype=torch.bool)
-                    if scenario.long_outages:
-                        spans = release_rng.integers(1, 13, size=len(ids))
-                        spans[spans > 6] = batch_values.shape[1]
-                        weeks = torch.arange(batch_values.shape[1], 0, -1, device=device)
-                        recent = weeks[None] <= torch.as_tensor(spans, device=device)[:, None]
-                        hide |= (recent & withheld[:, None])[:, :, None, None] & release_channels[None, None, :, None]
-                    else:
-                        hide[:, -1] |= withheld[:, None, None] & release_channels[None, :, None]
+                if scenario.release_dropout or scenario.ed_delay:
+                    missing = release_mask(scenario, train[0]['input_units'], batch_values.shape[:2],
+                                           release_rng, delay_rng, device)
+                    hide = missing.expand_as(batch_available) if hide is None else hide | missing
                 if scenario.signal_dropout:
                     # Whole-signal dropout (2026-12-07): with this probability an episode loses one whole input signal
                     # (an input history or a covariate; every week and location), chosen uniformly, so the forecast

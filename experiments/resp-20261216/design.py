@@ -175,6 +175,33 @@ def flu_changes(flu):
     (HERE/'rp16-flu-confirm.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def flu_delays(flu):
+    problem = Problem.load('problems/us-flu-short-term-coverage.json')
+    candidates,parents = {},{}
+    for rate,lr in [('base',.0005),('slow',.00025)]:
+        for decoder,changes in [('shared',False),('weekly',True)]:
+            base = f'{rate}.{decoder}'
+            for label,gaps,delay in [('usual',0.,0.),('ed',0.,.5),('common',.25,0.),('both',.25,.5)]:
+                model = replace(flu,lr=lr,weekly_noise=changes,change_weight=2. if changes else 0.,
+                                release_dropout=gaps,long_outages=bool(gaps),ed_delay=delay)
+                problem.validate_scenario(model)
+                name = f'{base}.{label}'
+                candidates[name] = model.scenario_string
+                if label!='usual':
+                    parents[name] = base+('.common' if label=='both' else '.usual')
+    assert len(set(candidates.values()))==16
+    study = dict(description=(
+        'Flu holiday MLP with sampled levels, with or without weekly deviations and signed change loss. '
+        'In training, hide both reports nationally in 25% of episodes for one to six weeks or all history '
+        'with equal probability. Independently hide one extra ED week in half of episodes. Test each '
+        'mask alone, together or neither, keeping the usual state mask. Train on simulated preliminary '
+        'reports and revised admissions and ED labels for four recent and four future weeks from the '
+        'other three of 2022–23 through 2025–26. Hold out 2024–25 and 2025–26 separately. Replay '
+        'archived Wednesday inputs with gaps unavailable and with revised fills.'),
+        candidates=candidates,parents=parents,seeds=list(range(480,488)))
+    (HERE/'rp16-flu-delays.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def flu_sources(flu):
     problem = Problem.load('problems/us-flu-short-term-coverage.json')
     candidates,parents = {},{}
@@ -235,6 +262,7 @@ def flu_waves(flu):
 def main():
     flu = live('live16-flu.json', 'Bq.exact.levels')
     flu_changes(flu)
+    flu_delays(flu)
     flu_sources(flu)
     flu_waves(flu)
     build('flu', 'us-flu-short-term-coverage', {
