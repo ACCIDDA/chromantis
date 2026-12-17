@@ -85,11 +85,15 @@ def pooled(season,view):
 def forecasts(season,view,fixed):
     base = fall_trees.tree_quantiles(fixed) if season==SEASON else tree_quantiles(season,view)
     m = margins(fixed,base)
+    return combine_ed(m,pooled(season,view),fixed['age'],LEVEL)
+
+
+def combine_ed(m,trees,age,adjust):
     # Hold admissions fixed for every ED comparison. Map a complete trajectory
     # to each set of quantiles with the same member identity across channels.
     def ed(z):
         return np.moveaxis(z[:,:,1],-1,0).clip(0,.25)
-    early,late = map(ed,pooled(season,view))
+    early,late = map(ed,trees)
     assert np.allclose(LEVELS[[2,-3]],[.05,.95])
     # Keep late central quantiles. Widen only the outer 5% to include earlier estimates.
     tails = late.copy()
@@ -98,7 +102,7 @@ def forecasts(season,view,fixed):
     half = m['half'][:,:,:,1]
     options = dict(half=half,half_gaps=m['half_gaps'][:,:,:,1],short=early,long=late,
                    tails=tails,mix=(tails+half)/2)
-    if LEVEL:
+    if adjust:
         # One adjustment per location and issue. A common offset preserves
         # differences, a common ratio preserves relative changes (before clipping).
         mix = options['mix']
@@ -107,7 +111,7 @@ def forecasts(season,view,fixed):
         delta = mix[mid].mean(axis=1,keepdims=True)-level
         shift = (half+delta).clip(0,.25)
         scale = (half*(1+delta/np.maximum(level,.0005))).clip(0,.25)
-        late = fixed['age'][:,1,None,:]!=0
+        late = age[:,1,None,:]!=0
         options = dict(half=half,half_gaps=options['half_gaps'],mix=mix,shift=shift,scale=scale,
                        shift_late=np.where(late,shift,mix),quarter=(half+mix)/2)
     result = {}
@@ -139,12 +143,16 @@ def template(season,view,fixed):
 
 def score_paths(season,view,fixed,models):
     draws,past = template(season,view,fixed)
+    return evaluate_paths(fixed,models,draws,past,DEST/f'{season}-{view}',season!=SEASON)
+
+
+def evaluate_paths(fixed,models,draws,past,folder,smooth):
     ids = np.random.default_rng(968).choice(draws.shape[1],128,replace=False)
     examples = {m:[] for m in models}
     rows = []
     for i,ref in enumerate(fixed['dates'][:,0]):
         order = np.argsort(draws[i],axis=0,kind='stable')
-        if season!=SEASON:
+        if smooth:
             _,order = next(smooth_orders(order,{'trend':SMOOTH['trend']}))
         take = fixed['mask'][i,:,1].all(0)
         y = fixed['truth'][i,:,1].T[take]
@@ -161,7 +169,6 @@ def score_paths(season,view,fixed,models):
                 for k,a in direction(v[rising],y[rising],delta[rising],False).items():
                     d.loc[rising,k] = a.astype(float)
             rows.append(d.assign(ref=ref,model=name,location=fixed['locations'][take],rising=rising))
-    folder = DEST/f'{season}-{view}'
     folder.mkdir(parents=True,exist_ok=True)
     np.savez_compressed(folder/'examples.npz',**{k:np.stack(v) for k,v in examples.items()},member=ids,
         **{k:fixed[k] for k in ('dates','locations','targets','mask','truth','age')})
