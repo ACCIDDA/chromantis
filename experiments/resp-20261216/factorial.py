@@ -100,7 +100,15 @@ def uncertainty(data,contrasts,*,rsv_context=False):
         counts = g.pivot(index='ref',columns='name',values='n')
         assert counts.notna().all().all() and counts.nunique(axis=1).eq(1).all()
         issued = calendar.loc[target.split('_')[1]].loc[counts.index]
-        periods = dict(all=issued.notna(),hub_dates=issued)
+        assert issued.notna().all()
+        periods = dict(all=issued.notna())
+        # The pinned RSV Hub has no ensemble files in 2024–25. There is no
+        # Hub-date subset for that season, but the archived reports are usable.
+        if issued.any():
+            assert issued.sum()>4
+            periods['hub_dates'] = issued
+        else:
+            assert target.split('_')[1]=='rsv' and season=='2024-2025'
         if rsv_context:
             from outage_switch import ages
             periods['current_admissions'] = ages('rsv',season).set_index('ref').loc[counts.index,'age']==0
@@ -115,7 +123,6 @@ def uncertainty(data,contrasts,*,rsv_context=False):
                     sides[factor+suffix] = means[[p[i] for p in pairs]].mean(axis=1)
             weekly = pd.DataFrame(sides).reset_index().melt(id_vars='ref',var_name='model',value_name=metric)
             pairs = [(f,f+'_base') for f in contrasts]
-            assert issued.notna().all() and issued.sum()>4
             for period,keep in periods.items():
                 # Keep the complete calendar with zero task weight on excluded dates.
                 weekly['n'] = weekly.ref.map(counts.iloc[:,0].where(keep,0))
