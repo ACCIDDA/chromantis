@@ -1,6 +1,6 @@
 import torch
 
-from chromantis.experiment.training import change_loss
+from chromantis.experiment.training import change_loss, movement_loss
 
 
 def test_changes_score_signed_pairs_within_draw_and_skip_missing_labels():
@@ -33,6 +33,23 @@ def test_curvature_keeps_weekly_mass_and_requires_complete_triples():
             labels[:,missing] = float('nan')
         val = change_loss(draws,labels,labels.isfinite(),weights,('count',),curvature_share=1.)
         torch.testing.assert_close(val,mass*torch.log(torch.tensor(2.)))
+
+
+def test_movement_uses_intact_draws_in_natural_units_before_transforming():
+    # Both targets rise by one threshold. The second location lacks a label.
+    units = torch.tensor([5.,.0005])[:,None]
+    truth = torch.tensor([2.,2.,0.,6.])[None,:,None,None]*units
+    truth = truth.repeat(1,1,1,2)
+    truth[:,1,:,1] = float('nan')
+    x = torch.tensor([[2.,2.,2.,0.],[0.,0.,2.,2.],[0.,2.,2.,0.]])
+    draws = (x[:,None,:,None,None]*units).repeat(1,1,1,1,2).requires_grad_()
+    weights = torch.tensor([1.,2.,3.,4.])[None,:,None,None].expand_as(truth)
+    loss = movement_loss(draws,truth,truth.isfinite(),weights,('count','proportion'))
+    d = torch.asinh(torch.tensor([-1.,2.,0.]))
+    expected = (d-torch.asinh(torch.tensor(1.))).abs().mean() - (d[:,None]-d[None]).abs().sum()/12
+    torch.testing.assert_close(loss,2*10*expected)
+    loss.backward()
+    assert draws.grad.isfinite().all() and not draws.grad[...,1].any()
 
 
 def test_weekly_shocks_preserve_each_marginal_variance():

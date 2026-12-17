@@ -42,9 +42,18 @@ SLOPES = {'shared_trend':('shared',.5),'other_trend':('other',.25)} if GAPS=='ga
 METHODS.extend(SLOPES)
 NOISE = count_noise.METHODS if DISEASE=='covid' else []
 METHODS.extend(NOISE)
+MOVEMENT = []
+if os.getenv('COVID_MOVEMENT')=='1':
+    assert DISEASE=='covid'
+    STUDY = STRICT.with_name('rp16-covid-movement')
+    ROOT = STUDY/'rises'
+    MOVEMENT = ['noise','pairs_light','pairs_heavy','move_light','move','move_heavy','split','both']
+    METHODS.extend(MOVEMENT)
 
 
 def templates(rate):
+    if MOVEMENT:
+        return [rate+'.'+k for k in ['usual','changes',*MOVEMENT]]
     if GAPS:
         return [f'{rate}.weekly.{k}' for k in ('usual','ed','both')]
     if STUDY.name=='rp16-rsv-context':
@@ -157,7 +166,11 @@ def collect(season,view,rate):
         def paths(sel):
             if GAPS:
                 return gap_draws(banks,weekly_q,i,sel)
-            return couple(banks[0][i,sel],banks[1][i,sel],weekly_q['common'][:,i],day,sel.start or 0)
+            q = weekly_q['common'][:,i]
+            result = couple(banks[0][i,sel],banks[1][i,sel],q,day,sel.start or 0)
+            for name,bank in zip(MOVEMENT,banks[2:],strict=True):
+                result[name] = match_quantiles(bank[i,sel].argsort(axis=0,kind='stable'),q)
+            return result
 
         # Repeat the direction assessment seed by seed within each weekly forecast.
         # Sorting within each seed here keeps changes in spread between fits out of this check.
@@ -215,6 +228,7 @@ def rank():
     pairs = [('changes','usual'),('trend','changes'),('trend','usual'),
              ('equal_paths','changes'),('equal_paths','usual')]
     pairs.extend((k,b) for k in NOISE for b in ('usual','changes'))
+    pairs.extend((k,b) for k in MOVEMENT for b in ('changes','random_trend'))
     if GAPS:
         pairs = [(k,b) for k in METHODS[1:] for b in METHODS[:2] if k!=b]+[('both_paths','ed_paths')]
         pairs.extend((k,'ed_paths') for k in SLOPES)

@@ -148,6 +148,21 @@ def change_loss(draws, truth, present, weights, units, curvature_share=0.):
     return (1-curvature_share)*pairs + curvature_share*curvature
 
 
+def movement_loss(draws, truth, present, weights, units):
+    """Score the change of two-week means in each draw, excluding incomplete paths."""
+    # Transform after differencing to retain the sign of the actual change.
+    # Use the minimum rise thresholds, five admissions or 0.05 percentage points.
+    unit = truth.new_tensor([5. if u=='count' else .0005 for u in units])[:,None]
+    complete = present.bool().all(1)
+
+    def movement(z):
+        diff = z[...,2:4,:,:].mean(-3) - z[...,:2,:,:].mean(-3)
+        return torch.asinh(torch.where(complete,diff,0.) / unit)
+
+    score = fair_crps_draws(movement(draws),movement(truth))
+    return (weights.sum(1) * score).sum()
+
+
 def continuation_loss(draws, truth, present, weights):
     """Compare the highest admission count in weeks 3–4 to that in weeks 1–2.
 
@@ -527,6 +542,12 @@ def fit_component(train, validation, channels, component, options, problem, scen
                                       y_mask[ids][:,h][:,:,channels], weights[ids][:,h],
                                       [problem.target_units[c] for c in channels], scenario.curvature_share)
                     loss = loss + scenario.change_weight * aux * scale
+                if scenario.movement_weight:
+                    h = problem.future_indices(scenario)[:4]
+                    aux = movement_loss(samples[:,:,h][:,:,:,channels], yb[:,h][:,:,channels],
+                                        y_mask[ids][:,h][:,:,channels], weights[ids][:,h],
+                                        [problem.target_units[c] for c in channels])
+                    loss = loss + scenario.movement_weight * aux * scale
                 if scenario.turn_weight:
                     # Keep early stopping on the same weekly and peak objectives as the parent.
                     h = problem.future_indices(scenario)[:4]

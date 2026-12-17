@@ -148,6 +148,41 @@ def covid_turns(national):
     (HERE/'rp16-covid-turns.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def covid_movement():
+    problem = Problem.load('problems/us-covid-short-term-coverage.json')
+    prior = json.loads((HERE/'rp16-covid-turns.json').read_text())
+    # The asinh change score on archived pilot draws was 3–6 times the
+    # pair score. Center its search at one fifth the paired loss weight.
+    candidates,parents = {},{}
+    for rate in ('base','slow'):
+        for name,noise,pairs,move in [
+                ('usual',False,0.,0.),('noise',True,0.,0.),
+                ('pairs_light',True,.5,0.),('changes',True,2.,0.),('pairs_heavy',True,8.,0.),
+                ('move_light',True,0.,.1),('move',True,0.,.4),('move_heavy',True,0.,1.6),
+                ('split',True,1.,.2),('both',True,2.,.4)]:
+            base = Scenario.from_string(prior['candidates'][f'growth.{rate}.paths.usual'])
+            model = replace(base,weekly_noise=noise,change_weight=pairs,movement_weight=move)
+            problem.validate_scenario(model)
+            key = rate+'.'+name
+            candidates[key] = model.scenario_string
+            if name!='usual':
+                parent = 'usual' if name=='noise' else 'noise' if not move else 'changes'
+                parents[key] = rate+'.'+parent
+    assert len(set(candidates.values()))==20
+    study = dict(description=(
+        'National COVID growth GRU with training-season continuations. Fit the other three seasons '
+        'of 2022–23 through 2025–26 holding out 2024–25 and 2025–26 separately. Simulated preliminary '
+        'reports and revised recent and future four weeks of admissions and ED labels. Evaluate the '
+        'same fits on archived Wednesday reports and with gaps filled. Primary comparison averages '
+        'both learning rates on archived issues with current admissions. Compare weekly deviations '
+        'and weight 0.4 on the change in two-week means to identical deviations and weight 2 on '
+        'all six signed weekly changes. Score direction after a rise and WIS of the change in means '
+        'with weekly quantiles fixed. Check peak timing, reversals, weekly WIS and peak size. Vary '
+        'both loss weights fourfold each way and try both together. Keep weekly epoch selection.'),
+        candidates=candidates,parents=parents,seeds=list(range(528,536)))
+    (HERE/'rp16-covid-movement.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def covid_extended():
     problem = Problem.load('problems/us-covid-12week-coverage.json')
     short = json.loads((HERE/'rp16-covid-turns.json').read_text())
@@ -492,6 +527,7 @@ def main():
     covid_paths(national)
     covid_outages(national)
     covid_turns(national)
+    covid_movement()
     covid_extended()
     nearby = live('live16-gru.json', 'own.base-gru-neighbors-turn.code4')
     rsv_paths(nearby)
