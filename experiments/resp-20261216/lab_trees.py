@@ -74,8 +74,8 @@ def fit(i):
     trees.fit(index(season,bag,rate),extra,CACHE/arm)
 
 
-def predictions(season,arm):
-    root = trees.ROOT if arm=='original' else CACHE/arm
+def predictions(season,arm,cache=CACHE):
+    root = trees.ROOT if arm=='original' else cache/arm
     pool = []
     for rate in RATES:
         q = 0.

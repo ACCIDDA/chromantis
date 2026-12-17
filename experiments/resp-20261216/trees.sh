@@ -4,7 +4,14 @@ export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 D=experiments/resp-20261216
 name=rp16-trees
 script=trees
-if [[ ${FALL:-0} == 1 ]]; then
+if [[ ${COMMUTE:-0} == 1 ]]; then
+    [[ ${FALL:-0} == 0 && ${LAB:-0} == 0 ]]
+    name=rp16-commuting
+    script=commuting
+    for season in 2024-2025 2025-2026; do
+        for bag in 0 1 2 3; do test -s "data/experiments/$name/$season-$bag.npz"; done
+    done
+elif [[ ${FALL:-0} == 1 ]]; then
     [[ ${LAB:-0} == 0 ]]
     name=rp16-fall-trees
     script=fall_trees
@@ -41,6 +48,6 @@ case "${1:?plan, launch, status or rank}" in
             --output=output/slurm/%x-%A_%a.log --wrap=".venv/bin/python $D/$script.py fit \$SLURM_ARRAY_TASK_ID")
         echo "Fit $job"
         sbatch "${opts[@]}" --job-name="$name-rank" --dependency="afterok:${job%%;*}" \
-           --output=output/slurm/%x-%j.log --wrap="FALL=${FALL:-0} LAB=${LAB:-0} bash $D/trees.sh rank";;
+           --output=output/slurm/%x-%j.log --wrap="FALL=${FALL:-0} LAB=${LAB:-0} COMMUTE=${COMMUTE:-0} bash $D/trees.sh rank";;
     *) exit 2;;
 esac
