@@ -76,6 +76,37 @@ def covid_paths(national):
     (HERE/'rp16-covid-paths.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def covid_outages(national):
+    problem = Problem.load('problems/us-covid-short-term-coverage.json')
+    candidates,parents = {},{}
+    for rate,lr in [('base',.0005),('slow',.00025)]:
+        for decoder,mode in [('growth','paths'),('growth','none'),('quantile','paths')]:
+            model = replace(national,decoder=decoder,turn_width=float(decoder=='growth'),lr=lr,
+                            continuations=mode,save_samples=decoder=='growth')
+            base = f'{decoder}.{rate}.{mode}'
+            conditions = [('unchanged',0.,False),('outage08',.08,True),('outage25',.25,True)]
+            if decoder=='growth' and mode=='paths':
+                conditions.append(('oneweek25',.25,False))
+            for label,probability,long in conditions:
+                variant = replace(model,release_dropout=probability,long_outages=long)
+                problem.validate_scenario(variant)
+                name = f'{base}.{label}'
+                candidates[name] = variant.scenario_string
+                if probability:
+                    parents[name] = base+'.unchanged'
+    assert len(set(candidates.values()))==20
+    study = dict(description=(
+        'Fresh paired COVID national GRUs. Train on three of 2022–23 through 2025–26 and hold out '
+        '2024–25 and 2025–26 in turn. Use simulated preliminary reports and revised admissions and ED '
+        'labels for the recent and future four weeks. Withhold both signals across all locations in '
+        '8% or 25% of training episodes. Hide the full 12 weeks half the time and one to six latest '
+        'weeks otherwise. Compare unchanged training and a newest-week-only outage. Keep the usual '
+        'independent 10% state mask throughout. Compare sampled growth with and without historical '
+        'matches and direct quantiles with matches. Replay Wednesday inputs with and without gap fills.'),
+        candidates=candidates,parents=parents,seeds=list(range(448,456)))
+    (HERE/'rp16-covid-outages.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def flu_changes(flu):
     problem = Problem.load('problems/us-flu-short-term-coverage.json')
     candidates, parents = {}, {}
@@ -139,6 +170,7 @@ def main():
     })
     national = live('live16-gru.json', 'own.slow-gru-national-turn.code0')
     covid_paths(national)
+    covid_outages(national)
     nearby = live('live16-gru.json', 'own.base-gru-neighbors-turn.code4')
     build('joint', 'us-respiratory-joint-short-term-coverage', {
         'national-growth': national,

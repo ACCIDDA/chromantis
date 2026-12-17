@@ -13,7 +13,7 @@ from strict import replay_path
 
 ROOT = Path('data/experiments')/(sys.argv[2] if __name__=='__main__' else 'rp16-flu')
 DEST = ROOT/'trajectories'
-DISEASE = 'covid' if ROOT.name=='rp16-covid-paths' else 'flu'
+DISEASE = 'covid' if ROOT.name.startswith('rp16-covid-') else 'flu'
 
 
 def files(job, season, view):
@@ -63,8 +63,12 @@ def covid_samples(fold, saved, view):
                 np.testing.assert_array_equal(f[key],saved[key])
             # Archived draws also used CPU. Original gap-filled forecasts used CUDA's different RNG.
             if view=='archived':
-                np.testing.assert_allclose(f['quantiles'][:,:,:,0],saved['quantiles'][:,:,:,0],atol=1)
-                np.testing.assert_allclose(f['quantiles'][:,:,:,1],saved['quantiles'][:,:,:,1],atol=1e-6)
+                # Different CPU kernels can disagree by several counts when a tail
+                # exceeds a million. Keep the integer rounding allowance for low counts.
+                q, prior = f['quantiles'],saved['quantiles']
+                np.testing.assert_allclose(q[:,:,:,0],prior[:,:,:,0],atol=1,rtol=1e-4)
+                np.testing.assert_allclose(q[:,:,:,1],prior[:,:,:,1],atol=1e-5,rtol=1e-4)
+                print('Max differences by target',meta['seed'],np.abs(q-prior).max((0,1,2,4)),flush=True)
             return f['samples']
 
 
@@ -141,9 +145,9 @@ def collect(name,job):
             fixed = dict((k,f[k]) for k in ['dates','mask','truth','targets','locations'])
         dates,locs = fixed['dates'],fixed['locations']
         for view in ['reported','archived']:
-            originals = files(job,season,'reported') if DISEASE=='covid' else None
+            originals = files(job,season,'reported') if ROOT.name=='rp16-covid-paths' else None
             draws = draw_bank(files(job,season,view),fixed,view,originals=originals)
-            if originals:
+            if DISEASE=='covid':
                 member = np.random.default_rng(968).choice(draws.shape[1],128,replace=False)
                 np.savez_compressed(DEST/f'{name}-{season}-{view}.npz',samples=draws[:,member],
                                     member=member,seeds=job['seeds'],**fixed)
