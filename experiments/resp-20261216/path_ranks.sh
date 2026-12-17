@@ -18,6 +18,10 @@ if [[ -n ${RISES:-} ]]; then
     [[ $RISES == flu || $RISES == rsv || $RISES == covid ]]
     name=rp16-$RISES-rises
     script=rises
+    if [[ ${SPATIAL:-0} == 1 ]]; then
+        name=rp16-$RISES-spatial
+        script=spatial_paths
+    fi
 fi
 case "${1:?plan, launch, status or rank}" in
     plan|status|rank)
