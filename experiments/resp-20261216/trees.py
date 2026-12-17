@@ -110,7 +110,7 @@ def training(panel,season,problem=P,*,seed=552,ed_delay=False):
         simulated = bank.batch(train,np.random.default_rng(seed+bag))
         if ed_delay:
             assert list(problem.targets)==['nhsn_flu_admissions','nssp_flu_proportion']
-            hide = np.random.default_rng(seed+bag+740000).random(len(simulated)) < .5
+            hide = np.random.default_rng(seed+bag+740000).random(len(simulated)) < (1. if ed_delay=='all' else .5)
             for i in np.flatnonzero(hide):
                 report = simulated[i]['available'].copy()
                 report[-1,1,:] = False
@@ -159,11 +159,11 @@ def prepare(season):
     np.savez(ROOT/f'{season}-test.npz',**test)
 
 
-def predict(X,y,w,Z,leaves,lr,seed,steps=STEPS):
+def predict(X,y,w,Z,leaves,lr,seed,steps=STEPS,*,min_leaf=100):
     predictions = []
     for q in LEVELS:
         tree = HistGradientBoostingRegressor(loss='quantile',quantile=float(q),learning_rate=lr,
-            max_leaf_nodes=leaves,min_samples_leaf=100,max_iter=max(steps),early_stopping=False,
+            max_leaf_nodes=leaves,min_samples_leaf=min_leaf,max_iter=max(steps),early_stopping=False,
             random_state=seed).fit(X,y,sample_weight=w)
         predictions.append(np.stack([v for i,v in enumerate(tree.staged_predict(Z),1) if i in steps]))
     # Rearrange crossing quantiles before inversion.
