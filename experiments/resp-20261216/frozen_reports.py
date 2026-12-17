@@ -144,13 +144,15 @@ def collect(season,name):
         extended = extend(draws[sources],lags,bank(panel,p,season))
         # Match the same eight-seed mixture convention used for the neural forecasts.
         pieces = extended.reshape(len(indices),8,512,4,2,52)
-        qs = np.quantile(pieces,LEVELS,axis=2)
+        # combine expects seed before quantile within each issue.
+        qs = np.quantile(pieces,LEVELS,axis=2).transpose(1,2,0,3,4,5)
+        assert qs.shape==(len(indices),8,len(LEVELS),4,2,52)
         qs[:,:,:,:,0] = np.floor(qs[:,:,:,:,0]+.5)
         from chromantis.evaluation.ensembles import combine
         q = np.empty_like(saved[:,indices])
         for j in range(len(indices)):
             for c in range(2):
-                q[:,j,:,c] = combine([dict(values=qs[:,j],channels=[0,1])],c,'mixture')
+                q[:,j,:,c] = combine([dict(values=qs[j],channels=[0,1])],c,'mixture')
         q[:,:,:,0] = np.floor(q[:,:,:,0]+.5)
         for j,lag in enumerate(lags):
             if lag<4:
