@@ -9,7 +9,7 @@ import pandas as pd
 from issue_uncertainty import OUT, compare
 
 ROOT = Path('data/experiments')
-STUDIES = ('rp16-covid-outages','rp16-rsv-paths')
+STUDIES = ('rp16-covid-outages','rp16-rsv-paths','rp16-covid-turns')
 KEYS = ['season','inputs','target']
 
 
@@ -22,6 +22,8 @@ def routing(study,names):
         if study=='rp16-covid-outages':
             if setting!='unchanged':
                 pairs.append((name,prefix+'.unchanged'))
+        elif study=='rp16-covid-turns' and prefix.endswith('.gaps'):
+            pairs.append((name,name.replace('.gaps.','.paths.')))
         elif study=='rp16-rsv-paths':
             if setting in ('gaps','gaps_changes'):
                 pairs.append((name,prefix+('.usual' if setting=='gaps' else '.changes')))
@@ -74,6 +76,9 @@ def summarize(study,paths=False):
             switched.append(chosen.assign(model=key))
             contrasts.extend([(fallback,normal),(key,normal),(key,fallback)])
         d = pd.concat([data,*switched],ignore_index=True)
+        if study=='rp16-covid-turns':
+            contrasts.extend((name,name.replace('.changes','.usual')) for name in names
+                             if name.endswith('.changes') and '.ed.' not in name)
         groups = dict(all=d.age.notna(),absent=d.age<0,stale=d.age>0,current=d.age==0,
                       both_current=(d.age==0)&(d.ed_fresh>=26),ed_delayed=(d.age==0)&(d.ed_fresh<26))
         metrics = (['peak_week_rps','reversal_brier','large_brier','interior_brier','peak_wis','total_wis','later_brier']
@@ -82,7 +87,13 @@ def summarize(study,paths=False):
             if d[metric].isna().all():
                 continue
             assert np.isfinite(d[metric]).all()
-            uncertainty.extend(compare(d,contrasts,metric,**meta))
+            uncertainty.extend(compare(d,contrasts,metric,group='all',**meta))
+            if study=='rp16-covid-turns':
+                # Zero-weight skipped weeks to keep four-week blocks on the real calendar.
+                current = d.assign(n=d.n.where(d.age==0,0))
+                for row in compare(current,contrasts,metric,group='current',**meta):
+                    row['issues'] = d.loc[d.age==0,'ref'].nunique()
+                    uncertainty.append(row)
             for group,take in groups.items():
                 if not take.any():
                     continue

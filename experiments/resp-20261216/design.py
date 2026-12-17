@@ -107,6 +107,47 @@ def covid_outages(national):
     (HERE/'rp16-covid-outages.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def covid_turns(national):
+    problem = Problem.load('problems/us-covid-short-term-coverage.json')
+    candidates, parents = {}, {}
+    for rate,lr in [('base',.0005),('slow',.00025)]:
+        model = replace(national,lr=lr,continuations='paths',save_samples=True)
+        for label,weight in [('usual',None),('noise',0.),('light',.5),('changes',2.)]:
+            shared = replace(model,weekly_noise=weight is not None,change_weight=weight or 0.)
+            variants = {'paths':shared}
+            if label in ('usual','changes'):
+                variants.update(none=replace(shared,continuations='none'),
+                                gaps=replace(shared,release_dropout=.08,long_outages=True))
+            if label=='usual':
+                variants['direct'] = replace(shared,decoder='quantile',turn_width=0.,save_samples=False)
+            if label=='changes':
+                variants['ed'] = replace(shared,ed_delay=.5)
+            for mode,variant in variants.items():
+                problem.validate_scenario(variant)
+                prefix = 'quantile' if mode=='direct' else 'growth'
+                name = f'{prefix}.{rate}.{mode}.{label}'
+                candidates[name] = variant.scenario_string
+                if mode=='ed':
+                    parents[name] = f'growth.{rate}.paths.changes'
+                elif label!='usual':
+                    parents[name] = f'growth.{rate}.{mode}.usual'
+                elif mode=='gaps':
+                    parents[name] = f'growth.{rate}.paths.usual'
+    assert len(set(candidates.values()))==20
+    study = dict(description=(
+        'National COVID GRUs with eight fresh paired seeds. Train on three of 2022–23 through '
+        '2025–26, holding out 2024–25 and 2025–26 in turn. Use simulated preliminary inputs and '
+        'revised admissions and ED labels for the recent and future four weeks. Replay archived '
+        'Wednesday inputs with and without gap fills. Primary comparison at learning rate 0.0005 '
+        'with 128 matched historical continuations adds independent weekly deviations and weight 2 '
+        'on signed changes to gradual growth. Check peak timing and reversal Brier scores on issues '
+        'with current admission reports alongside weekly WIS, peak size and totals. Check the same '
+        'contrast without matches and with nationwide gaps in 8% of training episodes. Separately '
+        'test weaker change losses, an extra week of ED delay in half of episodes and direct quantiles.'),
+        candidates=candidates,parents=parents,seeds=list(range(488,496)))
+    (HERE/'rp16-covid-turns.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def rsv_paths(nearby):
     problem = Problem.load('problems/us-rsv-short-term-coverage.json')
     candidates,parents = {},{}
@@ -272,6 +313,7 @@ def main():
     national = live('live16-gru.json', 'own.slow-gru-national-turn.code0')
     covid_paths(national)
     covid_outages(national)
+    covid_turns(national)
     nearby = live('live16-gru.json', 'own.base-gru-neighbors-turn.code4')
     rsv_paths(nearby)
     build('joint', 'us-respiratory-joint-short-term-coverage', {
