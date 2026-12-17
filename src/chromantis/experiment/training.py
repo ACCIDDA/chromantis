@@ -311,8 +311,9 @@ def fit_component(train, validation, channels, component, options, problem, scen
     paths = []
     if scenario.continuations != 'none':
         from chromantis.model.continuations import build_library, exclusions
-        if tuple(problem.target_units)!=('count','proportion') or tuple(problem.horizons)!=(1,2,3,4) or len(channels)!=2:
-            raise ValueError('Continuation library needs one admissions and ED pair with four forecasts')
+        # The retrieved four-week changes condition the encoder even for longer decoders.
+        if tuple(problem.target_units)!=('count','proportion') or tuple(problem.horizons[:4])!=(1,2,3,4) or len(channels)!=2:
+            raise ValueError('Continuation library needs one admissions and ED pair with forecast weeks 1–4')
         if scenario.continuations=='paths':
             paths = build_library(*unique_truth(train, with_dates=True),options['location_ids'],options['populations'])
         options = dict(options,continuations=scenario.continuations,path_sizes=[len(x) for x in paths])

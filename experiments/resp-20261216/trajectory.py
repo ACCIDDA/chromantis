@@ -94,7 +94,7 @@ def draw_bank(paths, fixed, view, *, continuous=False, originals=None):
                 x = f['samples'][ix]
             else:
                 x = covid_samples(originals[j].parents[1],f,view)[ix]
-            assert x.shape==(len(dates),512,4,2,len(fixed['locations']))
+            assert x.shape==(len(dates),512,dates.shape[1],2,len(fixed['locations']))
             pieces.append(x)
     draws = np.concatenate(pieces,axis=1)
     assert np.isfinite(draws).all()
@@ -118,7 +118,7 @@ def reversals(z,count):
     """Flag any turn and a stricter event with both successive steps large."""
     d = np.diff(z,axis=-1)
     turn = d[...,1:]*d[...,:-1]<0
-    # At least 10% of the four-week mean, with a floor of five admissions
+    # At least 10% of the window mean, with a floor of five admissions
     # or 0.05 percentage points of ED visits. Apply the same rule per draw.
     minimum = np.maximum(5. if count else .0005, .1*z.mean(-1))
     large = abs(d)>=minimum[...,None]
@@ -131,11 +131,13 @@ def metrics(x,y,count):
         q = np.quantile(v,LEVELS,axis=1).T
         return loss(q,truth)
     when, day = x.argmax(2), y.argmax(1)
-    rps = sum(((when<=h).mean(1)-(day<=h))**2 for h in range(3))
+    weeks = y.shape[-1]
+    assert weeks==x.shape[-1] and weeks in (4,12)
+    rps = sum(((when<=h).mean(1)-(day<=h))**2 for h in range(weeks-1))
     def interior(a):
-        return a[...,1:3].max(-1)>np.maximum(a[...,0],a[...,3])
+        return a[...,1:-1].max(-1)>np.maximum(a[...,0],a[...,-1])
     def late(a):
-        return a[...,2:].max(-1)>a[...,:2].max(-1)
+        return a[...,weeks//2:].max(-1)>a[...,:weeks//2].max(-1)
     turns,large = reversals(x,count)
     seen,big = reversals(y,count)
     reversal,major = turns.mean(1),large.mean(1)

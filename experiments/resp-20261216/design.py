@@ -148,6 +148,39 @@ def covid_turns(national):
     (HERE/'rp16-covid-turns.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def covid_extended():
+    problem = Problem.load('problems/us-covid-12week-coverage.json')
+    short = json.loads((HERE/'rp16-covid-turns.json').read_text())
+    candidates, parents = {}, {}
+    for rate in ('base','slow'):
+        for label in ('usual','changes'):
+            prefix = f'growth.{rate}.paths.{label}'
+            model = Scenario.from_string(short['candidates'][prefix])
+            for window,share in [('weekly',None),('twelve',0.),('joint',.5),('four',1.)]:
+                variant = replace(model,tail_share=.2,peak_loss_weight=0. if share is None else 2.,
+                                  weekly_selection=share is not None,first_peak_share=share or 0.)
+                problem.validate_scenario(variant)
+                name = f'{prefix}.{window}'
+                candidates[name] = variant.scenario_string
+                if share is not None:
+                    parents[name] = f'{prefix}.weekly'
+    assert len(set(candidates.values()))==16
+    study = dict(description=(
+        'Can a twelve-week COVID path issued before reports stop cover a prolonged gap? Fit national '
+        'growth GRUs on three of 2022–23 through 2025–26, excluding 2024–25 and 2025–26 in turn. '
+        'Use simulated preliminary inputs and 128 matched training continuations. Learn revised '
+        'admissions and ED for four recent and twelve future weeks. Reserve 20% of future weekly loss '
+        'for weeks 5–12. Use the same seeds, rates and weekly deviations with change loss or ordinary '
+        'growth as the four-week rp16-covid-turns fits. Compare no peak loss with weight 2 on '
+        'admission peak size and timing over four weeks, twelve weeks or both equally. Select epochs '
+        'on weekly validation loss. Primary comparison uses joint peak losses, change loss and rate '
+        '0.0005 versus the paired four-week model extended using training blocks. Shift complete '
+        'paths by one, three and six weeks on matched archived issues and by the observed delay on '
+        'actual interruptions. Check ordinary first-four-week WIS and both peak windows separately.'),
+        candidates=candidates,parents=parents,seeds=short['seeds'])
+    (HERE/'rp16-covid-extended.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def rsv_paths(nearby):
     problem = Problem.load('problems/us-rsv-short-term-coverage.json')
     candidates,parents = {},{}
@@ -376,6 +409,7 @@ def main():
     covid_paths(national)
     covid_outages(national)
     covid_turns(national)
+    covid_extended()
     nearby = live('live16-gru.json', 'own.base-gru-neighbors-turn.code4')
     rsv_paths(nearby)
     build('joint', 'us-respiratory-joint-short-term-coverage', {
