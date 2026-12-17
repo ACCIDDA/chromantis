@@ -125,6 +125,46 @@ def uncertainty(data,contrasts,*,rsv_context=False):
     return pd.DataFrame(rows).rename(columns={'model':'factor'}).drop(columns='baseline')
 
 
+def rsv_paths(data,panel):
+    """Score four-week paths on the same state trends as the weekly RSV comparisons."""
+    from paired import rsv_trends, FIXED
+    cases,contrasts = design('rsv-context')
+    metrics = ['peak_week_rps','peak_wis','peak_logwis','total_wis','total_logwis',
+               'reversal_brier','large_brier','interior_brier','later_brier']
+    rows = []
+    for (season,view,target),g in data[data.kind=='intact'].groupby(KEYS):
+        with np.load(FIXED/'rv-s-r01'/'archived'/f'rsv-{season}.npz') as f:
+            c = list(f['targets']).index(target)
+            i,l = np.nonzero(f['mask'][:,:,c].all(1)&(f['locations']!='US'))
+            tags = pd.DataFrame(dict(ref=f['dates'][i,0].astype(str),location=f['locations'][l],
+                **{k:v[i,l] for k,v in rsv_trends(panel,f).items()}))
+        assert set(g.name)==set(cases) and len(g)==len(tags)*len(cases)
+        g = g.merge(tags,on=['ref','location'],validate='m:1',how='left')
+        assert g.current_admissions.notna().all() and not g.duplicated(['name','ref','location']).any()
+        dates = sorted(tags.ref.unique())
+        for group in ['current_admissions','opposite_trend','same_trend']:
+            by = g[g[group]].groupby(['ref','name'])
+            n = tags[tags[group]].groupby('ref').size().reindex(dates,fill_value=0)
+            stat = by[metrics].mean()
+            for metric in metrics:
+                if stat[metric].isna().all():
+                    continue
+                values = stat[metric].unstack('name').reindex(dates,fill_value=0)
+                assert np.isfinite(values.to_numpy()).all()
+                sides = {}
+                for factor,pairs in contrasts.items():
+                    for j,suffix in enumerate(['','_base']):
+                        sides[factor+suffix] = values[[p[j] for p in pairs]].mean(axis=1)
+                d = pd.DataFrame(sides).reset_index().melt(id_vars='ref',var_name='model',value_name=metric)
+                # Keep skipped dates at zero weight to preserve actual four-week blocks.
+                d['n'] = d.ref.map(n)
+                for row in compare(d,[(k,k+'_base') for k in contrasts],metric,
+                                   season=season,inputs=view,target=target,group=group):
+                    row['issues'] = int((n>0).sum())
+                    rows.append(row)
+    return pd.DataFrame(rows).rename(columns={'model':'factor'}).drop(columns='baseline')
+
+
 def analyze(study):
     cases,contrasts = design(study)
     seed_ids = RSV_SEEDS if study=='rsv-context' else SEEDS

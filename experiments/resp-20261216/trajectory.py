@@ -205,6 +205,15 @@ def rank(names):
     stat = d.groupby(['name',*keys[:4]]).mean(numeric_only=True)
     stat['n'] = d.groupby(['name',*keys[:4]]).size()
     stat.to_csv(OUT/f"{ROOT.name.removeprefix('rp16-')}-trajectories.csv")
+    if ROOT.name=='rp16-rsv-context':
+        import json
+        from chromantis.dataset.build import load, for_hub
+        from chromantis.experiment.provenance import sha256
+        from factorial import rsv_paths
+        meta = json.loads((ROOT/'experiment.json').read_text())
+        assert sha256(meta['dataset'])==meta['dataset_sha256']
+        stats = rsv_paths(d,for_hub(load(meta['dataset']),'rsv'))
+        stats.to_csv(OUT/'rp16-rsv-context-path-effects.csv',index=False)
     print(stat.xs(('archived',f'nhsn_{DISEASE}_admissions','intact'),level=('inputs','target','kind')).round(5).to_string())
 
 
