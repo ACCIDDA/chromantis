@@ -348,6 +348,45 @@ def flu_delays(flu):
     (HERE/'rp16-flu-delays.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def gap_confirmation(flu):
+    problem = Problem.load('problems/us-flu-short-term-coverage.json')
+    candidates,parents = {},{}
+    for rate,lr in [('base',.0005),('slow',.00025)]:
+        base = replace(flu,lr=lr,weekly_noise=True,change_weight=2.)
+        common = replace(base,release_dropout=.25,long_outages=True)
+        both = replace(common,ed_delay=.5)
+        variants = dict(usual=base,ed=replace(base,ed_delay=.5),common=common,both=both,
+                        rare=replace(both,release_dropout=.08),short=replace(both,long_outages=False),
+                        donor=replace(base,reporting_missingness=True),
+                        donor_ed=replace(base,reporting_missingness=True,ed_delay=.5))
+        for source in ['modern_pair','varied_pair']:
+            variants[source] = replace(both,ili_training='pretrain',ili_units='own',ili_steps=200,
+                                       ili_series=source,ili_path='data/processed/flu-waves-confirm-20261216.npz')
+        prefix = rate+'.weekly.'
+        for label,model in variants.items():
+            problem.validate_scenario(model)
+            candidates[prefix+label] = model.scenario_string
+            if label!='usual':
+                ref = dict(common='usual',ed='usual',donor='usual',donor_ed='ed',both='usual')
+                parents[prefix+label] = prefix+ref.get(label,'both')
+    assert len(set(candidates.values()))==20
+    study = dict(description=(
+        'Flu holiday MLP with weekly deviations and signed change loss. Eight new paired seeds. '
+        'Hold out 2024–25 and 2025–26 separately. Fit the other three of 2022–23 through 2025–26 '
+        'using simulated preliminary histories and revised admissions and ED labels for four recent '
+        'and four future weeks. Compare ordinary histories with common national gaps in 25% of '
+        'episodes (one to six weeks or all history with equal probability), an extra ED delay of one '
+        'week in half of episodes, or both independently. Also test shorter or rarer gaps, replaying '
+        'training-season donor masks with and without an extra ED delay, and 200 preliminary updates '
+        'on modern or simulated waves before training with both gaps. On archived Wednesdays primary '
+        'admission comparison is equal B7 and original holiday quantiles when current, otherwise equal '
+        'pooled trees and the new network trained with both gaps versus trees alone during gaps. '
+        'Average scores across rates within season. Compare native paths, ED, coverage, log scores, '
+        'omitting four issues and using revised fills separately.'),
+        candidates=candidates,parents=parents,seeds=list(range(520,528)))
+    (HERE/'rp16-flu-gap-confirm.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def flu_sources(flu):
     problem = Problem.load('problems/us-flu-short-term-coverage.json')
     candidates,parents = {},{}
@@ -441,6 +480,7 @@ def main():
     flu_changes(flu)
     flu_persistence(flu)
     flu_delays(flu)
+    gap_confirmation(flu)
     flu_sources(flu)
     flu_waves(flu)
     wave_confirmation(flu)

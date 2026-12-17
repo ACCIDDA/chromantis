@@ -85,7 +85,7 @@ def evaluate(root, job):
                         parts.update({f'h{j}':h==j for j in range(4)})
                         if root.name=='rp16-rsv-context':
                             parts.update({k:v[i,l] for k,v in trends.items()})
-                        if root.name in ('rp16-flu-wave-confirm','rp16-flu-delays'):
+                        if root.name in ('rp16-flu-wave-confirm','rp16-flu-delays','rp16-flu-gap-confirm'):
                             # Use the archive's availability before retrospective fills in both views.
                             admissions,ed = fixed['age'][i,:,l].T
                             parts.update(both_current=(admissions==0)&(ed==0),
@@ -159,6 +159,9 @@ if __name__=='__main__':
         from outage_switch import STUDIES, summarize
         if root.name in STUDIES:
             summarize(root.name)
+        if root.name in ('rp16-flu-delays','rp16-flu-gap-confirm'):
+            from gap_blend import analyze
+            analyze(root.name)
         if root.name=='rp16-flu-wave-confirm':
             from transfer_blend import analyze
             analyze(root.name)
