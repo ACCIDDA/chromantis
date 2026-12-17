@@ -11,6 +11,7 @@ import pandas as pd
 from chromantis.experiment.planner import read_jobs, seed_state
 from chromantis.model.scenario import Scenario
 from chromantis.problem import Problem
+import count_noise
 from fall import LEVELS, OUT, ROOT, scores
 from fall_inputs import DAYS, REFERENCE, SEASON, snapshots
 from fall_tasks import benchmark, views
@@ -96,6 +97,8 @@ def path_scores(samples,fixed,info):
             x = samples[i,:,:,c].transpose(2,0,1)[take]
             y = fixed['truth'][i,:,c].T[take]
             s = metrics(x,y,c==0)
+            if len(y[0])==4 and target=='nhsn_covid_admissions':
+                s = s.assign(**count_noise.movement(x,y,c==0))
             if 'past' in fixed:
                 past = fixed['past'][i,c,take]
                 rise = np.isfinite(past)
@@ -205,10 +208,17 @@ def projected(x,folder,view,fixed,template,seeds,forecasts):
                 if method!='intact' and name not in ('half_gaps','ed_trees','gap_blend'):
                     continue
                 samples = match_quantiles(ranks,q[:,i])
-                examples.setdefault(name+'__'+method,[]).append(samples[ids])
-                if window['mask'][0].all(0).any():
-                    info = dict(inputs=view,template=template,margin=name,ordering=method)
-                    stats.append(path_scores(samples[None],window,info))
+                variants = {method:samples}
+                if name=='covid_admissions_tree_ed':
+                    assert fixed['locations'][-1]=='US'
+                    variants.update(count_noise.perturb(samples,fixed['dates'][i,0]))
+                for label,z in variants.items():
+                    if label!=method:
+                        np.testing.assert_array_equal(np.quantile(z,LEVELS,axis=0),q[:,i])
+                    examples.setdefault(name+'__'+label,[]).append(z[ids])
+                    if window['mask'][0].all(0).any():
+                        info = dict(inputs=view,template=template,margin=name,ordering=label)
+                        stats.append(path_scores(z[None],window,info))
     folder.mkdir(parents=True,exist_ok=True)
     np.savez_compressed(folder/'matched.npz',**{k:np.stack(v) for k,v in examples.items()},
                         seeds=seeds,member=ids,template=template,levels=LEVELS,
@@ -226,6 +236,24 @@ def flu_blends(fixed,forecasts,models):
     for c,name in enumerate(('base.weekly.both','base.weekly.ed')):
         q[:,:,:,c] = combination(fixed,forecasts,trees,models[name])[:,:,:,c]
     forecasts['gap_blend'] = q
+
+
+def respiratory_blends(disease,view,fixed,forecasts):
+    """Select the same four-season tree forecasts for every neural trajectory template."""
+    folder = Path('data/experiments/rp16-resp-trees-confirm')/f'{disease}-{SEASON}'
+    with np.load(folder/f'{view}-paths.npz') as saved:
+        for k in ('locations','targets','dates','age'):
+            np.testing.assert_array_equal(saved[k],fixed[k])
+    with np.load(folder/f'{view}-weekly.npz') as saved:
+        np.testing.assert_array_equal(saved['parent'],fixed[disease])
+        np.testing.assert_array_equal(saved['half'],fixed['half'])
+        forecasts['tree'] = saved['outages-7']
+        forecasts['tree_parent'] = saved['outages-7+parent']
+        if disease=='covid':
+            for key,label in [('parent','covid_admissions_tree_ed'),('trend-0.5','tilted_admissions_tree_ed')]:
+                q = saved[key].copy()
+                q[:,:,:,1] = forecasts['tree'][:,:,:,1]
+                forecasts[label] = q
 
 
 def rank(root,disease,jobs):
@@ -258,6 +286,8 @@ def rank(root,disease,jobs):
                 inputs[name] = folder,files,job['seeds']
         if disease=='flu':
             flu_blends(fixed,forecasts,models)
+        else:
+            respiratory_blends(disease,view,fixed,forecasts)
         for name,q in forecasts.items():
             if name in models:
                 np.testing.assert_array_equal(q,models[name])

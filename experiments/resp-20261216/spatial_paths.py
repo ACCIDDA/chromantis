@@ -8,7 +8,7 @@ from chromantis.dataset.extract import HHS_REGIONS
 from chromantis.experiment.planner import read_jobs
 from fall import LEVELS, OUT, scores
 from issue_uncertainty import compare
-from rises import CASES, DISEASE, STUDY, STRICT, common, couple, templates
+from rises import CASES, DISEASE, METHODS, NOISE, STUDY, STRICT, common, couple, templates
 from trajectory import draw_bank, files, metrics
 
 ROOT = STUDY/'spatial-paths'
@@ -72,7 +72,7 @@ def collect(season,view,rate):
         if not ok.any():
             continue
         y = fixed['truth'][i,:,:,:-1]
-        for name,x in couple(banks[0][i],banks[1][i],q[:,i]).items():
+        for name,x in couple(banks[0][i],banks[1][i],q[:,i],ref).items():
             local = x[...,:-1]
             orders = assignments(fixed['locations'],len(x),9216+i)
             for linkage,idx in orders.items():
@@ -95,11 +95,12 @@ def rank():
         for outcome,g in data.groupby('outcome'):
             info = dict(season=season,inputs=view,rate=rate,outcome=outcome)
             assert g.groupby('ref').actual.nunique().eq(1).all()
-            assert g.groupby('ref').size().eq(12).all()
+            assert g.groupby('ref').size().eq(3*len(METHODS)).all()
             by = g.groupby(['template','linkage'])
             rows.append(by.mean(numeric_only=True).assign(n=by.size(),**info).reset_index())
             pairs = [(m+'.intact',m+'.'+k) for m in g.template.unique() for k in ['regional','independent']]
             pairs.extend((m+'.intact',k+'.intact') for m,k in [('changes','usual'),('trend','changes'),('equal_paths','usual')])
+            pairs.extend((m+'.intact',k+'.intact') for m in NOISE for k in ['usual','changes'])
             # If a state is missing, preserve the calendar and give the issue zero weight.
             dates = pd.date_range(g.ref.min(),g.ref.max(),freq='7D').strftime('%Y-%m-%d')
             idx = pd.MultiIndex.from_product([dates,g.model.unique()],names=['ref','model'])

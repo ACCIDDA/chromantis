@@ -12,6 +12,7 @@ from chromantis.experiment.planner import read_jobs
 from chromantis.experiment.provenance import sha256
 from blend_paths import SMOOTH, margins, match_quantiles, smooth_orders
 from coupling import tree_quantiles
+import count_noise
 from fall import LEVELS, OUT
 from issue_uncertainty import compare
 import peak_lag
@@ -39,6 +40,8 @@ METHODS = ['previous','new_weekly','ed_paths','both_paths'] if GAPS else ['usual
 # quarter of each target's rank slope, or only a quarter of the other slope.
 SLOPES = {'shared_trend':('shared',.5),'other_trend':('other',.25)} if GAPS=='gap-confirm' else {}
 METHODS.extend(SLOPES)
+NOISE = count_noise.METHODS if DISEASE=='covid' else []
+METHODS.extend(NOISE)
 
 
 def templates(rate):
@@ -86,14 +89,19 @@ def common(fixed,season,view):
     return q['half_admissions_neighbors_ed' if DISEASE=='rsv' else 'covid_admissions_half_ed']
 
 
-def couple(first,second,q):
+def couple(first,second,q,day,offset=0):
     # Shared transformations across all seeds. Never mix members independently by week.
     a,b = [np.argsort(v,axis=0,kind='stable') for v in (first,second)]
     usual,changes = match_quantiles(a,q),match_quantiles(b,q)
     mix = np.concatenate([usual,changes])
     np.testing.assert_array_equal(np.quantile(mix,LEVELS,axis=0),q)
     _,trend = next(smooth_orders(b,{'trend':SMOOTH['trend']}))
-    return dict(usual=usual,changes=changes,equal_paths=mix,trend=match_quantiles(trend,q))
+    result = dict(usual=usual,changes=changes,equal_paths=mix,trend=match_quantiles(trend,q))
+    if NOISE:
+        for name,z in count_noise.perturb(usual,day,offset):
+            np.testing.assert_array_equal(np.quantile(z,LEVELS,axis=0),q)
+            result[name] = z
+    return result
 
 
 def gap_margins(fixed,season,view,names):
@@ -131,6 +139,7 @@ def collect(season,view,rate):
     root = STRICT/'rv-s-r01' if DISEASE=='rsv' else STRICT
     with np.load(root/view/f'{DISEASE}-{season}.npz') as f:
         fixed = dict(f)
+    assert fixed['locations'][-1]=='US'
     meta = json.loads((STUDY/'experiment.json').read_text())
     assert sha256(meta['dataset'])==meta['dataset_sha256']
     panel = for_hub(load(meta['dataset']),'flusight' if DISEASE=='flu' else DISEASE)
@@ -148,7 +157,7 @@ def collect(season,view,rate):
         def paths(sel):
             if GAPS:
                 return gap_draws(banks,weekly_q,i,sel)
-            return couple(banks[0][i,sel],banks[1][i,sel],weekly_q['common'][:,i])
+            return couple(banks[0][i,sel],banks[1][i,sel],weekly_q['common'][:,i],day,sel.start or 0)
 
         # Repeat the direction assessment seed by seed within each weekly forecast.
         # Sorting within each seed here keeps changes in spread between fits out of this check.
@@ -179,12 +188,14 @@ def collect(season,view,rate):
                 x = z[:,:,c].transpose(2,0,1)[take]
                 v = past[i,c,take]
                 result = metrics(x,y,c==0)
+                if NOISE:
+                    result = result.assign(**count_noise.movement(x,y,c==0))
                 rise = np.isfinite(v)
                 if rise.any():
                     for key,values in direction(x[rise],y[rise],v[rise],c==0).items():
                         result.loc[rise,key] = values.astype(float)
                 rows.append(result.assign(target=target,model=method,ref=day,location=fixed['locations'][take],
-                                          age=fixed['age'][i,c,take],rising=rise))
+                                          age=fixed['age'][i,c,take],admission_age=fixed['age'][i,0,take],rising=rise))
     folder = ROOT/f'{season}-{view}-{rate}'
     folder.mkdir(parents=True,exist_ok=True)
     np.savez_compressed(folder/'examples.npz',**{k:np.stack(v) for k,v in examples.items()},
@@ -203,6 +214,7 @@ def rank():
     summaries,uncertainty,weekly_rows,seed_rows = [],[],[],[]
     pairs = [('changes','usual'),('trend','changes'),('trend','usual'),
              ('equal_paths','changes'),('equal_paths','usual')]
+    pairs.extend((k,b) for k in NOISE for b in ('usual','changes'))
     if GAPS:
         pairs = [(k,b) for k in METHODS[1:] for b in METHODS[:2] if k!=b]+[('both_paths','ed_paths')]
         pairs.extend((k,'ed_paths') for k in SLOPES)
@@ -225,20 +237,23 @@ def rank():
         for event in ('decline','continue'):
             assert d[event+'_actual'].notna().eq(d.rising).all()
         for (target,area),g in d.groupby(['target',np.where(d.location=='US','US','states')]):
-            for name,take in dict(all=g.age.notna(),rising=g.rising,current=g.rising&(g.age==0),
-                                  delayed=g.rising&(g.age==1)).items():
+            groups = dict(all=g.age.notna(),rising=g.rising,current=g.rising&(g.age==0),
+                          delayed=g.rising&(g.age==1))
+            if NOISE:
+                groups.update(current_admissions=g.admission_age==0,rising_current=g.rising&(g.admission_age==0))
+            for name,take in groups.items():
                 if not take.any():
                     continue
                 data = g[take]
                 meta = dict(**info,target=target,area=area,group=name)
                 by = data.groupby('model')
                 stat = by.mean(numeric_only=True).assign(n=by.size(),weeks=by.ref.nunique(),**meta)
-                if name=='all':
+                if name in ('all','current_admissions'):
                     # Direction is defined only for a reported rise.
                     stat.loc[:,['direction_rps','decline_prob','decline_actual','continue_prob',
                                 'continue_actual','change_wis']] = np.nan
                 summaries.append(stat.reset_index())
-                if area!='states' or name not in ('all','rising'):
+                if area!='states' or name not in ('all','rising','current_admissions','rising_current'):
                     continue
                 by = data.groupby(['ref','model'])
                 issues = by.mean(numeric_only=True).assign(n=by.size())
@@ -246,7 +261,9 @@ def rank():
                 idx = pd.MultiIndex.from_product([dates,METHODS],names=['ref','model'])
                 padded = issues.reindex(idx,fill_value=0).reset_index()
                 metrics_ = ['peak_week_rps','peak_wis','large_brier','reversal_brier','total_wis']
-                if name=='rising':
+                if NOISE:
+                    metrics_.append('movement_wis')
+                if name in ('rising','rising_current'):
                     metrics_ += ['direction_rps','change_wis']
                 for metric in metrics_:
                     if issues[metric].notna().all():
