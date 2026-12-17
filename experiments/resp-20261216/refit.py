@@ -1,0 +1,225 @@
+"""Replay four-season research fits on frozen 2026–27 issues. Never export Hub files."""
+import json
+from pathlib import Path
+import pickle
+import sys
+from tempfile import TemporaryDirectory
+
+import numpy as np
+import pandas as pd
+
+from chromantis.experiment.planner import read_jobs, seed_state
+from chromantis.model.scenario import Scenario
+from chromantis.problem import Problem
+from fall import LEVELS, OUT, ROOT, scores
+from fall_inputs import DAYS, REFERENCE, SEASON, snapshots
+from fall_tasks import benchmark, views
+from issue_uncertainty import compare
+from seasons import read_model
+from trajectory import metrics
+
+
+def replay(root,disease,job,seed):
+    import torch
+    from chromantis.experiment.fit import ForecastSlice
+    from chromantis.experiment.training import evaluate
+    from chromantis.model.network import load_model
+
+    run,_,done = seed_state(root,job['scenario'],seed)
+    assert done
+    fold = run/f'eval_{SEASON}'
+    meta = json.loads((fold/'manifest.json').read_text())
+    problem = Problem.load(root/'problem.json')
+    scenario = Scenario.from_string(job['scenario'])
+    assert meta['problem_sha256']==problem.hash and meta['scenario']==scenario.scenario_string
+    assert meta['seed']==seed and meta['held_out_season']==SEASON and meta['eval_members']==512
+    assert meta['fold']['training_seasons']==[f'{y}-{y+1}' for y in range(2022,2026)]
+    assert scenario.forecast_view=='corrected' and scenario.reconstruction_labels
+    assert not problem.covariate_names(scenario.covariate_set) and scenario.lookback==12
+    model = load_model(torch.load(fold/'model.pt',map_location='cpu',weights_only=False))
+    model = ForecastSlice(model,problem.future_indices(scenario))
+    with (fold/'nowcaster.pkl').open('rb') as stream:
+        corrector = pickle.load(stream)
+    saved = {}
+    for view in views(disease):
+        eps = snapshots(disease,view)
+        assert eps[0]['input_names']==problem.input_names(scenario.input_set)
+        assert eps[0]['target_names']==problem.targets
+        results = []
+        for ep in eps:
+            assert not ep['target_available'].any() and not ep['filled'].any()
+            # The November 11 issue is the only change in the Thursday replay.
+            key = ep['forecast_cutoff_utc']
+            if key not in saved:
+                with TemporaryDirectory() as folder:
+                    torch.manual_seed(seed+1000)
+                    evaluate(model,corrector.apply_batch([ep]),512,'cpu',Path(folder),keep_samples=True)
+                    with np.load(Path(folder)/'forecasts.npz') as f:
+                        assert not f['mask'].any() and f['forecast_cutoff_utc'][0]==key
+                        np.testing.assert_array_equal(f['target_dates'][0],ep['target_dates'])
+                        np.testing.assert_array_equal(f['quantile_levels'],LEVELS)
+                        assert ('samples' in f)==(scenario.decoder=='growth')
+                        saved[key] = {k:f[k] for k in ['quantiles','samples'] if k in f}
+            results.append(saved[key])
+        dest = root/'fall'/job['name']/view
+        dest.mkdir(exist_ok=True,parents=True)
+        values = {k:np.concatenate([r[k] for r in results],axis=int(k=='quantiles')) for k in results[0]}
+        assert all(np.isfinite(x).all() for x in values.values())
+        temp = dest/f's{seed}.tmp.npz'
+        np.savez_compressed(temp,**values,locations=eps[0]['locations'],target_names=problem.targets,
+            target_dates=[e['target_dates'] for e in eps],cutoffs=[e['forecast_cutoff_utc'] for e in eps],
+            seed=seed,quantile_levels=LEVELS,scenario=job['scenario'])
+        temp.replace(dest/f's{seed}.npz')
+    assert len(saved)==len(DAYS)+len(views(disease))-1
+    print(job['name'],seed,len(saved),'distinct forecasts',flush=True)
+
+
+def path_scores(samples,fixed,info):
+    blocks = []
+    for i,day in enumerate(fixed['dates'][:,0]):
+        for c,target in enumerate(fixed['targets']):
+            take = fixed['mask'][i,:,c].all(0)
+            if not take.any():
+                continue
+            x = samples[i,:,:,c].transpose(2,0,1)[take]
+            y = fixed['truth'][i,:,c].T[take]
+            s = metrics(x,y,c==0)
+            # Strict reversals in either direction. A flat week breaks the sequence.
+            def turns(z):
+                delta = np.diff(z,axis=-1)
+                return ((delta[...,1:]*delta[...,:-1])<0).any(-1)
+            prob = turns(x).mean(1)
+            blocks.append(s.assign(**info,ref=day,target=target,location=fixed['locations'][take],
+                          reversal_prob=prob,reversal_actual=turns(y),reversal_brier=(prob-turns(y))**2))
+    return pd.concat(blocks,ignore_index=True)
+
+
+def reference_draws(disease,view,fixed):
+    """Recover the 16-seed fixed network's joint paths on exactly the same issue window."""
+    name = REFERENCE[disease]
+    eps = snapshots(disease,view)
+    day_draws = []
+    for i,day in enumerate(DAYS):
+        source = ROOT/name/day
+        if disease!='flu' and day=='2026-11-11':
+            label = 'strict' if view=='archived' else 'thursday'
+            source = Path(f'data/experiments/rp16-{label}-fall')/name
+        files = sorted(source.glob('*/s*/forecasts.npz'))
+        assert [p.parent.name for p in files]==[f's{s}' for s in range(42,58)]
+        weekly_q = read_model(files,fixed['dates'][i:i+1,0],fixed['locations'],fixed['targets'])
+        np.testing.assert_allclose(weekly_q[:,0],fixed[name][:,i],atol=1e-9)
+        members = []
+        for file in files:
+            with np.load(file) as f:
+                assert f['forecast_cutoff_utc'][0]==eps[i]['forecast_cutoff_utc']
+                np.testing.assert_array_equal(f['locations'],fixed['locations'])
+                np.testing.assert_array_equal(f['target_dates'][0].astype('datetime64[D]'),fixed['dates'][i])
+                ix = [list(f['target_names']).index(t) for t in fixed['targets']]
+                members.append(np.take(f['samples'][0],ix,axis=2))
+        day_draws.append(np.concatenate(members,axis=0))
+    return np.stack(day_draws)
+
+
+def summarize_paths(x,folder,disease,view,fixed,name,seeds):
+    assert x.shape==(len(DAYS),len(seeds)*512,4,2,52) and np.isfinite(x).all()
+    x[:,:,:,0] = np.floor(x[:,:,:,0]+.5)
+    x[:,:,:,1] = x[:,:,:,1].clip(0,.25 if disease=='flu' else 1.)
+    keep = np.random.default_rng(968).choice(x.shape[1],128,replace=False)
+    folder.mkdir(exist_ok=True,parents=True)
+    np.savez_compressed(folder/'examples.npz',samples=x[:,keep],seeds=seeds,member=keep,
+                        **{k:fixed[k] for k in ['locations','dates','targets','mask','truth']})
+    return path_scores(x,fixed,dict(inputs=view,model=name))
+
+
+def weekly(q,fixed,info):
+    rows,issues = [],[]
+    for c,target in enumerate(fixed['targets']):
+        mask = fixed['mask'][:,:,c]
+        i,h,l = np.nonzero(mask)
+        locs = fixed['locations'][l]
+        state = locs!='US'
+        y = fixed['truth'][:,:,c][mask]
+        result = scores(q[:,:,:,c][:,mask].T,y,c==0)
+        age = fixed['age'][i,c,l]
+        groups = dict(states=state,US=~state,fresh=state&(age==0),stale=state&(age>0),
+                      absent=state&(age<0),later=state&(h>=2),latest_three=state&(i>=len(DAYS)-3))
+        groups.update({f'h{j}':state&(h==j) for j in range(4)})
+        for group,take in groups.items():
+            if take.any():
+                rows.append(dict(**info,target=target,group=group,n=take.sum(),**result[take].mean().to_dict()))
+        by = result[state].assign(ref=fixed['dates'][i[state],0]).groupby('ref')
+        issues.append(by[['wis','logwis']].mean().assign(**info,target=target,n=by.size()).reset_index())
+    return rows,issues
+
+
+def rank(root,disease,jobs):
+    rows,issues,paths,uncertainty = [],[],[],[]
+    base = ['b7' if disease=='flu' else disease,REFERENCE[disease],'half','submitted']
+    if disease=='flu':
+        base.append('flusight')
+    for view in views(disease):
+        with np.load(benchmark(disease,view)) as data:
+            fixed = dict(data)
+        models = {k:fixed[k] for k in base}
+        ref = REFERENCE[disease]
+        expected = [e['forecast_cutoff_utc'] for e in snapshots(disease,view)]
+        assert not set(models).intersection(j['name'] for j in jobs)
+        paths.append(summarize_paths(reference_draws(disease,view,fixed),root/'fall'/ref/view,
+                                    disease,view,fixed,ref,list(range(42,58))))
+        for job in jobs:
+            name = job['name']
+            folder = root/'fall'/name/view
+            files = [folder/f's{seed}.npz' for seed in job['seeds']]
+            for file,seed in zip(files,job['seeds']):
+                with np.load(file) as f:
+                    assert f['seed']==seed and f['scenario']==job['scenario']
+                    np.testing.assert_array_equal(f['cutoffs'],expected)
+            models[name] = read_model(files,fixed['dates'][:,0],fixed['locations'],fixed['targets'])
+            if Scenario.from_string(job['scenario']).decoder!='growth':
+                continue
+            draws = []
+            for file in files:
+                with np.load(file) as f:
+                    assert f['samples'].shape==(len(DAYS),512,4,2,52)
+                    draws.append(f['samples'])
+            x = np.concatenate(draws,axis=1)
+            del draws
+            paths.append(summarize_paths(x,folder,disease,view,fixed,name,job['seeds']))
+            del x
+        for name,q in models.items():
+            r,w = weekly(q,fixed,dict(inputs=view,model=name))
+            rows.extend(r)
+            issues.extend(w)
+    summary = pd.DataFrame(rows)
+    weeks = pd.concat(issues)
+    for (view,target),g in weeks.groupby(['inputs','target']):
+        pairs = [(j['name'],ref) for j in jobs for ref in base]
+        for metric in ['wis','logwis']:
+            if g[metric].notna().all():
+                uncertainty.extend(compare(g,pairs,metric,inputs=view,target=target))
+    if paths:
+        data = pd.concat(paths,ignore_index=True)
+        data.to_csv(root/'fall'/'path-scores.csv.gz',index=False)
+        by = data.assign(area=np.where(data.location=='US','US','states')).groupby(['model','inputs','target','area'])
+        by.mean(numeric_only=True).assign(n=by.size()).to_csv(OUT/f'{root.name}-paths.csv')
+    summary.to_csv(OUT/f'{root.name}-weekly.csv',index=False)
+    weeks.to_csv(OUT/f'{root.name}-issues.csv',index=False)
+    pd.DataFrame(uncertainty).to_csv(OUT/f'{root.name}-uncertainty.csv',index=False)
+    print(summary.query("group=='states'").pivot(index=['target','inputs','n'],columns='model',values='wis').round(5).to_string())
+
+
+if __name__=='__main__':
+    action,study = sys.argv[1:3]
+    root = Path('data/experiments')/study
+    disease = study.split('-')[1]
+    jobs = read_jobs(root)
+    tasks = [(j,seed) for j in jobs for seed in j['seeds']]
+    if action=='collect':
+        replay(root,disease,*tasks[int(sys.argv[3])])
+    elif action=='rank':
+        rank(root,disease,jobs)
+    else:
+        todo = [i for i,(j,s) in enumerate(tasks) if any(not
+                (root/'fall'/j['name']/v/f's{s}.npz').is_file() for v in views(disease))]
+        print(len(tasks),'members,',len(todo),'remaining')
+        print(','.join(map(str,todo)))

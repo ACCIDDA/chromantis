@@ -11,7 +11,7 @@ previous=${AFTER:-}
 if [[ $action == launch ]]; then
     active=$(squeue -a -h -u "$USER" -o '%j')
     for e in "$@"; do
-        if grep -Eq "^$e(-archive|-reported-rank|-archived-rank)?$" <<< "$active"; then
+        if grep -Eq "^$e(-archive|-reported-rank|-archived-rank|-fall|-fall-rank)?$" <<< "$active"; then
             echo "$e already has active jobs. Check status before resubmitting." >&2
             exit 1
         fi
@@ -20,6 +20,15 @@ fi
 for e in "$@"; do
     workers=6; gpu=(--partition=jlessler --qos=normal --cpus-per-task=12 --mem=110G)
     case "$e" in
+        rp16-flu-refit|rp16-rsv-refit|rp16-covid-refit)
+            disease=${e#rp16-}; disease=${disease%-refit}
+            problem=us-$disease-production-coverage; lanes=3; hours=5
+            if [[ ${REFIT_LAB:-0} != 1 ]]; then
+                workers=4
+                gpu=(--partition=l40-gpu --qos=gpu_access --cpus-per-task=6 --mem=48G)
+            fi
+            test -s "data/experiments/rp16-fall-inputs/$disease-archived-tasks.npz"
+            if [[ $disease != flu ]]; then test -s "data/experiments/rp16-fall-inputs/$disease-thursday-tasks.npz"; fi;;
         rp16-flu) problem=us-flu-short-term-coverage; lanes=4; hours=8;;
         rp16-flu-changes|rp16-flu-sources|rp16-flu-waves|rp16-flu-confirm|rp16-flu-delays)
             problem=us-flu-short-term-coverage; lanes=3; hours=8; workers=4
@@ -62,6 +71,18 @@ print(sum(len(job['seeds']) for job in read_jobs(Path('data/experiments/$e'))))"
                 done
             fi
             previous=${fit%%;*}
+            if [[ $e == *-refit ]]; then
+                # The training panel ends before this fall. Replay the saved, label-free
+                # weekly snapshots instead of scoring the training panel as a held-out fold.
+                opts=(--partition=general --kill-on-invalid-dep=yes --deadline="$deadline" --time=01:00:00 --mem=10G)
+                replay=$(sbatch --parsable "${opts[@]}" --dependency="afterok:$previous" --job-name="$e-fall" \
+                    --array="0-$((count-1))%32" --output=output/slurm/%x-%A_%a.log \
+                    --wrap="PYTHONPATH=data/experiments/$e/code/src .venv/bin/python $D/refit.py collect $e \$SLURM_ARRAY_TASK_ID")
+                echo "$e replay ${replay%%;*}"
+                sbatch "${opts[@]}" --dependency="afterok:${replay%%;*}" --job-name="$e-fall-rank" \
+                    --output=output/slurm/%x-%j.log --wrap="bash $D/manage.sh rank $e"
+                continue
+            fi
             replay=$(REPLAY_BY_RUN=1 sbatch --parsable --dependency="afterok:$previous" \
                 --kill-on-invalid-dep=yes --deadline="$deadline" --time=04:00:00 --mem=10G \
                 --job-name="$e-archive" --array="0-$((count-1))%48" \
@@ -78,8 +99,10 @@ print(sum(len(job['seeds']) for job in read_jobs(Path('data/experiments/$e'))))"
             done;;
         status)
             squeue -a -u "$USER" -h -o '%i %j %T %M %R' | grep " $e" || true
-            "${P[@]}" status -e "$e" | awk -F '\t' 'NF>=5 {a[$1]++;next} {print} END {for(k in a)print k,a[k]}';;
+            "${P[@]}" status -e "$e" | awk -F '\t' 'NF>=5 {a[$1]++;next} {print} END {for(k in a)print k,a[k]}'
+            if [[ $e == *-refit ]]; then .venv/bin/python "$D/refit.py" status "$e"; fi;;
         rank|rank-reported|rank-archived)
+            if [[ $e == *-refit ]]; then .venv/bin/python "$D/refit.py" rank "$e"; continue; fi
             if [[ $action != rank-archived ]]; then "${P[@]}" rank -e "$e" --no-report --allow-incomplete; fi
             if [[ $action != rank-reported ]]; then "${P[@]}" rank -e "$e" --inputs archived --no-report --allow-incomplete; fi;;
         *) exit 2;;
