@@ -21,7 +21,13 @@ def adaptive(a,b,dates,panel,signal,state,prior):
     """Fit a single weight across states for each horizon, re-scoring the last eight released weeks."""
     count = signal.endswith('admissions')
     choices = np.stack([scale((1-w)*a+w*b,1.,count) for w in WEIGHTS])
-    forecast = a.copy()
+    # Changing the weight by .25 costs .125 of one issue's average WIS.
+    return update(choices,dates,panel,signal,state,WEIGHTS,2*(np.array(WEIGHTS)-prior)**2)
+
+
+def update(choices,dates,panel,signal,state,grid,penalty,*,delay=0,window=None):
+    """Fit each lead separately, using only the target vintages released by this issue."""
+    forecast = np.empty_like(choices[0])
     trace = []
     days = panel['dates'].astype('datetime64[D]')
     issued = panel['issuance_dates'].astype('datetime64[D]')
@@ -34,11 +40,14 @@ def adaptive(a,b,dates,panel,signal,state,prior):
         labels = panel['asof_targets'][w][:,state,c]
         assert not np.isfinite(labels[days>now-4]).any()
         for h in range(4):
-            eligible = np.flatnonzero(dates[:t,h] <= now-4)
+            end = now-4-7*delay
+            eligible = np.flatnonzero(dates[:t,h] <= end)
+            if window is not None:
+                eligible = eligible[dates[eligible,h]>end-7*window]
             history, used = [], []
             for j in eligible[::-1]:
                 label_day = dates[j,h]
-                assert ref[j]+7*h==label_day and label_day<=now-4
+                assert ref[j]+7*h==label_day and label_day<=end
                 r = np.searchsorted(days,label_day)
                 assert days[r]==label_day
                 good = np.isfinite(labels[r])
@@ -50,14 +59,12 @@ def adaptive(a,b,dates,panel,signal,state,prior):
                 used.append(label_day)
                 if len(used)==8:
                     break
-            # Shrink toward the frozen weight. Changing it by .25 costs .125 of
-            # one issue's average WIS, independent of state size and target units.
-            objective = 2*(np.array(WEIGHTS)-prior)**2
+            objective = penalty.copy()
             if history:
                 objective += np.sum(history,axis=0)
             pick = int(objective.argmin())
             forecast[t,h] = choices[pick,t,h]
-            trace.append(dict(issue=now,h=h,weight=WEIGHTS[pick],weeks=len(used),
+            trace.append(dict(issue=now,h=h,weight=grid[pick],weeks=len(used),
                               last_label=used[0] if used else None,cutoff=panel['forecast_cutoff_utc'][w]))
     return forecast, trace
 
