@@ -9,8 +9,8 @@ from chromantis.model.geographic import COORDINATES
 DEST = Path('data/processed/flu-waves-20261216.npz')
 
 
-def make_panel():
-    rng = np.random.default_rng(1637)
+def make_panel(seed=1637):
+    rng = np.random.default_rng(seed)
     pop = pd.read_csv('data/metadata/locations.csv').set_index('abbreviation').population.drop(['US','PR'])
     assert len(pop)==51 and set(pop.index)<=COORDINATES.keys()
     s,n = 96,len(pop)
@@ -67,8 +67,11 @@ def make_panel():
 
 
 if __name__=='__main__':
-    panel = make_panel()
-    np.savez_compressed(DEST,**panel)
+    import sys
+    confirm = '--confirm' in sys.argv
+    panel = make_panel(1739 if confirm else 1637)
+    target = DEST.with_name('flu-waves-confirm-20261216.npz') if confirm else DEST
+    np.savez_compressed(target,**panel)
     for key in ('winter_pair','varied_pair','async_pair'):
         x = panel[key][:,:,0,:-1]
         when = np.nanargmax(x,axis=1)

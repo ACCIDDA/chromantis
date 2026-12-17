@@ -124,5 +124,8 @@ if __name__=='__main__':
         from outage_switch import STUDIES, summarize
         if root.name in STUDIES:
             summarize(root.name)
+        if root.name=='rp16-flu-wave-confirm':
+            from transfer_blend import analyze
+            analyze(root.name)
     else:
         print(len(jobs),'configurations,',sum((root/'paired'/j['name']/'scores.csv').is_file() for j in jobs),'scored')

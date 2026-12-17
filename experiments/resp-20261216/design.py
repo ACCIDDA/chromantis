@@ -329,6 +329,37 @@ def flu_waves(flu):
     (HERE/'rp16-flu-waves.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def wave_confirmation(flu):
+    problem = Problem.load('problems/us-flu-short-term-coverage.json')
+    candidates,parents = {},{}
+    for rate,lr in [('base',.0005),('slow',.00025)]:
+        for decoder,noise in [('shared',False),('weekly',True)]:
+            for label,delay in [('usual',0.),('delayed',.5)]:
+                base = f'{rate}.{decoder}.{label}'
+                original = replace(flu,lr=lr,weekly_noise=noise,change_weight=2. if noise else 0.,ed_delay=delay)
+                candidates[base+'.none'] = original.scenario_string
+                for source in ['modern_pair','varied_pair']:
+                    variant = replace(original,ili_training='pretrain',ili_units='own',ili_steps=200,
+                                      ili_series=source,ili_path='data/processed/flu-waves-confirm-20261216.npz')
+                    problem.validate_scenario(variant)
+                    candidates[base+'.'+source] = variant.scenario_string
+                    parents[base+'.'+source] = base+'.none'
+    assert len(set(candidates.values()))==24
+    study = dict(description=(
+        'Repeat flu holiday MLP transfer with eight fresh paired seeds and 96 newly simulated seasons. '
+        'Compare no pretraining, 200 extra updates on the fitting seasons and 200 updates on simulated '
+        'early, late and double waves. Discard the temporary heads. On three seasons of 2022–23 through '
+        '2025–26 train on simulated preliminary histories and revised admissions and ED shares for four '
+        'recent and four future weeks. Hold out 2024–25 and 2025–26 separately. Primary contrast is '
+        'varied waves versus no pretraining, averaged over two learning rates in the original shared '
+        'decoder with ordinary inputs. Compare raw and log admission WIS overall and at leads two and '
+        'three on archived Wednesday reports. Test transfer with the newest ED week hidden in half of '
+        'training episodes, with weekly deviations and signed change loss, and both. Check timing, '
+        'reversals, gap fills, and the B7 blend with fixed tree forecasts during delays.'),
+        candidates=candidates,parents=parents,seeds=list(range(504,512)))
+    (HERE/'rp16-flu-wave-confirm.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def main():
     flu = live('live16-flu.json', 'Bq.exact.levels')
     flu_changes(flu)
@@ -336,6 +367,7 @@ def main():
     flu_delays(flu)
     flu_sources(flu)
     flu_waves(flu)
+    wave_confirmation(flu)
     build('flu', 'us-flu-short-term-coverage', {
         'holiday': flu,
         'holiday-jitter': replace(flu, calendar_jitter=35, fixed_holidays=True),
