@@ -12,7 +12,7 @@ from fall import OUT, scale, scores
 from issue_uncertainty import compare
 from paths import DATA
 from seasons import PAIRS
-from strict import DEST as STRICT, CASES
+from strict import reference, CASES
 from weekly import adaptive, update
 
 DEST = Path('data/experiments/rp16-bias')
@@ -38,7 +38,7 @@ def run(disease,season):
     state = panel['locations']!='US'
     pa,ch = PAIRS[disease][:2]
     rows,issues,trace = [],[],[]
-    with np.load(STRICT/'archived'/f'{disease}-{season}.npz') as f:
+    with np.load(reference(disease,season)) as f:
         np.testing.assert_array_equal(f['locations'],panel['locations'])
         dates = f['dates']
         np.testing.assert_array_equal(dates,dates[:,:1]+7*np.arange(4))
@@ -95,6 +95,8 @@ def rank():
     joined = check.merge(old,on=['target','season','model','ref'],validate='1:1')
     assert len(joined)==len(check)
     np.testing.assert_allclose(joined[['n_x','wis_x']],joined[['n_y','wis_y']])
+    from hub_weeks import summarize
+    summarize(issues.assign(inputs='archived')).to_csv(OUT/'hub-weeks-bias.csv',index=False)
     tests = [(f'{m}-bias{k}',m) for m in ['half','challenger'] for k in (0,1)]
     tests += [('half-bias0','weights'),('half-bias1','weights')]
     rows = []
@@ -114,8 +116,10 @@ if __name__=='__main__':
     else:
         todo = []
         for i,(d,s) in enumerate(CASES):
-            assert (STRICT/'archived'/f'{d}-{s}.npz').is_file()
-            if not (DEST/f'{d}-{s}-scores.csv').is_file():
+            source = reference(d,s)
+            assert source.is_file()
+            scores_file = DEST/f'{d}-{s}-scores.csv'
+            if not scores_file.is_file() or (d=='rsv' and source.stat().st_mtime>scores_file.stat().st_mtime):
                 todo.append(i)
         print(len(CASES),'replays,',len(todo),'remaining')
         print(','.join(map(str,todo)))

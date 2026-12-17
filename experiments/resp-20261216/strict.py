@@ -14,6 +14,12 @@ DEST = Path('data/experiments/rp16-strict')
 CASES = [(d,s) for d in PAIRS for s in PROBLEM.folds]
 
 
+def reference(disease,season,view='archived'):
+    # November RSV fits drew simulated reporting errors only from fitting seasons.
+    folder = DEST/'rv-s-r01' if disease=='rsv' else DEST
+    return folder/view/f'{disease}-{season}.npz'
+
+
 def original(run):
     return Path(str(run).replace('/replay-reported/', '/'))
 

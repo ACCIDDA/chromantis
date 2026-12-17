@@ -12,7 +12,7 @@ from chromantis.experiment.provenance import sha256
 from fall import LEVELS, OUT, WEIGHTS, loss, scale, scores
 from paths import DATA, candidates, features, library, nearest
 from seasons import PAIRS, POP, PROBLEM
-from strict import DEST as STRICT, CASES
+from strict import reference, CASES
 
 DEST = Path('data/experiments/rp16-weekly')
 
@@ -102,7 +102,7 @@ def run(disease,season):
     state = panel['locations']!='US'
     pa,ch = PAIRS[disease][:2]
     rows, updates, weeks = [], [], []
-    with np.load(STRICT/'archived'/f'{disease}-{season}.npz') as f:
+    with np.load(reference(disease,season)) as f:
         np.testing.assert_array_equal(f['locations'],panel['locations'])
         dates = f['dates']
         assert (np.diff(dates[:,0])>np.timedelta64(0,'D')).all()
@@ -149,9 +149,19 @@ if __name__=='__main__':
     elif sys.argv[1]=='rank':
         for key in ['weights','issues','scores']:
             df = pd.concat(pd.read_csv(DEST/f'{d}-{s}-{key}.csv') for d,s in CASES)
+            if key=='issues':
+                from hub_weeks import summarize
+                issues = df.rename(columns={'reference':'ref'}).assign(inputs='archived')
+                ref = pd.read_csv(OUT/'rsv-training-errors-issues.csv')
+                ref = ref.query("inputs=='archived' and model in ['w0-0','w0.5-0.5','w1-1']").copy()
+                ref['model'] = ref.model.map({'w0-0':'rsv','w0.5-0.5':'half','w1-1':'neighbors'})
+                check = ref.merge(issues,on=['season','ref','model','target','inputs'],validate='1:1')
+                assert len(check)==len(ref)>0
+                np.testing.assert_allclose(check[['n_x','wis_x']],check[['n_y','wis_y']])
+                summarize(issues).to_csv(OUT/'hub-weeks-weekly.csv',index=False)
             df.to_csv(OUT/f'weekly-{key}.csv',index=False)
         print(df[df.group=='all'].pivot(index=['target','season','n'],columns='model',values='wis').round(5).to_string())
     else:
         for j,(d,s) in enumerate(CASES):
-            print(j,d,s,'inputs ready' if (STRICT/'archived'/f'{d}-{s}.npz').is_file() else 'waiting for strict replay',
+            print(j,d,s,'inputs ready' if reference(d,s).is_file() else 'waiting for strict replay',
                   'scored' if (DEST/f'{d}-{s}-issues.csv').is_file() else 'pending')

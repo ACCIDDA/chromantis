@@ -11,6 +11,7 @@ from chromantis.dataset.episodes import episodes
 from chromantis.experiment.provenance import sha256
 from fall import LEVELS, OUT, WEIGHTS, loss, scale, scores
 from seasons import CACHE, POP, PROBLEM, PAIRS
+from strict import reference
 
 DATA = Path('data/processed/panel-coverage-rsv.npz')
 DEST = Path('data/experiments/rp16-paths')
@@ -110,6 +111,10 @@ def tune(x, y, years):
     return [(TUNING[i],WEIGHTS[j]) for i,j in (np.unravel_index(c.argmin(),c.shape) for c in cost)]
 
 
+def inputs(disease,season):
+    return reference(disease,season,'reported') if disease=='rsv' else CACHE/f'{disease}-{season}.npz'
+
+
 def run(disease,season):
     spec = json.loads(Path('data/experiments/rp16-joint/experiment.json').read_text())
     assert sha256(DATA)==spec['dataset_sha256']
@@ -120,7 +125,7 @@ def run(disease,season):
     locs = panel['locations'][state]
     nbr = nearest(locs)
     rows = []
-    with np.load(CACHE/f'{disease}-{season}.npz') as old:
+    with np.load(inputs(disease,season)) as old:
         np.testing.assert_array_equal(old['locations'],panel['locations'])
         dates = old['dates']
         ref = dates[:,0]
@@ -191,5 +196,5 @@ if __name__=='__main__':
               index=['target','season','inputs','n'],columns='model',values='wis').round(5).to_string())
     else:
         for j,(d,s) in enumerate(CASES):
-            assert (CACHE/f'{d}-{s}.npz').is_file()
+            assert inputs(d,s).is_file()
             print(j,d,s,'cached' if (DEST/f'{d}-{s}.csv').is_file() else 'pending')
