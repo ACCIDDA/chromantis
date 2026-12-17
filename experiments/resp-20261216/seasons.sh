@@ -6,6 +6,7 @@ case "${2:-seasons}" in
     seasons) study=seasons; name=rp16-baselines;;
     paths) study=paths; name=rp16-paths;;
     weekly) study=weekly; name=rp16-weekly;;
+    strict_fall) study=strict_fall; name=rp16-strict-fall;;
     bias) study=bias; name=rp16-bias;;
     coupling) study=coupling; name=rp16-coupling;;
     *) exit 2;;
@@ -16,7 +17,7 @@ case "${1:?plan, launch, status or rank}" in
         .venv/bin/python "$D/$study.py" "$1";;
     launch)
         if squeue -ah -u "$USER" -o '%j' | grep -E "^$name(-rank)?$"; then exit 1; fi
-        if [[ $study == coupling || $study == bias ]]; then
+        if [[ $study == coupling || $study == bias || $study == strict_fall ]]; then
             CASES=$(.venv/bin/python "$D/$study.py" plan | tail -1)
             if [[ -z $CASES ]]; then exit 0; fi
         fi
