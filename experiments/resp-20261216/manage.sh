@@ -8,10 +8,37 @@ action=${1:?plan, launch, status or rank}
 shift
 if (( ! $# )); then set -- rp16-flu rp16-joint; fi
 previous=${AFTER:-}
+if [[ $action == *-resume ]]; then
+    [[ $# == 1 && $1 == rp16-joint ]]
+    e=$1
+    case $action in
+        plan-resume|status-resume)
+            squeue -ah -u "$USER" -o '%i %j %T %E' | grep " $e-" | grep -v RUNNING || true
+            .venv/bin/python "$D/resume_archive.py" "$e";;
+        launch-resume)
+            # Never touch a replay while the original worker can still be writing.
+            active=$(squeue -ah -u "$USER" -o '%F %j %T %E')
+            grep -q "^${AFTER} $e-archive " <<< "$active"
+            if grep -q " $e-archive-resume " <<< "$active"; then exit 1; fi
+            grep -Fq "$RANK_JOB $e-archived-rank PENDING afterok:${AFTER}_*" <<< "$active"
+            grep -Fq "$PAIRED_JOB $e-paired PENDING afterok:${AFTER}_*" <<< "$active"
+            .venv/bin/python "$D/resume_archive.py" "$e"
+            job=$(CHROMANTIS_TORCH_THREADS=1 sbatch --parsable --partition=general --mem=10G \
+                --time=06:00:00 --deadline=2026-12-19T12:00:00 --dependency="afterany:$AFTER" \
+                --array=0-15 --job-name="$e-archive-resume" --output=output/slurm/%x-%A_%a.log \
+                --wrap=".venv/bin/python $D/resume_archive.py $e \$SLURM_ARRAY_TASK_ID \$SLURM_ARRAY_TASK_COUNT")
+            echo "Resume array ${job%%;*}"
+            for id in "$RANK_JOB" "$PAIRED_JOB"; do
+                scontrol update JobId="$id" Dependency="afterok:${job%%;*}"
+            done;;
+        *) exit 2;;
+    esac
+    exit
+fi
 if [[ $action == launch ]]; then
     active=$(squeue -a -h -u "$USER" -o '%j')
     for e in "$@"; do
-        if grep -Eq "^$e(-archive|-reported-rank|-archived-rank|-fall|-fall-rank)?$" <<< "$active"; then
+        if grep -Eq "^$e(-archive|-archive-resume|-reported-rank|-archived-rank|-fall|-fall-rank)?$" <<< "$active"; then
             echo "$e already has active jobs. Check status before resubmitting." >&2
             exit 1
         fi
