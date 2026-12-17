@@ -10,6 +10,7 @@ import pandas as pd
 from chromantis.dataset.build import for_hub, load
 from chromantis.dataset.episodes import episodes
 from chromantis.experiment.provenance import sha256
+from chromantis.model.scenario import Scenario
 from chromantis.problem import Problem
 from fall import OUT, ROOT
 
@@ -51,7 +52,10 @@ def collect(disease):
             history = f['available'].shape[1]
             assert history==12 and not f['mask'].any()
             reported = np.take(f['available'][0],ix,axis=1)
-            filled = np.take(f['filled'][0],ix,axis=1)
+            # The correction trees clear fill flags for both corrected weeks.
+            # Recover pre-correction flags from the dated panel, never from forecast output.
+            scenario = Scenario.from_string(meta['scenario'])
+            assert scenario.correction_ed and scenario.correction_weeks==2
             for view,store in inputs.items():
                 ep, = [e for e in episodes(panel,problem,problem.targets,history,view,require_labels=False)
                        if e['issuance']==day]
@@ -59,9 +63,13 @@ def collect(disease):
                 assert not ep['target_available'].any() and not ep['target_values'].any()
                 np.testing.assert_array_equal(ep['locations'],f['locations'])
                 np.testing.assert_array_equal(ep['target_dates'],f['target_dates'][0])
-                np.testing.assert_array_equal(ep['available'],reported if view=='reported' else reported & ~filled)
-                np.testing.assert_array_equal(ep['filled'],filled if view=='reported' else np.zeros_like(filled))
                 store.append(ep)
+            filled = inputs['reported'][-1]['filled']
+            np.testing.assert_array_equal(inputs['reported'][-1]['available'],reported)
+            np.testing.assert_array_equal(inputs['archived'][-1]['available'],reported & ~filled)
+            flags = filled.copy()
+            flags[-scenario.correction_weeks:] = False
+            np.testing.assert_array_equal(flags,np.take(f['filled'][0],ix,axis=1))
         strict = inputs['archived'][-1]
         good = strict['available']
         np.testing.assert_array_equal(strict['values'][good],inputs['reported'][-1]['values'][good])
@@ -72,7 +80,8 @@ def collect(disease):
             flags = filled[:,c][:,use]
             rows.append(dict(disease=disease,issue=day,cutoff_utc=strict['forecast_cutoff_utc'],signal=signal,
                              fresh=seen[-1].sum(),stale=(~seen[-1]&seen.any(0)).sum(),absent=(~seen.any(0)).sum(),
-                             fallback_cells=flags.sum(),fallback_states=' '.join(locs[use][flags.any(0)]),
+                             fallback_cells=flags.sum(),latest_fallback=flags[-1].sum(),
+                             fallback_states=' '.join(locs[use][flags.any(0)]),
                              us_fallback=filled[:,c,~use].sum(),dataset=panel_file.name,
                              dataset_sha256=meta['operational_dataset_sha256']))
     path = CACHE/f'{disease}.pkl'
