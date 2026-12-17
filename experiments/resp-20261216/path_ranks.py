@@ -1,5 +1,6 @@
 """Use the ranks of intact four-week trajectories without changing any weekly sample distribution."""
 from pathlib import Path
+import os
 import sys
 
 import numpy as np
@@ -15,6 +16,18 @@ ROOT = Path('data/experiments/rp16-path-ranks')
 STUDY = ROOT.with_name('rp16-flu-changes')
 TEMPLATES = ['existing', 'base.shared.change0', 'base.shared.change2',
              'base.weekly.change0', 'base.weekly.change2', 'slow.weekly.change0.5']
+PAIRS = [(m,'existing') for m in TEMPLATES[1:]]
+OUT_NAME = 'flu-path-ranks'
+if os.environ.get('CONFIRM')=='1':
+    ROOT = ROOT.with_name('rp16-path-ranks-confirm')
+    STUDY = STUDY.with_name('rp16-flu-confirm')
+    OUT_NAME += '-confirm'
+    TEMPLATES,PAIRS = [],[]
+    for rate in ['base','slow']:
+        shared,change,noise,both = [rate+'.'+suffix for suffix in
+            ['shared.change0','shared.change2','weekly.change0','weekly.change2']]
+        TEMPLATES.extend([shared,change,noise,both])
+        PAIRS.extend([(both,shared),(change,shared),(noise,shared),(both,change),(both,noise)])
 MARGINS = ['neural','tree','gaps']
 JOBS = [(s,v,t) for s,v in CASES for t in TEMPLATES]
 SCORES = ['peak_week_rps','peak_wis','peak_logwis','total_wis','total_logwis',
@@ -71,21 +84,21 @@ def collect(season,view,name):
 
 def rank():
     summary,uncertainty = [],[]
-    prior = pd.read_csv(OUT/'flu-coupled-paths.csv').query("group=='all'")
+    if 'existing' in TEMPLATES:
+        prior = pd.read_csv(OUT/'flu-coupled-paths.csv').query("group=='all'")
     for season,view in CASES:
         d = pd.concat([pd.read_csv(ROOT/f'{season}-{view}-{t}.csv.gz').assign(model=t) for t in TEMPLATES])
         keys = ['target','marginal','ref','location']
         assert not d.duplicated(keys+['model']).any() and d.groupby(keys).size().eq(len(TEMPLATES)).all()
         for (target,marginal),g in d.groupby(keys[:2]):
             meta = dict(season=season,inputs=view,target=target,marginal=marginal)
-            select = dict(season=season,inputs=view,target=target,model=marginal)
-            def previous(frame):
-                return frame[np.logical_and.reduce([frame[k]==v for k,v in select.items()])].iloc[0]
             states = g[g.location!='US']
-            old = previous(prior)
-            unchanged = states[states.model=='existing']
-            assert len(unchanged)==old.n
-            np.testing.assert_allclose(unchanged[SCORES].mean().to_numpy(),old[SCORES].to_numpy(float),atol=1e-6)
+            if 'existing' in TEMPLATES:
+                select = dict(season=season,inputs=view,target=target,model=marginal)
+                old = prior[np.logical_and.reduce([prior[k]==v for k,v in select.items()])].iloc[0]
+                unchanged = states[states.model=='existing']
+                assert len(unchanged)==old.n
+                np.testing.assert_allclose(unchanged[SCORES].mean().to_numpy(),old[SCORES].to_numpy(float),atol=1e-6)
             for group,b in [('states',states),('US',g[g.location=='US']),('high',states[states.high]),
                             ('both_fresh',states[states.fresh]),('gap',states[~states.fresh])]:
                 if b.empty:
@@ -96,10 +109,10 @@ def rank():
             issues = by[SCORES].mean().assign(n=by.size()).reset_index()
             for metric in ['peak_week_rps','peak_wis','interior_brier','later_brier','total_wis']:
                 if issues[metric].notna().all():
-                    uncertainty.extend(compare(issues,[(m,'existing') for m in TEMPLATES[1:]],metric,**meta))
+                    uncertainty.extend(compare(issues,PAIRS,metric,**meta))
     results = pd.concat(summary)
-    results.to_csv(OUT/'flu-path-ranks.csv',index=False)
-    pd.DataFrame(uncertainty).to_csv(OUT/'flu-path-ranks-uncertainty.csv',index=False)
+    results.to_csv(OUT/f'{OUT_NAME}.csv',index=False)
+    pd.DataFrame(uncertainty).to_csv(OUT/f'{OUT_NAME}-uncertainty.csv',index=False)
     print(results.query("group=='states' and marginal=='gaps' and inputs=='archived'")[
         ['target','season','model','peak_week_rps','peak_wis','interior_brier']].round(4).to_string(index=False))
 

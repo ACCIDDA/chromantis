@@ -3,6 +3,8 @@ set -euo pipefail
 export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 D=experiments/resp-20261216
 name=rp16-path-ranks
+export CONFIRM=${CONFIRM:-0}
+if [[ $CONFIRM == 1 ]]; then name+=-confirm; fi
 case "${1:?plan, launch, status or rank}" in
     plan|status|rank)
         if [[ $1 == status ]]; then squeue -ah -u "$USER" -o '%i %j %T %M %R' | grep "$name" || true; fi
@@ -12,7 +14,9 @@ case "${1:?plan, launch, status or rank}" in
         cases=$(.venv/bin/python "$D/path_ranks.py" plan | tail -1)
         if [[ -z $cases ]]; then exit 0; fi
         opts=(--partition=general --time=01:00:00 --mem=6G --deadline=2026-12-19T12:00:00 --kill-on-invalid-dep=yes)
-        job=$(sbatch --parsable "${opts[@]}" --job-name="$name" --array="$cases%12" \
+        dep=()
+        if [[ -n ${AFTER:-} ]]; then dep=(--dependency="afterok:$AFTER"); fi
+        job=$(sbatch --parsable "${opts[@]}" "${dep[@]}" --job-name="$name" --array="$cases%12" \
             --output=output/slurm/%x-%A_%a.log --wrap=".venv/bin/python $D/path_ranks.py collect \$SLURM_ARRAY_TASK_ID")
         echo "$job"
         sbatch "${opts[@]}" --job-name="$name-rank" --dependency="afterok:${job%%;*}" \

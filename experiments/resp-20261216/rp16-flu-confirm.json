@@ -1,0 +1,31 @@
+{
+  "description": "Repeat the sampled flu holiday MLP with eight fresh paired seeds. Train on simulated preliminary reports and revised recent and future admissions and ED shares in the other three of 2022\u201323 through 2025\u201326. Hold out 2024\u201325 and 2025\u201326 in turn. Primary comparison at learning rate 0.0005 adds weekly deviations and weight 2 for signed changes to the shared path. Compare state admission peak week RPS and interior peak Brier score on archived Wednesday inputs, using each model\u2019s ranks with the same weekly draws from trees for reporting gaps and the fixed holiday network elsewhere. Check peak size and four-week total WIS, native weekly WIS, ED, gap-filled histories, individual changes and half learning rate separately.",
+  "candidates": {
+    "base.shared.change0": "history_source=artificial,reconstruction_labels=1,error_signals=targets,corrector_examples=real,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,path_basis=levels,spatial=neighbors,decoder=growth,save_samples=1,width=256,epochs=240,patience=25,lr=0.0005,holiday_append=1,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=1.0,newest_mask=0.1",
+    "base.shared.change2": "history_source=artificial,reconstruction_labels=1,error_signals=targets,corrector_examples=real,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,path_basis=levels,change_weight=2.0,spatial=neighbors,decoder=growth,save_samples=1,width=256,epochs=240,patience=25,lr=0.0005,holiday_append=1,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=1.0,newest_mask=0.1",
+    "base.weekly.change0": "history_source=artificial,reconstruction_labels=1,error_signals=targets,corrector_examples=real,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,path_basis=levels,weekly_noise=1,spatial=neighbors,decoder=growth,save_samples=1,width=256,epochs=240,patience=25,lr=0.0005,holiday_append=1,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=1.0,newest_mask=0.1",
+    "base.weekly.change2": "history_source=artificial,reconstruction_labels=1,error_signals=targets,corrector_examples=real,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,path_basis=levels,change_weight=2.0,weekly_noise=1,spatial=neighbors,decoder=growth,save_samples=1,width=256,epochs=240,patience=25,lr=0.0005,holiday_append=1,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=1.0,newest_mask=0.1",
+    "slow.shared.change0": "history_source=artificial,reconstruction_labels=1,error_signals=targets,corrector_examples=real,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,path_basis=levels,spatial=neighbors,decoder=growth,save_samples=1,width=256,epochs=240,patience=25,lr=0.00025,holiday_append=1,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=1.0,newest_mask=0.1",
+    "slow.shared.change2": "history_source=artificial,reconstruction_labels=1,error_signals=targets,corrector_examples=real,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,path_basis=levels,change_weight=2.0,spatial=neighbors,decoder=growth,save_samples=1,width=256,epochs=240,patience=25,lr=0.00025,holiday_append=1,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=1.0,newest_mask=0.1",
+    "slow.weekly.change0": "history_source=artificial,reconstruction_labels=1,error_signals=targets,corrector_examples=real,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,path_basis=levels,weekly_noise=1,spatial=neighbors,decoder=growth,save_samples=1,width=256,epochs=240,patience=25,lr=0.00025,holiday_append=1,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=1.0,newest_mask=0.1",
+    "slow.weekly.change2": "history_source=artificial,reconstruction_labels=1,error_signals=targets,corrector_examples=real,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,path_basis=levels,change_weight=2.0,weekly_noise=1,spatial=neighbors,decoder=growth,save_samples=1,width=256,epochs=240,patience=25,lr=0.00025,holiday_append=1,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=1.0,newest_mask=0.1"
+  },
+  "parents": {
+    "base.shared.change2": "base.shared.change0",
+    "base.weekly.change0": "base.shared.change0",
+    "base.weekly.change2": "base.shared.change0",
+    "slow.shared.change2": "slow.shared.change0",
+    "slow.weekly.change0": "slow.shared.change0",
+    "slow.weekly.change2": "slow.shared.change0"
+  },
+  "seeds": [
+    472,
+    473,
+    474,
+    475,
+    476,
+    477,
+    478,
+    479
+  ]
+}

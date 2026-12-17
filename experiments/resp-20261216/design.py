@@ -160,6 +160,19 @@ def flu_changes(flu):
         'Replay archived Wednesday reports with and without filling gaps.'),
         candidates=candidates,parents=parents,seeds=list(range(432,440)))
     (HERE/'rp16-flu-changes.json').write_text(json.dumps(study,indent=2)+'\n')
+    study.update(seeds=list(range(472,480)),
+                 candidates={k:v for k,v in candidates.items() if not k.endswith('change0.5')},
+                 parents={k:v for k,v in parents.items() if not k.endswith('change0.5')},
+                 description=(
+        'Repeat the sampled flu holiday MLP with eight fresh paired seeds. Train on simulated preliminary '
+        'reports and revised recent and future admissions and ED shares in the other three of 2022–23 '
+        'through 2025–26. Hold out 2024–25 and 2025–26 in turn. Primary comparison at learning rate '
+        '0.0005 adds weekly deviations and weight 2 for signed changes to the shared path. Compare '
+        'state admission peak week RPS and interior peak Brier score on archived Wednesday inputs, '
+        'using each model’s ranks with the same weekly draws from trees for reporting gaps and the '
+        'fixed holiday network elsewhere. Check peak size and four-week total WIS, native weekly WIS, '
+        'ED, gap-filled histories, individual changes and half learning rate separately.'))
+    (HERE/'rp16-flu-confirm.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
 def flu_sources(flu):
