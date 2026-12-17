@@ -4,8 +4,9 @@ export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 D=experiments/resp-20261216
 name=rp16-trees
 script=trees
-if [[ ${RESP:-0} == 1 ]]; then
+if [[ ${RESP:-0} == 1 || ${RESP_CONFIRM:-0} == 1 ]]; then
     name=rp16-resp-trees
+    if [[ ${RESP_CONFIRM:-0} == 1 ]]; then name+=-confirm; fi
     script=resp_trees
     test -s output/resp-20261216/hub-weeks.csv
 elif [[ ${PAIR_ED:-0} == 1 ]]; then
@@ -76,6 +77,12 @@ case "${1:?plan, launch, status or rank}" in
                     i=$((i+1))
                 done
             done
+            if [[ ${RESP_CONFIRM:-0} == 1 ]]; then
+                for disease in rsv covid; do
+                    if [[ ! -s data/experiments/$name/$disease-2026-2027/test.npz ]]; then parts+=("$i"); fi
+                    i=$((i+1))
+                done
+            fi
         fi
         if [[ $script == ed_pairs ]]; then
             for i in 0 1 2; do
