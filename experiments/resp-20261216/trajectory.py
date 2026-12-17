@@ -216,6 +216,9 @@ if __name__=='__main__':
             collect(name,jobs[name])
     elif sys.argv[1]=='rank':
         rank(jobs)
+        from outage_switch import STUDIES, summarize
+        if ROOT.name in STUDIES:
+            summarize(ROOT.name,paths=True)
     else:
         todo = [i for i,k in enumerate(jobs) if not (DEST/f'{k}.csv.gz').is_file()]
         print(len(jobs),'forecast ensembles,',len(todo),'remaining')

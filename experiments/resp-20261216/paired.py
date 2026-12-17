@@ -121,5 +121,8 @@ if __name__=='__main__':
         rank(root,jobs)
         from hub_weeks import study
         study(root.name)
+        from outage_switch import STUDIES, summarize
+        if root.name in STUDIES:
+            summarize(root.name)
     else:
         print(len(jobs),'configurations,',sum((root/'paired'/j['name']/'scores.csv').is_file() for j in jobs),'scored')
