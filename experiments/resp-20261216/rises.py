@@ -12,12 +12,12 @@ from chromantis.experiment.planner import read_jobs
 from chromantis.experiment.provenance import sha256
 from blend_paths import SMOOTH, margins, match_quantiles, smooth_orders
 from coupling import tree_quantiles
-from fall import LEVELS, OUT, loss
+from fall import LEVELS, OUT
 from issue_uncertainty import compare
 from refit import fixed_margins, weekly
 from seasons import PAIRS, PROBLEM
 from strict import DEST as STRICT
-from trajectory import draw_bank, files, metrics
+from trajectory import direction, draw_bank, files, metrics
 
 DISEASE = os.environ['RISES']
 STUDY = STRICT.with_name(dict(flu='rp16-flu-confirm',rsv='rp16-rsv-paths',covid='rp16-covid-turns')[DISEASE])
@@ -62,21 +62,6 @@ def prefix(panel,fixed):
     floor = np.array([5.,.0005])[:,None]
     rise = np.isin(age,[0,1]) & (delta>=np.maximum(.1*before,floor))
     return np.where(rise,delta,np.nan)
-
-
-def direction(x,y,past,count):
-    # x is [state, member, week]. Compare weeks 2–3 with weeks 0–1.
-    change = lambda z: z[...,2:].mean(-1)-z[...,:2].mean(-1)
-    future,actual = change(x),change(y)
-    decline = (future<0).mean(1)
-    continued = (future>=past[:,None]).mean(1)
-    down,up = actual<0,actual>=past
-    # Ranked probability score for decline, slower or flat, and continued growth.
-    rps = (decline-down)**2+(continued-up)**2
-    scale = 1 if count else 100
-    return dict(direction_rps=rps,decline_prob=decline,decline_actual=down,
-                continue_prob=continued,continue_actual=up,
-                change_wis=scale*loss(np.quantile(future,LEVELS,axis=1).T,actual))
 
 
 def common(fixed,season,view):

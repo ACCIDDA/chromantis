@@ -125,6 +125,21 @@ def reversals(z,count):
     return turn.any(-1),(turn & large[...,1:] & large[...,:-1]).any(-1)
 
 
+def direction(x,y,past,count):
+    # x is [state, member, week]. Compare weeks 2–3 with weeks 0–1.
+    change = lambda z: z[...,2:].mean(-1)-z[...,:2].mean(-1)
+    future,actual = change(x),change(y)
+    decline = (future<0).mean(1)
+    continued = (future>=past[:,None]).mean(1)
+    down,up = actual<0,actual>=past
+    # Ranked probability score for decline, slower or flat, and continued growth.
+    rps = (decline-down)**2+(continued-up)**2
+    scale = 1 if count else 100
+    return dict(direction_rps=rps,decline_prob=decline,decline_actual=down,
+                continue_prob=continued,continue_actual=up,
+                change_wis=scale*loss(np.quantile(future,LEVELS,axis=1).T,actual))
+
+
 def metrics(x,y,count):
     """x[task, draw, week], y[task, week]. Earliest maximum breaks ties."""
     def wis(v,truth):
