@@ -37,8 +37,8 @@ def scores(draws,fixed,i,past,template):
     return rows
 
 
-def summarize(frames,dest):
-    summary,tests = [],[]
+def summarize(frames,dest,alternatives=()):
+    summary,tests,paired = [],[],[]
     for info,d in frames:
         for area,g in d.groupby(np.where(d.location=='US','US','states')):
             for name,take in [('all',g),('rising',g[g.rising])]:
@@ -51,6 +51,15 @@ def summarize(frames,dest):
                 summary.append(table.reset_index())
                 if area!='states':
                     continue
+                if alternatives:
+                    linked = take[take.model=='paired']
+                    by = linked.groupby(['ref','template'])
+                    dates = pd.date_range(linked.ref.min(),linked.ref.max(),freq='7D')
+                    idx = pd.MultiIndex.from_product([dates,linked.template.unique()],names=['ref','model'])
+                    means = by[cols].mean().assign(n=by.size()).reindex(idx,fill_value=0).reset_index()
+                    for metric in cols[:3]:
+                        for row in compare(means,[(k,'ed_paths') for k in alternatives],metric,**meta):
+                            paired.append(dict(row,issues=linked.ref.nunique()))
                 for template,x in take.groupby('template'):
                     assert x.groupby(['location','ref']).model.nunique().eq(2).all()
                     by = x.groupby(['ref','model'])
@@ -62,6 +71,8 @@ def summarize(frames,dest):
                             tests.append(dict(row,issues=x.ref.nunique()))
     pd.concat(summary).to_csv(OUT/f'{dest}-peak-lag.csv',index=False)
     pd.DataFrame(tests).to_csv(OUT/f'{dest}-peak-lag-uncertainty.csv',index=False)
+    if paired:
+        pd.DataFrame(paired).to_csv(OUT/f'{dest}-peak-lag-trends.csv',index=False)
 
 
 def retained(study):

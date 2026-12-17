@@ -15,6 +15,7 @@ from coupling import tree_quantiles
 from fall import LEVELS, OUT
 from issue_uncertainty import compare
 import peak_lag
+from rank_sensitivity import variants
 from refit import fixed_margins, weekly
 from seasons import PAIRS, PROBLEM
 from strict import DEST as STRICT
@@ -34,6 +35,10 @@ if GAPS:
 ROOT = STUDY/'rises'
 CASES = [(s,v,r) for s in PROBLEM.folds for v in ('archived','reported') for r in RATES]
 METHODS = ['previous','new_weekly','ed_paths','both_paths'] if GAPS else ['usual','changes','equal_paths','trend']
+# Selected on the 128 saved draws from the earlier delay experiment. Add a
+# quarter of each target's rank slope, or only a quarter of the other slope.
+SLOPES = {'shared_trend':('shared',.5),'other_trend':('other',.25)} if GAPS=='gap-confirm' else {}
+METHODS.extend(SLOPES)
 
 
 def templates(rate):
@@ -109,12 +114,16 @@ def gap_margins(fixed,season,view,names):
 
 def gap_draws(banks,margins,i,sel):
     result = {}
-    for j,name in enumerate(METHODS[1:]):
+    for j,name in enumerate(METHODS[1:4]):
         order = np.argsort(banks[j][i,sel],axis=0,kind='stable')
         _,ranks = next(smooth_orders(order,{'trend':SMOOTH['trend']}))
         if j==0:
             result['previous'] = match_quantiles(ranks,margins['previous'][:,i])
         result[name] = match_quantiles(ranks,margins['new_weekly'][:,i])
+    if SLOPES:
+        for name,z in zip(SLOPES,variants(result['ed_paths'],SLOPES.values()),strict=True):
+            np.testing.assert_array_equal(np.quantile(z,LEVELS,axis=0),margins['new_weekly'][:,i])
+            result[name] = z
     return result
 
 
@@ -196,6 +205,7 @@ def rank():
              ('equal_paths','changes'),('equal_paths','usual')]
     if GAPS:
         pairs = [(k,b) for k in METHODS[1:] for b in METHODS[:2] if k!=b]+[('both_paths','ed_paths')]
+        pairs.extend((k,'ed_paths') for k in SLOPES)
     for s,v,r in CASES:
         folder = ROOT/f'{s}-{v}-{r}'
         info = dict(season=s,inputs=v,rate=r)
@@ -244,7 +254,7 @@ def rank():
                             uncertainty.append(dict(row,issues=data.ref.nunique()))
     completed = [(dict(season=s,inputs=v,rate=r),ROOT/f'{s}-{v}-{r}'/'lag.csv.gz') for s,v,r in CASES]
     if all(path.exists() for _,path in completed):
-        peak_lag.summarize(((info,pd.read_csv(path,parse_dates=['ref'])) for info,path in completed),STUDY.name)
+        peak_lag.summarize(((info,pd.read_csv(path,parse_dates=['ref'])) for info,path in completed),STUDY.name,SLOPES)
     d = pd.concat(summaries)
     dest = OUT/(STUDY.name+'-rises')
     d.to_csv(str(dest)+'.csv',index=False)
