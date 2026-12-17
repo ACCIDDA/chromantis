@@ -8,8 +8,15 @@ case "${1:?plan, launch, status or rank}" in
     plan|status|rank)
         if [[ $1 == status ]]; then squeue -ah -u "$USER" -o '%i %j %T %M %R' | grep "$name" || true; fi
         .venv/bin/python "$D/trajectory.py" "$1" "$e";;
-    launch)
-        if squeue -ah -u "$USER" -o '%j' | grep -E "^$name(-rank)?$"; then exit 1; fi
+    launch|continue)
+        if [[ $1 == continue ]]; then
+            prior=${AFTER:?original trajectory array}
+            [[ $(squeue -ah -j "$prior" -o '%j' | sort -u) == "$name" ]]
+            if squeue -ah -u "$USER" -o '%j' | grep -x "$name-resume"; then exit 1; fi
+            name="$name-resume"
+        elif squeue -ah -u "$USER" -o '%j' | grep -E "^$name(-rank|-resume|-resume-rank)?$"; then
+            exit 1
+        fi
         cases=$(.venv/bin/python "$D/trajectory.py" plan "$e" | tail -1)
         if [[ -z $cases ]]; then exit 0; fi
         hours=1
@@ -17,6 +24,7 @@ case "${1:?plan, launch, status or rank}" in
         opts=(--partition=general --time="$hours:00:00" --mem=6G --deadline=2026-12-19T12:00:00 --kill-on-invalid-dep=yes)
         dep=()
         if [[ -n ${AFTER:-} ]]; then dep=(--dependency="afterok:$AFTER"); fi
+        if [[ $1 == continue ]]; then dep=(--dependency="afterany:$prior"); fi
         job=$(sbatch --parsable "${opts[@]}" "${dep[@]}" --job-name="$name" --array="$cases%12" \
               --output=output/slurm/%x-%A_%a.log --wrap=".venv/bin/python $D/trajectory.py collect $e \$SLURM_ARRAY_TASK_ID")
         echo "$job"

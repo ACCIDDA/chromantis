@@ -166,7 +166,9 @@ def collect(name,job):
             del draws
             print(name,season,view,flush=True)
     d = pd.concat(blocks,ignore_index=True)
-    d.to_csv(DEST/f'{name}.csv.gz',index=False)
+    temp = DEST/f'{name}.partial.csv.gz'
+    d.to_csv(temp,index=False)
+    temp.replace(DEST/f'{name}.csv.gz')
 
 
 def rank(names):
@@ -192,7 +194,9 @@ if __name__=='__main__':
     jobs.update({j['name']:j for j in read_jobs(ROOT) if not j['name'].startswith('quantile.')})
     if sys.argv[1]=='collect':
         name = list(jobs)[int(sys.argv[3])]
-        collect(name,jobs[name])
+        # A continuation waits for the original array. Some members may finish while it waits.
+        if not (DEST/f'{name}.csv.gz').is_file():
+            collect(name,jobs[name])
     elif sys.argv[1]=='rank':
         rank(jobs)
     else:
