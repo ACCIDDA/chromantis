@@ -18,6 +18,10 @@ if [[ -n ${RISES:-} ]]; then
     [[ $RISES == flu || $RISES == rsv || $RISES == covid ]]
     name=rp16-$RISES-rises
     script=rises
+    if [[ -n ${FLU_GAPS:-} ]]; then
+        [[ $RISES == flu && ${SPATIAL:-0} == 0 && ( $FLU_GAPS == delays || $FLU_GAPS == gap-confirm ) ]]
+        name=rp16-flu-$FLU_GAPS-rises
+    fi
     if [[ ${RSV_CONTEXT:-0} == 1 ]]; then
         [[ $RISES == rsv && ${SPATIAL:-0} == 0 ]]
         name=rp16-rsv-context-rises

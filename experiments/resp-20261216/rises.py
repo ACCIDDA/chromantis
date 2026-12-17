@@ -26,12 +26,18 @@ if os.getenv('RSV_CONTEXT')=='1':
     assert DISEASE=='rsv'
     STUDY = STRICT.with_name('rp16-rsv-context')
     RATES = ('base','slow','base-masked','slow-masked')
+GAPS = os.getenv('FLU_GAPS')
+if GAPS:
+    assert DISEASE=='flu' and GAPS in ('delays','gap-confirm')
+    STUDY = STRICT.with_name('rp16-flu-'+GAPS)
 ROOT = STUDY/'rises'
 CASES = [(s,v,r) for s in PROBLEM.folds for v in ('archived','reported') for r in RATES]
-METHODS = ['usual','changes','equal_paths','trend']
+METHODS = ['previous','new_weekly','ed_paths','both_paths'] if GAPS else ['usual','changes','equal_paths','trend']
 
 
 def templates(rate):
+    if GAPS:
+        return [f'{rate}.weekly.{k}' for k in ('usual','ed','both')]
     if STUDY.name=='rp16-rsv-context':
         mode = 'near' if rate.endswith('-masked') else 'unmasked'
         return [f"{rate.split('-')[0]}.code4.{loss}.{mode}" for loss in ['usual','changes']]
@@ -84,6 +90,33 @@ def couple(first,second,q):
     return dict(usual=usual,changes=changes,equal_paths=mix,trend=match_quantiles(trend,q))
 
 
+def gap_margins(fixed,season,view,names):
+    from ed_trees import forecasts
+    from gap_blend import combination
+    trees = forecasts(season,view,fixed)
+    ref = margins(fixed,tree_quantiles(season,view))
+    # Use the ED-delay network for the ED quantiles and the network trained
+    # with both kinds of gaps for admissions. Joint ranks still come from one model.
+    q = trees['mix'].copy()
+    for c,name in enumerate((names[2],names[1])):
+        with np.load(STUDY/'paired'/name/f'flu-{season}-{view}.npz') as f:
+            for key in ('dates','locations','targets'):
+                np.testing.assert_array_equal(f[key],fixed[key])
+            q[:,:,:,c] = combination(fixed,ref,trees,f['q'])[:,:,:,c]
+    return {'previous':trees['mix'],'new_weekly':q}
+
+
+def gap_draws(banks,margins,i,sel):
+    result = {}
+    for j,name in enumerate(METHODS[1:]):
+        order = np.argsort(banks[j][i,sel],axis=0,kind='stable')
+        _,ranks = next(smooth_orders(order,{'trend':SMOOTH['trend']}))
+        if j==0:
+            result['previous'] = match_quantiles(ranks,margins['previous'][:,i])
+        result[name] = match_quantiles(ranks,margins['new_weekly'][:,i])
+    return result
+
+
 def collect(season,view,rate):
     root = STRICT/'rv-s-r01' if DISEASE=='rsv' else STRICT
     with np.load(root/view/f'{DISEASE}-{season}.npz') as f:
@@ -92,23 +125,28 @@ def collect(season,view,rate):
     assert sha256(meta['dataset'])==meta['dataset_sha256']
     panel = for_hub(load(meta['dataset']),'flusight' if DISEASE=='flu' else DISEASE)
     past = prefix(panel,fixed)
-    q = common(fixed,season,view)
     jobs = {j['name']:j for j in read_jobs(STUDY)}
     names = templates(rate)
+    weekly_q = gap_margins(fixed,season,view,names) if GAPS else dict(common=common(fixed,season,view))
     seeds = jobs[names[0]]['seeds']
-    assert seeds==jobs[names[1]]['seeds'] and len(seeds)==8
+    assert all(seeds==jobs[k]['seeds'] for k in names) and len(seeds)==8
     banks = [draw_bank(files(jobs[k],season,view,STUDY),fixed,view,continuous=True) for k in names]
     ids = np.random.default_rng(968).choice(4096,128,replace=False)
     examples = {k:[] for k in METHODS}
     rows,seed_rows = [],[]
     for i,day in enumerate(fixed['dates'][:,0]):
-        # Repeat the direction assessment seed by seed on the same weekly distributions.
+        def paths(sel):
+            if GAPS:
+                return gap_draws(banks,weekly_q,i,sel)
+            return couple(banks[0][i,sel],banks[1][i,sel],weekly_q['common'][:,i])
+
+        # Repeat the direction assessment seed by seed within each weekly forecast.
         # Sorting within each seed here keeps changes in spread between fits out of this check.
         eligible = np.isfinite(past[i]) & fixed['mask'][i].all(0) & (fixed['locations']!='US')
         if eligible.any():
             for j,seed in enumerate(seeds):
                 sel = slice(512*j,512*(j+1))
-                individual = couple(banks[0][i,sel],banks[1][i,sel],q[:,i])
+                individual = paths(sel)
                 for method,z in individual.items():
                     for c,target in enumerate(fixed['targets']):
                         keep = eligible[c]
@@ -119,7 +157,7 @@ def collect(season,view,rate):
                         stat = direction(x,y,past[i,c,keep],c==0)
                         seed_rows.append(dict(seed=seed,model=method,target=target,n=len(y),ref=day,
                                               direction_rps=stat['direction_rps'].mean()))
-        for method,z in couple(banks[0][i],banks[1][i],q[:,i]).items():
+        for method,z in paths(slice(None)).items():
             keep = np.r_[ids[:64],4096+ids[:64]] if method=='equal_paths' else ids
             examples[method].append(z[keep])
             for c,target in enumerate(fixed['targets']):
@@ -139,9 +177,10 @@ def collect(season,view,rate):
     folder = ROOT/f'{season}-{view}-{rate}'
     folder.mkdir(parents=True,exist_ok=True)
     np.savez_compressed(folder/'examples.npz',**{k:np.stack(v) for k,v in examples.items()},
-                        seeds=seeds,templates=names,member=ids,equal_paths_member=np.r_[ids[:64],4096+ids[:64]],
+                        seeds=seeds,templates=names,member=ids,
+                        **({} if GAPS else dict(equal_paths_member=np.r_[ids[:64],4096+ids[:64]])),
                         **{k:fixed[k] for k in ['dates','targets','locations','mask','truth','age']},past=past)
-    weekly_rows,_ = weekly(q,fixed,dict(model='common'))
+    weekly_rows = [r for k,q in weekly_q.items() for r in weekly(q,fixed,dict(model=k))[0]]
     pd.DataFrame(weekly_rows).to_csv(folder/'weekly.csv',index=False)
     pd.DataFrame(seed_rows).to_csv(folder/'seed.csv',index=False)
     pd.concat(rows).to_csv(folder/'tmp.csv.gz',index=False)
@@ -152,6 +191,8 @@ def rank():
     summaries,uncertainty,weekly_rows,seed_rows = [],[],[],[]
     pairs = [('changes','usual'),('trend','changes'),('trend','usual'),
              ('equal_paths','changes'),('equal_paths','usual')]
+    if GAPS:
+        pairs = [(k,b) for k in METHODS[1:] for b in METHODS[:2] if k!=b]+[('both_paths','ed_paths')]
     for s,v,r in CASES:
         folder = ROOT/f'{s}-{v}-{r}'
         info = dict(season=s,inputs=v,rate=r)
