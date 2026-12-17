@@ -83,6 +83,48 @@ def training_gaps():
     fig.savefig(OUT/'covid-training-gaps.png',dpi=165)
 
 
+def frozen():
+    weekly = pd.read_csv(OUT/'covid-frozen.csv').query("group=='states'")
+    paths = pd.read_csv(OUT/'covid-frozen-paths.csv')
+    scores = weekly.merge(paths,on=['season','target','model','delay'],suffixes=('','_paths'),validate='1:1')
+    scores = scores.query("target=='nhsn_covid_admissions' and delay!='observed'").copy()
+    scores['coverage'] = scores.c90*100
+    scores['delay'] = scores.delay.astype(int)
+    fig,axes = plt.subplots(2,3,figsize=(12,8.3),sharex=True,sharey='col')
+    fig.subplots_adjust(left=.14,right=.965,bottom=.27,top=.78,wspace=.24,hspace=.21)
+    for i,(season,g) in enumerate(scores.groupby('season')):
+        for j,(metric,title) in enumerate([('wis','Weekly WIS ↓'),('coverage','90% interval coverage'),
+                                            ('peak_week_rps','Peak week error (RPS) ↓')]):
+            ax = axes[i,j]
+            if metric=='coverage':
+                ax.axhline(90,color='#74787a',ls=':',lw=1.2)
+                ax.set_ylim(60,100)
+                ax.yaxis.set_major_formatter('{x:g}%')
+            for key,color,marker,label in [
+                ('growth.base.paths.outage08','#bd612a','s','Reforecast with gap training'),
+                ('repeat_last_week','#555a79','^','Repeat last forecast week'),
+                ('continue_from_training','#007b73','o','Extend using historical paths')]:
+                z = g[g.model==key].sort_values('delay')
+                assert z.delay.tolist()==[1,3,6] and z.n.nunique()==1
+                ax.plot(z.delay,z[metric],marker=marker,lw=2,ms=6,color=color,label=label)
+            if i==0:
+                ax.set_title(title,fontsize=11,pad=10,weight='bold')
+            else:
+                ax.set_xlabel('Weeks without updates',labelpad=8)
+            ax.set_xticks([1,3,6])
+            ax.grid(axis='y',alpha=.17)
+            ax.spines[['top','right']].set_visible(False)
+            if j==0:
+                ax.set_ylabel(season[:4]+'–'+season[-2:]+'  ·  '+str([23,33][i])+' dates',weight='bold',labelpad=12)
+    fig.text(.055,.935,'COVID-19   /   What happens if updates stop during an ordinary week?',fontsize=17,weight='bold')
+    fig.text(.055,.894,'State and DC admissions, horizons 0–3. Lower scores are better. The dotted line marks nominal coverage. Each row uses the same dates at every delay.',fontsize=9.7)
+    fig.legend(*axes[0,0].get_legend_handles_labels(),ncol=3,loc='upper center',bbox_to_anchor=(.5,.88),frameon=False)
+    fig.text(.055,.168,'National growth GRUs with matched historical continuations learned from simulated preliminary reports in the other three seasons of 2022–23 through 2025–26.\nLabels were revised admissions and ED shares for four recent and four future weeks. The orange model hid both signals nationwide in 8% of training episodes.\nIt reforecast using the last available Wednesday archive, with reports and revisions frozen. The other two used the last forecast from eight fits without extra gaps.\nThey kept all overlapping forecast weeks, then repeated the last value per draw or applied changes from one training period per draw across states and targets.\nScores cover 4,386 and 6,426 weekly tasks respectively. Ranked probability score (RPS) uses complete four-week windows. Actual outages are excluded.',
+             fontsize=9.1,va='top',linespacing=1.5)
+    fig.savefig(OUT/'covid-frozen.png',dpi=165,bbox_inches='tight')
+
+
 if __name__=='__main__':
     plot('rp16-covid-paths','','covid-report-gap')
     training_gaps()
+    frozen()
