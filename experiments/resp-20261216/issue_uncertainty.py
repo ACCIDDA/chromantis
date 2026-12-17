@@ -15,7 +15,7 @@ CACHE = Path('data/experiments/rp16-coupling')
 
 
 def compare(data, pairs, metric='wis', **info):
-    dates = pd.to_datetime(data.ref.unique()).sort_values()
+    dates = pd.DatetimeIndex(data.ref.unique()).sort_values()
     assert (dates.diff()[1:] == pd.Timedelta(days=7)).all()
     n = len(dates)
     count = data.pivot(index='ref', columns='model', values='n').sort_index()
