@@ -1,6 +1,7 @@
 """Evaluate intact four-week draws against two rearrangements with identical weekly forecasts."""
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 
 import numpy as np
 import pandas as pd
@@ -12,6 +13,7 @@ from strict import replay_path
 
 ROOT = Path('data/experiments')/(sys.argv[2] if __name__=='__main__' else 'rp16-flu')
 DEST = ROOT/'trajectories'
+DISEASE = 'covid' if ROOT.name=='rp16-covid-paths' else 'flu'
 
 
 def files(job, season, view):
@@ -31,11 +33,47 @@ def files(job, season, view):
     return paths
 
 
-def draw_bank(paths, fixed, view, *, continuous=False):
+def covid_samples(fold, saved, view):
+    """The first COVID sweep retained quantiles. Regenerate only its corrected growth draws on CPU."""
+    from dataclasses import replace
+    import json
+    import pickle
+    import torch
+    from chromantis.experiment import fit
+
+    meta = json.loads((fold/'manifest.json').read_text())
+    assert fit.sha256(meta['dataset']) == meta['dataset_sha256']
+    scenario = replace(fit.Scenario.from_string(meta['scenario']), save_samples=True)
+    assert scenario.decoder=='growth' and scenario.reconstruction_labels
+    problem = replace(fit.Problem.load(meta['problem']), evaluation_inputs=view)
+    model = fit.load_model(torch.load(fold/'model.pt',map_location='cpu',weights_only=False))
+    model = fit.ForecastSlice(model,problem.future_indices(scenario))
+    with (fold/'nowcaster.pkl').open('rb') as f:
+        corrector = pickle.load(f)
+
+    def prepare(eps):
+        return corrector.apply_batch(fit.forecast_labels(problem,scenario,eps))
+
+    with TemporaryDirectory() as directory:
+        fit.training.evaluate_hubs(model,fit.load(meta['dataset']),problem,scenario,
+            meta['held_out_season'],meta['seed'],meta['eval_members'],'cpu',Path(directory),prepare=prepare)
+        with np.load(Path(directory)/'forecasts.npz') as f:
+            for key in ['target_dates','locations','target_names','truth','mask','forecast_cutoff_utc_covid',
+                        'available_covid','filled_covid']:
+                np.testing.assert_array_equal(f[key],saved[key])
+            # Archived draws also used CPU. Original gap-filled forecasts used CUDA's different RNG.
+            if view=='archived':
+                np.testing.assert_allclose(f['quantiles'][:,:,:,0],saved['quantiles'][:,:,:,0],atol=1)
+                np.testing.assert_allclose(f['quantiles'][:,:,:,1],saved['quantiles'][:,:,:,1],atol=1e-6)
+            return f['samples']
+
+
+def draw_bank(paths, fixed, view, *, continuous=False, originals=None):
     assert len(set(paths))==len(paths)==8
     dates = fixed['dates']
     pieces = []
-    for p in paths:
+    hub = 'covid' if 'nhsn_covid_admissions' in fixed['targets'] else 'flusight'
+    for j,p in enumerate(paths):
         with np.load(p) as f:
             days = f['target_dates'].astype('datetime64[D]')
             ix = np.searchsorted(days[:,0],dates[:,0])
@@ -46,8 +84,11 @@ def draw_bank(paths, fixed, view, *, continuous=False):
             assert f['mask'][ix][use].all()
             np.testing.assert_allclose(f['truth'][ix][use],fixed['truth'][use])
             if view=='archived':
-                assert not f['filled_flusight'].any()
-            x = f['samples'][ix]
+                assert not f['filled_'+hub].any()
+            if originals is None:
+                x = f['samples'][ix]
+            else:
+                x = covid_samples(originals[j].parents[1],f,view)[ix]
             assert x.shape==(len(dates),512,4,2,len(fixed['locations']))
             pieces.append(x)
     draws = np.concatenate(pieces,axis=1)
@@ -55,7 +96,7 @@ def draw_bank(paths, fixed, view, *, continuous=False):
     if continuous:
         return draws
     draws[:,:,:,0] = np.floor(draws[:,:,:,0].clip(min=0)+.5)
-    draws[:,:,:,1] = draws[:,:,:,1].clip(0,.25)
+    draws[:,:,:,1] = draws[:,:,:,1].clip(0,.25 if hub=='flusight' else 1.)
     return draws
 
 
@@ -94,12 +135,18 @@ def metrics(x,y,count):
 
 def collect(name,job):
     blocks = []
+    DEST.mkdir(exist_ok=True)
     for season in PROBLEM.folds:
-        with np.load(CACHE/f'flu-{season}.npz') as f:
+        with np.load(CACHE/f'{DISEASE}-{season}.npz') as f:
             fixed = dict((k,f[k]) for k in ['dates','mask','truth','targets','locations'])
         dates,locs = fixed['dates'],fixed['locations']
         for view in ['reported','archived']:
-            draws = draw_bank(files(job,season,view),fixed,view)
+            originals = files(job,season,'reported') if DISEASE=='covid' else None
+            draws = draw_bank(files(job,season,view),fixed,view,originals=originals)
+            if originals:
+                member = np.random.default_rng(968).choice(draws.shape[1],128,replace=False)
+                np.savez_compressed(DEST/f'{name}-{season}-{view}.npz',samples=draws[:,member],
+                                    member=member,seeds=job['seeds'],**fixed)
             rng = np.random.default_rng(806)
             for i,day in enumerate(dates[:,0]):
                 for kind,z in rearrange(draws[i],rng):
@@ -115,7 +162,6 @@ def collect(name,job):
             del draws
             print(name,season,view,flush=True)
     d = pd.concat(blocks,ignore_index=True)
-    DEST.mkdir(exist_ok=True)
     d.to_csv(DEST/f'{name}.csv.gz',index=False)
 
 
@@ -134,12 +180,12 @@ def rank(names):
     stat = d.groupby(['name',*keys[:4]]).mean(numeric_only=True)
     stat['n'] = d.groupby(['name',*keys[:4]]).size()
     stat.to_csv(OUT/f"{ROOT.name.removeprefix('rp16-')}-trajectories.csv")
-    print(stat.xs(('archived','nhsn_flu_admissions','intact'),level=('inputs','target','kind')).round(5).to_string())
+    print(stat.xs(('archived',f'nhsn_{DISEASE}_admissions','intact'),level=('inputs','target','kind')).round(5).to_string())
 
 
 if __name__=='__main__':
     jobs = {'existing-holidays':None} if ROOT.name=='rp16-flu' else {}
-    jobs.update({j['name']:j for j in read_jobs(ROOT)})
+    jobs.update({j['name']:j for j in read_jobs(ROOT) if not j['name'].startswith('quantile.')})
     if sys.argv[1]=='collect':
         name = list(jobs)[int(sys.argv[3])]
         collect(name,jobs[name])

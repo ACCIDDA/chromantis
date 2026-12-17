@@ -12,7 +12,9 @@ case "${1:?plan, launch, status or rank}" in
         if squeue -ah -u "$USER" -o '%j' | grep -E "^$name(-rank)?$"; then exit 1; fi
         cases=$(.venv/bin/python "$D/trajectory.py" plan "$e" | tail -1)
         if [[ -z $cases ]]; then exit 0; fi
-        opts=(--partition=general --time=01:00:00 --mem=6G --deadline=2026-12-19T12:00:00 --kill-on-invalid-dep=yes)
+        hours=1
+        if [[ $e == rp16-covid-paths ]]; then hours=4; fi
+        opts=(--partition=general --time="$hours:00:00" --mem=6G --deadline=2026-12-19T12:00:00 --kill-on-invalid-dep=yes)
         dep=()
         if [[ -n ${AFTER:-} ]]; then dep=(--dependency="afterok:$AFTER"); fi
         job=$(sbatch --parsable "${opts[@]}" "${dep[@]}" --job-name="$name" --array="$cases%12" \
