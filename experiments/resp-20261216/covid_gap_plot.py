@@ -51,5 +51,38 @@ def plot(study, suffix, filename):
     print(pd.DataFrame(data).round(3).to_string(index=False))
 
 
+def training_gaps():
+    from outage_switch import ages, read_scores
+    root = ROOT/'rp16-covid-outages'
+    fig, axes = plt.subplots(1,2,figsize=(11,6))
+    fig.subplots_adjust(left=.08,right=.96,top=.72,bottom=.325,wspace=.24)
+    for condition,label,color in [
+            ('unchanged','No added gaps','#273455'),
+            ('oneweek25','One week hidden in 25%','#a4542a'),
+            ('outage08','Variable gap in 8%','#008675'),
+            ('outage25','Variable gap in 25%','#7762b5')]:
+        scores = read_scores(root,'growth.base.paths.'+condition,False)
+        g = scores.query("season=='2025-2026' and inputs=='archived' and target=='nhsn_covid_admissions'")
+        g = g.merge(ages('covid','2025-2026'),on='ref',validate='1:1').query('age>0').sort_values('age')
+        assert g.age.tolist()==list(range(1,8)) and g.n.sum()==1428
+        for ax,metric in zip(axes,['wis','logwis']):
+            ax.plot(g.age,g[metric],'o-',lw=2.5 if condition=='outage08' else 1.7,
+                    ms=5,color=color,label=label)
+    for ax,title in zip(axes,['WIS on admission counts','WIS on log(1 + admissions)']):
+        ax.set_title(title,loc='left',fontsize=11,pad=10)
+        ax.set_xticks(range(1,8))
+        ax.set_xlabel('Weeks since last admission report',labelpad=8)
+        ax.set_ylim(bottom=0)
+        ax.grid(axis='y',alpha=.22)
+        ax.spines[['top','right']].set_visible(False)
+    fig.text(.055,.93,'COVID-19   /   Training for longer gaps helped from week three of one outage',fontsize=15,weight='bold')
+    fig.text(.055,.875,'Archived Wednesday inputs, October 4 to November 15, 2025 reference dates. All 1,428 state and DC tasks at horizons 0–3. Lower is better.',fontsize=9.5)
+    fig.legend(*axes[0].get_legend_handles_labels(),ncol=4,loc='upper center',bbox_to_anchor=(.5,.857),frameon=False,fontsize=9.5)
+    fig.text(.055,.195,'Each line combines eight newly fitted national GRUs that sample growth paths using matched historical continuations. Training used simulated\npreliminary COVID reports from 2022–23 through 2024–25 and revised admissions and ED shares for four recent and four future weeks.\nPercentages give the share of training episodes with both signals hidden across all states. Variable gaps covered one to six weeks or all 12.\nEvaluation left gaps unavailable. No Hub ensemble files were present for these seven dates. The dates represent one prolonged disruption.',
+             va='top',fontsize=9,linespacing=1.4)
+    fig.savefig(OUT/'covid-training-gaps.png',dpi=165)
+
+
 if __name__=='__main__':
     plot('rp16-covid-paths','','covid-report-gap')
+    training_gaps()
