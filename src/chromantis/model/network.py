@@ -1,7 +1,7 @@
 """The probabilistic forecasting network, its transforms and checkpoint format."""
 import math
 import torch
-from .geographic import GeographicMessage, COORDINATES
+from .geographic import GEOGRAPHIC, GeographicMessage, COORDINATES
 from .covariates import CovariateEncoder, signed_log, trailing_mean, multiscale_features
 from torch import nn
 import torch.nn.functional as F
@@ -465,7 +465,7 @@ class Model(nn.Module):
                                     or shared_wave != 'none'):
             raise ValueError('Growth paths use one shared head without national noise, growth anchor or shared wave')
         if (encoder not in ('mlp', 'conv', 'multiscale_conv', 'gru', 'attention') or heads not in ('shared', 'state_us') or decoder not in ('legacy', 'residual2', 'quantile', 'quantile_small', 'growth')
-                or spatial not in ('neighbors', 'distance', 'gravity', 'none', 'pooled', 'national_broadcast', 'gated_pool', 'attention', 'state_attention', 'region_attention', 'pathogen_spatial', 'target_spatial', 'joint_location_target') or noise not in ('global', 'local')
+                or spatial not in (*GEOGRAPHIC, 'none', 'pooled', 'national_broadcast', 'gated_pool', 'attention', 'state_attention', 'region_attention', 'pathogen_spatial', 'target_spatial', 'joint_location_target') or noise not in ('global', 'local')
                 or us_error not in ('none', 'shared_factor') or head_sharing not in ('shared', 'pathogen', 'target')):
             raise ValueError('Unknown model architecture option')
         if decoder in ('quantile', 'quantile_small'):
@@ -586,13 +586,13 @@ class Model(nn.Module):
             self.us_output_heads = nn.ModuleList([ForecastHead(width, latent, local, decoder, decoder_blocks) for _ in self.output_groups])
         if coordinates:
             self.coordinate_project = nn.Linear(3, width, bias=False)
-        if spatial in ('neighbors', 'distance', 'gravity'):
+        if spatial in GEOGRAPHIC:
             self.geographic_message = GeographicMessage(width, spatial)
         if spatial == 'pooled':
             self.national_context = nn.Linear(2 * width, width)
         elif spatial in ('national_broadcast', 'gated_pool'):
             self.pooled_message = PooledMessage(width, spatial)
-        elif spatial not in ('none', 'neighbors', 'distance', 'gravity'):
+        elif spatial not in ('none', *GEOGRAPHIC):
             self.spatial = SpatialBlock(width)
         if spatial in ('pathogen_spatial', 'target_spatial', 'joint_location_target'):
             if spatial == 'pathogen_spatial':
@@ -978,11 +978,11 @@ class Model(nn.Module):
                 variance = ((state - mean[:, None]).square() * weights[..., None]).sum(1)
                 season = self.season_project(torch.cat((mean, variance), dim=-1))
             context = context + self.season_message(season)[:, None]
-        if config['spatial'] in ('neighbors', 'distance', 'gravity', 'pooled', 'national_broadcast', 'gated_pool', 'attention', 'state_attention', 'region_attention'):
+        if config['spatial'] in (*GEOGRAPHIC, 'pooled', 'national_broadcast', 'gated_pool', 'attention', 'state_attention', 'region_attention'):
             observed = valid.any(dim=(1, 2))
             if k:
                 observed = observed | cov_available.any(dim=(1, 2))
-        if config['spatial'] in ('neighbors', 'distance', 'gravity'):
+        if config['spatial'] in GEOGRAPHIC:
             context = self.geographic_message(context, observed, locations, config['populations'])
         if config['spatial'] == 'pooled':
             national = pooled_context(context, observed, locations)

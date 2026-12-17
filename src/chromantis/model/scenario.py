@@ -64,7 +64,7 @@ CODES = {
     'error_seasons': {'latest', 'all'},
     'training_window': {'all', 'recent2', 'last2'},
     'ili_units': {'own', 'flu_scaled'},
-    'spatial': {'neighbors', 'distance', 'gravity', 'none', 'pooled', 'attention', 'state_attention', 'region_attention', 'pathogen_spatial', 'target_spatial', 'joint_location_target', 'national_broadcast', 'gated_pool'},
+    'spatial': {'neighbors', 'neighbors_us', 'adaptive_neighbors_us', 'distance', 'gravity', 'none', 'pooled', 'attention', 'state_attention', 'region_attention', 'pathogen_spatial', 'target_spatial', 'joint_location_target', 'national_broadcast', 'gated_pool'},
     'heads': {'shared', 'state_us'},
     'decoder': {'legacy', 'residual2', 'quantile', 'quantile_small', 'growth'},
     'shared_wave': {'none', 'instant', 'lagged', 'lagged_drift'},

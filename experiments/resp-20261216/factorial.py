@@ -13,6 +13,7 @@ from issue_uncertainty import compare, OUT
 ROOT = Path('data/experiments')
 KEYS = ['season','inputs','target']
 SEEDS = list(map(str,range(416,424)))
+RSV_SEEDS = list(map(str,range(512,520)))
 
 
 def design(study):
@@ -20,14 +21,14 @@ def design(study):
     cases = {}
     for name in (['joint','cross'] if study=='cross' else [study]):
         spec = json.loads(Path(__file__).with_name(f'rp16-{name}.json').read_text())
-        assert list(map(str,spec['seeds']))==SEEDS
+        assert list(map(str,spec['seeds']))==(RSV_SEEDS if study=='rsv-context' else SEEDS)
         for label,text in spec['candidates'].items():
             s = Scenario.from_string(text)
             if study=='cross' and (s.far_share or s.season_bag):
                 continue
             cases[label] = (s,ROOT/f'rp16-{name}'/'paired'/label)
     inverse = {s.scenario_string:k for k,(s,_) in cases.items()}
-    assert len(cases)==len(inverse)==(32 if study=='joint' else 16)
+    assert len(cases)==len(inverse)==(32 if study in ('joint','rsv-context') else 16)
     contrasts = {}
     def effect(label,control,change,**where):
         pairs = []
@@ -35,8 +36,17 @@ def design(study):
             if all(getattr(s,a)==b for a,b in (control|where).items()):
                 altered = replace(s,**change)
                 pairs.append((inverse[altered.scenario_string],k))
-        assert pairs and len(pairs)==len(cases)//(2**(1+len(where)))
+        levels = 4 if study=='rsv-context' and 'spatial' in control else 2
+        assert pairs and len(pairs)==len(cases)//(levels*2**len(where))
         contrasts[label] = pairs
+    if study=='rsv-context':
+        for a,b in [('adaptive_neighbors_us','neighbors_us'),('adaptive_neighbors_us','neighbors'),
+                    ('adaptive_neighbors_us','national_broadcast'),('neighbors_us','neighbors'),
+                    ('neighbors_us','national_broadcast'),('national_broadcast','neighbors')]:
+            effect(a+'_vs_'+b,dict(spatial=b),dict(spatial=a))
+        effect('season_summary',dict(season_code=0),dict(season_code=4))
+        effect('weekly_changes',dict(weekly_noise=False),dict(weekly_noise=True,change_weight=2.))
+        return cases,contrasts
     if study!='cross':
         for suffix,fixed in [('',{}),('_growth',dict(decoder='growth')),('_quantile',dict(decoder='quantile'))]:
             if suffix and study=='flu':
@@ -56,7 +66,7 @@ def design(study):
     return cases,contrasts
 
 
-def statistics(data,contrasts):
+def statistics(data,contrasts,seed_ids=SEEDS):
     # Average losses across matched choices. Within one choice, mixture is the
     # score of the equal-weight predictive distribution over eight fits.
     groups = KEYS+['group']
@@ -68,7 +78,7 @@ def statistics(data,contrasts):
         values = d.pivot(index=groups+['n'],columns=['name','kind'],values=metric)
         for factor,pairs in contrasts.items():
             def matched(side):
-                cols = [(p[side],k) for p in pairs for k in ['mixture',*SEEDS]]
+                cols = [(p[side],k) for p in pairs for k in ['mixture',*seed_ids]]
                 return values.loc[:,cols].to_numpy().reshape(len(values),len(pairs),9)
             a,b = matched(0),matched(1)
             assert np.isfinite(a).all() and np.isfinite(b).all()
@@ -83,13 +93,17 @@ def statistics(data,contrasts):
     return pd.concat(results,ignore_index=True)
 
 
-def uncertainty(data,contrasts):
+def uncertainty(data,contrasts,*,rsv_context=False):
     calendar = pd.read_csv(OUT/'hub-weeks.csv').set_index(['disease','ref']).hub_file
     rows = []
     for (season,view,target),g in data.groupby(KEYS):
         counts = g.pivot(index='ref',columns='name',values='n')
         assert counts.notna().all().all() and counts.nunique(axis=1).eq(1).all()
         issued = calendar.loc[target.split('_')[1]].loc[counts.index]
+        periods = dict(all=issued.notna(),hub_dates=issued)
+        if rsv_context:
+            from outage_switch import ages
+            periods['current_admissions'] = ages('rsv',season).set_index('ref').loc[counts.index,'age']==0
         for metric in ['wis','logwis']:
             if metric=='logwis' and target.startswith('nssp_'):
                 continue
@@ -102,7 +116,7 @@ def uncertainty(data,contrasts):
             weekly = pd.DataFrame(sides).reset_index().melt(id_vars='ref',var_name='model',value_name=metric)
             pairs = [(f,f+'_base') for f in contrasts]
             assert issued.notna().all() and issued.sum()>4
-            for period,keep in [('all',issued.notna()),('hub_dates',issued)]:
+            for period,keep in periods.items():
                 # Keep the complete calendar with zero task weight on excluded dates.
                 weekly['n'] = weekly.ref.map(counts.iloc[:,0].where(keep,0))
                 for row in compare(weekly,pairs,metric,season=season,inputs=view,target=target,period=period):
@@ -113,6 +127,7 @@ def uncertainty(data,contrasts):
 
 def analyze(study):
     cases,contrasts = design(study)
+    seed_ids = RSV_SEEDS if study=='rsv-context' else SEEDS
     if study=='cross':
         manifests = [json.loads((ROOT/f'rp16-{key}'/'experiment.json').read_text()) for key in ['joint','cross']]
         for key in ('dataset_sha256','problem_sha256','population_sha256','eval_members'):
@@ -125,15 +140,20 @@ def analyze(study):
         s = pd.read_csv(folder/'scores.csv',dtype={'kind':str})
         d = pd.read_csv(folder/'issues.csv').query("kind=='mixture'")
         assert s.name.eq(name).all() and d.name.eq(name).all()
-        scores.append(s[s.kind.isin(['mixture',*SEEDS])])
+        scores.append(s[s.kind.isin(['mixture',*seed_ids])])
         issues.append(d)
-    effects = statistics(pd.concat(scores),contrasts)
-    intervals = uncertainty(pd.concat(issues),contrasts)
+    effects = statistics(pd.concat(scores),contrasts,seed_ids)
+    intervals = uncertainty(pd.concat(issues),contrasts,rsv_context=study=='rsv-context')
     keys = KEYS+['factor','metric','n']
     full = intervals.query("period=='all'").set_index(keys)
     state = effects.query("group=='states'").set_index(keys)
     assert len(full)==len(state)
     np.testing.assert_allclose(state[['score','baseline']],full.loc[state.index,['score','reference_score']],rtol=1e-8)
+    if study=='rsv-context':
+        now = intervals.query("period=='current_admissions'").set_index(keys)
+        check = effects.query("group=='current_admissions'").set_index(keys)
+        assert len(now)==len(check)
+        np.testing.assert_allclose(check[['score','baseline']],now.loc[check.index,['score','reference_score']],rtol=1e-8)
     effects.to_csv(OUT/f'rp16-{study}-effects.csv',index=False)
     intervals.to_csv(OUT/f'rp16-{study}-effects-issues.csv',index=False)
     return effects

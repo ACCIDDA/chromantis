@@ -212,6 +212,38 @@ def rsv_paths(nearby):
     (HERE/'rp16-rsv-paths.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def rsv_context(nearby):
+    problem = Problem.load('problems/us-rsv-short-term-coverage.json')
+    candidates,parents = {},{}
+    for rate,lr in [('base',.0005),('slow',.00025)]:
+        for code in [0,4]:
+            for loss,weight in [('usual',0.),('changes',2.)]:
+                key = f'{rate}.code{code}.{loss}'
+                for tag,mode in [('near','neighbors'),('us','national_broadcast'),
+                                 ('half','neighbors_us'),('adaptive','adaptive_neighbors_us')]:
+                    variant = replace(nearby,lr=lr,spatial=mode,season_code=code,save_samples=True,
+                                      weekly_noise=bool(weight),change_weight=weight)
+                    problem.validate_scenario(variant)
+                    candidates[f'{key}.{tag}'] = variant.scenario_string
+                    if tag!='near':
+                        parents[f'{key}.{tag}'] = key+('.half' if tag=='adaptive' else '.near')
+    assert len(set(candidates.values()))==32
+    study = dict(description=(
+        'Can a state learn when its RSV wave looks more like its four neighbors or the US? '
+        'Fit RSV growth GRUs with simulated preliminary reports and revised recent and future '
+        'four-week admission and ED labels on three seasons of 2022–23 through 2025–26. Hold out '
+        '2024–25 and 2025–26 in turn. Mask admissions before mandatory reporting. Compare the '
+        'neighbor mean, US, their equal mean and a learned state-specific weight based on '
+        'differences in encoded histories. Use one weight across both outcomes and all weeks. '
+        'Balance two learning rates, presence of a season summary and weekly variation with a '
+        'signed change loss versus the ordinary gradual transition. Replay archived Wednesday '
+        'reports with and without gap fills. Primary contrast is learned versus equal weights '
+        'on archived dates with current admissions, averaging matched settings. Compare against '
+        'both sources alone. Check timing, reversals and issues when local and national growth disagree.'),
+        candidates=candidates,parents=parents,seeds=list(range(512,520)))
+    (HERE/'rp16-rsv-context.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def flu_changes(flu):
     problem = Problem.load('problems/us-flu-short-term-coverage.json')
     candidates, parents = {}, {}
@@ -412,6 +444,7 @@ def main():
     covid_extended()
     nearby = live('live16-gru.json', 'own.base-gru-neighbors-turn.code4')
     rsv_paths(nearby)
+    rsv_context(nearby)
     build('joint', 'us-respiratory-joint-short-term-coverage', {
         'national-growth': national,
         'national-direct': replace(national, decoder='quantile', turn_width=0),

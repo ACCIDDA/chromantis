@@ -3,6 +3,28 @@ import pytest
 
 torch = pytest.importorskip('torch')
 from chromantis.model.network import Model, PooledMessage, SpatialBlock
+from chromantis.model.geographic import GeographicMessage
+
+
+def test_local_and_national_mix_uses_only_observed_sources():
+    # The US is never a neighbor. When one source is absent the other has full weight.
+    locs = ['NC', 'SC', 'VA', 'US']
+    state = torch.tensor([[[1.], [2.], [4.], [10.]]]).expand(4,-1,-1)
+    seen = torch.tensor([[1,1,1,1], [1,0,1,0], [1,0,0,1], [0,0,0,0]]).bool()
+    for kind in ('neighbors_us','adaptive_neighbors_us'):
+        block = GeographicMessage(1,kind)
+        with torch.no_grad():
+            block.project.weight.fill_(1.)
+        delta = block(state,seen,locs,{}) - state
+        torch.testing.assert_close(delta[:,0,0],torch.tensor([6.5,4.,10.,0.]))
+        torch.testing.assert_close(delta[:,3,0],torch.tensor([10.,0.,10.,0.]))
+        if kind=='adaptive_neighbors_us':
+            with torch.no_grad():
+                block.affinity.fill_(1.)
+            # NC is closer to the neighborhood than the US in the first case.
+            weighted = block(state,seen,locs,{}) - state
+            assert 3. <= weighted[0,0,0] < 3.01
+            torch.testing.assert_close(weighted[1:,0,0],delta[1:,0,0])
 
 
 @pytest.mark.parametrize('kind', ['national_broadcast', 'gated_pool'])

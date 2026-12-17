@@ -36,6 +36,7 @@ for e in "$@"; do
         rp16-joint) problem=us-respiratory-joint-short-term-coverage; lanes=3; hours=44;;
         rp16-cross) problem=us-respiratory-joint-short-term-coverage; lanes=3; hours=14;;
         rp16-covid-extended) problem=us-covid-12week-coverage; lanes=3; hours=16;;
+        rp16-rsv-context) problem=us-rsv-short-term-coverage; lanes=3; hours=14;;
         rp16-covid-paths|rp16-covid-outages|rp16-covid-turns|rp16-rsv-paths)
             disease=${e#rp16-}
             problem=us-${disease%%-*}-short-term-coverage; lanes=2; hours=12; workers=4

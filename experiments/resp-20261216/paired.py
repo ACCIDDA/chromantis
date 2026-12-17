@@ -12,6 +12,25 @@ from seasons import PAIRS, PROBLEM, read_model
 from strict import DEST as FIXED, check
 
 
+def rsv_trends(panel,fixed):
+    """Use archived admission histories only, including for the gap-filled sensitivity."""
+    days = panel['dates'].astype('datetime64[D]')
+    issued = panel['issuance_dates'].astype('datetime64[D]')
+    ref = fixed['dates'][:,0]
+    history = ref[:,None]+7*np.arange(-4,0)
+    i,j = np.searchsorted(issued,ref-3),np.searchsorted(days,history)
+    np.testing.assert_array_equal(issued[i],ref-3)
+    np.testing.assert_array_equal(days[j],history)
+    np.testing.assert_array_equal(panel['locations'],fixed['locations'])
+    c = list(panel['target_names']).index('nhsn_rsv_admissions')
+    x = panel['asof_targets'][i[:,None],j,:,c]
+    current = np.isfinite(x[:,-1])
+    np.testing.assert_array_equal(current,fixed['age'][:,0]==0)
+    delta = x[:,2:].mean(1)-x[:,:2].mean(1)
+    us = delta[:,fixed['locations']=='US']
+    return dict(current_admissions=current,opposite_trend=delta*us<0,same_trend=delta*us>0)
+
+
 def evaluate(root, job):
     runs = []
     for seed in job['seeds']:
@@ -25,6 +44,12 @@ def evaluate(root, job):
     assert diseases
     cache = root/'paired'/job['name']
     cache.mkdir(parents=True,exist_ok=True)
+    if root.name=='rp16-rsv-context':
+        from chromantis.dataset.build import load, for_hub
+        from chromantis.experiment.provenance import sha256
+        meta = json.loads((root/'experiment.json').read_text())
+        assert sha256(meta['dataset'])==meta['dataset_sha256']
+        panel = for_hub(load(meta['dataset']),'rsv')
     rows, issues = [], []
     for season in PROBLEM.folds:
         fold = 'eval_'+season
@@ -39,6 +64,8 @@ def evaluate(root, job):
                 baseline = FIXED/'rv-s-r01' if disease=='rsv' else FIXED
                 with np.load(baseline/view/f'{disease}-{season}.npz') as fixed:
                     dates,locs,targets = fixed['dates'],fixed['locations'],fixed['targets']
+                    if root.name=='rp16-rsv-context':
+                        trends = rsv_trends(panel,fixed)
                     mix, members = read_model(files,dates[:,0],locs,targets,return_members=True)
                     np.savez_compressed(cache/f'{disease}-{season}-{view}.npz',q=mix,dates=dates,locations=locs,targets=targets)
                     for c,target in enumerate(targets):
@@ -56,6 +83,8 @@ def evaluate(root, job):
                                      fresh=age==0,stale=age>0,absent=age<0,
                                      summer=np.isin(pd.DatetimeIndex(dates[i,h]).month,[6,7,8]))
                         parts.update({f'h{j}':h==j for j in range(4)})
+                        if root.name=='rp16-rsv-context':
+                            parts.update({k:v[i,l] for k,v in trends.items()})
                         if root.name in ('rp16-flu-wave-confirm','rp16-flu-delays'):
                             # Use the archive's availability before retrospective fills in both views.
                             admissions,ed = fixed['age'][i,:,l].T
@@ -133,11 +162,11 @@ if __name__=='__main__':
         if root.name=='rp16-flu-wave-confirm':
             from transfer_blend import analyze
             analyze(root.name)
-        if root.name in ('rp16-joint','rp16-cross','rp16-flu'):
+        if root.name in ('rp16-joint','rp16-cross','rp16-flu','rp16-rsv-context'):
             from factorial import analyze
             if root.name!='rp16-cross':
                 analyze(root.name.removeprefix('rp16-'))
-            if root.name!='rp16-flu' and all((OUT/f'rp16-{s}-paired.csv').exists() for s in ('joint','cross')):
+            if root.name in ('rp16-joint','rp16-cross') and all((OUT/f'rp16-{s}-paired.csv').exists() for s in ('joint','cross')):
                 analyze('cross')
     else:
         print(len(jobs),'configurations,',sum((root/'paired'/j['name']/'scores.csv').is_file() for j in jobs),'scored')
