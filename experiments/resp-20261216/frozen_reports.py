@@ -50,11 +50,11 @@ def subset(fixed,ix):
     return {k:v[ix] if k in ('dates','truth','mask','age') else v for k,v in fixed.items()}
 
 
-def bank(panel,p,season):
-    """Seven-week continuations from complete training-season blocks. Joint across states and targets."""
+def bank(panel,p,season,steps=7):
+    """Continuations from complete training-season blocks. Joint across states and targets."""
     labels = p.fold_labels(panel['dates'])
     assert (np.diff(panel['dates'].astype('datetime64[D]')).astype(int)==7).all()
-    index = np.arange(len(labels)-7)[:,None]+np.arange(8)
+    index = np.arange(len(labels)-steps)[:,None]+np.arange(steps+1)
     keep = np.isin(labels,list(set(p.training_folds)-{season}))
     index = index[keep[index].all(1)&(labels[index]==labels[index[:,:1]]).all(1)]
     assert season not in labels[index]
@@ -67,16 +67,20 @@ def bank(panel,p,season):
     return (blocks+offset)/(blocks[:,:1]+offset)
 
 
-def extend(x,lags,ratios):
+def continue_paths(x,ratios):
     # x is the last forecast before the outage. Keep each overlapping week exactly as issued.
     rng = np.random.default_rng(61217)
     donor = rng.integers(len(ratios),size=x.shape[1])
     # Reuse the same draws for successive issues in a real outage.
-    series = np.concatenate([x,x[:, :, -1:]*ratios[donor,1:]],axis=2)
-    result = np.stack([z[:,lag:lag+4] for z,lag in zip(series,lags)])
+    result = np.concatenate([x,x[:, :, -1:]*ratios[donor,1:]],axis=2)
     result[:,:,:,0] = result[:,:,:,0].clip(min=0)
     result[:,:,:,1] = result[:,:,:,1].clip(0,1)
     return result
+
+
+def extend(x,lags,ratios):
+    series = continue_paths(x,ratios)
+    return np.stack([z[:,lag:lag+4] for z,lag in zip(series,lags)])
 
 
 def replay(fold,scenario,problem,season,seed,frozen,folder):
@@ -211,7 +215,8 @@ def rank():
             # Leave holes in the time axis to resample contiguous calendar blocks.
             dates = pd.date_range(data.ref.min(),data.ref.max(),freq='7D').strftime('%Y-%m-%d')
             idx = pd.MultiIndex.from_product([dates,data.model.unique()],names=['ref','model'])
-            padded = data.set_index(['ref','model']).reindex(idx,fill_value=0).reset_index()
+            values = data.set_index(['ref','model']).select_dtypes(include='number')
+            padded = values.reindex(idx,fill_value=0).reset_index()
             for m in metrics:
                 if data[m].isna().all():
                     continue

@@ -25,28 +25,33 @@ def sources(model, season):
         return [Path(p)/f'eval_{season}'/view/'forecasts.npz' for p in saved['sources']]
 
 
-def read_model(paths, refs, locs, targets, *, return_members=False):
+def read_model(paths, refs, locs, targets, *, return_members=False, weeks=4):
     members = []
     for path in paths:
         with np.load(path) as f:
             dates = f['target_dates'].astype('datetime64[D]')
             ix = np.searchsorted(dates[:,0], refs)
-            np.testing.assert_array_equal(dates[ix], refs[:,None]+7*np.arange(4))
+            np.testing.assert_array_equal(dates[ix], refs[:,None]+7*np.arange(weeks))
             np.testing.assert_array_equal(f['locations'], locs)
             np.testing.assert_array_equal(f['quantile_levels'], LEVELS)
             cs = [list(f['target_names']).index(t) for t in targets]
             members.append(np.take(f['quantiles'][:,ix], cs, axis=3))
     values = np.stack(members)
+    q = mixture(values, targets)
+    return (q, values) if return_members else q
+
+
+def mixture(values, targets):
     assert np.isfinite(values).all()
     # Each chunk is one issue, all targets and locations. Preserve equal seed and recipe weight.
     q = np.empty(values.shape[1:], dtype=float)
-    for i in range(len(refs)):
+    for i in range(values.shape[2]):
         for c in range(2):
             q[:,i,:,c] = combine([dict(values=values[:,:,i], channels=[0,1])], c, 'mixture')
     q[:,:,:,0] = np.floor(q[:,:,:,0]+.5)
     if 'nhsn_flu_admissions' in targets:
         q[:,:,:,1] = np.minimum(q[:,:,:,1], .25)
-    return (q, values) if return_members else q
+    return q
 
 
 def collect(disease, season):
