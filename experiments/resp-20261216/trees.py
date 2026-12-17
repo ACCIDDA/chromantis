@@ -163,7 +163,7 @@ def predict(X,y,w,Z,leaves,lr,seed):
     return np.sort(np.stack(predictions,axis=-1),axis=-1)
 
 
-def fit(index):
+def fit(index,extra=None,destination=ROOT):
     season,bag,j = JOBS[index]
     label,leaves,lr = GRID[j]
     with np.load(ROOT/f'{season}-train-{bag}.npz') as t, np.load(ROOT/f'{season}-test.npz') as test:
@@ -172,11 +172,17 @@ def fit(index):
         y = t['level'] - delta*t['anchor']
         Z = np.stack([test[v] for v in VIEWS])
         base = np.stack([test[v+'_anchor'] for v in VIEWS])
+        if extra is not None:
+            assert destination!=ROOT
+            train_lab,test_lab = extra
+            X = np.concatenate([X,train_lab],axis=-1)
+            Z = np.concatenate([Z,np.broadcast_to(test_lab,(*base.shape,train_lab.shape[-1]))],axis=-1)
         q = predict(X,y,t['weight'],Z.reshape(-1,X.shape[1]),leaves,lr,552+bag)
         q = q.reshape(len(STEPS),*base.shape,len(LEVELS))
         q = (q + delta*base[...,None]).clip(min=0)**4 * test['unit'][...,None]
         assert np.isfinite(q).all()
-        np.savez_compressed(ROOT/f'pred-{index}.npz',q=q.astype('float32'))
+        destination.mkdir(exist_ok=True,parents=True)
+        np.savez_compressed(destination/f'pred-{index}.npz',q=q.astype('float32'))
         print(index,season,bag,GRID[j],q.shape,flush=True)
 
 
