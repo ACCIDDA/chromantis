@@ -18,6 +18,10 @@ if [[ -n ${RISES:-} ]]; then
     [[ $RISES == flu || $RISES == rsv || $RISES == covid ]]
     name=rp16-$RISES-rises
     script=rises
+    if [[ ${RSV_CONTEXT:-0} == 1 ]]; then
+        [[ $RISES == rsv && ${SPATIAL:-0} == 0 ]]
+        name=rp16-rsv-context-rises
+    fi
     if [[ ${SPATIAL:-0} == 1 ]]; then
         name=rp16-$RISES-spatial
         script=spatial_paths

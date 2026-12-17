@@ -28,16 +28,19 @@ def design(study):
                 continue
             cases[label] = (s,ROOT/f'rp16-{name}'/'paired'/label)
     inverse = {s.scenario_string:k for k,(s,_) in cases.items()}
-    assert len(cases)==len(inverse)==(32 if study in ('joint','rsv-context') else 16)
+    assert len(cases)==len(inverse)=={'joint':32,'rsv-context':36}.get(study,16)
     contrasts = {}
     def effect(label,control,change,**where):
         pairs = []
         for k,(s,_) in cases.items():
+            if study=='rsv-context' and not s.release_dropout:
+                continue
             if all(getattr(s,a)==b for a,b in (control|where).items()):
                 altered = replace(s,**change)
                 pairs.append((inverse[altered.scenario_string],k))
         levels = 4 if study=='rsv-context' and 'spatial' in control else 2
-        assert pairs and len(pairs)==len(cases)//(levels*2**len(where))
+        count = 32 if study=='rsv-context' else len(cases)
+        assert pairs and len(pairs)==count//(levels*2**len(where))
         contrasts[label] = pairs
     if study=='rsv-context':
         for a,b in [('adaptive_neighbors_us','neighbors_us'),('adaptive_neighbors_us','neighbors'),
@@ -46,6 +49,10 @@ def design(study):
             effect(a+'_vs_'+b,dict(spatial=b),dict(spatial=a))
         effect('season_summary',dict(season_code=0),dict(season_code=4))
         effect('weekly_changes',dict(weekly_noise=False),dict(weekly_noise=True,change_weight=2.))
+        unmasked = [(k,s) for k,(s,_) in cases.items() if not s.release_dropout]
+        assert len(unmasked)==4 and all(s.spatial=='neighbors' and s.season_code==4 for _,s in unmasked)
+        contrasts['training_gaps'] = [(inverse[replace(s,release_dropout=.25,long_outages=True).scenario_string],k)
+                                      for k,s in unmasked]
         return cases,contrasts
     if study!='cross':
         for suffix,fixed in [('',{}),('_growth',dict(decoder='growth')),('_quantile',dict(decoder='quantile'))]:

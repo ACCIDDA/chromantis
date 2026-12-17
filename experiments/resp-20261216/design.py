@@ -222,12 +222,19 @@ def rsv_context(nearby):
                 for tag,mode in [('near','neighbors'),('us','national_broadcast'),
                                  ('half','neighbors_us'),('adaptive','adaptive_neighbors_us')]:
                     variant = replace(nearby,lr=lr,spatial=mode,season_code=code,save_samples=True,
-                                      weekly_noise=bool(weight),change_weight=weight)
+                                      weekly_noise=bool(weight),change_weight=weight,
+                                      release_dropout=.25,long_outages=True)
                     problem.validate_scenario(variant)
                     candidates[f'{key}.{tag}'] = variant.scenario_string
                     if tag!='near':
                         parents[f'{key}.{tag}'] = key+('.half' if tag=='adaptive' else '.near')
-    assert len(set(candidates.values()))==32
+                    elif code==4:
+                        # Repeat the original rise comparison without simulated gaps on fresh seeds.
+                        regular = replace(variant,release_dropout=0.,long_outages=False)
+                        problem.validate_scenario(regular)
+                        candidates[f'{key}.unmasked'] = regular.scenario_string
+                        parents[f'{key}.near'] = f'{key}.unmasked'
+    assert len(set(candidates.values()))==36
     study = dict(description=(
         'Can a state learn when its RSV wave looks more like its four neighbors or the US? '
         'Fit RSV growth GRUs with simulated preliminary reports and revised recent and future '
@@ -236,7 +243,11 @@ def rsv_context(nearby):
         'neighbor mean, US, their equal mean and a learned state-specific weight based on '
         'differences in encoded histories. Use one weight across both outcomes and all weeks. '
         'Balance two learning rates, presence of a season summary and weekly variation with a '
-        'signed change loss versus the ordinary gradual transition. Replay archived Wednesday '
+        'signed change loss versus the ordinary gradual transition. Hide the latest one to six '
+        'or all twelve weeks nationwide in 25% of training episodes throughout this comparison. '
+        'Also repeat the four neighbor and season-summary settings without national masking to '
+        'test the effect of masking and confirm the original rise-direction result with fresh '
+        'seeds at fixed weekly quantiles. Replay archived Wednesday '
         'reports with and without gap fills. Primary contrast is learned versus equal weights '
         'on archived dates with current admissions, averaging matched settings. Compare against '
         'both sources alone. Check timing, reversals and issues when local and national growth disagree.'),

@@ -21,12 +21,20 @@ from trajectory import draw_bank, files, metrics
 
 DISEASE = os.environ['RISES']
 STUDY = STRICT.with_name(dict(flu='rp16-flu-confirm',rsv='rp16-rsv-paths',covid='rp16-covid-turns')[DISEASE])
+RATES = ('base','slow')
+if os.getenv('RSV_CONTEXT')=='1':
+    assert DISEASE=='rsv'
+    STUDY = STRICT.with_name('rp16-rsv-context')
+    RATES = ('base','slow','base-masked','slow-masked')
 ROOT = STUDY/'rises'
-CASES = [(s,v,r) for s in PROBLEM.folds for v in ('archived','reported') for r in ('base','slow')]
+CASES = [(s,v,r) for s in PROBLEM.folds for v in ('archived','reported') for r in RATES]
 METHODS = ['usual','changes','equal_paths','trend']
 
 
 def templates(rate):
+    if STUDY.name=='rp16-rsv-context':
+        mode = 'near' if rate.endswith('-masked') else 'unmasked'
+        return [f"{rate.split('-')[0]}.code4.{loss}.{mode}" for loss in ['usual','changes']]
     return dict(flu=[f'{rate}.shared.change0',f'{rate}.weekly.change2'],
                 rsv=[f'turn.{rate}.usual',f'turn.{rate}.changes'],
                 covid=[f'growth.{rate}.paths.usual',f'growth.{rate}.paths.changes'])[DISEASE]
