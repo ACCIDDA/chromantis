@@ -89,7 +89,7 @@ def design(eps, unit):
     return X, np.broadcast_to(anchor[:,None],X.shape[:-1])
 
 
-def training(panel,season,problem=P):
+def training(panel,season,problem=P,*,seed=552,ed_delay=False):
     full = cv.fold(panel,problem,S,season)
     keep = np.isin(cv.week_roles(panel['dates'],problem,S,season),['fit','validation'])
     allowed = set(panel['dates'][keep].astype(str))
@@ -107,7 +107,14 @@ def training(panel,season,problem=P):
         assert all(d in allowed for d,ok in zip(e['context_dates'],e['available']) if ok.any())
     years = np.array([folds.index(cv.season(e['context_dates'][-1])) for e in train])
     for bag in range(len(folds)+1):
-        simulated = bank.batch(train,np.random.default_rng(552+bag))
+        simulated = bank.batch(train,np.random.default_rng(seed+bag))
+        if ed_delay:
+            assert list(problem.targets)==['nhsn_flu_admissions','nssp_flu_proportion']
+            hide = np.random.default_rng(seed+bag+740000).random(len(simulated)) < .5
+            for i in np.flatnonzero(hide):
+                report = simulated[i]['available'].copy()
+                report[-1,1,:] = False
+                simulated[i] = dict(simulated[i],available=report)
         X,base = design(simulated,unit)
         # Include one equally weighted fit and one double-weight fit per training season.
         w = np.broadcast_to((1.+(years==bag-1))[:,None,None,None],mask.shape)[mask]
@@ -152,13 +159,13 @@ def prepare(season):
     np.savez(ROOT/f'{season}-test.npz',**test)
 
 
-def predict(X,y,w,Z,leaves,lr,seed):
+def predict(X,y,w,Z,leaves,lr,seed,steps=STEPS):
     predictions = []
     for q in LEVELS:
         tree = HistGradientBoostingRegressor(loss='quantile',quantile=float(q),learning_rate=lr,
-            max_leaf_nodes=leaves,min_samples_leaf=100,max_iter=max(STEPS),early_stopping=False,
+            max_leaf_nodes=leaves,min_samples_leaf=100,max_iter=max(steps),early_stopping=False,
             random_state=seed).fit(X,y,sample_weight=w)
-        predictions.append(np.stack([v for i,v in enumerate(tree.staged_predict(Z),1) if i in STEPS]))
+        predictions.append(np.stack([v for i,v in enumerate(tree.staged_predict(Z),1) if i in steps]))
     # Rearrange crossing quantiles before inversion.
     return np.sort(np.stack(predictions,axis=-1),axis=-1)
 

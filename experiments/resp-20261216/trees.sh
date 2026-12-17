@@ -4,7 +4,11 @@ export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 D=experiments/resp-20261216
 name=rp16-trees
 script=trees
-if [[ ${COMMUTE:-0} == 1 ]]; then
+if [[ ${DELAY:-0} == 1 ]]; then
+    [[ ${FALL:-0} == 0 && ${LAB:-0} == 0 && ${COMMUTE:-0} == 0 ]]
+    name=rp16-delay-trees
+    script=delay_trees
+elif [[ ${COMMUTE:-0} == 1 ]]; then
     [[ ${FALL:-0} == 0 && ${LAB:-0} == 0 ]]
     name=rp16-commuting
     script=commuting
@@ -35,6 +39,7 @@ case "${1:?plan, launch, status or rank}" in
         for i in 0 1; do
             year=$((2024+i))
             if [[ $script == trees && ! -s data/experiments/$name/$year-$((year+1))-test.npz ]]; then parts+=("$i"); fi
+            if [[ $script == delay_trees && ! -s data/experiments/$name/$year-$((year+1))-delay-7.npz ]]; then parts+=("$i"); fi
         done
         if [[ $script == fall_trees && ! -s data/experiments/$name/test.npz ]]; then parts+=(0); fi
         dep=()
@@ -48,6 +53,6 @@ case "${1:?plan, launch, status or rank}" in
             --output=output/slurm/%x-%A_%a.log --wrap=".venv/bin/python $D/$script.py fit \$SLURM_ARRAY_TASK_ID")
         echo "Fit $job"
         sbatch "${opts[@]}" --job-name="$name-rank" --dependency="afterok:${job%%;*}" \
-           --output=output/slurm/%x-%j.log --wrap="FALL=${FALL:-0} LAB=${LAB:-0} COMMUTE=${COMMUTE:-0} bash $D/trees.sh rank";;
+           --output=output/slurm/%x-%j.log --wrap="FALL=${FALL:-0} LAB=${LAB:-0} COMMUTE=${COMMUTE:-0} DELAY=${DELAY:-0} bash $D/trees.sh rank";;
     *) exit 2;;
 esac
