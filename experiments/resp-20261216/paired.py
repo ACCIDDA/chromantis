@@ -34,7 +34,10 @@ def evaluate(root, job):
         for view,paths in [('reported',runs),('archived',strict)]:
             files = [r/fold/'corrected'/'forecasts.npz' for r in paths]
             for disease in diseases:
-                with np.load(FIXED/view/f'{disease}-{season}.npz') as fixed:
+                # The October RSV parent used 2025–26 reporting errors even in that test fold.
+                # Compare against the November fits of the same recipes using training years only.
+                baseline = FIXED/'rv-s-r01' if disease=='rsv' else FIXED
+                with np.load(baseline/view/f'{disease}-{season}.npz') as fixed:
                     dates,locs,targets = fixed['dates'],fixed['locations'],fixed['targets']
                     mix, members = read_model(files,dates[:,0],locs,targets,return_members=True)
                     np.savez_compressed(cache/f'{disease}-{season}-{view}.npz',q=mix,dates=dates,locations=locs,targets=targets)
@@ -116,5 +119,7 @@ if __name__=='__main__':
         evaluate(root,jobs[int(sys.argv[3])])
     elif sys.argv[2]=='rank':
         rank(root,jobs)
+        from hub_weeks import study
+        study(root.name)
     else:
         print(len(jobs),'configurations,',sum((root/'paired'/j['name']/'scores.csv').is_file() for j in jobs),'scored')
