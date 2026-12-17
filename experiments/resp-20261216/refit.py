@@ -16,7 +16,7 @@ from fall_inputs import DAYS, REFERENCE, SEASON, snapshots
 from fall_tasks import benchmark, views
 from issue_uncertainty import compare
 from seasons import phase, read_model
-from trajectory import metrics
+from trajectory import direction, metrics
 
 
 def replay(root,disease,job,seed):
@@ -74,6 +74,18 @@ def replay(root,disease,job,seed):
     print(job['name'],seed,len(saved),'distinct forecasts',flush=True)
 
 
+def recent_rise(eps,age):
+    # Use the last four available consecutive reports, accepting a one-week delay.
+    x = np.stack([np.where(e['available'][-5:],e['values'][-5:],np.nan) for e in eps])
+    np.testing.assert_array_equal(np.isfinite(x[:,-1]),age==0)
+    np.testing.assert_array_equal(np.isfinite(x[:,-2]) & ~np.isfinite(x[:,-1]),age==1)
+    recent = np.where(age[:,None]==0,x[:,1:],x[:,:4])
+    start = recent[:,:2].mean(1)
+    delta = recent[:,2:].mean(1)-start
+    rise = np.isin(age,[0,1]) & (delta>=np.maximum(.1*start,np.array([5.,.0005])[:,None]))
+    return np.where(rise,delta,np.nan)
+
+
 def path_scores(samples,fixed,info):
     blocks = []
     for i,day in enumerate(fixed['dates'][:,0]):
@@ -84,6 +96,13 @@ def path_scores(samples,fixed,info):
             x = samples[i,:,:,c].transpose(2,0,1)[take]
             y = fixed['truth'][i,:,c].T[take]
             s = metrics(x,y,c==0)
+            if 'past' in fixed:
+                past = fixed['past'][i,c,take]
+                rise = np.isfinite(past)
+                s['rising'] = rise
+                if rise.any():
+                    for key,values in direction(x[rise],y[rise],past[rise],c==0).items():
+                        s.loc[rise,key] = values.astype(float)
             blocks.append(s.assign(**info,ref=day,target=target,location=fixed['locations'][take]))
     return pd.concat(blocks,ignore_index=True)
 
@@ -176,12 +195,14 @@ def projected(x,folder,view,fixed,template,seeds,forecasts):
         order = np.argsort(day,axis=0,kind='stable')
         window = {k:fixed[k][i:i+1] for k in ['dates','mask','truth']}
         window.update({k:fixed[k] for k in ['targets','locations']})
+        if 'past' in fixed:
+            window['past'] = fixed['past'][i:i+1]
         orders = {'intact':order}
         if 'half_gaps' in forecasts:
             orders.update(smooth_orders(order,{'trend':SMOOTH['trend']}))
         for name,q in forecasts.items():
             for method,ranks in orders.items():
-                if method!='intact' and name!='half_gaps':
+                if method!='intact' and name not in ('half_gaps','ed_trees','gap_blend'):
                     continue
                 samples = match_quantiles(ranks,q[:,i])
                 examples.setdefault(name+'__'+method,[]).append(samples[ids])
@@ -195,6 +216,18 @@ def projected(x,folder,view,fixed,template,seeds,forecasts):
     return pd.concat(stats,ignore_index=True)
 
 
+def flu_blends(fixed,forecasts,models):
+    from ed_trees import forecasts as ed_forecasts
+    from gap_blend import combination
+    trees = ed_forecasts(SEASON,'archived',fixed)
+    forecasts['ed_trees'] = trees['mix']
+    # Keep the two weekly distributions fixed for every sampled trajectory comparison.
+    q = trees['mix'].copy()
+    for c,name in enumerate(('base.weekly.both','base.weekly.ed')):
+        q[:,:,:,c] = combination(fixed,forecasts,trees,models[name])[:,:,:,c]
+    forecasts['gap_blend'] = q
+
+
 def rank(root,disease,jobs):
     rows,issues,paths = [],[],[]
     matched = []
@@ -206,9 +239,25 @@ def rank(root,disease,jobs):
             fixed = dict(data)
         models = {k:fixed[k] for k in base}
         ref = REFERENCE[disease]
-        expected = [e['forecast_cutoff_utc'] for e in snapshots(disease,view)]
-        assert not set(models).intersection(j['name'] for j in jobs)
+        eps = snapshots(disease,view)
+        fixed['past'] = recent_rise(eps,fixed['age'])
+        expected = [e['forecast_cutoff_utc'] for e in eps]
         forecasts = fixed_margins(disease,fixed)
+        inputs = {}
+        for job in jobs:
+            name = job['name']
+            assert name not in models and name not in forecasts
+            folder = root/'fall'/name/view
+            files = [folder/f's{seed}.npz' for seed in job['seeds']]
+            for file,seed in zip(files,job['seeds']):
+                with np.load(file) as f:
+                    assert f['seed']==seed and f['scenario']==job['scenario']
+                    np.testing.assert_array_equal(f['cutoffs'],expected)
+            models[name] = read_model(files,fixed['dates'][:,0],fixed['locations'],fixed['targets'])
+            if Scenario.from_string(job['scenario']).decoder=='growth':
+                inputs[name] = folder,files,job['seeds']
+        if disease=='flu':
+            flu_blends(fixed,forecasts,models)
         for name,q in forecasts.items():
             if name in models:
                 np.testing.assert_array_equal(q,models[name])
@@ -218,17 +267,7 @@ def rank(root,disease,jobs):
             matched.append(projected(x,folder,view,fixed,name,seeds,forecasts))
             paths.append(summarize_paths(x,folder,disease,view,fixed,name,seeds))
         evaluate(reference_draws(disease,view,fixed),root/'fall'/ref/view,ref,list(range(42,58)))
-        for job in jobs:
-            name = job['name']
-            folder = root/'fall'/name/view
-            files = [folder/f's{seed}.npz' for seed in job['seeds']]
-            for file,seed in zip(files,job['seeds']):
-                with np.load(file) as f:
-                    assert f['seed']==seed and f['scenario']==job['scenario']
-                    np.testing.assert_array_equal(f['cutoffs'],expected)
-            models[name] = read_model(files,fixed['dates'][:,0],fixed['locations'],fixed['targets'])
-            if Scenario.from_string(job['scenario']).decoder!='growth':
-                continue
+        for name,(folder,files,seeds) in inputs.items():
             draws = []
             for file in files:
                 with np.load(file) as f:
@@ -236,7 +275,7 @@ def rank(root,disease,jobs):
                     draws.append(f['samples'])
             x = np.concatenate(draws,axis=1)
             del draws
-            evaluate(x,folder,name,job['seeds'])
+            evaluate(x,folder,name,seeds)
             del x
         for name,q in models.items():
             r,w = weekly(q,fixed,dict(inputs=view,model=name))
@@ -249,8 +288,11 @@ def rank(root,disease,jobs):
     data.to_csv(root/'fall'/'matched-path-scores.csv.gz',index=False)
     by = data.assign(area=np.where(data.location=='US','US','states')).groupby(
         ['inputs','target','area','margin','ordering','template'])
-    by.mean(numeric_only=True).assign(n=by.size()).to_csv(OUT/f'{root.name}-matched-paths.csv')
+    by.mean(numeric_only=True).assign(n=by.size(),n_rising=by.rising.sum()).to_csv(OUT/f'{root.name}-matched-paths.csv')
     pairs = [(name,b) for name in models if name not in base for b in base]
+    if disease=='flu':
+        pairs.extend([('gap_blend','ed_trees'),('gap_blend','half_gaps'),('gap_blend','tree'),
+                      ('gap_blend','base.weekly.ed'),('gap_blend','base.weekly.both')])
     write_scores(root,rows,issues,paths,pairs)
 
 
@@ -266,7 +308,10 @@ def write_scores(root,rows,issues,paths,pairs):
         data = pd.concat(paths,ignore_index=True)
         data.to_csv(root/'fall'/'path-scores.csv.gz',index=False)
         by = data.assign(area=np.where(data.location=='US','US','states')).groupby(['model','inputs','target','area'])
-        by.mean(numeric_only=True).assign(n=by.size()).to_csv(OUT/f'{root.name}-paths.csv')
+        stats = by.mean(numeric_only=True).assign(n=by.size())
+        if 'rising' in data:
+            stats['n_rising'] = by.rising.sum()
+        stats.to_csv(OUT/f'{root.name}-paths.csv')
     summary.to_csv(OUT/f'{root.name}-weekly.csv',index=False)
     weeks.to_csv(OUT/f'{root.name}-issues.csv',index=False)
     pd.DataFrame(uncertainty).to_csv(OUT/f'{root.name}-uncertainty.csv',index=False)

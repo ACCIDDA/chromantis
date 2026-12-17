@@ -14,6 +14,7 @@ from blend_paths import SMOOTH, margins, match_quantiles, smooth_orders
 from coupling import tree_quantiles
 from fall import LEVELS, OUT
 from issue_uncertainty import compare
+import peak_lag
 from refit import fixed_margins, weekly
 from seasons import PAIRS, PROBLEM
 from strict import DEST as STRICT
@@ -133,7 +134,7 @@ def collect(season,view,rate):
     banks = [draw_bank(files(jobs[k],season,view,STUDY),fixed,view,continuous=True) for k in names]
     ids = np.random.default_rng(968).choice(4096,128,replace=False)
     examples = {k:[] for k in METHODS}
-    rows,seed_rows = [],[]
+    rows,seed_rows,lag = [],[],[]
     for i,day in enumerate(fixed['dates'][:,0]):
         def paths(sel):
             if GAPS:
@@ -160,6 +161,7 @@ def collect(season,view,rate):
         for method,z in paths(slice(None)).items():
             keep = np.r_[ids[:64],4096+ids[:64]] if method=='equal_paths' else ids
             examples[method].append(z[keep])
+            lag.extend(peak_lag.scores(z,fixed,i,past[i],method))
             for c,target in enumerate(fixed['targets']):
                 take = fixed['mask'][i,:,c].all(0)
                 if not take.any():
@@ -183,6 +185,7 @@ def collect(season,view,rate):
     weekly_rows = [r for k,q in weekly_q.items() for r in weekly(q,fixed,dict(model=k))[0]]
     pd.DataFrame(weekly_rows).to_csv(folder/'weekly.csv',index=False)
     pd.DataFrame(seed_rows).to_csv(folder/'seed.csv',index=False)
+    pd.concat(lag).to_csv(folder/'lag.csv.gz',index=False)
     pd.concat(rows).to_csv(folder/'tmp.csv.gz',index=False)
     (folder/'tmp.csv.gz').replace(folder/'paths.csv.gz')
 
@@ -239,6 +242,9 @@ def rank():
                     if issues[metric].notna().all():
                         for row in compare(padded,pairs,metric,**meta):
                             uncertainty.append(dict(row,issues=data.ref.nunique()))
+    completed = [(dict(season=s,inputs=v,rate=r),ROOT/f'{s}-{v}-{r}'/'lag.csv.gz') for s,v,r in CASES]
+    if all(path.exists() for _,path in completed):
+        peak_lag.summarize(((info,pd.read_csv(path,parse_dates=['ref'])) for info,path in completed),STUDY.name)
     d = pd.concat(summaries)
     dest = OUT/(STUDY.name+'-rises')
     d.to_csv(str(dest)+'.csv',index=False)
