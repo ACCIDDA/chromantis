@@ -6,7 +6,8 @@ case "${2:-seasons}" in
     seasons) study=seasons; name=rp16-baselines;;
     paths) study=paths; name=rp16-paths;;
     weekly) study=weekly; name=rp16-weekly;;
-    strict_fall) study=strict_fall; name=rp16-strict-fall;;
+    strict_fall) study=strict_fall; name=rp16-strict-fall; export THURSDAY=0;;
+    thursday) study=strict_fall; name=rp16-thursday-fall; export THURSDAY=1; test -s data/experiments/rp16-fall-inputs/nov12.npz;;
     bias) study=bias; name=rp16-bias;;
     coupling) study=coupling; name=rp16-coupling;;
     *) exit 2;;
@@ -28,6 +29,6 @@ case "${1:?plan, launch, status or rank}" in
               --output=output/slurm/%x-%A_%a.log --wrap=".venv/bin/python $D/$study.py collect \$SLURM_ARRAY_TASK_ID")
         echo "$job"
         sbatch "${opts[@]}" --job-name=$name-rank --dependency="afterok:${job%%;*}" \
-           --kill-on-invalid-dep=yes --output=output/slurm/%x-%j.log --wrap="bash $D/seasons.sh rank $study";;
+           --kill-on-invalid-dep=yes --output=output/slurm/%x-%j.log --wrap="bash $D/seasons.sh rank ${2:-seasons}";;
     *) exit 2;;
 esac

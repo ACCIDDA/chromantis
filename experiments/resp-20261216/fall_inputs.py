@@ -20,7 +20,21 @@ DAYS = [(date(2026,10,14)+timedelta(weeks=i)).isoformat() for i in range(9)]
 SEASON = '2026-2027'
 
 
+def thursday(ep):
+    """Replace only the health histories with Hub data posted by Thursday morning."""
+    assert ep['issuance']=='2026-11-11' and not ep['target_available'].any()
+    with np.load(CACHE/'nov12.npz') as bank:
+        np.testing.assert_array_equal(bank['locations'],ep['locations'])
+        np.testing.assert_array_equal(bank['dates'],ep['context_dates'])
+        x = np.stack([bank[k] for k in ep['input_names']],axis=1)
+    assert x.shape==ep['values'].shape and np.isfinite(x).any()
+    return dict(ep,values=np.nan_to_num(x),available=np.isfinite(x),filled=np.zeros_like(x,dtype=bool),
+                forecast_cutoff_utc='2026-11-12T16:00:00Z')
+
+
 def snapshots(disease,view='archived'):
+    if view=='thursday':
+        return [thursday(e) if e['issuance']=='2026-11-11' else e for e in snapshots(disease)]
     with (CACHE/f'{disease}.pkl').open('rb') as f:
         data = pickle.load(f)
     eps = data[view]

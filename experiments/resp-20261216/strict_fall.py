@@ -1,5 +1,6 @@
-"""Replay the November 11 COVID and RSV forecasts without filling missing inputs, using the same checkpoints."""
+"""Replay the same Nov 11 checkpoints with Wednesday or Thursday morning Hub reports."""
 import json
+import os
 from pathlib import Path
 import pickle
 import sys
@@ -13,10 +14,13 @@ from chromantis.experiment.provenance import sha256
 from chromantis.model.scenario import Scenario
 from chromantis.problem import Problem
 from fall import ROOT, OUT, LEVELS, KEYS, scale, scores, live
+from fall_inputs import CACHE, thursday
 from matched import GEO
 from seasons import read_model
 
-DEST = Path('data/experiments/rp16-strict-fall')
+THURSDAY = os.environ.get('THURSDAY')=='1'
+STUDY = 'thursday-fall' if THURSDAY else 'strict-fall'
+DEST = Path('data/experiments')/f'rp16-{STUDY}'
 PAIRS = dict(covid='national',rsv='neighbors')
 DAY = '2026-11-11'
 REF = '2026-11-14'
@@ -78,6 +82,8 @@ def collect(key,name,records):
             assert not (ep['available'] & ~f['available'][0]).any()
             if 'covariates' in ep:
                 assert not ep['covariates_filled'].any()
+        if THURSDAY:
+            ep = thursday(ep)
         with (cp/'nowcaster.pkl').open('rb') as stream:
             corrector = pickle.load(stream)
         corrector.strength *= old['correction_strength']
@@ -89,6 +95,7 @@ def collect(key,name,records):
         torch.manual_seed(meta['seed']+1000)
         evaluate(model,eps,old['members'],'cpu',dest,keep_samples=True)
         (dest/'complete.json').write_text(json.dumps(dict(checkpoint=entry['sha256'],dataset=old['operational_dataset_sha256'],
+              morning_reports=sha256(CACHE/'nov12.npz') if THURSDAY else None,
               cutoff=ep['forecast_cutoff_utc'],seed=meta['seed'],correction_strength=old['correction_strength'])))
         print(dest,flush=True)
 
@@ -113,8 +120,8 @@ def rank():
         common = q['submitted'].index
         f = common.to_frame(index=False).merge(obs,on=KEYS[1:],validate='m:1').dropna()
         f = f[f.location!='US'].copy()
-        for view in ['as_replayed','archived']:
-            if view=='archived':
+        for view in ['as_replayed','thursday' if THURSDAY else 'archived']:
+            if view!='as_replayed':
                 for k in (hub,new):
                     r = replacement(k)
                     assert r.index.isin(common).all() and r.shape==(416,23)
@@ -133,7 +140,7 @@ def rank():
                         rows.append(dict(hub=hub,target=target,inputs=view,model=name,period=period,
                                          n=mask.sum(),**stat[mask].mean().to_dict()))
     data = pd.DataFrame(rows)
-    data.to_csv(OUT/'strict-fall.csv',index=False)
+    data.to_csv(OUT/f'{STUDY}.csv',index=False)
     print(data.query("period=='all'").pivot(index=['target','n','inputs'],columns='model',values='wis').round(5).to_string())
 
 
@@ -148,5 +155,9 @@ if __name__=='__main__':
         for i,(key,name,records) in enumerate(tasks):
             if any(not (folder(key,name,e)/'complete.json').is_file() for e in records):
                 todo.append(i)
+            elif THURSDAY:
+                for entry in records:
+                    record = json.loads((folder(key,name,entry)/'complete.json').read_text())
+                    assert record['morning_reports']==sha256(CACHE/'nov12.npz')
         print(len(tasks),'batches,',len(todo),'remaining')
         print(','.join(map(str,todo)))
