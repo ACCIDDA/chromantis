@@ -5,6 +5,7 @@ import sys
 
 import numpy as np
 import pandas as pd
+from scipy.special import ndtri
 
 from chromantis.experiment.planner import read_jobs
 from coupling import CASES, tree_quantiles
@@ -24,6 +25,28 @@ CONTROL,CHANGE = 'base.shared.change0','base.weekly.change2'
 JOBS = [(s,v,k) for s,v in CASES for k in [CONTROL,CHANGE]]
 if not CONFIRM:
     JOBS.append((SEASON,'archived','holidays'))
+
+
+def smooth_orders(order,weights):
+    """Shrink each member's weekly rank deviations toward its own four-week trend."""
+    n = len(order)
+    assert order.shape[1:3]==(4,2)
+    rank = np.empty_like(order)
+    np.put_along_axis(rank,order,np.arange(n)[:,None,None,None],axis=0)
+    z = ndtri((rank+.5)/n)
+    time = (np.arange(4)-1.5)[:,None,None]
+    level = z.mean(1,keepdims=True)
+    trend = level + time*(z*time).sum(1,keepdims=True)/(time**2).sum()
+    for name,(admissions,ed) in weights.items():
+        w = np.array([admissions,ed])[:,None]
+        center = level if name=='mean' else trend
+        yield name,np.argsort(z+w*(center-z),axis=0,kind='stable')
+
+
+# Chosen on 128 retained draws per issue, before the fresh-seed comparison.
+# Primary: shrink 3/8 for admissions and 5/8 for ED. Compare to one common
+# strength, to pulling toward a flat rank, and to the unchanged path ranks.
+SMOOTH = {'trend':(.375,.625),'shared_trend':(.5,.5),'mean':(.375,.625)}
 
 
 def match_quantiles(order,q):
@@ -93,6 +116,12 @@ def collect(season,view,template):
             examples[name].append(y[ids])
             if window['mask'][0].all(0).any():
                 paths.append(path_scores(y[None],window,dict(model=name,template=template)))
+        if CONFIRM and template==CHANGE:
+            for variant,adjusted in smooth_orders(order,SMOOTH):
+                y = match_quantiles(adjusted,qs['half_gaps'][:,i])
+                examples.setdefault(variant,[]).append(y[ids])
+                if window['mask'][0].all(0).any():
+                    paths.append(path_scores(y[None],window,dict(model='half_gaps',template=variant)))
     for name,q in qs.items():
         r,w = weekly(q,fixed,dict(model=name))
         rows.extend(r)
@@ -130,9 +159,15 @@ def rank():
             for (target,margin),g in d[d.location!='US'].groupby(['target','model']):
                 by = g.groupby(['ref','template'])
                 issues = by.mean(numeric_only=True).assign(n=by.size()).reset_index().rename(columns={'template':'model'})
-                for metric in ['peak_week_rps','peak_wis','total_wis','interior_brier','reversal_brier','later_brier']:
+                pairs = [(CHANGE,CONTROL)]
+                if CONFIRM and margin=='half_gaps':
+                    pairs += [(k,CHANGE) for k in SMOOTH]+[('trend',k) for k in [CONTROL,'shared_trend','mean']]
+                metrics = ['peak_week_rps','peak_wis','total_wis','interior_brier','reversal_brier','later_brier']
+                if CONFIRM:
+                    metrics.append('large_brier')
+                for metric in metrics:
                     if issues[metric].notna().all():
-                        uncertainty.extend(compare(issues,[(CHANGE,CONTROL)],metric,**meta,target=target,margin=margin))
+                        uncertainty.extend(compare(issues,pairs,metric,**meta,target=target,margin=margin))
     result = pd.concat(rows)
     result.to_csv(OUT/f'{ROOT.name}-weekly.csv',index=False)
     pd.concat(paths).to_csv(OUT/f'{ROOT.name}-paths.csv',index=False)

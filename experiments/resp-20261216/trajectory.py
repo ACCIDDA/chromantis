@@ -114,6 +114,17 @@ def rearrange(draws, rng):
     yield 'equal_rank',np.sort(draws,axis=0)
 
 
+def reversals(z,count):
+    """Flag any turn and a stricter event with both successive steps large."""
+    d = np.diff(z,axis=-1)
+    turn = d[...,1:]*d[...,:-1]<0
+    # At least 10% of the four-week mean, with a floor of five admissions
+    # or 0.05 percentage points of ED visits. Apply the same rule per draw.
+    minimum = np.maximum(5. if count else .0005, .1*z.mean(-1))
+    large = abs(d)>=minimum[...,None]
+    return turn.any(-1),(turn & large[...,1:] & large[...,:-1]).any(-1)
+
+
 def metrics(x,y,count):
     """x[task, draw, week], y[task, week]. Earliest maximum breaks ties."""
     def wis(v,truth):
@@ -125,17 +136,16 @@ def metrics(x,y,count):
         return a[...,1:3].max(-1)>np.maximum(a[...,0],a[...,3])
     def late(a):
         return a[...,2:].max(-1)>a[...,:2].max(-1)
-    def turns(z):
-        # At least one strict rise then fall or fall then rise. Flat weeks break a turn.
-        delta = np.diff(z,axis=-1)
-        return ((delta[...,1:]*delta[...,:-1])<0).any(-1)
-    reversal = turns(x).mean(1)
+    turns,large = reversals(x,count)
+    seen,big = reversals(y,count)
+    reversal,major = turns.mean(1),large.mean(1)
     crest = interior(x).mean(1)
     up = late(x).mean(1)
     scale = 1 if count else 100
     p,t = x.max(2),y.max(1)
     out = dict(peak_week_rps=rps,peak_wis=scale*wis(p,t),
-               reversal_brier=(reversal-turns(y))**2,reversal_prob=reversal,reversal_actual=turns(y),
+               reversal_brier=(reversal-seen)**2,reversal_prob=reversal,reversal_actual=seen,
+               large_brier=(major-big)**2,large_prob=major,large_actual=big,
                interior_brier=(crest-interior(y))**2,interior_prob=crest,interior_actual=interior(y),
                later_brier=(up-late(y))**2,later_prob=up,later_actual=late(y))
     if count:
