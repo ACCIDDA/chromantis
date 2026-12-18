@@ -4,7 +4,14 @@ export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 D=experiments/resp-20261216
 name=rp16-trees
 script=trees
-if [[ ${RSV_UPDATES:-0} == 1 ]]; then
+if [[ ${COVID_CARRY:-0} == 1 ]]; then
+    name=rp16-covid-carry
+    script=covid_carry
+    for s in 2024-2025 2025-2026; do
+        test -s data/experiments/rp16-covid-scale-confirm/$s/gaps-adjusted-smaller-3.npz
+        test -s data/experiments/rp16-resp-trees-confirm/covid-$s/outages-3.npz
+    done
+elif [[ ${RSV_UPDATES:-0} == 1 ]]; then
     name=rp16-rsv-updates
     script=rsv_updates
     export CHROMANTIS_TORCH_THREADS=1
@@ -89,7 +96,7 @@ case "${1:?plan, launch, status or rank}" in
         cases=$(.venv/bin/python "$D/$script.py" plan | tail -1)
         if [[ -z $cases ]]; then exit 0; fi
         mem=6G
-        if [[ $script == scale_confirm || $script == rsv_frozen || $script == rsv_updates ]]; then mem=16G; fi
+        if [[ $script == scale_confirm || $script == covid_carry || $script == rsv_frozen || $script == rsv_updates ]]; then mem=16G; fi
         if [[ $script == ed_mask || $script == ed_pairs || $script == resp_trees || $script == covid_scale ]]; then mem=12G; fi
         opts=(--partition=general --time=03:00:00 --mem="$mem" --deadline=2026-12-19T12:00:00 --kill-on-invalid-dep=yes)
         parts=()
@@ -125,7 +132,7 @@ case "${1:?plan, launch, status or rank}" in
             year=$((2024+i))
             if [[ $script == covid_scale && ! -s data/experiments/$name/$year-$((year+1))/test.npz ]]; then parts+=("$i"); fi
             if [[ $script == rsv_updates && ( ! -s data/experiments/$name/$year-$((year+1))-test.npz || ! -s data/experiments/$name/$year-$((year+1))-audit.csv ) ]]; then parts+=("$i"); fi
-            if [[ $script == rsv_frozen && ! -s data/experiments/$name/$year-$((year+1))-test.npz ]]; then parts+=("$i"); fi
+            if [[ ( $script == rsv_frozen || $script == covid_carry ) && ! -s data/experiments/$name/$year-$((year+1))-test.npz ]]; then parts+=("$i"); fi
             if [[ $script == trees && ! -s data/experiments/$name/$year-$((year+1))-test.npz ]]; then parts+=("$i"); fi
             if [[ $script == delay_trees && ! -s data/experiments/$name/$year-$((year+1))-delay-7.npz ]]; then parts+=("$i"); fi
         done
