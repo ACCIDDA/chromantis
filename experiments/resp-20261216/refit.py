@@ -209,7 +209,7 @@ def projected(x,folder,view,fixed,template,seeds,forecasts):
                     continue
                 samples = match_quantiles(ranks,q[:,i])
                 variants = {method:samples}
-                if name=='covid_admissions_tree_ed':
+                if name in ('covid_admissions_tree_ed','covid_admissions_staged_ed','tilted_admissions_staged_ed'):
                     assert fixed['locations'][-1]=='US'
                     variants.update(count_noise.perturb(samples,fixed['dates'][i,0]))
                 for label,z in variants.items():
@@ -250,10 +250,15 @@ def respiratory_blends(disease,view,fixed,forecasts):
         forecasts['tree'] = saved['outages-7']
         forecasts['tree_parent'] = saved['outages-7+parent']
         if disease=='covid':
+            from covid_ed import weekly_models
+            staged = weekly_models(fixed,saved)['later_equal'].swapaxes(0,1)
             for key,label in [('parent','covid_admissions_tree_ed'),('trend-0.5','tilted_admissions_tree_ed')]:
                 q = saved[key].copy()
                 q[:,:,:,1] = forecasts['tree'][:,:,:,1]
                 forecasts[label] = q
+                staged_q = q.copy()
+                staged_q[:,:,:,1] = staged
+                forecasts[label.replace('tree_ed','staged_ed')] = staged_q
 
 
 def rank(root,disease,jobs):
