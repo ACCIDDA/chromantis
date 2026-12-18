@@ -65,15 +65,22 @@ def prepare(season):
         x,a = trees.design(corrector.apply_batch(eps),test['unit'])
         np.testing.assert_array_equal(x,test[view])
         np.testing.assert_array_equal(a,test[view+'_anchor'])
+    training_rows(folder,panel,season,P,scenario,corrector,SEED,ARMS,test)
+    np.savez(folder/'test.tmp.npz',**test)
+    (folder/'test.tmp.npz').replace(folder/'test.npz')
+
+
+def training_rows(folder,panel,season,problem,scenario,corrector,seed,arms,test):
     # Each copy reuses the same preliminary-report draw and missingness pattern.
-    for gaps,adjust in product(['regular','gaps'],['raw','adjusted']):
-        streams = [trees.training(panel,season,P,seed=SEED,scenario=scenario,outages=gaps=='gaps',
-                   corrector=corrector if adjust=='adjusted' else None,admission_factor=f) for f in (1.,.5,.25)]
+    for gaps,adjust in sorted({(g,a) for g,a,_ in arms}):
+        factors = (1.,.5,.25) if (gaps,adjust,'smaller') in arms else (1.,)
+        streams = [trees.training(panel,season,problem,seed=seed,scenario=scenario,outages=gaps=='gaps',
+                   corrector=corrector if adjust=='adjusted' else None,admission_factor=f) for f in factors]
         for b,group in enumerate(zip(*streams,strict=True)):
             base = group[0][2]
             count = base['X'][:,23]==0
             assert count.any() and (~count).any()
-            for factor,(bag,unit,d) in zip((1.,.5,.25),group,strict=True):
+            for factor,(bag,unit,d) in zip(factors,group,strict=True):
                 assert bag==b
                 np.testing.assert_array_equal(unit,test['unit'])
                 np.testing.assert_array_equal(d['weight'],base['weight'])
@@ -81,13 +88,13 @@ def prepare(season):
                 for key in ('anchor','level'):
                     np.testing.assert_allclose(d[key],base[key]*np.where(count,factor**.25,1.),rtol=1e-5)
             for size,n in [('original',1),('smaller',3)]:
+                if (gaps,adjust,size) not in arms:
+                    continue
                 data = {k:np.concatenate([d[k] for _,_,d in group[:n]]) for k in base}
                 data['weight'] /= n
                 np.testing.assert_allclose(data['weight'].sum(),base['weight'].sum())
                 np.savez(folder/f'{gaps}-{adjust}-{size}-{b}.npz',**data)
-        assert b==3
-    np.savez(folder/'test.tmp.npz',**test)
-    (folder/'test.tmp.npz').replace(folder/'test.npz')
+        assert b==len(problem.training_folds)-(season in problem.training_folds)
 
 
 def fit(index):
