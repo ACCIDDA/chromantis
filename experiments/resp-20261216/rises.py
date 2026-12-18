@@ -16,6 +16,7 @@ import count_noise
 from fall import LEVELS, OUT
 from issue_uncertainty import compare
 import peak_lag
+import synchrony
 from rank_sensitivity import variants
 from refit import fixed_margins, weekly
 from seasons import PAIRS, PROBLEM
@@ -186,7 +187,7 @@ def collect(season,view,rate):
     banks = [draw_bank(files(jobs[k],season,view,STUDY),fixed,view,continuous=True) for k in names]
     ids = np.random.default_rng(968).choice(4096,128,replace=False)
     examples = {k:[] for k in METHODS}
-    rows,seed_rows,lag,spatial = [],[],[],[]
+    rows,seed_rows,lag,spatial,counts = [],[],[],[],[]
     if MOVEMENT:
         from spatial_paths import score as spatial_score
     for i,day in enumerate(fixed['dates'][:,0]):
@@ -223,6 +224,7 @@ def collect(season,view,rate):
             keep = np.r_[ids[:64],4096+ids[:64]] if method=='equal_paths' else ids
             examples[method].append(z[keep])
             lag.extend(peak_lag.scores(z,fixed,i,past[i],method))
+            counts.extend(synchrony.evaluate(z,fixed,i,past[i],method))
             if MOVEMENT:
                 ok = fixed['mask'][i,:,:,:-1].all((0,2))
                 if ok.any():
@@ -254,6 +256,7 @@ def collect(season,view,rate):
     pd.DataFrame(weekly_rows).to_csv(folder/'weekly.csv',index=False)
     pd.DataFrame(seed_rows).to_csv(folder/'seed.csv',index=False)
     pd.concat(lag).to_csv(folder/'lag.csv.gz',index=False)
+    pd.DataFrame(counts).to_csv(folder/'synchrony.csv',index=False)
     if MOVEMENT:
         pd.DataFrame(spatial).to_csv(folder/'spatial.csv',index=False)
     pd.concat(rows).to_csv(folder/'tmp.csv.gz',index=False)
@@ -326,6 +329,11 @@ def rank():
     completed = [(dict(season=s,inputs=v,rate=r),ROOT/f'{s}-{v}-{r}'/'lag.csv.gz') for s,v,r in CASES]
     if all(path.exists() for _,path in completed):
         peak_lag.summarize(((info,pd.read_csv(path,parse_dates=['ref'])) for info,path in completed),STUDY.name,SLOPES)
+    if all(path.with_name('synchrony.csv').exists() for _,path in completed):
+        frames = (pd.read_csv(path.with_name('synchrony.csv')).assign(**info) for info,path in completed)
+        counts = synchrony.summarize(frames,STUDY.name)
+        if GAPS:
+            synchrony.plot(counts,STUDY.name,'ed_paths')
     d = pd.concat(summaries)
     dest = OUT/(STUDY.name+'-rises')
     d.to_csv(str(dest)+'.csv',index=False)
