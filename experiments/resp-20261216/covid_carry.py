@@ -98,15 +98,14 @@ def fit(i):
 
 
 def trees_by_delay(s,f):
-    def pool(target):
-        q = 0.
-        for bag,rate in product(range(4),RATES):
-            i = CASES.index((s,bag,rate,target))
-            with np.load(ROOT/f'pred-{i}.npz') as z:
-                q = q+z['q'].astype(float)/8
-        return q
-    counts = pool('counts').mean(0)
-    ed = pool('ed')
+    def prediction(bag,rate,target):
+        i = CASES.index((s,bag,rate,target))
+        with np.load(ROOT/f'pred-{i}.npz') as z:
+            return z['q'].astype(float)
+    # Reproduce the original floating-point addition order in scale_confirm
+    # and resp_trees respectively, to check all archived quantiles exactly.
+    counts = sum(prediction(b,r,'counts')/8 for b,r in product(range(4),RATES)).mean(0)
+    ed = sum(sum(prediction(b,r,'ed')/4 for b in range(4))/2 for r in RATES)
     short,long = ed[:2].mean(0),ed[2:].mean(0)
     long[...,:3] = np.minimum(long[...,:3],short[...,:3])
     long[...,-3:] = np.maximum(long[...,-3:],short[...,-3:])

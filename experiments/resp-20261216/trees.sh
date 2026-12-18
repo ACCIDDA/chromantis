@@ -94,7 +94,13 @@ case "${1:?plan, launch, status or rank}" in
             exit
         fi
         cases=$(.venv/bin/python "$D/$script.py" plan | tail -1)
-        if [[ -z $cases ]]; then exit 0; fi
+        if [[ -z $cases ]]; then
+            if [[ $script == covid_carry && ! -s output/resp-20261216/covid-carry-comparisons.csv ]]; then
+                sbatch --partition=general --time=03:00:00 --mem=16G --deadline=2026-12-19T12:00:00 \
+                    --job-name="$name-rank" --output=output/slurm/%x-%j.log --wrap="COVID_CARRY=1 bash $D/trees.sh rank"
+            fi
+            exit 0
+        fi
         mem=6G
         if [[ $script == scale_confirm || $script == covid_carry || $script == rsv_frozen || $script == rsv_updates ]]; then mem=16G; fi
         if [[ $script == ed_mask || $script == ed_pairs || $script == resp_trees || $script == covid_scale ]]; then mem=12G; fi
