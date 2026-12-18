@@ -25,7 +25,8 @@ PREFIX = [f'growth.{rate}.paths.{label}' for rate in ('base','slow') for label i
 STEM = 'covid-extended'
 SEED = 488
 FORWARD = os.getenv('LONG_FORWARD')=='1'
-LONG = FORWARD or os.getenv('LONG_CHANGES')=='1'
+BALANCE = os.getenv('LONG_BALANCE')=='1'
+LONG = BALANCE or FORWARD or os.getenv('LONG_CHANGES')=='1'
 if LONG:
     STEM = 'covid-long-changes'
     ROOT = ROOT.with_name('rp16-'+STEM)
@@ -40,6 +41,13 @@ if FORWARD:
     DEST = ROOT/'interruptions'
     MODES = ['none-0','joint-0','admissions-0','ed-0','independent-0','none-weekly','joint-weekly']
     SEED = 616
+if BALANCE:
+    assert not FORWARD
+    STEM = 'covid-balance'
+    ROOT = SHORT = ROOT.with_name('rp16-'+STEM)
+    DEST = ROOT/'interruptions'
+    MODES = [f'{size}-{share}' for size in ('none','joint','symmetric_joint') for share in (20,50)]
+    SEED = 648
 CASES = [(s,p,m) for s in ('2024-2025','2025-2026') for p in PREFIX for m in MODES]
 KEYS = ['season','prefix','view','delay','target']
 
@@ -61,7 +69,7 @@ def twelve(fixed):
 
 
 def source(prefix,mode):
-    if not FORWARD and mode in MODES[:2]:
+    if not FORWARD and not BALANCE and mode in MODES[:2]:
         suffix = ('.none' if mode=='block' else '.joint') if LONG else ''
         return SHORT,prefix+suffix
     return ROOT,prefix+'.'+mode
@@ -69,7 +77,7 @@ def source(prefix,mode):
 
 def predictions(season,prefix,mode,view,short,long):
     root,name = source(prefix,mode)
-    extend = not FORWARD and root==SHORT
+    extend = not FORWARD and not BALANCE and root==SHORT
     job = next(j for j in read_jobs(root) if j['name']==name)
     assert job['seeds']==list(range(SEED,SEED+8))
     paths = files(job,season,view,root)
@@ -241,6 +249,11 @@ def rank():
     if FORWARD:
         pairs = [(m,'none-0') for m in MODES[1:5]]
         pairs.extend([('joint-weekly','none-weekly'),('joint-0','joint-weekly'),('none-0','none-weekly')])
+    elif BALANCE:
+        pairs = [(f'{k}-50',f'{k}-20') for k in ('none','joint','symmetric_joint')]
+        for share in (20,50):
+            pairs.extend((f'{a}-{share}',f'{b}-{share}') for a,b in (
+                ('symmetric_joint','joint'),('symmetric_joint','none'),('joint','none')))
     elif LONG:
         pairs = [('block-scaled','block')]
         for mode in MODES[2:]:

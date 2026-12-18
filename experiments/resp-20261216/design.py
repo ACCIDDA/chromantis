@@ -551,6 +551,42 @@ def covid_long_changes():
     (HERE/'rp16-covid-long-changes.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def covid_balance():
+    problem = Problem.load('problems/us-covid-12week-coverage.json')
+    prior = json.loads((HERE/'rp16-covid-long-changes.json').read_text())
+    candidates,parents = {},{}
+    for rate in ('base','slow'):
+        prefix = f'growth.{rate}.paths.changes.'
+        base = Scenario.from_string(prior['candidates'][prefix+'none-0'])
+        for scale in ('none','joint','symmetric_joint'):
+            for share in (20,50):
+                model = replace(base,wave_scale=scale,tail_share=share/100)
+                problem.validate_scenario(model)
+                name = prefix+f'{scale}-{share}'
+                candidates[name] = model.scenario_string
+                if share==50:
+                    parents[name] = prefix+scale+'-20'
+                elif scale!='none':
+                    parents[name] = prefix+'none-20'
+    assert len(set(candidates.values()))==12
+    study = dict(description=(
+        'Train national COVID growth GRUs on the other three of 2022–23 through 2025–26, '
+        'holding out 2024–25 and 2025–26. Learn revised admissions and ED shares for four '
+        'recent and twelve future weeks from simulated preliminary reports. Keep historical '
+        'continuations, weekly deviations, loss on signed changes and joint four and twelve '
+        'week peak losses. Compare no rescaling, common multipliers 1, 1/2, 1/4 and common '
+        'multipliers 2, 1, 1/2 on both input histories. Undo scaling before every loss. '
+        'Give weeks 5–12 either 20% or 50% of the future weekly objective. The previous '
+        'smaller waves helped 2025–26 but underpredicted 2024–25. Test symmetric scaling '
+        'against both alternatives at 20%, then test 50% against 20% within each. Average '
+        'the two learning rate scores. Compare weeks 5–12 admission WIS with matched weeks '
+        '1–4, ED, coverage, peak week and size, changes and reversals. Keep archived gaps '
+        'in the main evaluation. Replay revised fills separately. Check earlier trajectories '
+        'with one, three or six missed releases. Both test seasons informed this design.'),
+        candidates=candidates,parents=parents,seeds=list(range(648,656)))
+    (HERE/'rp16-covid-balance.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def covid_anchor():
     problem = Problem.load('problems/us-covid-short-term-coverage.json')
     prior = json.loads((HERE/'rp16-covid-amplitude.json').read_text())
@@ -1067,6 +1103,7 @@ def main():
     covid_refit()
     covid_extended()
     covid_long_changes()
+    covid_balance()
     covid_forward()
     nearby = live('live16-gru.json', 'own.base-gru-neighbors-turn.code4')
     rsv_paths(nearby)
