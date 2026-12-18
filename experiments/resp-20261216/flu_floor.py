@@ -10,8 +10,8 @@ import pandas as pd
 from christmas import saturday
 from compact_paths import compact
 from fall import MED, OUT, scores
-from fall_inputs import snapshots
-from flu_peers import compare, HUB, COMMIT, SEASON, PROBLEM
+from fall_inputs import snapshots, SEASON
+from seasons import PROBLEM
 from flu_release import forecasts
 from refit import path_scores, recent_rise
 from shortlist import FRESH, ROOT
@@ -39,6 +39,7 @@ def lift(q,active,fraction=.2):
 
 
 def peer_scores(s,m):
+    from flu_peers import compare
     peer = 'NAU-ABERT' if s==SEASON else 'UMass-flusion'
     d,_ = compare(s,peers=[peer],extras=m)
     d = d[(d.location!='US') & d.model.isin([peer,'half_gaps','holidays','tree',*m])]
@@ -69,6 +70,7 @@ def peer_scores(s,m):
 
 
 def evaluate():
+    from flu_peers import HUB, COMMIT
     assert subprocess.check_output(['git','-C',HUB,'rev-parse','HEAD'],text=True).strip()==COMMIT
     rows,paths,peers,checks = [],[],[],[]
     for s in [*PROBLEM.folds,SEASON]:

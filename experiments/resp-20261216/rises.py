@@ -66,6 +66,7 @@ if GAPS=='synchrony':
     METHODS = LOSSES + [k+'_fixed' for k in LOSSES[1:]] + [k+'_native' for k in LOSSES]
 if GAPS=='release':
     RELEASE = ['prior','prior_wide','current_ed','split','split_wide','simple','combined','tree']
+    RELEASE += ['lift20','holiday_levels','holiday_split']
     METHODS = RELEASE+['donor_paths','combined_paths','native_pair']
 
 
@@ -147,6 +148,8 @@ def gap_margins(fixed,season,view,names):
         f,models = forecasts(season,view,names[0].split('.')[0])
         for k in ('locations','targets','dates','mask','past','age'):
             np.testing.assert_array_equal(f[k],fixed[k])
+        from holiday_levels import candidates
+        models.update(candidates(f,models['current_ed'],season))
         return {k:models[k] for k in RELEASE}
     from ed_trees import forecasts
     from gap_blend import combination
@@ -327,7 +330,10 @@ def collect(season,view,rate):
                         **{k:fixed[k] for k in ['dates','targets','locations','mask','truth','age']},past=past)
     weekly_rows,issues = [],[]
     for k,q in weekly_q.items():
-        r,w = weekly(q,fixed,dict(model=k))
+        info = dict(model=k)
+        if GAPS=='release':
+            info['season'] = season
+        r,w = weekly(q,fixed,info,holiday=GAPS=='release')
         weekly_rows.extend(r)
         issues.extend(w)
     if GAPS=='release':
@@ -359,6 +365,7 @@ def rank():
         pairs = [(k,'prior') for k in METHODS if k!='prior']
         pairs.extend((k,'current_ed') for k in METHODS if k not in ('current_ed','prior'))
         pairs.append(('split_wide','prior_wide'))
+        pairs.extend((k,'lift20') for k in ('holiday_levels','holiday_split'))
     elif GAPS=='synchrony':
         pairs = [(k,'baseline') for k in METHODS if k!='baseline' and not k.endswith('_native')]
         pairs += [(k+'_native','baseline_native') for k in LOSSES[1:]]
@@ -429,6 +436,8 @@ def rank():
             synchrony.plot(counts,STUDY.name,'baseline' if GAPS=='synchrony' else 'ed_paths')
     if GAPS=='release':
         from flu_release import native_scores
+        from holiday_levels import confirmation
+        confirmation(ROOT,CASES)
         native_scores(pd.concat(pd.read_csv(path.with_name('issues.csv')).assign(**info) for info,path in completed))
     d = pd.concat(summaries)
     dest = OUT/(STUDY.name+'-rises')
