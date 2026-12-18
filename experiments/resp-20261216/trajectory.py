@@ -14,6 +14,8 @@ from strict import replay_path
 ROOT = Path('data/experiments')/(sys.argv[2] if __name__=='__main__' else 'rp16-flu')
 DEST = ROOT/'trajectories'
 DISEASE = ROOT.name.split('-')[1]
+SCORE_DRAWS = ROOT.name in ('rp16-flu-gap-confirm','rp16-flu-synchrony','rp16-rsv-delays',
+                             'rp16-covid-movement','rp16-covid-amplitude')
 
 
 def files(job, season, view, root=ROOT):
@@ -185,6 +187,7 @@ def metrics(x,y,count):
 
 def collect(name,job):
     blocks = []
+    rows,issues = [],[]
     DEST.mkdir(exist_ok=True)
     for season in PROBLEM.folds:
         with np.load(CACHE/f'{DISEASE}-{season}.npz') as f:
@@ -200,6 +203,18 @@ def collect(name,job):
                 assert name in rsv_mix.NAMES
                 rsv_mix.collect(name,season,view,paths,draws,job['seeds'])
                 round_draws(draws,DISEASE)
+            if SCORE_DRAWS:
+                from strict import reference
+                from refit import sampled_quantiles,weekly
+                with np.load(reference(DISEASE,season,view)) as f:
+                    for key in ('dates','mask','locations','targets'):
+                        np.testing.assert_array_equal(fixed[key],f[key])
+                    np.testing.assert_array_equal(fixed['truth'][fixed['mask']],f['truth'][f['mask']])
+                    fixed['age'] = f['age']
+                q = sampled_quantiles(draws)
+                r,w = weekly(q,fixed,dict(model=name,season=season,inputs=view))
+                rows.extend(r)
+                issues.extend(w)
             if DISEASE in ('covid','rsv'):
                 member = np.random.default_rng(968).choice(draws.shape[1],128,replace=False)
                 np.savez_compressed(DEST/f'{name}-{season}-{view}.npz',samples=draws[:,member],
@@ -219,6 +234,9 @@ def collect(name,job):
             del draws
             print(name,season,view,flush=True)
     d = pd.concat(blocks,ignore_index=True)
+    if SCORE_DRAWS:
+        pd.DataFrame(rows).to_csv(DEST/f'{name}-weekly.csv',index=False)
+        pd.concat(issues).to_csv(DEST/f'{name}-issues.csv',index=False)
     temp = DEST/f'{name}.partial.csv.gz'
     d.to_csv(temp,index=False)
     temp.replace(DEST/f'{name}.csv.gz')
@@ -239,6 +257,13 @@ def rank(names):
     stat = d.groupby(['name',*keys[:4]]).mean(numeric_only=True)
     stat['n'] = d.groupby(['name',*keys[:4]]).size()
     stat.to_csv(OUT/f"{ROOT.name.removeprefix('rp16-')}-trajectories.csv")
+    if SCORE_DRAWS:
+        for label in ('weekly','issues'):
+            scores = pd.concat(pd.read_csv(DEST/f'{m}-{label}.csv') for m in names)
+            cells = ['target','season','inputs','group' if label=='weekly' else 'ref']
+            by = scores.groupby(cells)
+            assert by.n.nunique().eq(1).all() and by.model.nunique().eq(len(names)).all()
+            scores.to_csv(OUT/f'{ROOT.name}-draws-{label}.csv',index=False)
     if ROOT.name in ('rp16-rsv-context','rp16-rsv-delays'):
         import json
         from chromantis.dataset.build import load, for_hub

@@ -241,6 +241,9 @@ def flu_blends(fixed,forecasts,models):
     from gap_blend import combination
     trees = ed_forecasts(SEASON,'archived',fixed)
     forecasts['ed_trees'] = trees['mix']
+    # The ED benchmark uses the longer fits with the wider outer tails.
+    forecasts['tree'] = forecasts['tree'].copy()
+    forecasts['tree'][:,:,:,1] = trees['tails'][:,:,:,1]
     # Keep the two weekly distributions fixed for every sampled trajectory comparison.
     q = trees['mix'].copy()
     for c,name in enumerate(('base.weekly.both','base.weekly.ed')):
@@ -273,6 +276,8 @@ def respiratory_blends(disease,view,fixed,forecasts):
             for key,q in scaled(forecasts['covid_admissions_staged_ed'],fixed,SEASON,view):
                 if key in ('quarter','equal','trees'):
                     forecasts['scaled_'+key] = q
+            # Keep the pure-tree benchmark free of the staged ED blend.
+            forecasts['scaled_trees'][:,:,:,1] = forecasts['tree'][:,:,:,1]
 
 
 def rank(root,disease,jobs):
@@ -317,6 +322,9 @@ def rank(root,disease,jobs):
             if name in models:
                 np.testing.assert_array_equal(q,models[name])
             models[name] = q
+        # Keep exact weekly forecasts alongside the unaltered 128-member excerpts.
+        np.savez_compressed(root/'fall'/f'{view}-quantiles.npz',**forecasts,levels=LEVELS,
+                            **{k:fixed[k] for k in ('locations','targets','dates','age','past')})
         def evaluate(x,folder,name,seeds):
             # Use continuous ranks before rounding the native admission draws.
             matched.append(projected(x,folder,view,fixed,name,seeds,forecasts))
