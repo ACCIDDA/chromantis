@@ -89,7 +89,8 @@ def design(eps, unit):
     return X, np.broadcast_to(anchor[:,None],X.shape[:-1])
 
 
-def training(panel,season,problem=P,*,seed=552,ed_delay=False,scenario=S,outages=False):
+def training(panel,season,problem=P,*,seed=552,ed_delay=False,scenario=S,outages=False,
+             corrector=None,admission_factor=1.):
     full = cv.fold(panel,problem,scenario,season)
     keep = np.isin(cv.week_roles(panel['dates'],problem,scenario,season),['fit','validation'])
     allowed = set(panel['dates'][keep].astype(str))
@@ -124,10 +125,18 @@ def training(panel,season,problem=P,*,seed=552,ed_delay=False,scenario=S,outages
                 report = simulated[i]['available'].copy()
                 report[-(lengths[i] if lengths[i]<=6 else len(report)):] = False
                 simulated[i] = dict(simulated[i],available=report)
+        if corrector is not None:
+            simulated = corrector.apply_batch(simulated)
+        outcomes = labels
+        if admission_factor!=1.:
+            assert problem.target_units==('count','proportion') and 0<admission_factor<1
+            factor = np.array([admission_factor,1.],dtype=np.float32)[:,None]
+            simulated = [dict(e,values=e['values']*factor) for e in simulated]
+            outcomes = labels*factor
         X,base = design(simulated,unit)
         # Include one equally weighted fit and one double-weight fit per training season.
         w = np.broadcast_to((1.+(years==bag-1))[:,None,None,None],mask.shape)[mask]
-        yield bag,unit,dict(X=X[mask],anchor=base[mask],level=((labels/unit)**.25)[mask],weight=w/w.mean())
+        yield bag,unit,dict(X=X[mask],anchor=base[mask],level=((outcomes/unit)**.25)[mask],weight=w/w.mean())
 
 
 def prepare(season):

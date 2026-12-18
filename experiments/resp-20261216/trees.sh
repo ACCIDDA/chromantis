@@ -4,7 +4,13 @@ export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 D=experiments/resp-20261216
 name=rp16-trees
 script=trees
-if [[ ${RESP:-0} == 1 || ${RESP_CONFIRM:-0} == 1 ]]; then
+if [[ ${COVID_SCALE:-0} == 1 ]]; then
+    name=rp16-covid-scale
+    script=covid_scale
+    for season in 2024-2025 2025-2026; do
+        test -s "data/experiments/rp16-resp-trees-confirm/covid-$season/archived-weekly.npz"
+    done
+elif [[ ${RESP:-0} == 1 || ${RESP_CONFIRM:-0} == 1 ]]; then
     name=rp16-resp-trees
     if [[ ${RESP_CONFIRM:-0} == 1 ]]; then name+=-confirm; fi
     script=resp_trees
@@ -66,7 +72,7 @@ case "${1:?plan, launch, status or rank}" in
         cases=$(.venv/bin/python "$D/$script.py" plan | tail -1)
         if [[ -z $cases ]]; then exit 0; fi
         mem=6G
-        if [[ $script == ed_mask || $script == ed_pairs || $script == resp_trees ]]; then mem=12G; fi
+        if [[ $script == ed_mask || $script == ed_pairs || $script == resp_trees || $script == covid_scale ]]; then mem=12G; fi
         opts=(--partition=general --time=03:00:00 --mem="$mem" --deadline=2026-12-19T12:00:00 --kill-on-invalid-dep=yes)
         parts=()
         if [[ $script == resp_trees ]]; then
@@ -93,6 +99,7 @@ case "${1:?plan, launch, status or rank}" in
         if [[ $script == ed_mask && ! -s data/experiments/$name/test.npz ]]; then parts+=(0); fi
         for i in 0 1; do
             year=$((2024+i))
+            if [[ $script == covid_scale && ! -s data/experiments/$name/$year-$((year+1))/test.npz ]]; then parts+=("$i"); fi
             if [[ $script == trees && ! -s data/experiments/$name/$year-$((year+1))-test.npz ]]; then parts+=("$i"); fi
             if [[ $script == delay_trees && ! -s data/experiments/$name/$year-$((year+1))-delay-7.npz ]]; then parts+=("$i"); fi
         done
