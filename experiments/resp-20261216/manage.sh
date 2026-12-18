@@ -57,7 +57,7 @@ for e in "$@"; do
             test -s "data/experiments/rp16-fall-inputs/$disease-archived-tasks.npz"
             if [[ $disease != flu ]]; then test -s "data/experiments/rp16-fall-inputs/$disease-thursday-tasks.npz"; fi;;
         rp16-flu) problem=us-flu-short-term-coverage; lanes=4; hours=8;;
-        rp16-flu-pulse|rp16-flu-release) problem=us-flu-short-term-coverage; lanes=3; hours=8;;
+        rp16-flu-pulse|rp16-flu-release|rp16-flu-winter-forward|rp16-flu-winter-confirm) problem=us-flu-short-term-coverage; lanes=3; hours=8;;
         rp16-flu-forward|rp16-flu-changes|rp16-flu-sources|rp16-flu-waves|rp16-flu-wave-confirm|rp16-flu-confirm|rp16-flu-delays|rp16-flu-gap-confirm|rp16-flu-persistence|rp16-flu-synchrony)
             problem=us-flu-short-term-coverage; lanes=3; hours=8; workers=4
             gpu=(--partition=l40-gpu --qos=gpu_access --cpus-per-task=6 --mem=48G);;
@@ -89,6 +89,12 @@ for e in "$@"; do
                 if [[ $e == rp16-flu-forward ]]; then
                     .venv/bin/python "$D/flu_forward.py" prepare
                     extra=(--dataset data/processed/flu-forward-20261216.npz)
+                elif [[ $e == rp16-flu-winter-forward ]]; then
+                    panel=data/processed/flu-forward-20261216.npz
+                    .venv/bin/python -c "import json
+from chromantis.experiment.provenance import sha256
+assert sha256('$panel')==json.load(open('data/experiments/rp16-flu-forward/experiment.json'))['dataset_sha256']"
+                    extra=(--dataset "$panel")
                 fi
                 "${P[@]}" plan -e "$e" --problem "problems/$problem.json" --study "$D/$e.json" --device cuda "${extra[@]}"
             fi;;

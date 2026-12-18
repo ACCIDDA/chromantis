@@ -344,6 +344,45 @@ def flu_pulse():
     (HERE/'rp16-flu-pulse.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def flu_winter():
+    problem = Problem.load('problems/us-flu-short-term-coverage.json')
+    for window,source in [('forward','forward'),('confirm','gap-confirm')]:
+        prior = json.loads((HERE/f'rp16-flu-{source}.json').read_text())
+        candidates,parents = {},{}
+        for rate in ('base','slow'):
+            for arm in (['ed','both','rare'] if window=='forward' else ['ed','both','rare','donor_ed']):
+                prefix = f'{rate}.weekly.{arm}'
+                base = Scenario.from_string(prior['candidates'][prefix])
+                for label,gain in [('baseline',0.),('relative',4.)]:
+                    model = replace(base,holiday_gain=gain,holiday_relative=bool(gain))
+                    problem.validate_scenario(model)
+                    key = f'{prefix}.{label}'
+                    candidates[key] = model.scenario_string
+                    if gain:
+                        parents[key] = prefix+'.baseline'
+        assert len(set(candidates.values()))==(12 if window=='forward' else 16)
+        training = ('Train on 2022–23 and 2023–24 for 2024–25, then 2023–24 and 2024–25 for '
+                    '2025–26. Omit ED vintages before August 2024 from reporting simulation, '
+                    'retain revised ED histories and labels, and correct admissions only. '
+                    if window=='forward' else
+                    'Hold out 2024–25 and 2025–26 separately and train on the other three seasons '
+                    'of 2022–23 through 2025–26. Correct both admissions and ED. Also try the '
+                    'reporting masks from training-season donors together with extra ED delay. ')
+        study = dict(description=training+(
+            'Fit flu holiday MLPs with weekly variation and signed change loss 2 to simulated '
+            'preliminary histories and revised recent and future four weeks of admissions and ED. '
+            'Hide the latest ED week in half of training examples. Compare no extra gaps with '
+            'nationwide gaps in 25% or 8% of examples. Primary comparison averages scores over '
+            'both rates and the original 0% and 25% gaps. Learn a Christmas and following-week '
+            'offset relative to the latest visible report, gain 4, versus no offsets. Check '
+            'holiday WIS, complete-path peak timing and size, reversals and full-season WIS on '
+            'archived Wednesdays. Repeat with revised fills. Separately test the January adjustment '
+            'based on the last pre-Christmas ED week versus 2023. Use paths from 8% gap training '
+            'throughout that check. The same two evaluation seasons motivated these choices.'),
+            candidates=candidates,parents=parents,seeds=list(range(632,640)))
+        (HERE/f'rp16-flu-winter-{window}.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def covid_amplitude():
     problem = Problem.load('problems/us-covid-short-term-coverage.json')
     prior = json.loads((HERE/'rp16-covid-turns.json').read_text())
@@ -974,6 +1013,7 @@ def main():
     flu_release()
     flu_refit()
     flu_forward()
+    flu_winter()
     flu_sources(flu)
     flu_waves(flu)
     wave_confirmation(flu)

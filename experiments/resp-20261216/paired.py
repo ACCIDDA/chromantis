@@ -83,7 +83,7 @@ def evaluate(root, job):
                                      fresh=age==0,stale=age>0,absent=age<0,
                                      summer=np.isin(pd.DatetimeIndex(dates[i,h]).month,[6,7,8]))
                         parts.update({f'h{j}':h==j for j in range(4)})
-                        if root.name in ('rp16-flu-pulse','rp16-covid-pulse','rp16-rsv-pulse'):
+                        if root.name.startswith('rp16-flu-winter-') or root.name in ('rp16-flu-pulse','rp16-covid-pulse','rp16-rsv-pulse'):
                             import christmas
                             parts.update(christmas.groups(dates[i,h],h,season))
                         if root.name in ('rp16-rsv-context','rp16-rsv-delays'):
