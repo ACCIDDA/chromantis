@@ -223,7 +223,9 @@ def projected(x,folder,view,fixed,template,seeds,forecasts):
             orders.update(smooth_orders(order,{'trend':SMOOTH['trend']}))
         for name,q in forecasts.items():
             for method,ranks in orders.items():
-                if method!='intact' and name not in ('half_gaps','ed_trees','gap_blend','wider_rises'):
+                if method!='intact' and name not in ('half_gaps','ed_trees','gap_blend','wider_rises',
+                                                     'current_ed','split_wide','combined','lift20',
+                                                     'current_ed_slow','lift20_slow'):
                     continue
                 samples = match_quantiles(ranks,q[:,i])
                 variants = {method:samples}
@@ -278,6 +280,41 @@ def flu_blends(fixed,forecasts,models,season=SEASON,view='archived'):
         q[:,:,:,c] = combination(fixed,forecasts,trees,models[name])[:,:,:,c]
     forecasts['gap_blend'] = q
     forecasts['wider_rises'] = wider_rises(q,fixed['past'])
+
+
+def flu_finalists(fixed,forecasts,models,season=SEASON):
+    from flu_release import recipes
+    from flu_floor import rising, lift
+    active = rising(fixed,season)
+    for rate,suffix in [('base',''),('slow','_slow')]:
+        prefix = rate+'.weekly.'
+        # Only the equal B7/holiday admissions when both reports are current
+        # carry over from gap_blend. That branch is independent of learning rate.
+        args = fixed,forecasts['tree'],forecasts['gap_blend']
+        q = recipes(*args,models[prefix+'donor_ed'],models[prefix+'rare'])
+        forecasts['current_ed'+suffix] = q['current_ed']
+        forecasts['lift20'+suffix] = lift(q['current_ed'],active)
+        if rate=='base':
+            combined = models[prefix+'donor_rare']
+            forecasts['combined'] = recipes(*args,combined,combined)['current_ed']
+            forecasts['split_wide'] = q['split_wide']
+
+
+def flu_pool(folder,view,fixed,rate,pool,inputs):
+    sources = [rate+'.weekly.'+k for k in ('donor_ed','rare')]
+    seeds = inputs[sources[0]][2]
+    np.testing.assert_array_equal(seeds,inputs[sources[1]][2])
+    x = np.concatenate([pool.pop(k) for k in sources],axis=1)
+    n = len(seeds)*512
+    assert x.shape==(len(DAYS),2*n,4,2,52)
+    ids = np.random.default_rng(968).choice(n,128,replace=False)[:64]
+    keep = np.r_[ids,n+ids]
+    q = sampled_quantiles(x)
+    name = 'native_pair' if rate=='base' else 'native_pair_slow'
+    np.savez_compressed(folder/f'{view}-{name}.npz',samples=x[:,keep],sources=sources,
+                        seeds=seeds,member=keep,q=q,levels=LEVELS,
+                        **{k:fixed[k] for k in ['locations','dates','targets','mask','truth','age']})
+    return name,q,path_scores(x,fixed,dict(inputs=view,model=name))
 
 
 def respiratory_blends(disease,view,fixed,forecasts,season=SEASON):
@@ -341,6 +378,7 @@ def rank(root,disease,jobs):
                 inputs[name] = folder,files,job['seeds']
         if disease=='flu':
             flu_blends(fixed,forecasts,models)
+            flu_finalists(fixed,forecasts,models)
         else:
             respiratory_blends(disease,view,fixed,forecasts)
             if disease=='rsv':
@@ -363,6 +401,7 @@ def rank(root,disease,jobs):
             # summarize_paths has now rounded counts and clipped shares.
             models['draws.'+name] = sampled_quantiles(x)
         evaluate(reference_draws(disease,view,fixed),root/'fall'/ref/view,ref,list(range(42,58)))
+        pool = {}
         for name,(folder,files,seeds) in inputs.items():
             draws = []
             for file in files:
@@ -372,7 +411,14 @@ def rank(root,disease,jobs):
             x = np.concatenate(draws,axis=1)
             del draws
             evaluate(x,folder,name,seeds)
+            if disease=='flu' and name.endswith(('.donor_ed','.rare')):
+                pool[name] = x
             del x
+        if disease=='flu':
+            for rate in ('base','slow'):
+                name,q,stats = flu_pool(root/'fall',view,fixed,rate,pool,inputs)
+                models[name] = q
+                paths.append(stats)
         for name,q in models.items():
             r,w = weekly(q,fixed,dict(inputs=view,model=name))
             rows.extend(r)
@@ -403,6 +449,12 @@ def rank(root,disease,jobs):
     if disease=='flu':
         pairs.extend([('wider_rises','gap_blend'),('gap_blend','ed_trees'),('gap_blend','half_gaps'),
                       ('gap_blend','base.weekly.ed'),('gap_blend','base.weekly.both')])
+        pairs.extend((k,'current_ed') for k in ('split_wide','combined','current_ed_slow'))
+        for suffix in ('','_slow'):
+            pairs.append(('current_ed'+suffix,'gap_blend'))
+            pairs.append(('lift20'+suffix,'current_ed'+suffix))
+            pairs.extend(('native_pair'+suffix,k) for k in
+                         ('tree','current_ed'+suffix,'lift20'+suffix,'gap_blend'))
     if disease=='covid':
         pairs.extend([(k,'scaled_trees') for k in ('scaled_quarter','scaled_equal')])
         pairs.extend((k,'scaled_quarter') for k in ('lag_scale','lag_mix'))

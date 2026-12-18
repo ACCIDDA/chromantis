@@ -283,6 +283,35 @@ def flu_release():
     (HERE/'rp16-flu-release.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def flu_refit():
+    problem = Problem.load('problems/us-flu-production-coverage.json')
+    prior = json.loads((HERE/'rp16-flu-release.json').read_text())
+    candidates = {k:v for k,v in prior['candidates'].items() if not k.endswith(('donor_light','donor_heavy'))}
+    assert len(set(candidates.values()))==10
+    for scenario in candidates.values():
+        model = Scenario.from_string(scenario)
+        problem.validate_scenario(model)
+        assert model.lookback==12 and model.reconstruction_labels and model.save_samples
+    study = dict(description=(
+        'Research replay only. Train flu holiday growth networks at two learning rates on '
+        '2022–23 through 2025–26. Simulate preliminary inputs, hide the newest ED week half '
+        'the time and learn revised admissions and ED for four recent and four future weeks. '
+        'Compare no further masking, common outages at 25% and 8%, archived donor masks and '
+        'donor masks with 8% outages. Replay archived Wednesdays October 14 to December 9, '
+        '2026 against outcomes through December 12. Use the ED-delay network for path ranks '
+        'with trend smoothing. When both reports are current, use equal B7 and holiday '
+        'admission quantiles. When only ED is late use half trees and half donor network. '
+        'When admissions are late use one quarter trees and three quarters 8% outage network. '
+        'For ED use half trees and half donor network, replacing half the network weight '
+        'with B7 when ED is late. Check lifting low admission quantiles during widespread '
+        'rises, widening both tails and using a single network for both kinds of delay. '
+        'Compare pure trees and equal pools of complete donor and 8% outage trajectories. '
+        'These weeks informed selection.'),
+        candidates=candidates,parents={k:v for k,v in prior['parents'].items() if k in candidates},
+        seeds=list(range(584,592)))
+    (HERE/'rp16-flu-refit.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def flu_pulse():
     problem = Problem.load('problems/us-flu-short-term-coverage.json')
     prior = json.loads((HERE/'rp16-flu-gap-confirm.json').read_text())
@@ -782,6 +811,7 @@ def main():
     flu_synchrony()
     flu_pulse()
     flu_release()
+    flu_refit()
     flu_forward()
     flu_sources(flu)
     flu_waves(flu)
