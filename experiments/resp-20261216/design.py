@@ -512,6 +512,39 @@ def covid_long_changes():
     (HERE/'rp16-covid-long-changes.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def covid_anchor():
+    problem = Problem.load('problems/us-covid-short-term-coverage.json')
+    prior = json.loads((HERE/'rp16-covid-amplitude.json').read_text())
+    candidates,parents = {},{}
+    for rate in ('base','slow'):
+        base = Scenario.from_string(prior['candidates'][f'growth.{rate}.paths.changes.none'])
+        candidates[f'{rate}.plain'] = base.scenario_string
+        for arm in ('counts','both','scaled'):
+            for anchor in ('default','scale','ed'):
+                model = replace(base,release_dropout=.25,release_unit='all' if arm=='both' else 'count',
+                                long_outages=True,empty_anchor=anchor,
+                                wave_scale='joint' if arm=='scaled' else 'none')
+                problem.validate_scenario(model)
+                name = f'{rate}.{arm}.{anchor}'
+                candidates[name] = model.scenario_string
+                parents[name] = f'{rate}.{arm}.default' if anchor!='default' else f'{rate}.plain'
+    assert len(set(candidates.values()))==20
+    study = dict(description=(
+        'COVID national growth GRUs with weekly noise, signed change loss and 128 training continuations. '
+        'Hold out 2024–25 and 2025–26 separately from 2022–23 through 2025–26. Train on simulated '
+        'preliminary histories to predict revised admissions and ED for four recent and four future weeks. '
+        'In addition to the usual newest-report masks, hide admissions or both feeds nationwide in 25% '
+        'of training examples, half for 1–6 weeks and half for all 12. In the scaled arm hide admissions '
+        'only and multiply both histories by 1, 1/2 or 1/4, reversing that factor before scoring labels. '
+        'Only when all admissions are missing, start growth from zero, 20% of training Q95, or the latest '
+        'ED share relative to training ED Q95 (bounded 0.02–2, fallback 0.2) times admission Q95. '
+        'Primary contrast averages scores across rates for 20% versus zero with admission-only masks. '
+        'Separate actual gaps on archived Wednesdays from hiding admissions when current in both seasons. '
+        'Check current reports for regressions. Replay with revised fills separately.'),
+        candidates=candidates,parents=parents,seeds=list(range(624,632)))
+    (HERE/'rp16-covid-anchor.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def covid_forward():
     problem = Problem.load('problems/us-covid-12week-coverage.json')
     prior = json.loads((HERE/'rp16-covid-long-changes.json').read_text())
@@ -954,6 +987,7 @@ def main():
     covid_turns(national)
     covid_movement()
     covid_amplitude()
+    covid_anchor()
     covid_pulse()
     covid_refit()
     covid_extended()

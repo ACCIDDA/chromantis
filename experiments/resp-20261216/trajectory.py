@@ -15,7 +15,7 @@ ROOT = Path('data/experiments')/(sys.argv[2] if __name__=='__main__' else 'rp16-
 DEST = ROOT/'trajectories'
 DISEASE = ROOT.name.split('-')[1]
 SCORE_DRAWS = ROOT.name in ('rp16-flu-gap-confirm','rp16-flu-synchrony','rp16-flu-pulse','rp16-flu-release','rp16-rsv-delays','rp16-rsv-pulse',
-                             'rp16-covid-movement','rp16-covid-amplitude','rp16-covid-pulse')
+                             'rp16-covid-movement','rp16-covid-amplitude','rp16-covid-pulse','rp16-covid-anchor')
 PULSE = ROOT.name in ('rp16-flu-pulse','rp16-covid-pulse','rp16-rsv-pulse')
 COVID_TEMPLATES = [f'growth.{rate}.paths.changes.none.{arm}' for rate in ('base','slow')
                    for arm in ('baseline','relative')]
@@ -267,6 +267,9 @@ def collect(name,job):
                         result = metrics(x,y,c==0)
                         blocks.append(result.assign(name=name,season=season,inputs=view,kind=kind,
                             ref=day,location=locs[take],target=target))
+            if ROOT.name=='rp16-covid-anchor' and view=='archived':
+                import covid_anchor
+                covid_anchor.collect(ROOT,job,season,fixed,draws)
             del draws
             print(name,season,view,flush=True)
     d = pd.concat(blocks,ignore_index=True)
@@ -300,6 +303,9 @@ def rank(names):
     if ROOT.name=='rp16-covid-amplitude':
         import covid_link
         covid_link.rank(DEST)
+    if ROOT.name=='rp16-covid-anchor':
+        import covid_anchor
+        covid_anchor.rank(DEST,names,PROBLEM.folds)
     if ROOT.name=='rp16-covid-pulse':
         for key in ('weeks','paths'):
             frames = [pd.read_csv(DEST/name/s/f'holiday-{key}.csv').assign(network=name)

@@ -19,9 +19,11 @@ case "${1:?plan, launch, status or rank}" in
         fi
         cases=$(.venv/bin/python "$D/trajectory.py" plan "$e" | tail -1)
         if [[ -z $cases ]]; then exit 0; fi
+        memory=6G
         hours=1
+        if [[ $e == rp16-covid-anchor ]]; then hours=2; memory=12G; fi
         if [[ $e == rp16-covid-paths ]]; then hours=4; fi
-        opts=(--partition=general --time="$hours:00:00" --mem=6G --deadline=2026-12-19T12:00:00 --kill-on-invalid-dep=yes)
+        opts=(--partition=general --time="$hours:00:00" --mem="$memory" --deadline=2026-12-19T12:00:00 --kill-on-invalid-dep=yes)
         dep=()
         if [[ -n ${AFTER:-} ]]; then dep=(--dependency="afterok:$AFTER"); fi
         if [[ $1 == continue ]]; then dep=(--dependency="afterany:$prior"); fi

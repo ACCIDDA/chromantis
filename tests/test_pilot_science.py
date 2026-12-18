@@ -1,5 +1,6 @@
 """Small guards for scientific errors introduced by the exploratory pilot."""
 import numpy as np
+import pytest
 import torch
 from chromantis.model.series import SeriesModel, quantile_loss
 from chromantis.experiment.training import mixture_quantiles
@@ -35,13 +36,14 @@ def test_mixture_is_distribution_mixture_not_quantile_average():
     assert not np.all(q==5)
 
 
-def test_empty_admission_anchor_uses_visible_same_disease_ed_in_native_units():
+@pytest.mark.parametrize('decoder', ['quantile', 'growth'])
+def test_empty_admission_anchor_uses_visible_same_disease_ed_in_native_units(decoder):
     from chromantis.model.network import Model
     # Reverse ED order so the channel mapping has to follow disease names.
     names = ['fa', 'ca', 'ce', 'fe']
     units = ['count', 'count', 'proportion', 'proportion']
     groups = ['flu', 'covid', 'covid', 'flu']
-    model = Model(lookback=4, width=8, decoder='quantile', empty_anchor='ed',
+    model = Model(lookback=4, width=8, decoder=decoder, empty_anchor='ed',
                   count_transform='fourth_root', ed_transform='logit', populations={'NC': 1e7},
                   input_scale=[[2], [3], [4], [5]], scale=[[100], [400], [.04], [.08]],
                   input_names=names, input_units=units, input_groups=groups, target_names=names,
@@ -58,7 +60,8 @@ def test_empty_admission_anchor_uses_visible_same_disease_ed_in_native_units():
     x[2, -2, :, 0] = torch.tensor([0., 7., .02, .02])
     q = model(values=x, available=torch.ones_like(hide), hide=hide,
               calendar=torch.zeros(3, 3), locations=['NC'])
-    torch.testing.assert_close(q[11, :, 0, :2, 0], torch.tensor([[50., 100.], [20., 80.], [0., 7.]]))
+    torch.testing.assert_close(q[11 if decoder=='quantile' else 0, :, 0, :2, 0],
+                               torch.tensor([[50., 100.], [20., 80.], [0., 7.]]))
 
 
 def test_log_path_bases_keep_reconstruction_and_first_forecast_aligned():

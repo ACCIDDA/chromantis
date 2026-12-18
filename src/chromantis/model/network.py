@@ -508,8 +508,8 @@ class Model(nn.Module):
             self.register_buffer('input_offset', self._per_location(input_offset, inputs, 0.))
         self.register_buffer('scale', self._per_location(scale, targets, 1.))
         if empty_anchor != 'default':
-            if decoder != 'quantile' or empty_anchor not in ('ed', 'scale') or scale is None:
-                raise ValueError('Empty admission histories require direct quantiles and fitted scales')
+            if decoder not in ('quantile', 'growth') or empty_anchor not in ('ed', 'scale') or scale is None:
+                raise ValueError('Alternative admission anchors require quantiles or growth and fitted scales')
             self.config['empty_anchor'] = empty_anchor
             self.admissions = [i for i, unit in enumerate(target_units) if unit == 'count']
             self.ed_targets = []
@@ -727,6 +727,17 @@ class Model(nn.Module):
         if tensor.ndim != 2 or tensor.shape[0] != count:
             raise ValueError(f'Covariate statistics must be [{count}] or [{count}, locations], got {tuple(tensor.shape)}')
         return tensor.contiguous()
+
+    def missing_admission_level(self, raw, seen, last):
+        """Admission counts in native units. Apply the same visibility masks as the encoder."""
+        fraction = raw.new_full((), .2)
+        if self.config['empty_anchor'] == 'ed':
+            ed = self.ed_targets
+            indices = [self.config['target_input_indices'][j] for j in ed]
+            latest = raw[:, :, indices].gather(1, last[:, None, ed]).squeeze(1)
+            fraction = torch.where(seen[:, :, ed].any(1),
+                                   (latest / self.scale[ed]).clamp(.02, 2.), fraction)
+        return fraction * self.scale[self.admissions]
 
     def local_noise_scales(self):
         return {name: float(F.softplus(value.detach())) for name, value in self.named_parameters() if name.endswith('local_scale')}
@@ -1087,6 +1098,13 @@ class Model(nn.Module):
                 else:
                     level = torch.where(seen[:, :, c].any(1), latest[:, c], .001)
                     anchor[:, c] = torch.logit(level.clamp(*ED_BOUNDS))
+            if config.get('empty_anchor'):
+                # Absent histories formerly started every location at zero.
+                # Keep any actual report, including zero, at its own log level.
+                counts = self.admissions
+                fallback = self.missing_admission_level(raw, seen, last)
+                anchor[:, counts] = torch.where(seen[:, :, counts].any(1), anchor[:, counts],
+                                                 torch.log(fallback + .5))
             paths = self.growth_head(self.norm(growth_context)[:, None], z, local_z, anchor)
             if config.get('holiday_gain'):
                 # Anchor dates vary with the actual gaps and training masks. Use
@@ -1128,15 +1146,9 @@ class Model(nn.Module):
         anchor = torch.where(target_mask.any(1), anchor, anchor.new_full((), .01))
         if config.get('empty_anchor'):
             # Only replace absent histories. A reported zero is a valid level.
-            counts, ed = self.admissions, self.ed_targets
-            fraction = anchor.new_full((), .2)
-            if config['empty_anchor'] == 'ed':
-                # idx and target_mask incorporate all training masks. Use original ED units.
-                ed_inputs = [config['target_input_indices'][j] for j in ed]
-                latest = raw[:, :, ed_inputs].gather(1, idx[:, None, ed]).squeeze(1)
-                fraction = torch.where(target_mask[:, :, ed].any(1),
-                                       (latest / self.scale[ed]).clamp(.02, 2.), fraction)
-            level = transform_counts(fraction * self.scale[counts], population, config['count_transform'])
+            counts = self.admissions
+            fallback = self.missing_admission_level(raw, target_mask, idx)
+            level = transform_counts(fallback, population, config['count_transform'])
             indices = [config['target_input_indices'][j] for j in counts]
             anchor[:, counts] = torch.where(target_mask[:, :, counts].any(1), anchor[:, counts],
                                              level / input_scale[indices])

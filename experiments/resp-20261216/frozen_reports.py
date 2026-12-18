@@ -99,7 +99,12 @@ def replay(fold,scenario,problem,season,seed,frozen,folder):
         torch.manual_seed(seed+1000)
         fit.training.evaluate(model,corrector.apply_batch(eps),512,'cpu',dest,keep_samples=scenario.save_samples)
         with np.load(dest/'forecasts.npz') as f:
-            assert not f['filled'].any() and not f['available'][:,-lag:].any()
+            assert not f['filled'].any()
+            if lag=='admissions':
+                assert not f['available'][:,:,0].any()
+                np.testing.assert_array_equal(f['available'][:,:,1],np.stack([e['available'][:,1] for e in eps]))
+            else:
+                assert not f['available'][:,-lag:].any()
             np.testing.assert_array_equal(f['forecast_cutoff_utc'],[e['forecast_cutoff_utc'] for e in eps])
 
 

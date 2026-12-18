@@ -654,8 +654,8 @@ class Scenario:
             raise ValueError('Uniform outages require release dropout and replace long_outages')
         if not 0 <= self.ed_delay < 1 or (self.ed_delay and self.release_unit != 'all'):
             raise ValueError('Use ed_delay in [0, 1) with common release gaps only')
-        if self.empty_anchor != 'default' and (self.decoder != 'quantile' or self.encoder.startswith('series_')):
-            raise ValueError('Alternative empty-history anchors require panel quantiles')
+        if self.empty_anchor != 'default' and (self.decoder not in ('quantile','growth') or self.encoder.startswith('series_')):
+            raise ValueError('Alternative empty-history anchors require panel quantiles or growth')
         if not 0 <= self.amplitude_sd <= 1:
             raise ValueError('amplitude_sd must be in [0, 1]')
         if self.wave_scale!='none' and (self.amplitude_sd or self.decoder!='growth' or self.input_set!='target'
