@@ -66,7 +66,7 @@ if GAPS=='synchrony':
     METHODS = LOSSES + [k+'_fixed' for k in LOSSES[1:]] + [k+'_native' for k in LOSSES]
 if GAPS=='release':
     RELEASE = ['prior','prior_wide','current_ed','split','split_wide','simple','combined','tree']
-    RELEASE += ['lift20','holiday_levels','holiday_split']
+    RELEASE += ['lift20','holiday_levels','holiday_split','january','january_full']
     METHODS = RELEASE+['donor_paths','combined_paths','native_pair']
 
 
@@ -150,6 +150,11 @@ def gap_margins(fixed,season,view,names):
             np.testing.assert_array_equal(f[k],fixed[k])
         from holiday_levels import candidates
         models.update(candidates(f,models['current_ed'],season))
+        from flu_january import signals, adjust
+        reports = signals(f,season)
+        for label,strength in [('january',.5),('january_full',1.)]:
+            models[label] = adjust(models['holiday_split'],f,season,reports,
+                                   lag=1,smooth=True,strength=strength)
         return {k:models[k] for k in RELEASE}
     from ed_trees import forecasts
     from gap_blend import combination
@@ -366,6 +371,7 @@ def rank():
         pairs.extend((k,'current_ed') for k in METHODS if k not in ('current_ed','prior'))
         pairs.append(('split_wide','prior_wide'))
         pairs.extend((k,'lift20') for k in ('holiday_levels','holiday_split'))
+        pairs.extend((k,'holiday_split') for k in ('january','january_full'))
     elif GAPS=='synchrony':
         pairs = [(k,'baseline') for k in METHODS if k!='baseline' and not k.endswith('_native')]
         pairs += [(k+'_native','baseline_native') for k in LOSSES[1:]]
