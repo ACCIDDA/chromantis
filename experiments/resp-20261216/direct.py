@@ -30,10 +30,10 @@ CASES = [(d,s,v,r) for d in SPEC for s in (*PROBLEM.folds,SEASON)
          for v in (views(d) if s==SEASON else ['archived','reported']) for r in ('base','slow')]
 
 
-def inputs(d,s,v,rate):
+def inputs(d,s,v,rate,source=None):
     study,model,blend = SPEC[d]
     model = model.replace('base',rate)
-    root = ROOT/f'rp16-{d}-{study}'
+    root = ROOT/f'rp16-{d}-{source or study}'
     refit = ROOT/f'rp16-{d}-refit'
     def job(folder):
         entry, = [j for j in read_jobs(folder) if j['name']==model]
