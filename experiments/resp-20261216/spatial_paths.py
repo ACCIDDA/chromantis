@@ -8,7 +8,7 @@ from chromantis.dataset.extract import HHS_REGIONS
 from chromantis.experiment.planner import read_jobs
 from fall import LEVELS, OUT, scores
 from issue_uncertainty import compare
-from rises import CASES, DISEASE, METHODS, NOISE, STUDY, STRICT, common, couple, templates
+from rises import CASES, DISEASE, EXTRA, METHODS, NOISE, STUDY, STRICT, common, couple, templates
 from trajectory import draw_bank, files, metrics
 
 ROOT = STUDY/'spatial-paths'
@@ -63,16 +63,16 @@ def collect(season,view,rate):
         fixed = dict(f)
     q = common(fixed,season,view)
     jobs = {j['name']:j for j in read_jobs(STUDY)}
-    a,b = templates(rate)
-    assert jobs[a]['seeds']==jobs[b]['seeds']
-    banks = [draw_bank(files(jobs[k],season,view,STUDY),fixed,view,continuous=True) for k in (a,b)]
+    names = templates(rate)
+    assert all(jobs[names[0]]['seeds']==jobs[k]['seeds'] for k in names)
+    banks = [draw_bank(files(jobs[k],season,view,STUDY),fixed,view,continuous=True) for k in names]
     rows = []
     for i,ref in enumerate(fixed['dates'][:,0]):
         ok = fixed['mask'][i,:,:,:-1].all((0,2))
         if not ok.any():
             continue
         y = fixed['truth'][i,:,:,:-1]
-        for name,x in couple(banks[0][i],banks[1][i],q[:,i],ref).items():
+        for name,x in couple([b[i] for b in banks],q[:,i],ref).items():
             local = x[...,:-1]
             orders = assignments(fixed['locations'],len(x),9216+i)
             for linkage,idx in orders.items():
@@ -101,6 +101,7 @@ def rank():
             pairs = [(m+'.intact',m+'.'+k) for m in g.template.unique() for k in ['regional','independent']]
             pairs.extend((m+'.intact',k+'.intact') for m,k in [('changes','usual'),('trend','changes'),('equal_paths','usual')])
             pairs.extend((m+'.intact',k+'.intact') for m in NOISE for k in ['usual','changes'])
+            pairs.extend((m+'.intact',k+'.intact') for m in EXTRA for k in ['usual','changes','random_trend'])
             # If a state is missing, preserve the calendar and give the issue zero weight.
             dates = pd.date_range(g.ref.min(),g.ref.max(),freq='7D').strftime('%Y-%m-%d')
             idx = pd.MultiIndex.from_product([dates,g.model.unique()],names=['ref','model'])

@@ -42,26 +42,29 @@ SLOPES = {'shared_trend':('shared',.5),'other_trend':('other',.25)} if GAPS=='ga
 METHODS.extend(SLOPES)
 NOISE = count_noise.METHODS if DISEASE=='covid' else []
 METHODS.extend(NOISE)
-MOVEMENT = []
+EXTRA = []
 if os.getenv('COVID_MOVEMENT')=='1':
     assert DISEASE=='covid'
     STUDY = STRICT.with_name('rp16-covid-movement')
     ROOT = STUDY/'rises'
-    MOVEMENT = ['noise','pairs_light','pairs_heavy','move_light','move','move_heavy','split','both']
-    METHODS.extend(MOVEMENT)
+    EXTRA = ['noise','pairs_light','pairs_heavy','move_light','move','move_heavy','split','both']
+elif DISEASE=='covid':
+    # Distinguish independent weekly variation from the loss on signed changes.
+    EXTRA = ['noise','light']
+METHODS.extend(EXTRA)
 
 
 def templates(rate):
-    if MOVEMENT:
-        return [rate+'.'+k for k in ['usual','changes',*MOVEMENT]]
+    if DISEASE=='covid':
+        stem = rate if STUDY.name=='rp16-covid-movement' else f'growth.{rate}.paths'
+        return [stem+'.'+k for k in ['usual','changes',*EXTRA]]
     if GAPS:
         return [f'{rate}.weekly.{k}' for k in ('usual','ed','both')]
     if STUDY.name=='rp16-rsv-context':
         mode = 'near' if rate.endswith('-masked') else 'unmasked'
         return [f"{rate.split('-')[0]}.code4.{loss}.{mode}" for loss in ['usual','changes']]
     return dict(flu=[f'{rate}.shared.change0',f'{rate}.weekly.change2'],
-                rsv=[f'turn.{rate}.usual',f'turn.{rate}.changes'],
-                covid=[f'growth.{rate}.paths.usual',f'growth.{rate}.paths.changes'])[DISEASE]
+                rsv=[f'turn.{rate}.usual',f'turn.{rate}.changes'])[DISEASE]
 
 
 def prefix(panel,fixed):
@@ -98,9 +101,9 @@ def common(fixed,season,view):
     return q['half_admissions_neighbors_ed' if DISEASE=='rsv' else 'covid_admissions_half_ed']
 
 
-def couple(first,second,q,day,offset=0):
+def couple(banks,q,day,offset=0):
     # Shared transformations across all seeds. Never mix members independently by week.
-    a,b = [np.argsort(v,axis=0,kind='stable') for v in (first,second)]
+    a,b = [np.argsort(v,axis=0,kind='stable') for v in banks[:2]]
     usual,changes = match_quantiles(a,q),match_quantiles(b,q)
     mix = np.concatenate([usual,changes])
     np.testing.assert_array_equal(np.quantile(mix,LEVELS,axis=0),q)
@@ -110,6 +113,8 @@ def couple(first,second,q,day,offset=0):
         for name,z in count_noise.perturb(usual,day,offset):
             np.testing.assert_array_equal(np.quantile(z,LEVELS,axis=0),q)
             result[name] = z
+    for name,bank in zip(EXTRA,banks[2:],strict=True):
+        result[name] = match_quantiles(bank.argsort(axis=0,kind='stable'),q)
     return result
 
 
@@ -167,10 +172,7 @@ def collect(season,view,rate):
             if GAPS:
                 return gap_draws(banks,weekly_q,i,sel)
             q = weekly_q['common'][:,i]
-            result = couple(banks[0][i,sel],banks[1][i,sel],q,day,sel.start or 0)
-            for name,bank in zip(MOVEMENT,banks[2:],strict=True):
-                result[name] = match_quantiles(bank[i,sel].argsort(axis=0,kind='stable'),q)
-            return result
+            return couple([b[i,sel] for b in banks],q,day,sel.start or 0)
 
         # Repeat the direction assessment seed by seed within each weekly forecast.
         # Sorting within each seed here keeps changes in spread between fits out of this check.
@@ -228,7 +230,7 @@ def rank():
     pairs = [('changes','usual'),('trend','changes'),('trend','usual'),
              ('equal_paths','changes'),('equal_paths','usual')]
     pairs.extend((k,b) for k in NOISE for b in ('usual','changes'))
-    pairs.extend((k,b) for k in MOVEMENT for b in ('changes','random_trend'))
+    pairs.extend((k,b) for k in EXTRA for b in ('usual','changes','random_trend','noise') if k!=b)
     if GAPS:
         pairs = [(k,b) for k in METHODS[1:] for b in METHODS[:2] if k!=b]+[('both_paths','ed_paths')]
         pairs.extend((k,'ed_paths') for k in SLOPES)
