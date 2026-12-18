@@ -42,7 +42,7 @@ METHODS = ['previous','new_weekly','ed_paths','both_paths'] if GAPS else ['usual
 SLOPES = {'shared_trend':('shared',.5),'other_trend':('other',.25)} if GAPS=='gap-confirm' else {}
 METHODS.extend(SLOPES)
 if GAPS=='gap-confirm':
-    METHODS.append('wider_rises')
+    METHODS.extend(['wider_rises','christmas'])
 NOISE = count_noise.METHODS if DISEASE=='covid' else []
 METHODS.extend(NOISE)
 EXTRA = []
@@ -178,7 +178,8 @@ def gap_draws(banks,margins,i,sel):
             result['previous'] = match_quantiles(ranks,margins['previous'][:,i])
         result[name] = match_quantiles(ranks,margins['new_weekly'][:,i])
         if name=='ed_paths' and GAPS=='gap-confirm':
-            result['wider_rises'] = match_quantiles(ranks,margins['wider_rises'][:,i])
+            for label in ('wider_rises','christmas'):
+                result[label] = match_quantiles(ranks,margins[label][:,i])
     if SLOPES:
         for name,z in zip(SLOPES,variants(result['ed_paths'],SLOPES.values()),strict=True):
             np.testing.assert_array_equal(np.quantile(z,LEVELS,axis=0),margins['new_weekly'][:,i])
@@ -200,7 +201,9 @@ def collect(season,view,rate):
     names = templates(rate)
     weekly_q = gap_margins(fixed,season,view,names) if GAPS else dict(common=common(fixed,season,view))
     if GAPS=='gap-confirm':
+        from christmas import adjustment, transform
         weekly_q['wider_rises'] = wider_rises(weekly_q['new_weekly'],past)
+        weekly_q['christmas'] = transform(weekly_q['new_weekly'],adjustment(fixed['dates'],season))
     if MOVEMENT:
         forecasts = {}
         respiratory_blends('covid',view,fixed,forecasts,season)
@@ -324,7 +327,7 @@ def rank():
         pairs = [(k,b) for k in METHODS[1:] for b in METHODS[:2] if k!=b]+[('both_paths','ed_paths')]
         pairs.extend((k,'ed_paths') for k in SLOPES)
         if GAPS=='gap-confirm':
-            pairs.append(('wider_rises','ed_paths'))
+            pairs.extend((k,'ed_paths') for k in ('wider_rises','christmas'))
     for s,v,r in CASES:
         folder = ROOT/f'{s}-{v}-{r}'
         info = dict(season=s,inputs=v,rate=r)
