@@ -14,12 +14,13 @@ from refit import path_scores
 from seasons import PROBLEM
 
 
-def offsets():
+def offsets(disease='rsv'):
     data = pd.read_csv(OUT/'holiday-transfer-training.csv')
     assert set(data.year)=={2022,2023}
     h = data.groupby(['kind','disease','week']).delta.mean().unstack()
-    a = h.loc['nhsn'].loc[['flu','covid']].mean().values
-    e = h.loc[('nssp','rsv')].values
+    assert disease in ('rsv','covid')
+    a = h.loc['nhsn'].loc[['flu','covid']].mean().values if disease=='rsv' else h.loc[('nhsn',disease)].values
+    e = h.loc[('nssp',disease)].values
     return .5*levels(np.column_stack([a,e]))
 
 
@@ -41,7 +42,7 @@ def change(f,q,s,delta,subtract=True,shift=0):
 
 def compare(f,q,draws,s,rate,folder,confirm):
     from blend_paths import match_quantiles
-    delta = offsets()
+    delta = offsets(f['targets'][0].split('_')[1])
     week = (f['dates'][:,0]-saturday(s[:4])).astype(int)//7
     use = (week>=-4)&(week<=4)
     assert use.sum()==9 and f['mask'][use].all() and f['locations'][-1]=='US'
@@ -109,24 +110,52 @@ def evaluate():
         pd.concat(r[key] for r in results).to_csv(OUT/f'rsv-holiday-{key}.csv',index=False)
 
 
-def plot():
+def covid():
+    """Apply the same rule to COVID, using its own 2022 and 2023 reports for both targets."""
+    from covid_link import PILOT
+    from shortlist import FRESH, candidates
+    results = []
+    for s in PROBLEM.folds:
+        f,m = candidates('covid',s,'archived',FRESH['covid'])
+        for rate in ('base','slow'):
+            with np.load(PILOT/f'{s}-archived-{rate}'/'paired-members.npz') as data:
+                for k in ('past','dates','targets','mask','locations','age'):
+                    np.testing.assert_array_equal(f[k],data[k])
+                np.testing.assert_array_equal(f['truth'][f['mask']],data['truth'][f['mask']])
+                results.append(compare(f,m['scaled_quarter'],data['quarter_changes'],s,rate,None,False))
+    for key in ('paths','weeks'):
+        pd.concat(r[key] for r in results).to_csv(OUT/f'covid-holiday-{key}.csv',index=False)
+
+
+def plot(disease='rsv'):
     import matplotlib.pyplot as plt
     from compact_paths import compact
     from fall import MED
     from rsv_mix import ROOT,inputs,mixtures
     root = ROOT.with_name('rp16-rsv-context')
-    weeks = pd.read_csv(OUT/'rsv-holiday-weeks.csv')
-    weeks = weeks[weeks.target=='nhsn_rsv_admissions']
+    weeks = pd.read_csv(OUT/f'{disease}-holiday-weeks.csv')
+    weeks = weeks[weeks.target==f'nhsn_{disease}_admissions']
     ink,teal,rust = '#1a3046','#007565','#ab4b1d'
     fig,axes = plt.subplots(2,2,figsize=(13.4,9.6))
     fig.subplots_adjust(left=.10,right=.955,top=.814,bottom=.237,wspace=.20,hspace=.46)
-    fig.text(.046,.944,'RSV admissions   /   How long should a holiday spike carry forward?',
+    fig.text(.046,.944,f'{disease.upper()} admissions   /   How long should a holiday spike carry forward?',
              weight='bold',color=ink,fontsize=18)
     fig.text(.046,.897,'50 states and DC    •    Four forecast weeks per Wednesday    •    Lower weighted interval score (WIS) is better',
              color=ink,fontsize=11)
     samples = []
     for j,s in enumerate(PROBLEM.folds):
-        f,t = inputs(s,'archived')
+        if disease=='covid':
+            from covid_link import PILOT
+            from shortlist import FRESH,candidates
+            f,m = candidates(disease,s,'archived',FRESH[disease])
+            q = m['scaled_quarter']
+            path,key = PILOT/f'{s}-archived-base'/'paired-members.npz','quarter_changes'
+        else:
+            f,t = inputs(s,'archived')
+            name = 'base.code0.changes.half'
+            with np.load(root/'paired'/name/f'rsv-{s}-archived.npz') as z:
+                q = mixtures(f,z['q'],t)['short_gap']
+            path,key = root/'trajectories'/f'{name}-{s}-archived.npz','samples'
         ax,b = axes[:,j]
         for a in (ax,b):
             a.spines[:].set_visible(False)
@@ -145,12 +174,9 @@ def plot():
         ax.set_ylim(0,d[['original','relative']].max().max()*1.08)
         i, = np.where(f['dates'][:,0]==saturday(s[:4])+14)[0]
         l = list(f['locations']).index('CA')
-        name = 'base.code0.changes.half'
-        with np.load(root/'paired'/name/f'rsv-{s}-archived.npz') as z, np.load(
-                root/'trajectories'/f'{name}-{s}-archived.npz') as bank:
-            q = mixtures(f,z['q'],t)['short_gap']
-            revised = change(f,q,s,offsets())
-            draws = compact(bank['samples'][i:i+1],revised[:,i:i+1])[0]
+        with np.load(path) as bank:
+            revised = change(f,q,s,offsets(disease))
+            draws = compact(bank[key][i:i+1],revised[:,i:i+1])[0]
             member,h,loc = np.indices((128,4,52)).reshape(3,-1)
             samples.append(pd.DataFrame(dict(issue=f['dates'][i,0]-3,member=bank['member'][member],
                 location=f['locations'][loc],week_end=f['dates'][i,h],horizon=h,
@@ -169,11 +195,15 @@ def plot():
             fig.legend(*b.get_legend_handles_labels(),frameon=False,ncol=3,bbox_to_anchor=(.5,.184),
                        loc='upper center',fontsize=10)
     fig.text(.045,.115,'Archived Wednesdays. Each fit used the other three seasons of 2022–23 through 2025–26. The growth GRU learned revised admissions and ED shares',fontsize=9)
-    fig.text(.045,.092,'from simulated early reports with gaps. With current admissions, blend the GRU and four neural models equally, then give trees 25%. For a one-week',fontsize=9)
-    fig.text(.045,.069,'delay, use equal GRU and trees. Adjust for Christmas and the next week relative to the last visible report using 2022 and 2023 flu and COVID patterns.',fontsize=9)
+    if disease=='covid':
+        fig.text(.045,.092,'from simulated early reports. We matched its paths to 75% six-model neural and 25% boosted tree quantiles, using only trees when admissions were late.',fontsize=9)
+        fig.text(.045,.069,'We estimated Christmas and the next week’s offsets from 2022 and 2023 COVID reports, then removed the offset already in the last visible report.',fontsize=9)
+    else:
+        fig.text(.045,.092,'from simulated early reports with gaps. With current admissions, blend the GRU and four neural models equally, then give trees 25%. For a one-week',fontsize=9)
+        fig.text(.045,.069,'delay, use equal GRU and trees. Adjust for Christmas and the next week relative to the last visible report using 2022 and 2023 flu and COVID patterns.',fontsize=9)
     fig.text(.045,.046,'Top panels average two learning rates. Thin lines show 24 adjusted four-week paths at the faster rate. Both winters informed this retrospective test.',fontsize=9)
-    fig.savefig(OUT/'rsv-holiday.png',dpi=155)
-    pd.concat(samples).sort_values(['issue','location','member','horizon']).to_csv(OUT/'rsv-holiday-samples.csv',index=False)
+    fig.savefig(OUT/f'{disease}-holiday.png',dpi=155)
+    pd.concat(samples).sort_values(['issue','location','member','horizon']).to_csv(OUT/f'{disease}-holiday-samples.csv',index=False)
 
 
 if __name__=='__main__':

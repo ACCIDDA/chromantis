@@ -375,6 +375,40 @@ def covid_amplitude():
     (HERE/'rp16-covid-amplitude.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def covid_pulse():
+    problem = Problem.load('problems/us-covid-short-term-coverage.json')
+    prior = json.loads((HERE/'rp16-covid-amplitude.json').read_text())
+    candidates,parents = {},{}
+    for rate in ('base','slow'):
+        for scale in ('none','admissions'):
+            prefix = f'growth.{rate}.paths.changes.{scale}'
+            base = Scenario.from_string(prior['candidates'][prefix])
+            for label,gain,relative in [('baseline',0.,False),('absolute',4.,False),('light',1.,True),
+                                        ('relative',4.,True),('strong',16.,True)]:
+                model = replace(base,holiday_gain=gain,holiday_relative=relative)
+                problem.validate_scenario(model)
+                key = f'{prefix}.{label}'
+                candidates[key] = model.scenario_string
+                if gain:
+                    parents[key] = prefix+'.baseline'
+    assert len(set(candidates.values()))==20
+    study = dict(description=(
+        'Fit national COVID GRUs with historical continuations, weekly variation and signed '
+        'change loss 2 on three of 2022–23 through 2025–26. Hold out 2024–25 and 2025–26 in '
+        'turn. Simulate preliminary reports and learn revised recent and future four weeks of '
+        'admissions and ED shares. Compare unscaled training with multiplying admission inputs '
+        'by 1, 1/2 or 1/4 and reversing that factor on predictions before scoring. Learn offsets '
+        'for Christmas week and the following week. Primary contrast uses gain 4 and subtracts '
+        'the effect at the last visible report, against matched training without offsets. '
+        'Average paired scores over both learning rates and both scaling schemes. Also check '
+        'gains 1 and 16, no subtraction, and fixed offsets from the 2022 and 2023 COVID series '
+        'applied after forecasting. Use archived Wednesdays with and without revised gap fills. '
+        'Score the nine issues centered on Christmas, whole-path peak week and size, reversals, '
+        'current-week accuracy and harm outside winter. These winters informed the choice.'),
+        candidates=candidates,parents=parents,seeds=list(range(600,608)))
+    (HERE/'rp16-covid-pulse.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def covid_refit():
     problem = Problem.load('problems/us-covid-production-coverage.json')
     prior = json.loads((HERE/'rp16-covid-amplitude.json').read_text())
@@ -856,6 +890,7 @@ def main():
     covid_turns(national)
     covid_movement()
     covid_amplitude()
+    covid_pulse()
     covid_refit()
     covid_extended()
     covid_long_changes()

@@ -15,7 +15,10 @@ ROOT = Path('data/experiments')/(sys.argv[2] if __name__=='__main__' else 'rp16-
 DEST = ROOT/'trajectories'
 DISEASE = ROOT.name.split('-')[1]
 SCORE_DRAWS = ROOT.name in ('rp16-flu-gap-confirm','rp16-flu-synchrony','rp16-flu-pulse','rp16-flu-release','rp16-rsv-delays',
-                             'rp16-covid-movement','rp16-covid-amplitude')
+                             'rp16-covid-movement','rp16-covid-amplitude','rp16-covid-pulse')
+PULSE = ROOT.name in ('rp16-flu-pulse','rp16-covid-pulse')
+COVID_TEMPLATES = [f'growth.{rate}.paths.changes.none.{arm}' for rate in ('base','slow')
+                   for arm in ('baseline','relative')]
 
 
 def files(job, season, view, root=ROOT):
@@ -203,7 +206,18 @@ def collect(name,job):
             originals = files(job,season,'reported') if ROOT.name=='rp16-covid-paths' else None
             paths = files(job,season,view)
             blend = ROOT.name=='rp16-rsv-delays' and name.endswith('.original')
-            draws = draw_bank(paths,fixed,view,originals=originals,continuous=blend or link)
+            winter = ROOT.name=='rp16-covid-pulse' and name in COVID_TEMPLATES and view=='archived'
+            draws = draw_bank(paths,fixed,view,originals=originals,continuous=blend or link or winter)
+            if winter:
+                from rsv_holiday import compare as holiday_check
+                from shortlist import candidates,FRESH
+                f,m = candidates('covid',season,view,FRESH['covid'])
+                for key in ('dates','mask','locations','targets'):
+                    np.testing.assert_array_equal(fixed[key],f[key])
+                folder = DEST/name/season
+                folder.mkdir(exist_ok=True,parents=True)
+                holiday_check(f,m['scaled_quarter'],draws,season,name.split('.')[1],folder,True)
+                round_draws(draws,DISEASE)
             if link:
                 links.extend(covid_link.confirmation(name,season,view,draws,fixed))
                 round_draws(draws,DISEASE)
@@ -223,7 +237,7 @@ def collect(name,job):
                 fixed['past'] = archived_rises(DISEASE,season,fixed)
                 q = sampled_quantiles(draws)
                 info = dict(model=name,season=season,inputs=view)
-                holiday = ROOT.name=='rp16-flu-pulse'
+                holiday = PULSE
                 r,w = weekly(q,fixed,info,holiday)
                 rows.extend(r)
                 issues.extend(w)
@@ -286,13 +300,18 @@ def rank(names):
     if ROOT.name=='rp16-covid-amplitude':
         import covid_link
         covid_link.rank(DEST)
+    if ROOT.name=='rp16-covid-pulse':
+        for key in ('weeks','paths'):
+            frames = [pd.read_csv(DEST/name/s/f'holiday-{key}.csv').assign(network=name)
+                      for name in COVID_TEMPLATES for s in PROBLEM.folds]
+            pd.concat(frames).to_csv(OUT/f'covid-holiday-confirm-{key}.csv',index=False)
     if SCORE_DRAWS:
         models = set(names)
-        if ROOT.name=='rp16-flu-pulse':
+        if PULSE:
             models.update(m.removesuffix('baseline')+'posthoc' for m in names if m.endswith('.baseline'))
             pulse = pd.concat(pd.read_csv(DEST/f'{m}-pulse.csv') for m in names)
             assert pulse.groupby(['season','inputs','target','area','ref']).model.nunique().eq(len(models)).all()
-            pulse.to_csv(OUT/'flu-pulse-paths.csv',index=False)
+            pulse.to_csv(OUT/f'{DISEASE}-pulse-paths.csv',index=False)
         for label in ('weekly','issues'):
             scores = pd.concat(pd.read_csv(DEST/f'{m}-{label}.csv') for m in names)
             cells = ['target','season','inputs','group' if label=='weekly' else 'ref']

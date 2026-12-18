@@ -65,6 +65,7 @@ for e in "$@"; do
         rp16-cross) problem=us-respiratory-joint-short-term-coverage; lanes=3; hours=14;;
         rp16-covid-extended|rp16-covid-long-changes) problem=us-covid-12week-coverage; lanes=3; hours=16;;
         rp16-covid-movement|rp16-covid-amplitude) problem=us-covid-short-term-coverage; lanes=3; hours=12;;
+        rp16-covid-pulse) problem=us-covid-short-term-coverage; lanes=3; hours=7;;
         rp16-rsv-context) problem=us-rsv-short-term-coverage; lanes=3; hours=14;;
         rp16-rsv-delays) problem=us-rsv-short-term-coverage; lanes=3; hours=12; workers=4
             gpu=(--partition=l40-gpu --qos=gpu_access --cpus-per-task=6 --mem=48G);;

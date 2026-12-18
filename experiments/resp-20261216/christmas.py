@@ -24,17 +24,20 @@ def saturday(year):
 def groups(dates,h,season):
     week = (dates-saturday(season[:4])).astype('timedelta64[D]').astype(int)//7
     holiday = (week==0)|(week==1)
+    nine = np.abs(week-h)<=4
     return dict(holidays=holiday,christmas=week==0,following=week==1,
+                nine_issues=nine,nine_now=nine&(h==0),nine_later=nine&(h>=2),
                 holidays_early=holiday&(h<2),holidays_later=holiday&(h>=2),
                 january=(week>=2)&(week<=5),outside=~holiday)
 
 
 def pulse(draws,fixed,info):
-    """Compare the five four-week forecasts overlapping either holiday week."""
+    """Score five overlapping flu forecasts, or nine COVID issues including delayed reports."""
     from refit import path_scores, sampled_quantiles
     season = info['season']
-    ix = groups(fixed['dates'],np.arange(4),season)['holidays'].any(1)
-    assert ix.sum()==5
+    covid = fixed['targets'][0]=='nhsn_covid_admissions'
+    ix = groups(fixed['dates'],np.arange(4),season)['nine_issues' if covid else 'holidays'].any(1)
+    assert ix.sum()==(9 if covid else 5)
     window = {k:fixed[k][ix] for k in ('dates','mask','past','truth')}
     window.update(locations=fixed['locations'],targets=fixed['targets'])
     x = draws[ix]
@@ -43,13 +46,19 @@ def pulse(draws,fixed,info):
     if info['model'].endswith('.baseline'):
         # Apply the earlier two-winter adjustment to the identical draws.
         changed = dict(info,model=info['model'].removesuffix('baseline')+'posthoc')
-        revised = transform(x,adjustment(window['dates'],season)[:,None]).astype(x.dtype)
+        if covid:
+            from rsv_holiday import offsets,change
+            # Use the same archive-derived decision in the gap-filled sensitivity.
+            window['age'] = fixed['age'][ix]
+            revised = change(window,x.swapaxes(0,1),season,offsets('covid')).swapaxes(0,1).astype(x.dtype)
+        else:
+            revised = transform(x,adjustment(window['dates'],season)[:,None]).astype(x.dtype)
         scores.append(path_scores(revised,window,changed))
         updated = ix,sampled_quantiles(revised),changed
     d = pd.concat(scores,ignore_index=True)
     by = d.assign(area=np.where(d.location=='US','US','states')).groupby(
         ['season','inputs','target','model','area','ref'])
-    stats = by[['peak_week_rps','peak_wis','peak_logwis','large_brier','direction_rps','change_wis']].mean()
+    stats = by[['peak_week_rps','peak_wis','peak_logwis','large_brier','reversal_brier','direction_rps','change_wis']].mean()
     return stats.assign(n=by.size(),n_rising=by.rising.sum()).reset_index(),updated
 
 

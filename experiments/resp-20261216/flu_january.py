@@ -66,6 +66,42 @@ def adjust(q,f,season,d,*,strength=.5,key='signal',lag=None,smooth=False):
     return transform(q,factor[:,:,None,None])
 
 
+def state_signal(f,season,d,reference=False):
+    """Compare each state with the median ED share on the same pre-Christmas Saturday."""
+    panel = for_hub(load(PANEL),'flusight')
+    np.testing.assert_array_equal(panel['locations'],f['locations'])
+    dates = panel['dates'].astype('datetime64[D]')
+    issued = panel['issuance_dates'].astype('datetime64[D]')
+    c = list(panel['target_names']).index('nssp_flu_proportion')
+    z = np.zeros((len(f['dates']),52))
+    for row in d[d.lag==1].itertuples():
+        source,issue = np.datetime64(row.source,'D'),np.datetime64(row.issue,'D')
+        a,b = np.searchsorted(dates,[saturday(2023)-7,source])
+        j = np.searchsorted(issued,issue)
+        assert dates[a]==saturday(2023)-7 and dates[b]==source<issued[j]==issue
+        assert issue==f['dates'][row.i,0]-3 and source==saturday(season[:4])-7
+        now = panel['asof_targets'][j,b,:-1,c].astype(float)
+        use = np.isfinite(now)
+        assert use.sum()==row.n and row.n>=35
+        np.testing.assert_allclose(np.median(now[use]),row.current)
+        x = -np.log(now[use]+.0005)
+        if reference:
+            x += np.log(panel['targets'][a,:-1,c][use]+.0005)
+        z[row.i,:-1][use] = x-np.median(x)
+    assert np.isfinite(z).all()
+    return z.clip(-np.log(2),np.log(2))
+
+
+def regional(q,f,season,z,strength=.25):
+    # Preserve h0, the two holiday levels, missing states and the separate US forecast.
+    week = (f['dates']-saturday(season[:4])).astype(int)//7
+    ramp = (np.arange(4)/3)*(week>=2)*np.clip((5-week[:,:1])/3,0,1)
+    factor = np.exp(strength*ramp[:,:,None]*z[:,None,:])
+    y = transform(q,factor[:,:,None,:])
+    np.testing.assert_array_equal(y[..., -1],q[..., -1])
+    return y
+
+
 def evaluate():
     from compact_paths import compact
     w,p,j,audit,peer = [],[],[],[],[]
@@ -74,6 +110,8 @@ def evaluate():
             f,m = forecasts(s,'archived',rate,FRESH['flu'])
             if rate=='base':
                 d = signals(f,s)
+                local = state_signal(f,s,d)
+                relative = state_signal(f,s,d,reference=True)
                 audit.append(d)
             q = candidates(f,m['current_ed'],s)['holiday_split']
             options = dict(unchanged=q,half=adjust(q,f,s,d),quarter=adjust(q,f,s,d,strength=.25),
@@ -82,6 +120,12 @@ def evaluate():
             options.update(smooth=adjust(q,f,s,d,smooth=True),
                            smooth_wait=adjust(q,f,s,d,smooth=True,lag=1),
                            smooth_full=adjust(q,f,s,d,smooth=True,lag=1,strength=1.))
+            prior = options['smooth_wait']
+            options.update(local=regional(prior,f,s,local),local_only=regional(q,f,s,local),
+                           state_ratio=regional(prior,f,s,relative),
+                           local_weak=regional(prior,f,s,local,.125),
+                           local_strong=regional(prior,f,s,local,.5),
+                           local_reverse=regional(prior,f,s,local,-.25))
             if rate=='base':
                 import subprocess
                 from flu_peers import COMMIT, HUB, compare

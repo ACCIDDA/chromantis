@@ -83,12 +83,12 @@ def evaluate(root, job):
                                      fresh=age==0,stale=age>0,absent=age<0,
                                      summer=np.isin(pd.DatetimeIndex(dates[i,h]).month,[6,7,8]))
                         parts.update({f'h{j}':h==j for j in range(4)})
-                        if root.name=='rp16-flu-pulse':
+                        if root.name in ('rp16-flu-pulse','rp16-covid-pulse'):
                             import christmas
                             parts.update(christmas.groups(dates[i,h],h,season))
                         if root.name in ('rp16-rsv-context','rp16-rsv-delays'):
                             parts.update({k:v[i,l] for k,v in trends.items()})
-                        if root.name=='rp16-covid-amplitude':
+                        if root.name in ('rp16-covid-amplitude','rp16-covid-pulse'):
                             fresh = fixed['age'][i,0,l]==0
                             parts.update(current_admissions=fresh,summer_current=fresh & np.isin(
                                 pd.DatetimeIndex(ref).month,[6,7,8,9]))
