@@ -211,7 +211,7 @@ def projected(x,folder,view,fixed,template,seeds,forecasts):
     """Change the weekly scale of each complete path. Keep the same members across weeks and outcomes."""
     from blend_paths import match_quantiles, smooth_orders, SMOOTH
     ids = np.random.default_rng(968).choice(x.shape[1],128,replace=False)
-    examples,stats = {},[]
+    examples,stats,links = {},[],[]
     for i,day in enumerate(x):
         order = np.argsort(day,axis=0,kind='stable')
         window = {k:fixed[k][i:i+1] for k in ['dates','mask','truth']}
@@ -227,12 +227,15 @@ def projected(x,folder,view,fixed,template,seeds,forecasts):
                     continue
                 samples = match_quantiles(ranks,q[:,i])
                 variants = {method:samples}
-                if name in ('covid_admissions_tree_ed','covid_admissions_staged_ed','tilted_admissions_staged_ed',
-                            'scaled_quarter','scaled_equal','lag_scale','lag_mix'):
-                    assert fixed['locations'][-1]=='US'
-                    variants.update(count_noise.perturb(samples,fixed['dates'][i,0]))
-                    if name in ('covid_admissions_staged_ed','scaled_quarter','scaled_equal','lag_scale','lag_mix'):
-                        variants.update(count_noise.slope_shocks(samples,fixed['dates'][i,0]))
+                if name=='scaled_quarter':
+                    import covid_link
+                    # Compare coupling choices at the primary weekly forecast.
+                    # Only complete current-report windows enter the joint diagnostics.
+                    date = fixed['dates'][i,0]
+                    variants.update((k,z) for k,z in covid_link.variants(samples,date,confirm=True)
+                                    if k in ('short','short_drift','shared'))
+                    links.extend(dict(inputs=view,template=template,**row)
+                                 for row in covid_link.evaluate(samples,fixed,i,confirm=True))
                 for label,z in variants.items():
                     if label!=method:
                         np.testing.assert_array_equal(np.quantile(z,LEVELS,axis=0),q[:,i])
@@ -241,6 +244,8 @@ def projected(x,folder,view,fixed,template,seeds,forecasts):
                         info = dict(inputs=view,template=template,margin=name,ordering=label)
                         stats.append(path_scores(z[None],window,info))
     folder.mkdir(parents=True,exist_ok=True)
+    if links:
+        pd.DataFrame(links).to_csv(folder/'link.csv',index=False)
     np.savez_compressed(folder/'matched.npz',**{k:np.stack(v) for k,v in examples.items()},
                         seeds=seeds,member=ids,template=template,levels=LEVELS,
                         **{k:fixed[k] for k in ['locations','dates','targets','mask','truth','age']})
@@ -372,6 +377,10 @@ def rank(root,disease,jobs):
             r,w = weekly(q,fixed,dict(inputs=view,model=name))
             rows.extend(r)
             issues.extend(w)
+    if disease=='covid':
+        links = pd.concat(pd.read_csv(root/'fall'/name/view/'link.csv')
+                          for name in (ref,*inputs) for view in views(disease))
+        links.to_csv(OUT/f'{root.name}-link.csv',index=False)
     data = pd.concat(matched,ignore_index=True)
     keys = ['inputs','target','margin','ordering','ref','location']
     assert not data.duplicated(keys+['template']).any()
@@ -398,6 +407,7 @@ def rank(root,disease,jobs):
         pairs.extend([(k,'scaled_trees') for k in ('scaled_quarter','scaled_equal')])
         pairs.extend((k,'scaled_quarter') for k in ('lag_scale','lag_mix'))
         pairs.append(('scaled_quarter','scaled_equal'))
+        pairs.extend((k,'scaled_quarter') for k in models if k.startswith('draws.'))
     if disease=='rsv':
         pairs.extend(('rsv_split',k) for k in ('rsv_previous_fallback','rsv_neural','base.half.original',
                                                 'half_admissions_neighbors_ed','tree_parent'))

@@ -183,5 +183,62 @@ def rank(folder):
     pd.DataFrame(tests).to_csv(OUT/'covid-link-uncertainty.csv',index=False)
 
 
+def plot():
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import PercentFormatter
+    data = pd.read_csv(OUT/'covid-link-confirmation.csv').query("inputs=='archived'")
+    tests = pd.read_csv(OUT/'covid-link-uncertainty.csv').query(
+        "inputs=='archived' and model=='short_drift' and baseline=='original'")
+    fig,(a,b) = plt.subplots(1,2,figsize=(13.8,8.2),gridspec_kw=dict(width_ratios=[.88,1.15]))
+    fig.subplots_adjust(left=.118,right=.949,top=.727,bottom=.344,wspace=.65)
+    ink,teal,rust = '#25384d','#00796e','#ac4719'
+    fig.text(.05,.93,'COVID-19   /   Wider ranges for state trends came at a cost',fontsize=18,weight='bold',color=ink)
+    fig.text(.05,.871,'Adding uncertainty to each admission trajectory left every weekly quantile unchanged. It made the number of states rising together harder to predict.',fontsize=10.5)
+    fig.text(.05,.81,'2024–25',color=teal,weight='bold')
+    fig.text(.155,.81,'2025–26',color=rust,weight='bold')
+    fig.text(.266,.81,'Lines on the right span results after omitting four consecutive issue weeks at a time.',fontsize=10)
+    a.set_title('Observed change inside the 90% interval',fontsize=11,pad=14,weight='bold')
+    a.axvline(90,color=ink,ls='--',lw=1)
+    a.set_xticks([80,85,90])
+    a.xaxis.set_major_formatter(PercentFormatter(100,0))
+    a.set_yticks([2,1,0],['Original','ED link','ED link\n+ slope'])
+    a.set(xlim=(76,96),ylim=(-.46,2.46))
+    b.set_title('Change in error    /    Lower is better',fontsize=11,pad=14,weight='bold')
+    b.axvline(0,color=ink,lw=1)
+    b.set_xticks([-5,0,5,10,15,20])
+    b.xaxis.set_major_formatter(PercentFormatter(100,0))
+    keys = ['adm_movement_wis','adm_direction','adm_peak_week_rps','lag','states_up']
+    b.set_yticks(range(4,-1,-1),['Change in admissions','Direction after a rise','Peak week','Gap between peaks','Number rising'])
+    b.set(xlim=(-6,23),ylim=(-.5,4.5))
+    for j,(s,color) in enumerate(zip(['2024-2025','2025-2026'],[teal,rust])):
+        g = data[data.season==s].groupby('model').adm_movement_c90.mean()
+        for y,k in enumerate(['short_drift','short','original']):
+            v = 100*g[k]
+            h = y+.115-.23*j
+            a.barh(h,v-76,left=76,height=.175,color=color)
+            a.text(v+.35,h,f'{v:.1f}%',va='center',fontsize=9,color=color)
+        t = tests[tests.season==s].set_index('metric')
+        for y,k in enumerate(reversed(keys)):
+            r = t.loc[k]
+            h = y+.13-.26*j
+            b.plot([r.omit4_min,r.omit4_max],[h,h],color=color,lw=1.7)
+            b.scatter(r.change_pct,h,color=color,s=25,zorder=3)
+            b.text(max(r.omit4_max,r.change_pct)+.72,h,f'{r.change_pct:+.1f}%',va='center',fontsize=9,color=color)
+    for ax in [a,b]:
+        ax.tick_params(length=0,pad=6,labelsize=9.3)
+        ax.spines[:].set_visible(False)
+        ax.grid(axis='x',color='#e2e8ec',lw=.7)
+        ax.set_axisbelow(True)
+    fig.text(.05,.269,
+        'Change compares the last two weeks with the first two. The ED link uses a draw’s ED fluctuations within each pair of weeks to adjust admission ranks. The slope adds\n'
+        'a random trend with half its variance shared nationally. The right panel compares both adjustments together with the original. Change and number rising use WIS.\n'
+        'Direction, peak week and the gap between admission and ED peaks use ranked probability scores. Rising requires at least 10% and five additional admissions.\n'
+        'We scored 1,632 and 2,142 four-week state/DC windows from 32 and 42 archived Wednesdays with current admissions, leaving other gaps missing. Each replay held out\n'
+        'one season from 2022–23 through 2025–26. The national GRU used simulated preliminary histories and revised admissions and ED labels. We matched its 4,096 draws\n'
+        'to 75% fixed neural and 25% scaled tree admission quantiles and a lead-dependent ED blend. Results average two learning rates on previously studied seasons.',
+        va='top',fontsize=9.3,color=ink,linespacing=1.47)
+    fig.savefig(OUT/'covid-link.png',dpi=165)
+
+
 if __name__=='__main__':
     pilot()

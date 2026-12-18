@@ -314,6 +314,34 @@ def covid_amplitude():
     (HERE/'rp16-covid-amplitude.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def covid_refit():
+    problem = Problem.load('problems/us-covid-production-coverage.json')
+    prior = json.loads((HERE/'rp16-covid-amplitude.json').read_text())
+    candidates = {k:v for k,v in prior['candidates'].items() if k.endswith(('.none','.admissions'))}
+    assert len(set(candidates.values()))==8
+    for scenario in candidates.values():
+        model = Scenario.from_string(scenario)
+        problem.validate_scenario(model)
+        assert model.lookback==12 and model.reconstruction_labels and model.save_samples
+    study = dict(description=(
+        'Research replay only. Fit national COVID growth GRUs with historical continuations '
+        'on 2022–23 through 2025–26. Use simulated preliminary reports and revised recent and '
+        'future four-week admissions and ED labels. Compare smooth growth with weekly variation '
+        'and signed change loss at two learning rates. Separately scale admission inputs by 1, '
+        '1/2 or 1/4 and undo scaling on training predictions. Replay frozen 2026 Wednesday '
+        'reports, replacing November 11 by November 12 only as a sensitivity check. Use six '
+        'matched filings, November 4 to December 9, with outcomes through December 12. '
+        'Primary path template uses weekly variation and change loss without scaling, reporting '
+        'both rates. Compare native paths to 75% fixed neural and 25% scaled tree admission '
+        'quantiles when current, scaled outage trees otherwise. Use staged ED weights. Check '
+        '50% trees, additional ED weight during delayed rises and a pure tree benchmark. '
+        'Keep original joint path ranks as primary. Check within-pair ED deviations with and '
+        'without admission slope variation. These weeks informed selection.'),
+        candidates=candidates,parents={k:v for k,v in prior['parents'].items() if k in candidates},
+        seeds=list(range(576,584)))
+    (HERE/'rp16-covid-refit.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def covid_extended():
     problem = Problem.load('problems/us-covid-12week-coverage.json')
     short = json.loads((HERE/'rp16-covid-turns.json').read_text())
@@ -735,6 +763,7 @@ def main():
     covid_turns(national)
     covid_movement()
     covid_amplitude()
+    covid_refit()
     covid_extended()
     covid_long_changes()
     nearby = live('live16-gru.json', 'own.base-gru-neighbors-turn.code4')
