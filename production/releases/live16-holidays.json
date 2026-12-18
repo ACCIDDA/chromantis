@@ -1,0 +1,77 @@
+{
+  "name": "live16-holidays",
+  "model_abbr": "Chromantis",
+  "hub": "flusight",
+  "problem": "problems/us-flu-production-coverage.json",
+  "rule": "mixture",
+  "view": "corrected",
+  "description": "Refit 2022-23 through 2025-26. Hold 2026-27 out of fitting. Compare actual dates with holidays against shifted dates for the same log level model. Bq.exact.levels. Simulated preliminary admission and ED histories, finalized past four and future four weeks as labels. Full tree correction at prediction.",
+  "recipes": {
+    "Bq.exact.levels": [
+      {
+        "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s42/attempt-001/eval_2026-2027",
+        "sha256": "551a3c53e720d2c430d6ba768d17457cbeb33c11b0b822ff2ce025481c2143d8"
+      },
+      {
+        "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s43/attempt-001/eval_2026-2027",
+        "sha256": "ab6f582cabbbc25f7c3ff05831e5b492619816b8fa1796218f5abfe9b67d432e"
+      },
+      {
+        "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s44/attempt-001/eval_2026-2027",
+        "sha256": "6b70eb94080c68cd6ab3045880a4fb27f911affeec50c5e48fd52b042be93053"
+      },
+      {
+        "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s45/attempt-001/eval_2026-2027",
+        "sha256": "0761ce60ab1eaceee32b7107f08648089a54d546eefac9bf503fb066cdf8840c"
+      },
+      {
+        "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s46/attempt-001/eval_2026-2027",
+        "sha256": "a8a2139417464669c02b2a8255a9f8de8a86e5f91618a05eb48503ddfc270cc4"
+      },
+      {
+        "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s47/attempt-001/eval_2026-2027",
+        "sha256": "dfa7e8db45cd93a9825abf5b998999c504770d58a09c47da50259ff6d9a1c3f5"
+      },
+      {
+        "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s48/attempt-001/eval_2026-2027",
+        "sha256": "5f3e619711a1c75bdab8d80e04902b81da028709fc41694c9ed90e3ad9f96590"
+      },
+      {
+        "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s49/attempt-001/eval_2026-2027",
+        "sha256": "5658bd540d956629abc95a2c9fd14aadfb162a39b571470eb15b5064f139873d"
+      },
+      {
+        "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s50/attempt-001/eval_2026-2027",
+        "sha256": "fca9c291359d5513f2d95a61b8ddde05036da5e064e49bf172a7b04ee38b2062"
+      },
+      {
+        "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s51/attempt-001/eval_2026-2027",
+        "sha256": "1422fc1d59fbe8292dcd74cef372d170aff949325e7570501b65afd5f7e67323"
+      },
+      {
+        "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s52/attempt-001/eval_2026-2027",
+        "sha256": "b1c348210fae0b5387ca7ade3161497ee55058a003a447c23123fdfb6e7af516"
+      },
+      {
+        "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s53/attempt-001/eval_2026-2027",
+        "sha256": "0548bdde229c83f754ad0da9f32fbc45dc195ad041d2f3ebe13e4775c8aac2f8"
+      },
+      {
+        "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s54/attempt-001/eval_2026-2027",
+        "sha256": "ac1863d529eab41094f5c01677728c4f1533ac6dfad187fab22939892db498c9"
+      },
+      {
+        "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s55/attempt-001/eval_2026-2027",
+        "sha256": "5b922040408290ad8690ba1ebb339e4dee5015bdfe5197b21728f2e67fda1d12"
+      },
+      {
+        "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s56/attempt-001/eval_2026-2027",
+        "sha256": "79d48e10afee0bc629bbf1d4c987db30fbfc9612ecbec8986c0ca0dab1bd4988"
+      },
+      {
+        "checkpoint": "data/experiments/live16-flu/mlp-pathogen-scheduled_final-1827a696cca2/s57/attempt-001/eval_2026-2027",
+        "sha256": "3da96fcbe6012ee004a52011785b3e697073bbb16109f38579e16ad6d889a343"
+      }
+    ]
+  }
+}

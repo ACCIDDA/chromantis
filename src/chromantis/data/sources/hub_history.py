@@ -51,6 +51,10 @@ cannot become available before their parents' target-file states.
         release = max(release, previous_time)
         plans[release] = commit
         previous_time = release
+    # A fresh partial clone would otherwise open a separate GitHub connection per revision.
+    trees = {commit: mirror._tree_entries(commit, paths) for commit in plans.values()}
+    mirror._prefetch_blobs(tuple(dict.fromkeys(sha for entries in trees.values()
+                                              for _, kind, sha, _ in entries if kind == 'blob')))
     value_column = 'observation' if spec.key.endswith('_current') else 'value'
     releases, cached, total = [], {}, 0
     best_rank = {target: len(alternatives) - 1 for target, alternatives in targets.items()}
@@ -58,7 +62,7 @@ cannot become available before their parents' target-file states.
     with gzip.open(output, 'wt', encoding='utf-8') as stream:
         previous_state = None
         for release, commit in plans.items():
-            entries = mirror._tree_entries(commit, paths)
+            entries = trees[commit]
             blobs = {path: sha for _, kind, sha, path in entries if kind == 'blob'}
             chosen = {}
             for target, alternatives in targets.items():
