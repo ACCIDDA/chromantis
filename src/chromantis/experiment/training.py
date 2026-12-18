@@ -124,17 +124,26 @@ def fair_crps_draws(draws, truth):
 def change_loss(draws, truth, present, weights, units, curvature_share=0.):
     """Fair CRPS of changes in log(1+count) or log(1+ED share / 0.001).
 
-    Inputs are the four forecast weeks only. Each observed endpoint splits its
-    ordinary weight equally among its three potential partners. A missing label
-    removes all pairs that rely on it.
+    In four weeks, compare every pair. In twelve weeks, compare the
+    same position in each four-week block. Each endpoint splits its
+    weight equally among potential partners. Skip pairs with missing labels.
     """
-    left, right = torch.triu_indices(4, 4, offset=1, device=draws.device)
+    if truth.shape[1]==12:
+        assert not curvature_share
+        week = torch.arange(12,device=draws.device)
+        left = torch.cat([week[:8],week[:4]])
+        right = torch.cat([week[4:],week[8:]])
+        partners = 2
+    else:
+        assert truth.shape[1]==4
+        left, right = torch.triu_indices(4, 4, offset=1, device=draws.device)
+        partners = 3
     unit = truth.new_tensor([1. if u=='count' else .001 for u in units])[:,None]
     keep = present.bool()
     y = torch.log1p(torch.where(keep, truth, 0.).clamp_min(0) / unit)
     x = torch.log1p(torch.where(keep[None], draws, 0.).clamp_min(0) / unit)
     score = fair_crps_draws(x[:,:,right]-x[:,:,left], y[:,right]-y[:,left])
-    pair_weight = (weights[:,left]+weights[:,right])/3
+    pair_weight = (weights[:,left]+weights[:,right])/partners
     pairs = (pair_weight * torch.where(keep[:,left] & keep[:,right], score, 0.)).sum()
     if not curvature_share:
         return pairs
@@ -606,6 +615,12 @@ def fit_component(train, validation, channels, component, options, problem, scen
                                       y_mask[ids][:,h][:,:,channels], weights[ids][:,h],
                                       [problem.target_units[c] for c in channels], scenario.curvature_share)
                     loss = loss + scenario.change_weight * aux * scale
+                if scenario.long_change_weight:
+                    h = problem.future_indices(scenario)
+                    aux = change_loss(samples[:,:,h][:,:,:,channels], yb[:,h][:,:,channels],
+                                      y_mask[ids][:,h][:,:,channels], weights[ids][:,h],
+                                      [problem.target_units[c] for c in channels])
+                    loss = loss + scenario.long_change_weight * aux * scale
                 if scenario.movement_weight:
                     h = problem.future_indices(scenario)[:4]
                     aux = movement_loss(samples[:,:,h][:,:,:,channels], yb[:,h][:,:,channels],

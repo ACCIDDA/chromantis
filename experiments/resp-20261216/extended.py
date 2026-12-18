@@ -1,5 +1,6 @@
 """Use only the last pre-interruption forecast. Never update draws or their weights during a gap."""
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -21,6 +22,17 @@ SHORT = ROOT.parent/'rp16-covid-turns'
 DEST = ROOT/'interruptions'
 MODES = ['block','repeat','weekly','four','joint','twelve']
 PREFIX = [f'growth.{rate}.paths.{label}' for rate in ('base','slow') for label in ('usual','changes')]
+STEM = 'covid-extended'
+SEED = 488
+LONG = os.getenv('LONG_CHANGES')=='1'
+if LONG:
+    STEM = 'covid-long-changes'
+    ROOT = ROOT.with_name('rp16-'+STEM)
+    SHORT = ROOT.parent/'rp16-covid-amplitude'
+    DEST = ROOT/'interruptions'
+    PREFIX = [p for p in PREFIX if p.endswith('.changes')]
+    MODES = ['block','block-scaled']+[f'{size}-{w}' for size in ('none','joint') for w in (0,.5,2,8)]
+    SEED = 536
 CASES = [(s,p,m) for s in ('2024-2025','2025-2026') for p in PREFIX for m in MODES]
 KEYS = ['season','prefix','view','delay','target']
 
@@ -41,12 +53,18 @@ def twelve(fixed):
     return result
 
 
+def source(prefix,mode):
+    if mode in MODES[:2]:
+        suffix = ('.none' if mode=='block' else '.joint') if LONG else ''
+        return SHORT,prefix+suffix
+    return ROOT,prefix+'.'+mode
+
+
 def predictions(season,prefix,mode,view,short,long):
-    extend = mode in ('block','repeat')
-    root = SHORT if extend else ROOT
-    name = prefix if extend else prefix+'.'+mode
+    root,name = source(prefix,mode)
+    extend = root==SHORT
     job = next(j for j in read_jobs(root) if j['name']==name)
-    assert job['seeds']==list(range(488,496))
+    assert job['seeds']==list(range(SEED,SEED+8))
     paths = files(job,season,view,root)
     data = short if extend else long
     x = draw_bank(paths,data,view,continuous=True)
@@ -55,7 +73,7 @@ def predictions(season,prefix,mode,view,short,long):
     if mode=='repeat':
         ix = np.minimum(np.arange(12),3)
         x,q,members = x[:,:,ix],q[:,:,ix],members[:,:,:,ix]
-    elif mode=='block':
+    elif extend:
         p = fit.Problem.load(root/'problem.json')
         meta = json.loads((root/'experiment.json').read_text())
         assert fit.sha256(meta['dataset'])==meta['dataset_sha256']
@@ -115,7 +133,7 @@ def complete_windows(long,q,members,meta):
             use = test['mask'][:,:,c] & (loc!='US')
             y = test['truth'][:,:,c][use]
             assert len(y)==4*take[:,c,loc!='US'].sum()
-            for seed,v in enumerate(members,488):
+            for seed,v in enumerate(members,SEED):
                 value = scores(v[:,ix,h][:,:,:,c][:,use].T,y,c==0)
                 seeds.append(dict(**period,seed=seed,target=target,n=len(y),
                                   wis=value.wis.mean(),logwis=value.logwis.mean()))
@@ -135,7 +153,7 @@ def collect(season,prefix,mode):
         meta = dict(season=season,prefix=prefix,model=mode,view=view)
         if view=='archived':
             ids = np.random.default_rng(968).choice(x.shape[1],128,replace=False)
-            np.savez_compressed(folder/'examples.npz',samples=x[:,ids],member=ids,seeds=np.arange(488,496),**long)
+            np.savez_compressed(folder/'examples.npz',samples=x[:,ids],member=ids,seeds=np.arange(SEED,SEED+8),**long)
 
         def record(samples,test,info):
             z = path_scores(samples,test,info)
@@ -171,7 +189,7 @@ def collect(season,prefix,mode):
             for c,target in enumerate(test['targets']):
                 use = test['mask'][:,:,c] & (test['locations']!='US')
                 y = test['truth'][:,:,c][use]
-                for seed,v in enumerate(members,488):
+                for seed,v in enumerate(members,SEED):
                     qq = v[:,src[:,None],h,c]
                     loss = scores(qq[:,use].T,y,c==0)
                     seeds.append(dict(**info,seed=seed,target=target,n=len(y),wis=loss.wis.mean(),logwis=loss.logwis.mean()))
@@ -201,12 +219,22 @@ def same_calendar(d):
     by = data[data.period!='other'].groupby(KEYS+['model','period'])
     totals = by[['wis','logwis','n']].sum(min_count=1)
     totals[['wis','logwis']] = totals[['wis','logwis']].div(totals.n,axis=0)
-    totals.assign(issues=by.size()).to_csv(OUT/'covid-extended-calendar.csv')
+    totals.assign(issues=by.size()).to_csv(OUT/f'{STEM}-calendar.csv')
 
 
 def rank():
     pairs = [(m,'block') for m in MODES if m!='block'] + [('joint',m) for m in ('weekly','four','twelve')]
     pairs += [('four','weekly'),('twelve','weekly')]
+    if LONG:
+        pairs = [('block-scaled','block')]
+        for mode in MODES[2:]:
+            size,w = mode.split('-')
+            pairs.append((mode,'block' if size=='none' else 'block-scaled'))
+            if w!='0':
+                pairs.append((mode,size+'-0'))
+            if size=='joint':
+                pairs.append((mode,'none-'+w))
+        pairs.append(('joint-2','none-0'))
     for suffix in ['weekly','seeds','issues','paths']:
         d = pd.concat(pd.read_csv(DEST/f'{s}-{p}.{m}'/(suffix+'.csv'),dtype={'delay':str}) for s,p,m in CASES)
         keys = KEYS+dict(weekly=['group'],seeds=['seed'],issues=['ref'],paths=['area','ref'])[suffix]
@@ -216,7 +244,7 @@ def rank():
             print(d.query("group=='states' and target.str.startswith('nhsn') and view=='archived' and prefix==@PREFIX[1]")
                   .pivot(index='model',columns=['season','delay'],values='wis').round(2).to_string())
         if suffix in ('weekly','seeds'):
-            d.to_csv(OUT/f'covid-extended-{suffix}.csv',index=False)
+            d.to_csv(OUT/f'{STEM}-{suffix}.csv',index=False)
             continue
         if suffix=='issues':
             same_calendar(d)
@@ -226,7 +254,7 @@ def rank():
             cols = d.columns.difference(group+['ref','n'])
             sums = d[cols].mul(d.n,axis=0).groupby([d[k] for k in group]).sum(min_count=1)
             counts = d.groupby(group).n.sum()
-            sums.div(counts,axis=0).assign(n=counts).to_csv(OUT/'covid-extended-paths.csv')
+            sums.div(counts,axis=0).assign(n=counts).to_csv(OUT/f'{STEM}-paths.csv')
             d = d[d.area=='states']
         rows = []
         for key,g in d[d.delay!='observed'].groupby(KEYS):
@@ -236,12 +264,14 @@ def rank():
             full = values.reindex(ix,fill_value=0).reset_index()
             metrics = ['wis','logwis'] if suffix=='issues' else [
                 'peak_week_rps','peak_wis','total_wis','large_brier','reversal_brier']
+            if LONG and suffix=='paths' and key[3].endswith('full12'):
+                metrics.extend(['long_change_wis','drop_brier'])
             for metric in metrics:
                 if g[metric].isna().all():
                     continue
                 for row in compare(full,pairs,metric,**dict(zip(KEYS,key))):
                     rows.append(dict(row,issues=g.ref.nunique()))
-        pd.DataFrame(rows).to_csv(OUT/f'covid-extended-{suffix}-uncertainty.csv',index=False)
+        pd.DataFrame(rows).to_csv(OUT/f'{STEM}-{suffix}-uncertainty.csv',index=False)
 
 
 if __name__=='__main__':
@@ -250,11 +280,11 @@ if __name__=='__main__':
     elif sys.argv[1]=='rank':
         rank()
     else:
-        for root in (ROOT,SHORT):
-            jobs = {j['name']:j for j in read_jobs(root)}
-            for p in PREFIX:
-                for name in ([p] if root==SHORT else [p+'.'+m for m in MODES[2:]]):
-                    assert jobs[name]['seeds']==list(range(488,496))
+        planned = {root:{j['name']:j for j in read_jobs(root)} for root in (ROOT,SHORT)}
+        for p in PREFIX:
+            for m in MODES:
+                root,name = source(p,m)
+                assert planned[root][name]['seeds']==list(range(SEED,SEED+8))
         todo = [i for i,(s,p,m) in enumerate(CASES) if not (DEST/f'{s}-{p}.{m}'/'weekly.csv').exists()]
         print(len(CASES),'season and model combinations,',len(todo),'remaining')
         print(','.join(map(str,todo)))

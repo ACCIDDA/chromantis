@@ -168,6 +168,14 @@ def metrics(x,y,count):
     if count:
         out.update(peak_logwis=wis(np.log1p(p),np.log1p(t)),total_wis=wis(x.sum(2),y.sum(1)),
                    total_logwis=wis(np.log1p(x.sum(2)),np.log1p(y.sum(1))))
+    if weeks==12:
+        def change(a):
+            first,last = a[...,:4].mean(-1),a[...,8:].mean(-1)
+            return last-first,(first-last)>=np.maximum(.4*first,5. if count else .0005)
+        delta,drop = change(x)
+        actual,seen = change(y)
+        out.update(long_change_wis=scale*wis(delta,actual),drop_prob=drop.mean(1),drop_actual=seen,
+                   drop_brier=(drop.mean(1)-seen)**2)
     return pd.DataFrame(out)
 
 

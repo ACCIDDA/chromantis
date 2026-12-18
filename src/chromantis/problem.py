@@ -413,6 +413,9 @@ class Problem:
         self.target_weights(scenario.loss_weights)
         if scenario.tail_share and len(self.horizons) <= 4:
             raise ValueError('tail_share needs at least five future weeks')
+        if scenario.long_change_weight and (self.horizons!=tuple(range(1,13)) or
+                                            not set(self.target_units)<={'count','proportion'}):
+            raise ValueError('Long changes require weeks 1–12 and counts or proportions')
         if scenario.first_peak_share and (len(self.horizons) <= 4 or tuple(self.horizons[:4]) != (1, 2, 3, 4)):
             raise ValueError('first_peak_share needs forecast weeks 1 through 4 and at least one later week')
         if (scenario.change_weight or scenario.movement_weight) and (

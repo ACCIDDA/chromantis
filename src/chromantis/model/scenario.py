@@ -179,6 +179,7 @@ MEANING = {
     'path_basis': 'Interpret the same sampled output coordinates as log levels, weekly increments, or weekly changes in growth.',
     'turn_weight': 'Training weight for whether the second fortnight exceeds the first and by how much.',
     'change_weight': 'Training weight for fair CRPS of signed changes between all pairs of the first four forecast weeks.',
+    'long_change_weight': 'Training weight for fair CRPS of changes four and eight weeks apart on twelve-week paths.',
     'movement_weight': 'Training weight for fair CRPS of the signed change in mean level from the first two to the next two forecast weeks on an asinh scale.',
     'rise_weight': 'After a reported rise, score decline and continued growth at the earlier pace in sampled four-week paths.',
     'collective_share': 'Share of the rise loss on fractions of rising states that decline or continue together.',
@@ -343,6 +344,7 @@ class Scenario:
     path_basis: str = 'acceleration'
     turn_weight: float = 0.
     change_weight: float = 0.
+    long_change_weight: float = 0.
     movement_weight: float = 0.
     rise_weight: float = 0.
     collective_share: float = 0.
@@ -456,7 +458,8 @@ class Scenario:
             raise ValueError('tail_share must be in [0, 1)')
         if self.turn_width < 0 or (self.turn_width and self.decoder != 'growth'):
             raise ValueError('turn_width must be nonnegative and requires the growth decoder')
-        if self.change_weight < 0 or ((self.change_weight or self.weekly_noise) and self.decoder != 'growth'):
+        if (min(self.change_weight,self.long_change_weight)<0 or
+                ((self.change_weight or self.long_change_weight or self.weekly_noise) and self.decoder != 'growth')):
             raise ValueError('Weekly deviations and nonnegative change weights require sampled growth paths')
         if self.movement_weight < 0 or (self.movement_weight and self.decoder != 'growth'):
             raise ValueError('Movement weight must be nonnegative and requires sampled growth paths')

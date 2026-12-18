@@ -22,6 +22,20 @@ def test_changes_score_signed_pairs_within_draw_and_skip_missing_labels():
     assert draws.grad.isfinite().all() and not draws.grad[:,:,2].any()
 
 
+def test_long_changes_match_four_and_eight_week_lags_with_sparse_labels():
+    # Only weeks 1, 5 and 9 align. Week 2 has no partners.
+    truth = torch.full((1,12,1,1),float('nan'))
+    truth[0,[0,1,4,8],0,0] = torch.tensor([0.,100.,1.,7.])
+    weights = torch.arange(1.,13.).reshape_as(truth)
+    x = torch.zeros(3,*truth.shape,requires_grad=True)
+    loss = change_loss(x,truth,truth.isfinite(),weights,('count',))
+    # Absolute log errors in units of log(2) are 1, 2 and 3 respectively.
+    expected = ((1+5)+2*(5+9)+3*(1+9))/2
+    torch.testing.assert_close(loss,expected*torch.log(torch.tensor(2.)))
+    loss.backward()
+    assert x.grad.isfinite().all() and not x.grad[:,:,1].any()
+
+
 def test_curvature_keeps_weekly_mass_and_requires_complete_triples():
     truth = torch.tensor([0.,1.,7.,63.])[None,:,None,None]
     draws = torch.zeros(3,*truth.shape,requires_grad=True)

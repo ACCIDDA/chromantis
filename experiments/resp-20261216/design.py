@@ -280,6 +280,43 @@ def covid_extended():
     (HERE/'rp16-covid-extended.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def covid_long_changes():
+    problem = Problem.load('problems/us-covid-12week-coverage.json')
+    prior = json.loads((HERE/'rp16-covid-extended.json').read_text())
+    short = json.loads((HERE/'rp16-covid-amplitude.json').read_text())
+    candidates,parents = {},{}
+    for rate in ('base','slow'):
+        prefix = f'growth.{rate}.paths.changes'
+        original = Scenario.from_string(prior['candidates'][prefix+'.joint'])
+        for size in ('none','joint'):
+            for weight in (0.,.5,2.,8.):
+                model = replace(original,wave_scale=size,long_change_weight=weight)
+                problem.validate_scenario(model)
+                name = f'{prefix}.{size}-{weight:g}'
+                candidates[name] = model.scenario_string
+                if weight:
+                    parents[name] = f'{prefix}.{size}-0'
+                elif size=='joint':
+                    parents[name] = f'{prefix}.none-0'
+    assert len(set(candidates.values()))==16
+    study = dict(description=(
+        'COVID national growth GRUs with matched continuations. Train on the other three of '
+        '2022–23 through 2025–26 holding out 2024–25 and 2025–26 separately. Learn revised '
+        'admissions and ED for four recent and twelve future weeks from simulated preliminary '
+        'reports. Keep weekly deviations, first-four-week change loss 2, joint peak loss 2 split '
+        'equally over four and twelve weeks, 20% of future weekly loss after week four and weekly '
+        'validation. Add signed log change scores for pairs four and eight weeks apart in each draw. '
+        'Cross this with scaling both input histories by a common 1, 1/2 or 1/4 during training '
+        'and restoring forecasts to original units before every loss. Keep labels and retrieval '
+        'library unchanged. Compare archived Wednesdays with current admissions and gap-filled '
+        'replays. Primary comparison averages both rates at weight 2 without scaling versus zero '
+        'on WIS of the change in mean admissions from weeks 1–4 to 9–12. Check weekly WIS, peak '
+        'timing and size, summer 2025, 52-week matched dates and reporting interruptions. Compare '
+        'both scales to paired four-week paths extended with one training block.'),
+        candidates=candidates,parents=parents,seeds=short['seeds'])
+    (HERE/'rp16-covid-long-changes.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def rsv_paths(nearby):
     problem = Problem.load('problems/us-rsv-short-term-coverage.json')
     candidates,parents = {},{}
@@ -595,6 +632,7 @@ def main():
     covid_movement()
     covid_amplitude()
     covid_extended()
+    covid_long_changes()
     nearby = live('live16-gru.json', 'own.base-gru-neighbors-turn.code4')
     rsv_paths(nearby)
     rsv_context(nearby)

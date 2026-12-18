@@ -3,6 +3,10 @@ set -euo pipefail
 export PYTHONPATH=data/experiments/rp16-covid-extended/code/src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 D=experiments/resp-20261216
 name=rp16-covid-interruptions
+if [[ ${LONG_CHANGES:-0} == 1 ]]; then
+    export PYTHONPATH=data/experiments/rp16-covid-long-changes/code/src
+    name=rp16-covid-long-changes-interruptions
+fi
 case "${1:?plan, launch, status or rank}" in
     plan|status|rank)
         if [[ $1 == status ]]; then squeue -ah -u "$USER" -o '%i %j %T %M %R' | grep "$name" || true; fi
