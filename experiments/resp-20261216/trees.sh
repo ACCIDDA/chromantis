@@ -7,7 +7,7 @@ script=trees
 if [[ ${SCALE_CONFIRM:-0} == 1 ]]; then
     name=rp16-covid-scale-confirm
     script=scale_confirm
-    test -s output/resp-20261216/covid-scale-weekly.csv
+    test -s output/resp-20261216/covid-scale-blend-sensitivity.csv
     for season in 2024-2025 2025-2026 2026-2027; do
         test -s "data/experiments/rp16-resp-trees-confirm/covid-$season/archived-weekly.npz"
     done

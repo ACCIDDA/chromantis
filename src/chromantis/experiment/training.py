@@ -299,11 +299,30 @@ def release_mask(scenario, units, shape, release_rng, delay_rng, device):
     return (age[:, None] <= torch.as_tensor(gaps, device=device)[:, None, :])[..., None]
 
 
+def wave_factors(mode, values, generator):
+    """One multiplier per training episode and signal, shared across states and weeks."""
+    factors = torch.randint(3,(len(values),1,2,1),device=values.device,generator=generator)
+    if mode=='admissions':
+        factors[:,:,1] = 0
+    elif mode=='ed':
+        factors[:,:,0] = 0
+    elif mode=='joint':
+        factors[:,:,1] = factors[:,:,0]
+    elif mode!='independent':
+        raise ValueError(mode)
+    return torch.exp2(-factors.to(values.dtype))
+
+
 def fit_component(train, validation, channels, component, options, problem, scenario, seed, device, epochs=None, augmenter=None):
     seed = seed + 10000 * component
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     augmentation_rng = np.random.default_rng(seed + 700000)
+    if scenario.wave_scale!='none':
+        if (tuple(problem.target_units)!=('count','proportion') or tuple(train[0]['input_names'])!=tuple(problem.targets)
+                or list(channels)!=[0,1]):
+            raise ValueError('Wave scaling needs one paired admission and ED model')
+        wave_rng = torch.Generator(device=device).manual_seed(seed + 750000)
     if scenario.release_dropout or scenario.ed_delay:
         # Use separate streams so that adding an ED delay never changes the common outages.
         release_rng = np.random.default_rng(seed + 730000)
@@ -442,6 +461,9 @@ def fit_component(train, validation, channels, component, options, problem, scen
                     batch_values[:, -scenario.training_target_lag:] = 0
                     batch_available[:, -scenario.training_target_lag:] = False
                 yb = y[ids]
+                if scenario.wave_scale!='none':
+                    factor = wave_factors(scenario.wave_scale,batch_values,wave_rng)
+                    batch_values = batch_values * factor
                 if scenario.amplitude_sd:
                     # Amplitude augmentation (2026-11-21, flu search): one factor exp(N(0, sd)) per training episode
                     # multiplies its admission and ED-share inputs and labels, so the network sees epidemics bigger
@@ -483,6 +505,10 @@ def fit_component(train, validation, channels, component, options, problem, scen
                 samples = model(values=batch_values, available=batch_available, calendar=cal[ids], hide=hide,
                                 covariates=batch_cov, locations=list(train[0]['locations']), members=scenario.members,
                                 **({'exclude_years':exclude[ids]} if scenario.continuations!='none' else {}))
+                if scenario.wave_scale!='none':
+                    # Use the original revised labels for all losses. Small waves
+                    # keep their weight, even in the native-unit objective.
+                    samples = samples / factor[None]
                 score = prediction_loss(model, samples[:, :, :, channels], yb[:, :, channels], y_mask[ids][:, :, channels])
                 loss = (weights[ids] * score / model.scale[channels]).sum() * scale
                 if scenario.autoencoder_weight:

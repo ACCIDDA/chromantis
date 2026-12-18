@@ -79,6 +79,7 @@ CODES = {
     'continuations': {'none', 'prefix', 'paths'},
     'path_basis': {'levels', 'increments', 'acceleration'},
     'release_unit': {'count', 'proportion', 'all'},
+    'wave_scale': {'none', 'admissions', 'ed', 'joint', 'independent'},
     'empty_anchor': {'default', 'scale', 'ed'},
 }
 
@@ -251,6 +252,7 @@ MEANING = {
     'amplitude_sd': 'Training-only amplitude augmentation: each episode\'s admission and ED-share inputs and labels are multiplied by '
                     'one factor exp(N(0, amplitude_sd)) (proportions capped at 1), so the network sees larger and smaller '
                     'epidemics than the training seasons (2026-11-21, flu search: every model is far too low near peaks).',
+    'wave_scale': 'Train on original, half or quarter sized histories of admissions, ED or both. Restore draws to original units before scoring.',
     'newest_mask': 'Training-only: probability that each location\'s newest input week (every input history) is hidden from '
                    'the network, as when a state\'s report is missing at the deadline (2026-11-22, flu search).',
     'validation_offset': 'patience > 0 only: week of each training season where the first block starts '
@@ -425,6 +427,7 @@ class Scenario:
     kl_weight: float = .01
     # Amplitude augmentation (2026-11-21): SD of the log factor rescaling each training episode's counts/proportions.
     amplitude_sd: float = 0.
+    wave_scale: str = 'none'
     # Newest-week masking (2026-11-22): probability each location's newest input week is hidden during training.
     newest_mask: float = 0.
     release_dropout: float = 0.
@@ -631,6 +634,10 @@ class Scenario:
             raise ValueError('Alternative empty-history anchors require panel quantiles')
         if not 0 <= self.amplitude_sd <= 1:
             raise ValueError('amplitude_sd must be in [0, 1]')
+        if self.wave_scale!='none' and (self.amplitude_sd or self.decoder!='growth' or self.input_set!='target'
+                                       or self.covariate_set!='none' or self.latent_model!='fixed'
+                                       or self.extra_log_weight or self.autoencoder_weight):
+            raise ValueError('Wave scaling requires sampled growth on target histories alone')
         if not self.input_set or not self.covariate_set:
             raise ValueError('input_set and covariate_set must be named by the dataset specification')
 

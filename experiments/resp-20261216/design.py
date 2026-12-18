@@ -183,6 +183,37 @@ def covid_movement():
     (HERE/'rp16-covid-movement.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def covid_amplitude():
+    problem = Problem.load('problems/us-covid-short-term-coverage.json')
+    prior = json.loads((HERE/'rp16-covid-turns.json').read_text())
+    candidates, parents = {}, {}
+    for rate in ('base','slow'):
+        for loss in ('usual','changes'):
+            prefix = f'growth.{rate}.paths.{loss}'
+            base = Scenario.from_string(prior['candidates'][prefix])
+            for mode in ('none','admissions','ed','joint','independent'):
+                name = prefix+'.'+mode
+                model = replace(base,wave_scale=mode)
+                problem.validate_scenario(model)
+                candidates[name] = model.scenario_string
+                if mode!='none':
+                    parents[name] = prefix+'.none'
+    assert len(set(candidates.values()))==20
+    study = dict(description=(
+        'COVID national GRUs predicting complete four-week paths with 128 training continuations. '
+        'Train on the other three seasons of 2022–23 through 2025–26 holding out 2024–25 and '
+        '2025–26 separately. Randomly multiply uncorrected simulated preliminary histories '
+        'by 1, 1/2 or 1/4. One factor per training episode across all states and weeks. Undo that '
+        'factor on predictions before comparing with unchanged revised recent and future four weeks '
+        'of admissions and ED labels. Leave validation and retrieval library unscaled. Evaluate unscaled reports with the existing two-week correction. '
+        'Primary contrast uses admissions only versus unchanged with weekly variation and signed '
+        'change loss 2, averaging the scores at both rates. Check ED only, common or independent '
+        'factors and smooth growth. Score archived current admissions, summer and visible rises '
+        'against fixed neural and scaled tree blends. Replay gaps filled separately.'),
+        candidates=candidates,parents=parents,seeds=list(range(536,544)))
+    (HERE/'rp16-covid-amplitude.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def covid_extended():
     problem = Problem.load('problems/us-covid-12week-coverage.json')
     short = json.loads((HERE/'rp16-covid-turns.json').read_text())
@@ -528,6 +559,7 @@ def main():
     covid_outages(national)
     covid_turns(national)
     covid_movement()
+    covid_amplitude()
     covid_extended()
     nearby = live('live16-gru.json', 'own.base-gru-neighbors-turn.code4')
     rsv_paths(nearby)
