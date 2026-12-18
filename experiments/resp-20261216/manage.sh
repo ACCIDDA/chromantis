@@ -8,10 +8,11 @@ action=${1:?plan, launch, status or rank}
 shift
 if (( ! $# )); then set -- rp16-flu rp16-joint; fi
 previous=${AFTER:-}
-if [[ $# == 1 && ( $1 == rp16-direct || $1 == rp16-flu-rises ) ]]; then
+if [[ $# == 1 && ( $1 == rp16-direct || $1 == rp16-flu-rises || $1 == rp16-covid-feedback ) ]]; then
     e=$1
     script=direct
     if [[ $e == rp16-flu-rises ]]; then script=flu_rise_transfer; fi
+    if [[ $e == rp16-covid-feedback ]]; then script=covid_feedback; fi
     case $action in
         plan|status|rank)
             if [[ $action == status ]]; then squeue -ah -u "$USER" -o '%i %j %T %M %R' | grep "$e" || true; fi
@@ -21,10 +22,24 @@ if [[ $# == 1 && ( $1 == rp16-direct || $1 == rp16-flu-rises ) ]]; then
             ids=$(.venv/bin/python "$D/$script.py" plan | tail -1)
             if [[ -z $ids ]]; then exit 0; fi
             opts=(--partition=general --time=02:00:00 --mem=12G --deadline=2026-12-19T12:00:00 --kill-on-invalid-dep=yes)
-            job=$(sbatch --parsable "${opts[@]}" --job-name="$e" --array="$ids%16" \
-                --output=output/slurm/%x-%A_%a.log --wrap=".venv/bin/python $D/$script.py collect \$SLURM_ARRAY_TASK_ID")
-            echo "$job"
-            sbatch "${opts[@]}" --job-name="$e-rank" --dependency="afterok:${job%%;*}" \
+            groups=(ready)
+            if [[ $e == rp16-covid-feedback ]]; then groups+=(pulse forward); fi
+            deps=afterok
+            for group in "${groups[@]}"; do
+                subset=$ids
+                dep=()
+                if [[ $e == rp16-covid-feedback ]]; then
+                    subset=$(.venv/bin/python "$D/$script.py" plan "$group" | tail -1)
+                    if [[ -z $subset ]]; then continue; fi
+                    if [[ $group == pulse && -n ${PULSE_ARCHIVE:-} ]]; then dep=(--dependency="afterok:$PULSE_ARCHIVE"); fi
+                    if [[ $group == forward && -n ${FORWARD_ARCHIVE:-} ]]; then dep=(--dependency="afterok:$FORWARD_ARCHIVE"); fi
+                fi
+                job=$(sbatch --parsable "${opts[@]}" "${dep[@]}" --job-name="$e" --array="$subset%16" \
+                    --output=output/slurm/%x-%A_%a.log --wrap=".venv/bin/python $D/$script.py collect \$SLURM_ARRAY_TASK_ID")
+                echo "$group $job"
+                deps+=":${job%%;*}"
+            done
+            sbatch "${opts[@]}" --job-name="$e-rank" --dependency="$deps" \
                 --output=output/slurm/%x-%j.log --wrap="bash $D/manage.sh rank $e";;
         *) exit 2;;
     esac
