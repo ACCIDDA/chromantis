@@ -18,7 +18,7 @@ from issue_uncertainty import compare
 import peak_lag
 import synchrony
 from rank_sensitivity import variants
-from refit import fixed_margins, weekly, wider_rises
+from refit import fixed_margins, respiratory_blends, weekly, wider_rises
 from seasons import PAIRS, PROBLEM
 from strict import DEST as STRICT
 from trajectory import direction, draw_bank, files, metrics
@@ -60,6 +60,7 @@ METHODS.extend(EXTRA)
 if MOVEMENT:
     METHODS.extend([*count_noise.DRIFTS,'changes_half'])
     METHODS.extend(f'{k}_{m}' for k in SCALED for m in ('changes','random_trend','shared_slope'))
+    METHODS.extend(['lag_scale','lag_mix'])
 if GAPS=='synchrony':
     LOSSES = ['baseline','local','collective','light','mixed','heavy']
     METHODS = LOSSES + [k+'_fixed' for k in LOSSES[1:]] + [k+'_native' for k in LOSSES]
@@ -112,17 +113,6 @@ def common(fixed,season,view):
     fixed['half'][:,:,:,0] = np.floor(fixed['half'][:,:,:,0]+.5)
     q = fixed_margins(DISEASE,fixed)
     return q['half_admissions_neighbors_ed' if DISEASE=='rsv' else 'covid_admissions_half_ed']
-
-
-def staged_ed(q,fixed,season,view):
-    from covid_ed import weekly_models
-    folder = STRICT.with_name('rp16-resp-trees-confirm')/f'covid-{season}'
-    with np.load(folder/f'{view}-weekly.npz') as tree:
-        np.testing.assert_array_equal(tree['parent'],fixed['covid'])
-        np.testing.assert_array_equal(tree['half'],fixed['half'])
-        result = q.copy()
-        result[:,:,:,1] = weekly_models(fixed,tree)['later_equal'].swapaxes(0,1)
-    return result
 
 
 def couple(banks,q,day,offset=0):
@@ -212,9 +202,12 @@ def collect(season,view,rate):
     if GAPS=='gap-confirm':
         weekly_q['wider_rises'] = wider_rises(weekly_q['new_weekly'],past)
     if MOVEMENT:
-        weekly_q['staged'] = staged_ed(weekly_q['common'],fixed,season,view)
-        from covid_weight import forecasts as scaled
-        weekly_q.update((k,q) for k,q in scaled(weekly_q['staged'],fixed,season,view) if k in SCALED)
+        forecasts = {}
+        respiratory_blends('covid',view,fixed,forecasts,season)
+        weekly_q['staged'] = forecasts['covid_admissions_staged_ed']
+        weekly_q.update((k,forecasts['scaled_'+k]) for k in SCALED)
+        weekly_q.update((k,forecasts[k]) for k in ('lag_scale','lag_mix'))
+        del forecasts
     seeds = jobs[names[0]]['seeds']
     assert all(seeds==jobs[k]['seeds'] for k in names) and len(seeds)==8
     banks = [draw_bank(files(jobs[k],season,view,STUDY),fixed,view,continuous=True) for k in names]
@@ -245,6 +238,9 @@ def collect(season,view,rate):
                     result[k+'_shared_slope'] = dict(count_noise.slope_shocks(z,day,sel.start or 0))['shared_slope']
                     for m in ('changes','random_trend','shared_slope'):
                         np.testing.assert_array_equal(result[k+'_'+m][:,:,1],result[m][:,:,1])
+                for k in ('lag_scale','lag_mix'):
+                    result[k] = match_quantiles(order,weekly_q[k][:,i])
+                    np.testing.assert_array_equal(result[k][:,:,0],result['quarter_changes'][:,:,0])
             return result
 
         # Repeat the direction assessment seed by seed within each weekly forecast.
@@ -316,6 +312,7 @@ def rank():
     if MOVEMENT:
         pairs.extend((k,b) for k in count_noise.DRIFTS for b in ('changes','random_trend','move'))
         pairs.extend([('shared_slope','separate_slope'),('changes','changes_half')])
+        pairs.extend((k,'quarter_changes') for k in ('lag_scale','lag_mix'))
         for m in ('changes','random_trend','shared_slope'):
             pairs.extend([(k+'_'+m,m) for k in SCALED])
             pairs.append(('quarter_'+m,'equal_'+m))

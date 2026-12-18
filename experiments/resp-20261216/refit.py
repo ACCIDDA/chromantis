@@ -173,6 +173,7 @@ def weekly(q,fixed,info):
             rising = state & np.isfinite(fixed['past'][i,c,l])
             current = state & (fixed['age'][i,0,l]==0)
             groups.update(rising=rising,rising_h0=rising&(h==0),rising_later=rising&(h>=2),
+                          delayed_rise=rising&(age==1),
                           current_admissions=current,current_h0=current&(h==0),current_later=current&(h>=2),
                           admissions_gap=state&~current,ed_only_gap=current&(fixed['age'][i,1,l]!=0))
         # Short fall windows cannot identify the peak of the complete season.
@@ -223,10 +224,10 @@ def projected(x,folder,view,fixed,template,seeds,forecasts):
                 samples = match_quantiles(ranks,q[:,i])
                 variants = {method:samples}
                 if name in ('covid_admissions_tree_ed','covid_admissions_staged_ed','tilted_admissions_staged_ed',
-                            'scaled_quarter','scaled_equal'):
+                            'scaled_quarter','scaled_equal','lag_scale','lag_mix'):
                     assert fixed['locations'][-1]=='US'
                     variants.update(count_noise.perturb(samples,fixed['dates'][i,0]))
-                    if name in ('covid_admissions_staged_ed','scaled_quarter','scaled_equal'):
+                    if name in ('covid_admissions_staged_ed','scaled_quarter','scaled_equal','lag_scale','lag_mix'):
                         variants.update(count_noise.slope_shocks(samples,fixed['dates'][i,0]))
                 for label,z in variants.items():
                     if label!=method:
@@ -283,7 +284,7 @@ def respiratory_blends(disease,view,fixed,forecasts,season=SEASON):
         forecasts['tree'] = saved['outages-7']
         forecasts['tree_parent'] = saved['outages-7+parent']
         if disease=='covid':
-            from covid_ed import weekly_models
+            from covid_ed import weekly_models, delayed_rises
             staged = weekly_models(fixed,saved)['later_equal'].swapaxes(0,1)
             for key,label in [('parent','covid_admissions_tree_ed'),('trend-0.5','tilted_admissions_tree_ed')]:
                 q = saved[key].copy()
@@ -298,6 +299,7 @@ def respiratory_blends(disease,view,fixed,forecasts,season=SEASON):
                     forecasts['scaled_'+key] = q
             # Keep the pure-tree benchmark free of the staged ED blend.
             forecasts['scaled_trees'][:,:,:,1] = forecasts['tree'][:,:,:,1]
+            forecasts.update(delayed_rises(fixed,forecasts['scaled_quarter'],forecasts['tree']))
 
 
 def rank(root,disease,jobs):
@@ -390,6 +392,7 @@ def rank(root,disease,jobs):
                       ('gap_blend','base.weekly.ed'),('gap_blend','base.weekly.both')])
     if disease=='covid':
         pairs.extend([(k,'scaled_trees') for k in ('scaled_quarter','scaled_equal')])
+        pairs.extend((k,'scaled_quarter') for k in ('lag_scale','lag_mix'))
         pairs.append(('scaled_quarter','scaled_equal'))
     if disease=='rsv':
         pairs.extend(('rsv_split',k) for k in ('rsv_previous_fallback','rsv_neural','base.half.original',

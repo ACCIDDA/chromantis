@@ -42,6 +42,27 @@ def weekly_models(fixed,q):
     return models
 
 
+def delayed_rises(fixed,prior,tree):
+    """When ED rose and is a week late, move halfway toward the gap-trained trees.
+
+    Compare moving all ED quantiles by one common ratio with moving each
+    quantile separately. The ratio uses four-week means of the medians and
+    a 0.01 percentage point offset. No state borrows future observations.
+    """
+    take = (fixed['age'][:,1]==1) & np.isfinite(fixed['past'][:,1])
+    a,b = prior[:,:,:,1],tree[:,:,:,1]
+    middle = len(a)//2
+    start,goal = a[middle].mean(1),b[middle].mean(1)
+    ratio = (1+.5*(goal-start)/(start+.0001)).clip(.5,2.)
+    out = {}
+    for name,ed in [('lag_scale',a*ratio[:,None,:]),('lag_mix',(a+b)/2)]:
+        q = prior.copy()
+        q[:,:,:,1] = np.where(take[:,None,:],ed,a)
+        assert np.isfinite(q).all() and q.min()>=0 and q[:,:,:,1].max()<=1
+        out[name] = q
+    return out
+
+
 def path_pilot(fixed,folder,view):
     # Same 128 indices extracted after matching all 23 quantiles on a common
     # bank of 4096 held-out draws or 8192 four-season draws. Never resample.
