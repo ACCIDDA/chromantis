@@ -512,6 +512,43 @@ def covid_long_changes():
     (HERE/'rp16-covid-long-changes.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def covid_forward():
+    problem = Problem.load('problems/us-covid-12week-coverage.json')
+    prior = json.loads((HERE/'rp16-covid-long-changes.json').read_text())
+    candidates,parents = {},{}
+    for rate in ('base','slow'):
+        prefix = f'growth.{rate}.paths.changes.'
+        base = Scenario.from_string(prior['candidates'][prefix+'none-0'])
+        for size in ('none','joint','admissions','ed','independent'):
+            for peak in ([True,False] if size in ('none','joint') else [True]):
+                model = replace(base,training_window='recent2',wave_scale=size,
+                                peak_loss_weight=2. if peak else 0.,first_peak_share=.5 if peak else 0.,
+                                weekly_selection=peak)
+                problem.validate_scenario(model)
+                name = prefix+size+('-0' if peak else '-weekly')
+                candidates[name] = model.scenario_string
+                if size!='none':
+                    parents[name] = prefix+('none-0' if peak else 'none-weekly')
+    assert len(set(candidates.values()))==14
+    study = dict(description=(
+        'Train national COVID growth GRUs on 2022–23 and 2023–24 for 2024–25, then 2023–24 '
+        'and 2024–25 for 2025–26. Learn revised admissions and ED shares for four recent and '
+        'twelve future weeks. Use 128 matched continuations from training, weekly deviations '
+        'and signed change loss over the first four forecast weeks. Simulate preliminary reports '
+        'from the latest training season. Only ED reporting errors exist in 2023–24, leaving '
+        'training admissions at revised levels for the first fold. Revised labels use the current '
+        'panel. Compare unchanged training to multiplying both input series by a common 1, 1/2 or '
+        '1/4 and undoing it on predictions before scoring against unchanged labels. Also test '
+        'admissions only, ED only and independent scaling. Primary contrast averages both rates '
+        'with equal four and twelve week peak losses. Check removing peak losses. Score WIS in '
+        'weeks 1–4, 5–8 and 9–12 on the same current-admission dates with full outcomes, peak '
+        'week and size, sustained declines and reversals. Compare archived Wednesday reports '
+        'with revised gap fills. Check pooling complete draws by the last 52 weekly US admissions '
+        'relative to the median in the two training seasons versus equal shares.'),
+        candidates=candidates,parents=parents,seeds=list(range(616,624)))
+    (HERE/'rp16-covid-forward.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def rsv_paths(nearby):
     problem = Problem.load('problems/us-rsv-short-term-coverage.json')
     candidates,parents = {},{}
@@ -921,6 +958,7 @@ def main():
     covid_refit()
     covid_extended()
     covid_long_changes()
+    covid_forward()
     nearby = live('live16-gru.json', 'own.base-gru-neighbors-turn.code4')
     rsv_paths(nearby)
     rsv_context(nearby)

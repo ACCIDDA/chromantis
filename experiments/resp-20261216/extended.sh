@@ -3,7 +3,10 @@ set -euo pipefail
 export PYTHONPATH=data/experiments/rp16-covid-extended/code/src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 D=experiments/resp-20261216
 name=rp16-covid-interruptions
-if [[ ${LONG_CHANGES:-0} == 1 ]]; then
+if [[ ${LONG_FORWARD:-0} == 1 ]]; then
+    export PYTHONPATH=data/experiments/rp16-covid-forward/code/src
+    name=rp16-covid-forward-interruptions
+elif [[ ${LONG_CHANGES:-0} == 1 ]]; then
     export PYTHONPATH=data/experiments/rp16-covid-long-changes/code/src
     name=rp16-covid-long-changes-interruptions
 fi
