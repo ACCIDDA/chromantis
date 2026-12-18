@@ -99,6 +99,9 @@ def collect(name,season,view,paths,draws,seeds):
     models = mixtures(fixed,q,tree)
     folder = ROOT/'blend'/name/f'{season}-{view}'
     folder.mkdir(parents=True,exist_ok=True)
+    if view=='archived':
+        from rsv_holiday import compare as holiday
+        holiday(fixed,models['short_gap'],draws,season,name.split('.')[0],folder,True)
     rows,weeks,stats = [],[],[]
     for k,p in models.items():
         r,w = weekly(p,fixed,dict(model=k))
@@ -168,3 +171,7 @@ def rank():
     pd.concat(rows).to_csv(OUT/'rsv-blend-weekly.csv',index=False)
     pd.concat(states).to_csv(OUT/'rsv-blend-paths.csv',index=False)
     pd.DataFrame(tests).to_csv(OUT/'rsv-blend-uncertainty.csv',index=False)
+    for key in ('weeks','paths'):
+        frames = [pd.read_csv(ROOT/'blend'/name/f'{s}-archived'/f'holiday-{key}.csv').assign(network=name)
+                  for name,s in product(NAMES,PROBLEM.folds)]
+        pd.concat(frames).to_csv(OUT/f'rsv-holiday-confirm-{key}.csv',index=False)
