@@ -87,6 +87,53 @@ def path_summary(p):
     return result.reset_index()
 
 
+def figure(results):
+    import matplotlib.pyplot as plt
+
+    ink,teal,rust = '#183348','#006a62','#a34b23'
+    data = results[(results.inputs=='archived')&(results.season!=SEASON)]
+    tab = data.pivot(index=['target','season','group'],columns='model',values='wis')
+    fig = plt.figure(figsize=(12.5,8.25))
+    fig.text(.04,.936,'How much do reporting gaps affect the comparison?',weight='bold',fontsize=19,color=ink)
+    fig.text(.04,.885,'Change in state and DC weighted interval score (WIS) with disease-specific blends. Negative values favor the new blend.',fontsize=11,color=ink)
+    ylabels = ['Flu admissions','Flu ED share','RSV admissions','RSV ED share','COVID admissions','COVID ED share']
+    targets = [key for d in ('flu','rsv','covid') for key in (f'nhsn_{d}_admissions',f'nssp_{d}_proportion')]
+    for j,other in enumerate(['equal_blend','tree']):
+        left = .193+.398*j
+        header = 'Against the 50/50 neural blend' if j==0 else 'Against boosted quantile trees'
+        fig.text(left+.188,.813,header,ha='center',weight='bold',fontsize=13,color=ink)
+        for col,season in enumerate(PROBLEM.folds):
+            mid = left+.093+col*.19
+            fig.text(mid,.768,season[:4]+'–'+season[-2:],ha='center',weight='bold',fontsize=11,color=ink)
+        ax = fig.add_axes([left,.284,.376,.425])
+        ax.set_ylim(5.5,-.5)
+        ax.set_xlim(-.5,3.5)
+        ax.set_xticks(range(4),['All weeks','Current','All weeks','Current'])
+        ax.set_yticks(range(6),ylabels if j==0 else ['']*6)
+        ax.xaxis.tick_top()
+        ax.tick_params(length=0,pad=7,colors=ink)
+        ax.spines[:].set_visible(False)
+        for i,t in enumerate(targets):
+            for k,(season,group) in enumerate((s,g) for s in PROBLEM.folds for g in ('states','current_admissions')):
+                row = tab.loc[t,season,group]
+                change = 100*(row.disease_blend/row[other]-1)
+                color = teal if change<0 else rust
+                ax.add_patch(plt.Rectangle((k-.475,i-.45),.95,.90,color=color,alpha=.06+.45*min(1,abs(change)/30),lw=0))
+                ax.text(k,i,f'{change:+.1f}%',color=ink,fontsize=11,weight='bold',ha='center',va='center')
+        ax.axvline(1.5,lw=1,color='#a9bac4')
+    notes = [
+        'Current means the latest admission report was available, even if ED was late. Gaps remain unfilled in all archived Wednesday replays.',
+        'We held out each season from 2022–23 through 2025–26. Models learned from simulated preliminary histories and revised future outcomes.',
+        'New growth networks also learned four recent revised weeks. RSV admission labels begin Nov 2, 2024. These test seasons informed selection.',
+        'The 50/50 comparison pairs each earlier ensemble with the holiday flu MLP, neighboring-state RSV GRU or national COVID GRU.',
+        'The new blends vary tree weights by disease, target and report age. Flu uses extra ED delays, RSV uses simulated gaps and COVID trees',
+        'also learn from smaller waves. The tree benchmark pools seven-leaf models fitted to changes from the latest report.']
+    for i,line in enumerate(notes):
+        fig.text(.04,.226-.035*i,line,color=ink,fontsize=10,weight='bold' if i==0 else 'normal')
+    fig.savefig(OUT/'decision-gaps.png',dpi=175)
+    plt.close(fig)
+
+
 def main():
     summary,issues = zip(*reference_rows())
     results = pd.concat([direct('weekly'),*summary],ignore_index=True)
@@ -113,6 +160,7 @@ def main():
     states.sort_values(KEY+['wis']).to_csv(OUT/'decision-overall.csv',index=False)
     for d,g in results.groupby('disease'):
         g.sort_values(KEY+['group','model']).to_csv(OUT/f'decision-{d}-weekly.csv',index=False)
+    figure(results)
     path_summary(paths).to_csv(OUT/'decision-paths.csv',index=False)
     a = pd.DataFrame(paired(weeks,['wis','logwis']))
     b = pd.DataFrame(paired(paths[paths.area=='states'],PATH_METRICS[:6]+['change_wis']))
