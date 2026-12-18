@@ -79,7 +79,8 @@ CODES = {
     'continuations': {'none', 'prefix', 'paths'},
     'path_basis': {'levels', 'increments', 'acceleration'},
     'release_unit': {'count', 'proportion', 'all'},
-    'wave_scale': {'none', 'admissions', 'ed', 'joint', 'independent'},
+    'wave_scale': {'none', 'admissions', 'ed', 'joint', 'independent',
+                   'symmetric_admissions', 'symmetric_ed', 'symmetric_joint'},
     'empty_anchor': {'default', 'scale', 'ed'},
 }
 
@@ -258,7 +259,7 @@ MEANING = {
     'amplitude_sd': 'Training-only amplitude augmentation: each episode\'s admission and ED-share inputs and labels are multiplied by '
                     'one factor exp(N(0, amplitude_sd)) (proportions capped at 1), so the network sees larger and smaller '
                     'epidemics than the training seasons (2026-11-21, flu search: every model is far too low near peaks).',
-    'wave_scale': 'Train on original, half or quarter sized histories of admissions, ED or both. Restore draws to original units before scoring.',
+    'wave_scale': 'Multiply training admission or ED histories by 1, 1/2 or 1/4 (symmetric variants use 2, 1 or 1/2). Restore draws to original units before scoring.',
     'newest_mask': 'Training-only: probability that each location\'s newest input week (every input history) is hidden from '
                    'the network, as when a state\'s report is missing at the deadline (2026-11-22, flu search).',
     'validation_offset': 'patience > 0 only: week of each training season where the first block starts '

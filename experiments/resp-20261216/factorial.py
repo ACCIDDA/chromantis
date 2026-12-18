@@ -13,7 +13,8 @@ from issue_uncertainty import compare, OUT
 ROOT = Path('data/experiments')
 KEYS = ['season','inputs','target']
 SEEDS = list(map(str,range(416,424)))
-RSV_SEEDS = {'rsv-context':list(map(str,range(512,520))), 'rsv-delays':list(map(str,range(552,560)))}
+RSV_SEEDS = {'rsv-context':list(map(str,range(512,520))), 'rsv-delays':list(map(str,range(552,560))),
+             'rsv-levels':list(map(str,range(640,648)))}
 
 
 def design(study):
@@ -28,8 +29,14 @@ def design(study):
                 continue
             cases[label] = (s,ROOT/f'rp16-{name}'/'paired'/label)
     inverse = {s.scenario_string:k for k,(s,_) in cases.items()}
-    assert len(cases)==len(inverse)=={'joint':32,'rsv-context':36,'rsv-delays':20}.get(study,16)
+    assert len(cases)==len(inverse)=={'joint':32,'rsv-context':36,'rsv-delays':20,'rsv-levels':24}.get(study,16)
     contrasts = {}
+    if study=='rsv-levels':
+        for arm,ref in [('joint','original'),('counts','original'),('ed','original'),
+                        ('time','original'),('combined','time'),('combined','joint'),('combined','original')]:
+            contrasts[f'{arm}_vs_{ref}'] = [
+                (f'{r}.{s}.{arm}',f'{r}.{s}.{ref}') for r in ('base','slow') for s in ('near','half')]
+        return cases,contrasts
     if study=='rsv-delays':
         for label,control,change,n in [
                 ('uniform_gaps',dict(season_code=0,long_outages=True),
@@ -176,15 +183,21 @@ def rsv_paths(data,panel,study='rsv-context'):
         assert g.current_admissions.notna().all() and not g.duplicated(['name','ref','location']).any()
         dates = sorted(tags.ref.unique())
         groups = ['current_admissions','opposite_trend','same_trend']
-        if study=='rsv-delays' and season=='2025-2026':
+        if study=='rsv-levels':
+            groups.append('current_rising')
+            g['current_rising'] = g.current_admissions & g.direction_rps.notna()
+            assert g.groupby(['ref','location']).current_rising.nunique().eq(1).all()
+            tags = g.drop_duplicates(['ref','location'])
+        if study in ('rsv-delays','rsv-levels') and season=='2025-2026':
             groups.append('delayed_admissions')
-            for df in (g,tags):
-                df['delayed_admissions'] = ~df.current_admissions
+            g['delayed_admissions'] = ~g.current_admissions
+            tags = tags.assign(delayed_admissions=~tags.current_admissions)
         for group in groups:
             by = g[g[group]].groupby(['ref','name'])
             n = tags[tags[group]].groupby('ref').size().reindex(dates,fill_value=0)
-            stat = by[metrics].mean()
-            for metric in metrics:
+            measures = ['direction_rps','change_wis'] if group=='current_rising' else metrics
+            stat = by[measures].mean()
+            for metric in measures:
                 if stat[metric].isna().all():
                     continue
                 values = stat[metric].unstack('name').reindex(dates,fill_value=0)

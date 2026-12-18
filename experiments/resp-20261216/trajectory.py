@@ -15,7 +15,7 @@ ROOT = Path('data/experiments')/(sys.argv[2] if __name__=='__main__' else 'rp16-
 DEST = ROOT/'trajectories'
 DISEASE = ROOT.name.split('-')[1]
 WINTER = ROOT.name.startswith('rp16-flu-winter-')
-SCORE_DRAWS = WINTER or ROOT.name in ('rp16-flu-gap-confirm','rp16-flu-synchrony','rp16-flu-pulse','rp16-flu-release','rp16-rsv-delays','rp16-rsv-pulse',
+SCORE_DRAWS = WINTER or ROOT.name in ('rp16-flu-gap-confirm','rp16-flu-synchrony','rp16-flu-pulse','rp16-flu-release','rp16-rsv-delays','rp16-rsv-levels','rp16-rsv-pulse',
                              'rp16-covid-movement','rp16-covid-amplitude','rp16-covid-pulse','rp16-covid-anchor')
 PULSE = WINTER or ROOT.name in ('rp16-flu-pulse','rp16-covid-pulse','rp16-rsv-pulse')
 COVID_TEMPLATES = [f'growth.{rate}.paths.changes.none.{arm}' for rate in ('base','slow')
@@ -269,6 +269,12 @@ def collect(name,job):
                         y = fixed['truth'][i,:,c].T[take]
                         x = z[:,:,c].transpose(2,0,1)[take]
                         result = metrics(x,y,c==0)
+                        if ROOT.name=='rp16-rsv-levels' and kind=='intact':
+                            past = fixed['past'][i,c,take]
+                            rising = np.isfinite(past)
+                            if rising.any():
+                                for key,v in direction(x[rising],y[rising],past[rising],c==0).items():
+                                    result.loc[rising,key] = v.astype(float)
                         blocks.append(result.assign(name=name,season=season,inputs=view,kind=kind,
                             ref=day,location=locs[take],target=target))
             if ROOT.name=='rp16-covid-anchor' and view=='archived':
@@ -332,7 +338,14 @@ def rank(names):
     if WINTER:
         import flu_winter
         flu_winter.rank(DEST,names,PROBLEM.folds)
-    if ROOT.name in ('rp16-rsv-context','rp16-rsv-delays'):
+    if ROOT.name=='rp16-rsv-levels':
+        from factorial import design, uncertainty
+        _,pairs = design('rsv-levels')
+        native = pd.read_csv(OUT/f'{ROOT.name}-draws-issues.csv').rename(columns={'model':'name'})
+        for metric in ('wis','logwis'):
+            native[metric+'_sum'] = native[metric]*native.n
+        uncertainty(native,pairs,rsv_context=True).to_csv(OUT/f'{ROOT.name}-draws-effects.csv',index=False)
+    if ROOT.name in ('rp16-rsv-context','rp16-rsv-delays','rp16-rsv-levels'):
         import json
         from chromantis.dataset.build import load, for_hub
         from chromantis.experiment.provenance import sha256

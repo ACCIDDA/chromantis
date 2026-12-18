@@ -349,6 +349,11 @@ def release_mask(scenario, units, shape, release_rng, delay_rng, device):
 def wave_factors(mode, values, generator):
     """One multiplier per training episode and signal, shared across states and weeks."""
     factors = torch.randint(3,(len(values),1,2,1),device=values.device,generator=generator)
+    if mode.startswith('symmetric_'):
+        mode = mode.removeprefix('symmetric_')
+        factors -= 1
+        # Match each episode's multiplier in the two single-channel arms.
+        factors[:,:,1] = factors[:,:,0]
     if mode=='admissions':
         factors[:,:,1] = 0
     elif mode=='ed':
@@ -514,6 +519,8 @@ def fit_component(train, validation, channels, component, options, problem, scen
                 if scenario.wave_scale!='none':
                     factor = wave_factors(scenario.wave_scale,batch_values,wave_rng)
                     batch_values = batch_values * factor
+                    if scenario.wave_scale.startswith('symmetric_'):
+                        batch_values[:,:,1].clamp_max_(1.)
                 if scenario.amplitude_sd:
                     # Amplitude augmentation (2026-11-21, flu search): one factor exp(N(0, sd)) per training episode
                     # multiplies its admission and ED-share inputs and labels, so the network sees epidemics bigger

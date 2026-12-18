@@ -9,7 +9,7 @@ import pandas as pd
 from chromantis.experiment.planner import read_jobs, seed_state, replay_folder
 from fall import OUT, scale, scores
 from seasons import PAIRS, PROBLEM, read_model
-from strict import DEST as FIXED, check
+from strict import DEST as FIXED, check, archived_rises
 
 
 def rsv_trends(panel,fixed):
@@ -44,7 +44,7 @@ def evaluate(root, job):
     assert diseases
     cache = root/'paired'/job['name']
     cache.mkdir(parents=True,exist_ok=True)
-    if root.name in ('rp16-rsv-context','rp16-rsv-delays'):
+    if root.name in ('rp16-rsv-context','rp16-rsv-delays','rp16-rsv-levels'):
         from chromantis.dataset.build import load, for_hub
         from chromantis.experiment.provenance import sha256
         meta = json.loads((root/'experiment.json').read_text())
@@ -64,8 +64,10 @@ def evaluate(root, job):
                 baseline = FIXED/'rv-s-r01' if disease=='rsv' else FIXED
                 with np.load(baseline/view/f'{disease}-{season}.npz') as fixed:
                     dates,locs,targets = fixed['dates'],fixed['locations'],fixed['targets']
-                    if root.name in ('rp16-rsv-context','rp16-rsv-delays'):
+                    if root.name in ('rp16-rsv-context','rp16-rsv-delays','rp16-rsv-levels'):
                         trends = rsv_trends(panel,fixed)
+                        if root.name=='rp16-rsv-levels':
+                            past = archived_rises(disease,season,fixed)
                     mix, members = read_model(files,dates[:,0],locs,targets,return_members=True)
                     np.savez_compressed(cache/f'{disease}-{season}-{view}.npz',q=mix,dates=dates,locations=locs,targets=targets)
                     for c,target in enumerate(targets):
@@ -86,8 +88,12 @@ def evaluate(root, job):
                         if root.name.startswith('rp16-flu-winter-') or root.name in ('rp16-flu-pulse','rp16-covid-pulse','rp16-rsv-pulse'):
                             import christmas
                             parts.update(christmas.groups(dates[i,h],h,season))
-                        if root.name in ('rp16-rsv-context','rp16-rsv-delays'):
+                        if root.name in ('rp16-rsv-context','rp16-rsv-delays','rp16-rsv-levels'):
                             parts.update({k:v[i,l] for k,v in trends.items()})
+                            if root.name=='rp16-rsv-levels':
+                                now = parts['current_admissions']
+                                parts.update(current_rising_later=now & (h>=2) & np.isfinite(past[i,c,l]),
+                                             current_h0=now & (h==0),current_later=now & (h>=2))
                         if root.name in ('rp16-covid-amplitude','rp16-covid-pulse','rp16-covid-anchor'):
                             fresh = fixed['age'][i,0,l]==0
                             parts.update(current_admissions=fresh,summer_current=fresh & np.isin(
@@ -182,7 +188,7 @@ if __name__=='__main__':
         if root.name=='rp16-flu-release':
             import flu_release
             flu_release.evaluate(root.name)
-        if root.name in ('rp16-joint','rp16-cross','rp16-flu','rp16-rsv-context','rp16-rsv-delays'):
+        if root.name in ('rp16-joint','rp16-cross','rp16-flu','rp16-rsv-context','rp16-rsv-delays','rp16-rsv-levels'):
             from factorial import analyze
             if root.name!='rp16-cross':
                 analyze(root.name.removeprefix('rp16-'))

@@ -730,6 +730,41 @@ def rsv_delays():
     (HERE/'rp16-rsv-delays.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def rsv_levels():
+    problem = Problem.load('problems/us-rsv-short-term-coverage.json')
+    prior = json.loads((HERE/'rp16-rsv-delays.json').read_text())
+    candidates,parents = {},{}
+    for rate in ('base','slow'):
+        for spatial in ('near','half'):
+            prefix = f'{rate}.{spatial}.'
+            base = Scenario.from_string(prior['candidates'][prefix+'original'])
+            assert base.calendar_jitter==35 and base.long_outages and base.release_dropout==.25
+            for arm,mode,days in [('original','none',35),('joint','symmetric_joint',35),
+                                  ('counts','symmetric_admissions',35),('ed','symmetric_ed',35),
+                                  ('time','none',70),('combined','symmetric_joint',70)]:
+                model = replace(base,calendar_jitter=days,wave_scale=mode)
+                problem.validate_scenario(model)
+                candidates[prefix+arm] = model.scenario_string
+                if arm!='original':
+                    parents[prefix+arm] = prefix+('time' if arm=='combined' else 'original')
+    assert len(set(candidates.values()))==24
+    study = dict(description=(
+        'Fit RSV growth GRUs to the other three seasons of 2022–23 through 2025–26, holding out '
+        '2024–25 and 2025–26 separately. Admissions before November 2, 2024 stay unavailable, leaving '
+        'one training season with admissions in each fold. Learn revised recent and future four weeks '
+        'of admissions and ED from simulated preliminary histories with nationwide gaps in 25% of training '
+        'episodes, weekly deviations and weight 2 on signed changes. Randomly halve, retain or double '
+        'both histories with the same factor per episode across all states. Reverse the factor on predictions '
+        'before comparing to the unchanged labels. Primary contrast against original inputs uses training '
+        'calendar shifts of up to five weeks. Check admissions alone, ED alone, and ten-week shifts with '
+        'or without joint rescaling. Average scores over two learning rates and four-neighbor context alone '
+        'or averaged with national context. On archived Wednesdays with current admissions measure weekly '
+        'WIS, peak timing and magnitude, reversals, bias and later horizons after visible rises. Evaluate '
+        'missing reports and retrospective fills separately. These seasons motivated the comparison.'),
+        candidates=candidates,parents=parents,seeds=list(range(640,648)))
+    (HERE/'rp16-rsv-levels.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def rsv_pulse():
     problem = Problem.load('problems/us-rsv-short-term-coverage.json')
     prior = json.loads((HERE/'rp16-rsv-delays.json').read_text())
@@ -1037,6 +1072,7 @@ def main():
     rsv_paths(nearby)
     rsv_context(nearby)
     rsv_delays()
+    rsv_levels()
     rsv_pulse()
     rsv_refit()
     build('joint', 'us-respiratory-joint-short-term-coverage', {
