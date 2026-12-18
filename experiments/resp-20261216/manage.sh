@@ -102,14 +102,14 @@ print(sum(len(job['seeds']) for job in read_jobs(Path('data/experiments/$e'))))"
             fi
             previous=${fit%%;*}
             if [[ $e == *-refit ]]; then
-                # The training panel ends before this fall. Replay the saved, label-free
-                # weekly snapshots instead of scoring the training panel as a held-out fold.
-                opts=(--partition=general --kill-on-invalid-dep=yes --deadline="$deadline" --time=01:00:00 --mem=10G)
-                replay=$(sbatch --parsable "${opts[@]}" --dependency="afterok:$previous" --job-name="$e-fall" \
+                # The panel extends into November, but fitting stops at the end of 2025–26.
+                # Score only the frozen label-free snapshots against the December 16 outcomes.
+                opts=(--partition=general --kill-on-invalid-dep=yes --deadline="$deadline")
+                replay=$(sbatch --parsable "${opts[@]}" --time=01:00:00 --mem=10G --dependency="afterok:$previous" --job-name="$e-fall" \
                     --array="0-$((count-1))%32" --output=output/slurm/%x-%A_%a.log \
                     --wrap="PYTHONPATH=data/experiments/$e/code/src .venv/bin/python $D/refit.py collect $e \$SLURM_ARRAY_TASK_ID")
                 echo "$e replay ${replay%%;*}"
-                sbatch "${opts[@]}" --dependency="afterok:${replay%%;*}" --job-name="$e-fall-rank" \
+                sbatch "${opts[@]}" --time=03:00:00 --mem=16G --dependency="afterok:${replay%%;*}" --job-name="$e-fall-rank" \
                     --output=output/slurm/%x-%j.log --wrap="bash $D/manage.sh rank $e"
                 continue
             fi

@@ -147,6 +147,13 @@ def summarize_paths(x,folder,disease,view,fixed,name,seeds):
     return path_scores(x,fixed,dict(inputs=view,model=name))
 
 
+def sampled_quantiles(x):
+    """Quantiles of the actual pooled paths, without interpolating seed CDFs."""
+    q = np.stack([np.quantile(day,LEVELS,axis=0) for day in x],axis=1)
+    q[:,:,:,0] = np.floor(q[:,:,:,0]+.5)
+    return q
+
+
 def weekly(q,fixed,info):
     rows,issues = [],[]
     for c,target in enumerate(fixed['targets']):
@@ -303,6 +310,8 @@ def rank(root,disease,jobs):
             # Use continuous ranks before rounding the native admission draws.
             matched.append(projected(x,folder,view,fixed,name,seeds,forecasts))
             paths.append(summarize_paths(x,folder,disease,view,fixed,name,seeds))
+            # summarize_paths has now rounded counts and clipped shares.
+            models['draws.'+name] = sampled_quantiles(x)
         evaluate(reference_draws(disease,view,fixed),root/'fall'/ref/view,ref,list(range(42,58)))
         for name,(folder,files,seeds) in inputs.items():
             draws = []
@@ -327,9 +336,20 @@ def rank(root,disease,jobs):
         ['inputs','target','area','margin','ordering','template'])
     by.mean(numeric_only=True).assign(n=by.size(),n_rising=by.rising.sum()).to_csv(OUT/f'{root.name}-matched-paths.csv')
     pairs = [(name,b) for name in models if name not in base for b in base]
+    # Measure any weekly cost of using the native samples compared
+    # with the seed mixture and with the pooled quantile trees.
+    for name in models:
+        if name.startswith('draws.'):
+            pairs.append((name,'tree'))
+            if name[6:] not in base:
+                pairs.append((name,name[6:]))
+    for name in forecasts:
+        if name not in base and name!='tree':
+            pairs.append((name,'tree'))
     if disease=='flu':
-        pairs.extend([('gap_blend','ed_trees'),('gap_blend','half_gaps'),('gap_blend','tree'),
+        pairs.extend([('gap_blend','ed_trees'),('gap_blend','half_gaps'),
                       ('gap_blend','base.weekly.ed'),('gap_blend','base.weekly.both')])
+    assert len(pairs)==len(set(pairs))
     write_scores(root,rows,issues,paths,pairs)
 
 

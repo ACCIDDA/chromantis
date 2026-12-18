@@ -24,6 +24,25 @@ def distributions(event):
     return {'joint':joint,'independent':product}
 
 
+def decline_limits(draws):
+    """Bounds on the expected number declining, keeping each two-week block intact.
+
+    At any threshold t, early values <= t in excess of late values < t cannot
+    decline. Conversely, late values <= t in excess of early values <= t
+    must decline. The largest such shortages give the sharp per-state bounds
+    by sorted matching. Summing gives outer bounds for a spatially linked
+    forecast. They bound the expectation, never the actual count.
+    """
+    early = np.sort(draws[:,:2].mean(1),axis=0).T
+    late = np.sort(draws[:,2:].mean(1),axis=0).T
+    k = np.arange(1,len(draws)+1)
+    lower,upper = 0,draws.shape[2]*len(draws)
+    for u,v in zip(early,late,strict=True):
+        lower += (k-np.searchsorted(u,v,'right')).max()
+        upper -= (k-np.searchsorted(v,u,'left')).max()
+    return lower/len(draws),upper/len(draws)
+
+
 def evaluate(x,fixed,i,past,model):
     assert x.shape[1:]==(4,2,52) and fixed['locations'][-1]=='US'
     for c,target in enumerate(fixed['targets']):
@@ -39,6 +58,11 @@ def evaluate(x,fixed,i,past,model):
         assert (delta>0).all()
         for event,flag,observed in [('decline',change<0,actual<0),('continue',change>=delta,actual>=delta)]:
             count = observed.sum()
+            bounds = {}
+            if event=='decline':
+                low,high = decline_limits(z)
+                assert low<=flag.sum()/len(z)<=high
+                bounds = dict(min_expected=low,max_expected=high)
             for link,pmf in distributions(flag).items():
                 cdf = np.cumsum(pmf)
                 lo,med,hi = np.searchsorted(cdf,[.05,.50,.95])
@@ -49,7 +73,7 @@ def evaluate(x,fixed,i,past,model):
                            members=len(x),n=n,actual=count,lo=lo,median=med,hi=hi,
                            expected=flag.mean(0).sum(),crps=crps,majority=chance,
                            brier=(chance-(count>n/2))**2,covered=lo<=count<=hi,width=(hi-lo)/n,
-                           lower=cdf[count],upper=pmf[count:].sum())
+                           lower=cdf[count],upper=pmf[count:].sum(),**bounds)
 
 
 def summarize(frames,name):
