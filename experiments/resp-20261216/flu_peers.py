@@ -43,13 +43,16 @@ def load_filed(team,dates):
     return z
 
 
-def compare(s):
+def compare(s,*,extras=None,peers=None):
     fall = s==SEASON
     with np.load(benchmark('flu','archived') if fall else reference('flu',s)) as f:
         fixed = dict(f)
     tree = fall_trees(fixed) if fall else tree_quantiles(s,'archived')
     models = margins(fixed,tree)
     models.update({k:fixed[k] for k in ['b7','holidays','flusight']+(['submitted'] if fall else [])})
+    if extras:
+        assert not set(extras).intersection(models)
+        models.update(extras)
     dates,locs = fixed['dates'],fixed['locations']
     i,h,l = np.nonzero(fixed['mask'][:,:,0])
     tasks = pd.DataFrame(dict(ref=dates[i,0].astype(str),end=dates[i,h].astype(str),h=h,
@@ -59,14 +62,14 @@ def compare(s):
     assert index.is_unique
     q = {k:v[:,i,h,0,l].T for k,v in models.items()}
     support = []
-    for team in FALL if fall else OLDER:
+    for team in (peers if peers is not None else FALL if fall else OLDER):
         z = load_filed(team,dates[:,0])
         q[team] = z.reindex(index).to_numpy()
         keep = index.isin(z.index) & (locs[l]!='US')
         support.append(dict(season=s,model=team,tasks=keep.sum(),refs=len(np.unique(i[keep]))))
     common = np.logical_and.reduce([np.isfinite(v).all(1) for v in q.values()])
     assert common.any()
-    if fall:
+    if fall and peers is None:
         np.testing.assert_array_equal(sorted(tasks.loc[~common,"location"]),["16","49"])
         assert (common & (locs[l]!='US')).sum()==1528
     tasks = tasks[common].reset_index(drop=True)
