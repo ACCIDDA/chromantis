@@ -300,8 +300,11 @@ def flu_finalists(fixed,forecasts,models,season=SEASON):
             forecasts['split_wide'] = q['split_wide']
 
 
-def flu_pool(folder,view,fixed,rate,pool,inputs):
-    sources = [rate+'.weekly.'+k for k in ('donor_ed','rare')]
+PAIR = dict(flu=('weekly.donor_ed','weekly.rare'),rsv=('half.original','near.original'))
+
+
+def native_pool(folder,view,fixed,rate,pool,inputs,disease):
+    sources = [rate+'.'+k for k in PAIR[disease]]
     seeds = inputs[sources[0]][2]
     np.testing.assert_array_equal(seeds,inputs[sources[1]][2])
     x = np.concatenate([pool.pop(k) for k in sources],axis=1)
@@ -315,6 +318,37 @@ def flu_pool(folder,view,fixed,rate,pool,inputs):
                         seeds=seeds,member=keep,q=q,levels=LEVELS,
                         **{k:fixed[k] for k in ['locations','dates','targets','mask','truth','age']})
     return name,q,path_scores(x,fixed,dict(inputs=view,model=name))
+
+
+def rsv_finalists(fixed,forecasts,models):
+    from rsv_mix import mixtures
+    primary = 'base.half.original'
+    blends = mixtures(fixed,models[primary],forecasts['tree'])
+    np.testing.assert_array_equal(blends['previous'],forecasts['half_admissions_neighbors_ed'])
+    for k in ('previous_fallback','neural','split','short_gap','equal','quarter'):
+        forecasts['rsv_'+k] = blends[k]
+    for name,q in models.items():
+        if name.startswith(('base.','slow.')) and name!=primary:
+            forecasts['short_gap.'+name] = mixtures(fixed,q,forecasts['tree'])['short_gap']
+
+
+def missed_release(fixed,q):
+    """Extend weekly quantiles only. Complete paths still use today's GRU ranks.
+
+    Require a missed admission release and no newer week for the specific
+    target since the previous current forecast. Older weeks can be revised.
+    """
+    from rsv_carry import extend, rounded
+    carry = q.copy()
+    age = fixed['age']
+    take = (age[1:]==1)&(age[:-1]==0)&(age[1:,:1]==1)
+    ix = np.flatnonzero(take.any((1,2)))+1
+    if len(ix):
+        np.testing.assert_array_equal(fixed['dates'][ix,:3],fixed['dates'][ix-1,1:])
+        old = extend(q[:,ix-1],1,True)
+        np.testing.assert_array_equal(old[:,:,:3],q[:,ix-1,1:])
+        carry[:,ix] = np.where(take[ix-1,None],old,q[:,ix])
+    return dict(carry=carry,carry_half=rounded((carry+q)/2))
 
 
 def respiratory_blends(disease,view,fixed,forecasts,season=SEASON):
@@ -382,11 +416,9 @@ def rank(root,disease,jobs):
         else:
             respiratory_blends(disease,view,fixed,forecasts)
             if disease=='rsv':
-                from rsv_mix import mixtures
-                blends = mixtures(fixed,models['base.half.original'],forecasts['tree'])
-                np.testing.assert_array_equal(blends['previous'],forecasts['half_admissions_neighbors_ed'])
-                for k in ('previous_fallback','neural','split','short_gap','equal','quarter'):
-                    forecasts['rsv_'+k] = blends[k]
+                rsv_finalists(fixed,forecasts,models)
+            primary = 'rsv_short_gap' if disease=='rsv' else 'scaled_quarter'
+            forecasts.update(missed_release(fixed,forecasts[primary]))
         for name,q in forecasts.items():
             if name in models:
                 np.testing.assert_array_equal(q,models[name])
@@ -411,12 +443,12 @@ def rank(root,disease,jobs):
             x = np.concatenate(draws,axis=1)
             del draws
             evaluate(x,folder,name,seeds)
-            if disease=='flu' and name.endswith(('.donor_ed','.rare')):
+            if disease in PAIR and name.partition('.')[2] in PAIR[disease]:
                 pool[name] = x
             del x
-        if disease=='flu':
+        if disease in PAIR:
             for rate in ('base','slow'):
-                name,q,stats = flu_pool(root/'fall',view,fixed,rate,pool,inputs)
+                name,q,stats = native_pool(root/'fall',view,fixed,rate,pool,inputs,disease)
                 models[name] = q
                 paths.append(stats)
         for name,q in models.items():
@@ -463,6 +495,10 @@ def rank(root,disease,jobs):
     if disease=='rsv':
         pairs.extend(('rsv_split',k) for k in ('rsv_short_gap','rsv_previous_fallback','rsv_neural','base.half.original',
                                                 'half_admissions_neighbors_ed','tree_parent'))
+        pairs.extend((k,primary) for k in models if k.startswith(('draws.','short_gap.','native_pair')))
+        pairs.extend((k,'tree') for k in ('native_pair','native_pair_slow'))
+    if disease in ('covid','rsv'):
+        pairs.extend((k,primary) for k in ('carry','carry_half'))
     assert len(pairs)==len(set(pairs))
     write_scores(root,rows,issues,paths,pairs)
 

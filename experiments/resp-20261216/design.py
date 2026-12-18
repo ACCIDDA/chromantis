@@ -582,6 +582,36 @@ def rsv_delays():
     (HERE/'rp16-rsv-delays.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def rsv_refit():
+    problem = Problem.load('problems/us-rsv-production-coverage.json')
+    prior = json.loads((HERE/'rp16-rsv-delays.json').read_text())
+    candidates = {k:v for k,v in prior['candidates'].items()
+                  if k.endswith('.original') or ('.half.' in k and not k.endswith('.summary'))}
+    assert len(set(candidates.values()))==10
+    for scenario in candidates.values():
+        model = Scenario.from_string(scenario)
+        problem.validate_scenario(model)
+        assert model.lookback==12 and model.reconstruction_labels and model.save_samples
+    study = dict(description=(
+        'Research replay only. Fit RSV growth GRUs at two learning rates on 2022–23 through '
+        '2025–26. Mask admissions before November 2, 2024. Use simulated preliminary reports '
+        'and revised admissions and ED labels for the recent and future four weeks. Withhold '
+        'both reports nationwide in 25% of training examples. Compare four neighbors alone '
+        'with their average with national context, without a season summary. For the latter '
+        'also vary the duration of the gaps and extra ED delays. Replay archived Wednesdays '
+        'October 14 to December 9, 2026 with outcomes through December 12. Check November 12 '
+        'instead of November 11 separately. Use the national and neighbor GRU with original '
+        'delays as the primary source of complete paths. When admissions are current give trees '
+        '25% of admission weight, splitting the rest equally between GRU and four-model parent. '
+        'Use equal GRU and trees for ED. When admissions are one week late, compare equal GRU '
+        'and trees on both targets against trees alone and extending the last current forecast. '
+        'Check unadjusted paths from each GRU and an equal pool of the two spatial variants. '
+        'These weeks informed selection. They do not cover holiday outcomes.'),
+        candidates=candidates,parents={k:v for k,v in prior['parents'].items() if k in candidates},
+        seeds=list(range(592,600)))
+    (HERE/'rp16-rsv-refit.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def flu_changes(flu):
     problem = Problem.load('problems/us-flu-short-term-coverage.json')
     candidates, parents = {}, {}
@@ -833,6 +863,7 @@ def main():
     rsv_paths(nearby)
     rsv_context(nearby)
     rsv_delays()
+    rsv_refit()
     build('joint', 'us-respiratory-joint-short-term-coverage', {
         'national-growth': national,
         'national-direct': replace(national, decoder='quantile', turn_width=0),

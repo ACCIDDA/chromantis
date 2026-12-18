@@ -147,6 +147,7 @@ def fit(index):
 
 
 def rounded(q):
+    assert q.ndim==5 and q.shape[-2]==2  # quantile, issue, horizon, target, location
     z = q.copy()
     z[:,:,:,0] = np.floor(z[:,:,:,0]+.5)
     z[:,:,:,1] = z[:,:,:,1].clip(0,1)
