@@ -7,6 +7,33 @@ P=(.venv/bin/python -m chromantis.experiment.planner)
 deadline=$(TZ=America/New_York date -d '2026-12-20 05:37:00' +%s)
 action=${1:?plan, launch, status or rank}
 shift
+if [[ $action == project || $action == projections ]]; then
+    if (( ! $# )); then set -- rp16-flu-pulse rp16-rsv-pulse rp16-covid-pulse; fi
+    for e in "$@"; do
+        case $e in
+            rp16-flu-pulse|rp16-rsv-pulse|rp16-covid-pulse) last=3;;
+            rp18-*) last=31;;
+            *) exit 2;;
+        esac
+        if [[ $action == projections ]]; then
+            echo "$e completed projection comparisons of $((last+1))"
+            find "data/experiments/rp18-projections/$e" -name paths.csv.gz | wc -l
+            continue
+        fi
+        (( $(date +%s) < deadline )) || exit 1
+        deps=()
+        if [[ -n ${AFTER:-} ]]; then deps=(--dependency="afterany:$AFTER"); fi
+        sbatch "${deps[@]}" --partition=general --array="0-$last%12" --job-name="rp18-map-$e" \
+            --time=01:30:00 --mem=10G --output=output/slurm/%x-%A_%a.log \
+            --wrap="bash $D/manage.sh map $e"
+    done
+    exit
+fi
+if [[ $action == map ]]; then
+    remaining=$((deadline - $(date +%s)))
+    (( remaining > 0 )) || exit 0
+    exec timeout -k 30 "$remaining" .venv/bin/python "$D/paths.py" "$1" "$SLURM_ARRAY_TASK_ID"
+fi
 if (( ! $# )); then mapfile -t studies < <(.venv/bin/python "$D/design.py"); set -- "${studies[@]}"; fi
 previous=${AFTER:-}
 if [[ $action == launch || $action == status ]]; then
@@ -49,7 +76,8 @@ for e in "$@"; do
             rank=$(sbatch --parsable --dependency="afterany:$previous" --partition=general --mem=48G \
                 --job-name="$e-rank" --time=03:00:00 --output=output/slurm/%x-%j.log \
                 --wrap="bash $D/manage.sh finish $e")
-            echo "$e score $rank";;
+            echo "$e score $rank"
+            AFTER=$previous bash "$D/manage.sh" project "$e";;
         worker|finish)
             remaining=$((deadline - $(date +%s)))
             (( remaining > 0 )) || exit 0
