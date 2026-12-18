@@ -303,6 +303,12 @@ def flu_finalists(fixed,forecasts,models,season=SEASON):
 PAIR = dict(flu=('weekly.donor_ed','weekly.rare'),rsv=('half.original','near.original'))
 
 
+def flu_outage(fixed):
+    """One national choice for both targets, all locations and the entire path."""
+    assert fixed['locations'][-1]=='US' and len(fixed['locations'])==52
+    return (fixed['age'][:,0,:-1]==0).sum(axis=1)<26
+
+
 def native_pool(folder,view,fixed,rate,pool,inputs,disease):
     sources = [rate+'.'+k for k in PAIR[disease]]
     seeds = inputs[sources[0]][2]
@@ -443,11 +449,27 @@ def rank(root,disease,jobs):
             x = np.concatenate(draws,axis=1)
             del draws
             evaluate(x,folder,name,seeds)
-            if disease in PAIR and name.partition('.')[2] in PAIR[disease]:
+            if (disease in PAIR and name.partition('.')[2] in PAIR[disease]) or (
+                    disease=='flu' and name.endswith('.weekly.ed')):
                 pool[name] = x
             del x
         if disease in PAIR:
             for rate in ('base','slow'):
+                if disease=='flu':
+                    late = flu_outage(fixed)
+                    sources = [rate+'.weekly.ed',rate+'.weekly.rare']
+                    seeds = inputs[sources[0]][2]
+                    np.testing.assert_array_equal(seeds,inputs[sources[1]][2])
+                    z = pool.pop(sources[0])
+                    z[late] = pool[sources[1]][late]
+                    key = 'native_switch' if rate=='base' else 'native_switch_slow'
+                    models[key] = sampled_quantiles(z)
+                    paths.append(path_scores(z,fixed,dict(inputs=view,model=key)))
+                    ids = np.random.default_rng(968).choice(z.shape[1],128,replace=False)
+                    np.savez_compressed(root/'fall'/f'{view}-{key}.npz',samples=z[:,ids],member=ids,
+                        source=np.array(sources)[late.astype(int)],seeds=seeds,q=models[key],levels=LEVELS,
+                        **{k:fixed[k] for k in ['locations','dates','targets','mask','truth','age']})
+                    del z
                 name,q,stats = native_pool(root/'fall',view,fixed,rate,pool,inputs,disease)
                 models[name] = q
                 paths.append(stats)
@@ -485,8 +507,9 @@ def rank(root,disease,jobs):
         for suffix in ('','_slow'):
             pairs.append(('current_ed'+suffix,'gap_blend'))
             pairs.append(('lift20'+suffix,'current_ed'+suffix))
-            pairs.extend(('native_pair'+suffix,k) for k in
+            pairs.extend((m+suffix,k) for m in ('native_pair','native_switch') for k in
                          ('tree','current_ed'+suffix,'lift20'+suffix,'gap_blend'))
+            pairs.append(('native_switch'+suffix,'native_pair'+suffix))
     if disease=='covid':
         pairs.extend([(k,'scaled_trees') for k in ('scaled_quarter','scaled_equal')])
         pairs.extend((k,'scaled_quarter') for k in ('lag_scale','lag_mix'))

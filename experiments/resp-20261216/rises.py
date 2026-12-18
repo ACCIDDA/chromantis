@@ -67,7 +67,7 @@ if GAPS=='synchrony':
 if GAPS=='release':
     RELEASE = ['prior','prior_wide','current_ed','split','split_wide','simple','combined','tree']
     RELEASE += ['lift20','holiday_levels','holiday_split','january','january_full']
-    METHODS = RELEASE+['donor_paths','combined_paths','native_pair']
+    METHODS = RELEASE+['donor_paths','combined_paths','native_pair','native_switch']
 
 
 def templates(rate):
@@ -175,7 +175,7 @@ def gap_margins(fixed,season,view,names):
     return {'previous':trees['mix'],'new_weekly':blend(names[2],names[1])}
 
 
-def gap_draws(banks,margins,i,sel):
+def gap_draws(banks,margins,i,sel,outage):
     result = {}
     if GAPS=='release':
         for j,keys in enumerate((RELEASE,['donor_paths'],['combined_paths'])):
@@ -188,6 +188,10 @@ def gap_draws(banks,margins,i,sel):
         x[:,:,0] = np.floor(x[:,:,0]+.5)
         x[:,:,1] = x[:,:,1].clip(0,.25)
         result['native_pair'] = x
+        # Select a whole bank before seeing outcomes. Never re-rank its draws.
+        from trajectory import round_draws
+        raw = banks[3 if outage else 0][i,sel].copy()
+        result['native_switch'] = round_draws(raw[None],'flu')[0]
         return result
     if GAPS=='synchrony':
         for name,bank in zip(LOSSES,banks,strict=True):
@@ -247,14 +251,17 @@ def collect(season,view,rate):
     banks = [draw_bank(files(jobs[k],season,view,STUDY),fixed,view,continuous=True) for k in names]
     ids = np.random.default_rng(968).choice(4096,128,replace=False)
     examples = {k:[] for k in METHODS}
-    pooled_q = []
+    pooled_q = {'native_pair':[],'native_switch':[]}
+    if GAPS=='release':
+        from refit import flu_outage
+        outage = flu_outage(fixed)
     rows,seed_rows,lag,spatial,counts = [],[],[],[],[]
     if MOVEMENT:
         from spatial_paths import score as spatial_score
     for i,day in enumerate(fixed['dates'][:,0]):
         def paths(sel):
             if GAPS:
-                return gap_draws(banks,weekly_q,i,sel)
+                return gap_draws(banks,weekly_q,i,sel,outage[i] if GAPS=='release' else False)
             q = weekly_q['staged' if MOVEMENT else 'common'][:,i]
             result = couple([b[i,sel] for b in banks],q,day,sel.start or 0)
             if MOVEMENT:
@@ -296,9 +303,9 @@ def collect(season,view,rate):
                         seed_rows.append(dict(seed=seed,model=method,target=target,n=len(y),ref=day,
                                               direction_rps=stat['direction_rps'].mean()))
         for method,z in paths(slice(None)).items():
-            if method=='native_pair':
+            if method in pooled_q:
                 from refit import sampled_quantiles
-                pooled_q.append(sampled_quantiles(z[None]))
+                pooled_q[method].append(sampled_quantiles(z[None]))
             keep = np.r_[ids[:64],4096+ids[:64]] if method in ('equal_paths','native_pair') else ids
             examples[method].append(z[keep])
             lag.extend(peak_lag.scores(z,fixed,i,past[i],method))
@@ -327,10 +334,11 @@ def collect(season,view,rate):
     folder = ROOT/f'{season}-{view}-{rate}'
     folder.mkdir(parents=True,exist_ok=True)
     if GAPS=='release':
-        weekly_q['native_pair'] = np.concatenate(pooled_q,axis=1)
+        weekly_q.update({k:np.concatenate(v,axis=1) for k,v in pooled_q.items()})
     np.savez_compressed(folder/'examples.npz',**{k:np.stack(v) for k,v in examples.items()},
                         seeds=seeds,templates=names,member=ids,
-                        **(dict(native_pair_member=np.r_[ids[:64],4096+ids[:64]]) if GAPS=='release' else {}),
+                        **(dict(native_pair_member=np.r_[ids[:64],4096+ids[:64]],
+                                native_switch_source=np.where(outage,names[3],names[0])) if GAPS=='release' else {}),
                         **({} if GAPS else dict(equal_paths_member=np.r_[ids[:64],4096+ids[:64]])),
                         **{k:fixed[k] for k in ['dates','targets','locations','mask','truth','age']},past=past)
     weekly_rows,issues = [],[]
@@ -372,6 +380,7 @@ def rank():
         pairs.append(('split_wide','prior_wide'))
         pairs.extend((k,'lift20') for k in ('holiday_levels','holiday_split'))
         pairs.extend((k,'holiday_split') for k in ('january','january_full'))
+        pairs.append(('native_switch','native_pair'))
     elif GAPS=='synchrony':
         pairs = [(k,'baseline') for k in METHODS if k!='baseline' and not k.endswith('_native')]
         pairs += [(k+'_native','baseline_native') for k in LOSSES[1:]]

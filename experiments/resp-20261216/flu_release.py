@@ -64,15 +64,27 @@ def forecasts(s,v,r,study=STUDY):
 
 def evaluate(study=FRESH['flu']):
     from compact_paths import compact
-    from refit import path_scores
+    from refit import flu_outage, path_scores
     pilot = study==FRESH['flu']
     tag = 'pilot' if pilot else 'confirmation'
     rows,tests,paths = [],[],[]
+    if pilot:
+        native = pd.read_csv(OUT/f'{study}-draws-issues.csv',parse_dates=['ref'])
     for s,v in product(PROBLEM.folds,('archived','reported')):
         weeks = []
         for r in ('base','slow'):
             info = dict(season=s,inputs=v,rate=r)
             f,choices = forecasts(s,v,r,study)
+            if pilot:
+                # Route the original 4096-member banks as a whole. Issue-level
+                # scores suffice since the choice is the same for every state.
+                late = f['dates'][flu_outage(f),0]
+                g = native[(native.season==s)&(native.inputs==v)]
+                for label in ('ed','rare'):
+                    arm = g[g.model==r+'.weekly.'+label]
+                    weeks.append(arm.assign(model='native_'+label,rate=r))
+                    take = arm.ref.isin(late)==(label=='rare')
+                    weeks.append(arm[take].assign(model='native_switch',rate=r))
             if pilot and v=='archived':
                 with np.load(ROOT/study/'rises'/f'{s}-{v}-{r}'/'examples.npz') as z:
                     for k in ('dates','truth','mask','age','locations','targets','past'):
@@ -93,6 +105,8 @@ def evaluate(study=FRESH['flu']):
             pairs = [(k,'prior') for k in choices if k!='prior']
             pairs.extend([('split_wide','prior_wide'),('split','tree'),('split','simple'),('split','split_half')])
             pairs.extend(('current_ed',k) for k in choices if k not in ('current_ed','prior'))
+            if pilot:
+                pairs.extend(('native_switch',k) for k in ('native_ed','native_rare','tree','current_ed'))
             for metric in ('wis','logwis'):
                 if means[metric].notna().all():
                     tests.extend(compare(means,pairs,metric,target=target,season=s,inputs=v))
@@ -113,7 +127,8 @@ def native_scores(issues):
         by = g.groupby(['ref','model'])
         assert by.rate.nunique().eq(2).all() and by.n.nunique().eq(1).all()
         means = by[['wis','logwis','n']].mean().reset_index()
-        pairs = [('native_pair',k) for k in ('tree','current_ed','prior','simple')]
+        pairs = [(m,k) for m in ('native_pair','native_switch') for k in ('tree','current_ed','prior','simple')]
+        pairs.append(('native_switch','native_pair'))
         for metric in ('wis','logwis'):
             if means[metric].notna().all():
                 tests.extend(compare(means,pairs,metric,target=t,season=s,inputs=v))
