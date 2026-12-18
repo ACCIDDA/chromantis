@@ -100,8 +100,12 @@ def draw_bank(paths, fixed, view, *, continuous=False, originals=None):
     assert np.isfinite(draws).all()
     if continuous:
         return draws
+    return round_draws(draws,disease)
+
+
+def round_draws(draws,disease):
     draws[:,:,:,0] = np.floor(draws[:,:,:,0].clip(min=0)+.5)
-    draws[:,:,:,1] = draws[:,:,:,1].clip(0,.25 if hub=='flusight' else 1.)
+    draws[:,:,:,1] = draws[:,:,:,1].clip(0,.25 if disease=='flu' else 1.)
     return draws
 
 
@@ -188,7 +192,14 @@ def collect(name,job):
         dates,locs = fixed['dates'],fixed['locations']
         for view in ['reported','archived']:
             originals = files(job,season,'reported') if ROOT.name=='rp16-covid-paths' else None
-            draws = draw_bank(files(job,season,view),fixed,view,originals=originals)
+            paths = files(job,season,view)
+            blend = ROOT.name=='rp16-rsv-delays' and name.endswith('.original')
+            draws = draw_bank(paths,fixed,view,originals=originals,continuous=blend)
+            if blend:
+                import rsv_mix
+                assert name in rsv_mix.NAMES
+                rsv_mix.collect(name,season,view,paths,draws,job['seeds'])
+                round_draws(draws,DISEASE)
             if DISEASE in ('covid','rsv'):
                 member = np.random.default_rng(968).choice(draws.shape[1],128,replace=False)
                 np.savez_compressed(DEST/f'{name}-{season}-{view}.npz',samples=draws[:,member],
@@ -237,6 +248,9 @@ def rank(names):
         assert sha256(meta['dataset'])==meta['dataset_sha256']
         stats = rsv_paths(d,for_hub(load(meta['dataset']),'rsv'),ROOT.name.removeprefix('rp16-'))
         stats.to_csv(OUT/f'{ROOT.name}-path-effects.csv',index=False)
+        if ROOT.name=='rp16-rsv-delays':
+            import rsv_mix
+            rsv_mix.rank()
     print(stat.xs(('archived',f'nhsn_{DISEASE}_admissions','intact'),level=('inputs','target','kind')).round(5).to_string())
 
 

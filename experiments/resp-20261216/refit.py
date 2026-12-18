@@ -307,6 +307,12 @@ def rank(root,disease,jobs):
             flu_blends(fixed,forecasts,models)
         else:
             respiratory_blends(disease,view,fixed,forecasts)
+            if disease=='rsv':
+                from rsv_mix import mixtures
+                blends = mixtures(fixed,models['base.half.original'],forecasts['tree'])
+                np.testing.assert_array_equal(blends['previous'],forecasts['half_admissions_neighbors_ed'])
+                for k in ('previous_fallback','neural','split','equal','quarter'):
+                    forecasts['rsv_'+k] = blends[k]
         for name,q in forecasts.items():
             if name in models:
                 np.testing.assert_array_equal(q,models[name])
@@ -357,6 +363,9 @@ def rank(root,disease,jobs):
     if disease=='covid':
         pairs.extend([(k,'scaled_trees') for k in ('scaled_quarter','scaled_equal')])
         pairs.append(('scaled_quarter','scaled_equal'))
+    if disease=='rsv':
+        pairs.extend(('rsv_split',k) for k in ('rsv_previous_fallback','rsv_neural','base.half.original',
+                                                'half_admissions_neighbors_ed','tree_parent'))
     assert len(pairs)==len(set(pairs))
     write_scores(root,rows,issues,paths,pairs)
 
