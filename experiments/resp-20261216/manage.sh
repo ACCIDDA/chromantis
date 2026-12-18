@@ -47,8 +47,8 @@ fi
 for e in "$@"; do
     workers=6; gpu=(--partition=jlessler --qos=normal --cpus-per-task=12 --mem=110G)
     case "$e" in
-        rp16-flu-refit|rp16-rsv-refit|rp16-covid-refit)
-            disease=${e#rp16-}; disease=${disease%-refit}
+        rp16-flu-refit|rp16-flu-holiday-refit|rp16-rsv-refit|rp16-covid-refit)
+            disease=${e#rp16-}; disease=${disease%%-*}
             problem=us-$disease-production-coverage; lanes=3; hours=5
             if [[ ${REFIT_LAB:-0} != 1 ]]; then
                 workers=4
@@ -152,7 +152,11 @@ print(sum(len(job['seeds']) for job in read_jobs(Path('data/experiments/$e'))))"
             "${P[@]}" status -e "$e" | awk -F '\t' 'NF>=5 {a[$1]++;next} {print} END {for(k in a)print k,a[k]}'
             if [[ $e == *-refit ]]; then .venv/bin/python "$D/refit.py" status "$e"; fi;;
         rank|rank-reported|rank-archived)
-            if [[ $e == *-refit ]]; then .venv/bin/python "$D/refit.py" rank "$e"; continue; fi
+            if [[ $e == *-refit ]]; then
+                .venv/bin/python "$D/refit.py" rank "$e"
+                if [[ $e == rp16-flu-holiday-refit ]]; then .venv/bin/python "$D/freeze.py" rank; fi
+                continue
+            fi
             if [[ $action != rank-archived ]]; then "${P[@]}" rank -e "$e" --no-report --allow-incomplete; fi
             if [[ $action != rank-reported ]]; then "${P[@]}" rank -e "$e" --inputs archived --no-report --allow-incomplete; fi;;
         *) exit 2;;

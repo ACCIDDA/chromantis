@@ -20,10 +20,9 @@ from seasons import phase, read_model
 from trajectory import direction, metrics
 
 
-def replay(root,disease,job,seed):
+def load_fit(root,job,seed):
     import torch
     from chromantis.experiment.fit import ForecastSlice
-    from chromantis.experiment.training import evaluate
     from chromantis.model.network import load_model
 
     run,_,done = seed_state(root,job['scenario'],seed)
@@ -41,6 +40,26 @@ def replay(root,disease,job,seed):
     model = ForecastSlice(model,problem.future_indices(scenario))
     with (fold/'nowcaster.pkl').open('rb') as stream:
         corrector = pickle.load(stream)
+    return model,corrector,problem,scenario
+
+
+def predict(model,corrector,scenario,ep,seed):
+    import torch
+    from chromantis.experiment.training import evaluate
+    assert not ep['target_available'].any() and not ep['filled'].any()
+    with TemporaryDirectory() as folder:
+        torch.manual_seed(seed+1000)
+        evaluate(model,corrector.apply_batch([ep]),512,'cpu',Path(folder),keep_samples=True)
+        with np.load(Path(folder)/'forecasts.npz') as f:
+            assert not f['mask'].any() and f['forecast_cutoff_utc'][0]==ep['forecast_cutoff_utc']
+            np.testing.assert_array_equal(f['target_dates'][0],ep['target_dates'])
+            np.testing.assert_array_equal(f['quantile_levels'],LEVELS)
+            assert ('samples' in f)==(scenario.decoder=='growth')
+            return {k:f[k] for k in ['quantiles','samples'] if k in f}
+
+
+def replay(root,disease,job,seed):
+    model,corrector,problem,scenario = load_fit(root,job,seed)
     saved = {}
     for view in views(disease):
         eps = snapshots(disease,view)
@@ -52,15 +71,7 @@ def replay(root,disease,job,seed):
             # The November 11 issue is the only change in the Thursday replay.
             key = ep['forecast_cutoff_utc']
             if key not in saved:
-                with TemporaryDirectory() as folder:
-                    torch.manual_seed(seed+1000)
-                    evaluate(model,corrector.apply_batch([ep]),512,'cpu',Path(folder),keep_samples=True)
-                    with np.load(Path(folder)/'forecasts.npz') as f:
-                        assert not f['mask'].any() and f['forecast_cutoff_utc'][0]==key
-                        np.testing.assert_array_equal(f['target_dates'][0],ep['target_dates'])
-                        np.testing.assert_array_equal(f['quantile_levels'],LEVELS)
-                        assert ('samples' in f)==(scenario.decoder=='growth')
-                        saved[key] = {k:f[k] for k in ['quantiles','samples'] if k in f}
+                saved[key] = predict(model,corrector,scenario,ep,seed)
             results.append(saved[key])
         dest = root/'fall'/job['name']/view
         dest.mkdir(exist_ok=True,parents=True)
