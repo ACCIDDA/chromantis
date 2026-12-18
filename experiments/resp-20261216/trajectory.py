@@ -188,6 +188,11 @@ def metrics(x,y,count):
 def collect(name,job):
     blocks = []
     pulse = []
+    links = []
+    link = False
+    if ROOT.name=='rp16-covid-amplitude':
+        import covid_link
+        link = name in covid_link.TEMPLATES
     rows,issues = [],[]
     DEST.mkdir(exist_ok=True)
     for season in PROBLEM.folds:
@@ -198,7 +203,10 @@ def collect(name,job):
             originals = files(job,season,'reported') if ROOT.name=='rp16-covid-paths' else None
             paths = files(job,season,view)
             blend = ROOT.name=='rp16-rsv-delays' and name.endswith('.original')
-            draws = draw_bank(paths,fixed,view,originals=originals,continuous=blend)
+            draws = draw_bank(paths,fixed,view,originals=originals,continuous=blend or link)
+            if link:
+                links.extend(covid_link.confirmation(name,season,view,draws,fixed))
+                round_draws(draws,DISEASE)
             if blend:
                 import rsv_mix
                 assert name in rsv_mix.NAMES
@@ -250,6 +258,8 @@ def collect(name,job):
     d = pd.concat(blocks,ignore_index=True)
     if pulse:
         pd.concat(pulse).to_csv(DEST/f'{name}-pulse.csv',index=False)
+    if link:
+        pd.DataFrame(links).to_csv(DEST/f'{name}-link.csv',index=False)
     if SCORE_DRAWS:
         pd.DataFrame(rows).to_csv(DEST/f'{name}-weekly.csv',index=False)
         pd.concat(issues).to_csv(DEST/f'{name}-issues.csv',index=False)
@@ -273,6 +283,9 @@ def rank(names):
     stat = d.groupby(['name',*keys[:4]]).mean(numeric_only=True)
     stat['n'] = d.groupby(['name',*keys[:4]]).size()
     stat.to_csv(OUT/f"{ROOT.name.removeprefix('rp16-')}-trajectories.csv")
+    if ROOT.name=='rp16-covid-amplitude':
+        import covid_link
+        covid_link.rank(DEST)
     if SCORE_DRAWS:
         models = set(names)
         if ROOT.name=='rp16-flu-pulse':
