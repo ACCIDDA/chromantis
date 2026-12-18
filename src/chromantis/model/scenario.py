@@ -222,6 +222,8 @@ MEANING = {
                         'and Thanksgiving within the newest reported weeks or the four target weeks; zero elsewhere), so the network can '
                         'learn holiday effects without the annual phase that encodes a typical season timing (2026-12-08).',
     'holiday_append': 'With annual_calendar: keep the three calendar features and append the holiday-window features (2026-12-08).',
+    'holiday_gain': 'Growth decoder: scale zero-initialized, learned offsets for the Christmas and following target weeks.',
+    'holiday_relative': 'Subtract the offset for the last available week of each input series from its forecast offsets.',
     'fixed_holidays': 'Build appended holiday windows from the real date before randomizing seasonal timing during training.',
     'calendar_jitter': 'Training only: shift each example\'s calendar date by a uniform random offset within +/- this many days, so '
                        'the network cannot tie the turn to a fixed date; off at validation and scoring (2026-12-08).',
@@ -380,6 +382,8 @@ class Scenario:
     annual_calendar: bool = True
     holiday_calendar: bool = False
     holiday_append: bool = False
+    holiday_gain: float = 0.
+    holiday_relative: bool = False
     fixed_holidays: bool = False
     calendar_jitter: int = 0
     location_embedding: int = 0
@@ -631,6 +635,10 @@ class Scenario:
             raise ValueError('A conditional-VAE latent needs a sampled MLP model')
         if self.fixed_holidays and (not self.annual_calendar or not self.holiday_append or self.holiday_calendar or self.calendar_jitter <= 0):
             raise ValueError('fixed_holidays needs annual_calendar, holiday_append and positive calendar_jitter')
+        if self.holiday_gain < 0 or (self.holiday_gain and (self.decoder!='growth' or not self.annual_calendar)):
+            raise ValueError('Holiday offsets require nonnegative gain, annual calendar and growth paths')
+        if self.holiday_relative and not self.holiday_gain:
+            raise ValueError('Relative holiday offsets need positive gain')
         if not 0 <= self.signal_dropout < 1:
             raise ValueError('signal_dropout must be in [0, 1)')
         if self.decoder == 'growth' and (self.encoder in ('series_mlp', 'series_mixer') or self.heads != 'shared'
@@ -709,6 +717,7 @@ class Scenario:
                     adapter_width=self.adapter_width, pathogen_adapter=self.pathogen_adapter,
                     **({'pathogen_inputs': True} if self.pathogen_inputs else {}),
                     holiday_append=self.holiday_append, fixed_holidays=self.fixed_holidays, calendar_jitter=self.calendar_jitter,
+                    **(dict(holiday_gain=self.holiday_gain,holiday_relative=self.holiday_relative) if self.holiday_gain else {}),
                     location_embedding=self.location_embedding,
                     us_error=self.us_error, growth_anchor=self.growth_anchor, bottleneck=self.bottleneck,
                     reconstruct_inputs=bool(self.autoencoder_weight or self.autoencoder_pretrain_steps),

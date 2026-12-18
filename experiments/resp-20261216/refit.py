@@ -154,7 +154,7 @@ def sampled_quantiles(x):
     return q
 
 
-def weekly(q,fixed,info):
+def weekly(q,fixed,info,holiday=False):
     rows,issues = [],[]
     for c,target in enumerate(fixed['targets']):
         mask = fixed['mask'][:,:,c]
@@ -169,6 +169,10 @@ def weekly(q,fixed,info):
                       both_fresh=state&both,either_gap=state&~both,
                       absent=state&(age<0),later=state&(h>=2),latest_three=state&(i>=len(fixed['dates'])-3))
         groups.update({f'h{j}':state&(h==j) for j in range(4)})
+        if holiday:
+            import christmas
+            masks = christmas.groups(fixed['dates'][i,h],h,info['season'])
+            groups.update({k:state&take for k,take in masks.items()})
         if 'past' in fixed:
             rising = state & np.isfinite(fixed['past'][i,c,l])
             current = state & (fixed['age'][i,0,l]==0)

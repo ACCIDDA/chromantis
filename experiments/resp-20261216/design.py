@@ -216,6 +216,38 @@ def flu_synchrony():
     (HERE/'rp16-flu-synchrony.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def flu_pulse():
+    problem = Problem.load('problems/us-flu-short-term-coverage.json')
+    prior = json.loads((HERE/'rp16-flu-gap-confirm.json').read_text())
+    candidates,parents = {},{}
+    for rate in ('base','slow'):
+        for arm in ('ed','both'):
+            prefix = f'{rate}.weekly.{arm}'
+            base = Scenario.from_string(prior['candidates'][prefix])
+            for label,gain,relative in [('baseline',0.,False),('absolute',4.,False),('light',1.,True),
+                                        ('relative',4.,True),('strong',16.,True)]:
+                model = replace(base,holiday_gain=gain,holiday_relative=relative)
+                problem.validate_scenario(model)
+                key = f'{prefix}.{label}'
+                candidates[key] = model.scenario_string
+                if gain:
+                    parents[key] = prefix+'.baseline'
+    assert len(set(candidates.values()))==20
+    study = dict(description=(
+        'Flu holiday MLP with weekly variation, signed changes weight 2 and simulated preliminary '
+        'reports. Hide the latest ED week in half the training examples, with or without nationwide '
+        'gaps. Use revised admissions and ED for four recent and four future weeks. Hold out 2024–25 '
+        'and 2025–26 separately from 2022–23 through 2025–26. Learn two offsets per target for the '
+        'week containing Christmas and the next week. Primary contrast subtracts the offset for '
+        'the last available report, gain 4 versus the same fits without offsets. Test gain 1 and '
+        '16 and no subtraction. Compare Christmas and New Year WIS in each season averaged over '
+        'both rates and both masking schemes, then peak timing, reversals and direction on the '
+        'five affected forecasts. Check January and full-season harm. Replay archived Wednesday '
+        'inputs with gaps and with revised fills. The two test holidays informed this experiment.'),
+        candidates=candidates,parents=parents,seeds=list(range(560,568)))
+    (HERE/'rp16-flu-pulse.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def covid_amplitude():
     problem = Problem.load('problems/us-covid-short-term-coverage.json')
     prior = json.loads((HERE/'rp16-covid-turns.json').read_text())
@@ -653,6 +685,7 @@ def main():
     flu_delays(flu)
     gap_confirmation(flu)
     flu_synchrony()
+    flu_pulse()
     flu_sources(flu)
     flu_waves(flu)
     wave_confirmation(flu)

@@ -21,6 +21,38 @@ def saturday(year):
     return np.datetime64((day+pd.Timedelta(days=(5-day.weekday())%7)).date())
 
 
+def groups(dates,h,season):
+    week = (dates-saturday(season[:4])).astype('timedelta64[D]').astype(int)//7
+    holiday = (week==0)|(week==1)
+    return dict(holidays=holiday,christmas=week==0,following=week==1,
+                holidays_early=holiday&(h<2),holidays_later=holiday&(h>=2),
+                january=(week>=2)&(week<=5),outside=~holiday)
+
+
+def pulse(draws,fixed,info):
+    """Compare the five four-week forecasts overlapping either holiday week."""
+    from refit import path_scores, sampled_quantiles
+    season = info['season']
+    ix = groups(fixed['dates'],np.arange(4),season)['holidays'].any(1)
+    assert ix.sum()==5
+    window = {k:fixed[k][ix] for k in ('dates','mask','past','truth')}
+    window.update(locations=fixed['locations'],targets=fixed['targets'])
+    x = draws[ix]
+    scores = [path_scores(x,window,info)]
+    updated = None
+    if info['model'].endswith('.baseline'):
+        # Apply the earlier two-winter adjustment to the identical draws.
+        changed = dict(info,model=info['model'].removesuffix('baseline')+'posthoc')
+        revised = transform(x,adjustment(window['dates'],season)[:,None]).astype(x.dtype)
+        scores.append(path_scores(revised,window,changed))
+        updated = ix,sampled_quantiles(revised),changed
+    d = pd.concat(scores,ignore_index=True)
+    by = d.assign(area=np.where(d.location=='US','US','states')).groupby(
+        ['season','inputs','target','model','area','ref'])
+    stats = by[['peak_week_rps','peak_wis','peak_logwis','large_brier','direction_rps','change_wis']].mean()
+    return stats.assign(n=by.size(),n_rising=by.rising.sum()).reset_index(),updated
+
+
 def curvature(years=EARLY,spacing=1):
     with np.load(PANEL) as p:
         dates = p['dates'].astype('datetime64[D]')

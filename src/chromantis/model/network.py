@@ -425,7 +425,7 @@ class Model(nn.Module):
                  target_groups=(), target_input_indices=(), growth_anchor=False, decoder_blocks=0,
                  location_groups=None, bottleneck=0, reconstruct_inputs=False, latent_model='fixed', shared_wave='none',
                  predict_masked_signals=False, future_signal_covariates=None, season_context=False, holiday_calendar=False,
-                 holiday_append=False, calendar_jitter=0, fixed_holidays=False,
+                 holiday_append=False, calendar_jitter=0, fixed_holidays=False, holiday_gain=0., holiday_relative=False,
                  turn_width=0., season_code=0, season_draw=False, adapter_width=0, pathogen_adapter=False,
                  pathogen_inputs=False, input_pathogen=None, season_trace='none', local_weeks=0, long_season=False,
                  empty_anchor='default', path_basis='acceleration', continuations='none', path_sizes=(),
@@ -570,6 +570,9 @@ class Model(nn.Module):
             from .shared_wave import SharedWave
             self.wave = SharedWave(width, latent, local, decoder, decoder_blocks, shared_wave)
         elif decoder == 'growth':
+            if holiday_gain:
+                self.config.update(holiday_gain=holiday_gain,holiday_relative=holiday_relative)
+                self.holiday_offsets = nn.Parameter(torch.zeros(2,targets))
             if path_basis != 'acceleration':
                 self.config['path_basis'] = path_basis
             if weekly_noise:
@@ -1085,6 +1088,12 @@ class Model(nn.Module):
                     level = torch.where(seen[:, :, c].any(1), latest[:, c], .001)
                     anchor[:, c] = torch.logit(level.clamp(*ED_BOUNDS))
             paths = self.growth_head(self.norm(growth_context)[:, None], z, local_z, anchor)
+            if config.get('holiday_gain'):
+                # Anchor dates vary with the actual gaps and training masks. Use
+                # the unjittered issue calendar. Reconstruction remains unchanged.
+                effect = holiday_shift(real_date,config['horizons'],seen,last,
+                                       self.holiday_offsets*config['holiday_gain'],config['holiday_relative'])
+                paths = paths + effect[None]
             result = torch.empty_like(paths)
             for c, unit in enumerate(config['target_units']):
                 result[:, :, :, c] = ((paths[:, :, :, c].exp() - .5).clamp_min(0) if unit == 'count'
@@ -1173,6 +1182,19 @@ def jitter_calendar(calendar, days):
     a = d * (2 * math.pi / 365.25)
     s, c = calendar[:, 0], calendar[:, 1]
     return torch.stack((s * a.cos() + c * a.sin(), c * a.cos() - s * a.sin(), calendar[:, 2] + d / 182), -1)
+
+
+def holiday_shift(calendar,horizons,seen,last,weights,relative):
+    """Offsets in log counts or log odds, shared by all members and locations."""
+    origin = (calendar[:,2]*182).round()[:,None,None,None]
+    lead = calendar.new_tensor(horizons)[None,:,None,None]
+    def offset(day):
+        return ((day>=0)&(day<7))*weights[0,:,None] + ((day>=7)&(day<14))*weights[1,:,None]
+    value = offset(origin+7*lead)
+    if relative:
+        age = seen.shape[1]-1-last
+        value = value - offset(origin-7*age[:,None])*seen.any(1)[:,None]
+    return value*(lead>0)
 
 
 def holiday_features(calendar):

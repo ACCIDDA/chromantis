@@ -14,7 +14,7 @@ from strict import replay_path
 ROOT = Path('data/experiments')/(sys.argv[2] if __name__=='__main__' else 'rp16-flu')
 DEST = ROOT/'trajectories'
 DISEASE = ROOT.name.split('-')[1]
-SCORE_DRAWS = ROOT.name in ('rp16-flu-gap-confirm','rp16-flu-synchrony','rp16-rsv-delays',
+SCORE_DRAWS = ROOT.name in ('rp16-flu-gap-confirm','rp16-flu-synchrony','rp16-flu-pulse','rp16-rsv-delays',
                              'rp16-covid-movement','rp16-covid-amplitude')
 
 
@@ -187,6 +187,7 @@ def metrics(x,y,count):
 
 def collect(name,job):
     blocks = []
+    pulse = []
     rows,issues = [],[]
     DEST.mkdir(exist_ok=True)
     for season in PROBLEM.folds:
@@ -213,9 +214,21 @@ def collect(name,job):
                     fixed['age'] = f['age']
                 fixed['past'] = archived_rises(DISEASE,season,fixed)
                 q = sampled_quantiles(draws)
-                r,w = weekly(q,fixed,dict(model=name,season=season,inputs=view))
+                info = dict(model=name,season=season,inputs=view)
+                holiday = ROOT.name=='rp16-flu-pulse'
+                r,w = weekly(q,fixed,info,holiday)
                 rows.extend(r)
                 issues.extend(w)
+                if holiday:
+                    import christmas
+                    stats,updated = christmas.pulse(draws,fixed,info)
+                    pulse.append(stats)
+                    if updated is not None:
+                        ix,q_new,changed = updated
+                        q[:,ix] = q_new
+                        r,w = weekly(q,fixed,changed,holiday)
+                        rows.extend(r)
+                        issues.extend(w)
             if DISEASE in ('covid','rsv'):
                 member = np.random.default_rng(968).choice(draws.shape[1],128,replace=False)
                 np.savez_compressed(DEST/f'{name}-{season}-{view}.npz',samples=draws[:,member],
@@ -235,6 +248,8 @@ def collect(name,job):
             del draws
             print(name,season,view,flush=True)
     d = pd.concat(blocks,ignore_index=True)
+    if pulse:
+        pd.concat(pulse).to_csv(DEST/f'{name}-pulse.csv',index=False)
     if SCORE_DRAWS:
         pd.DataFrame(rows).to_csv(DEST/f'{name}-weekly.csv',index=False)
         pd.concat(issues).to_csv(DEST/f'{name}-issues.csv',index=False)
@@ -259,11 +274,17 @@ def rank(names):
     stat['n'] = d.groupby(['name',*keys[:4]]).size()
     stat.to_csv(OUT/f"{ROOT.name.removeprefix('rp16-')}-trajectories.csv")
     if SCORE_DRAWS:
+        models = set(names)
+        if ROOT.name=='rp16-flu-pulse':
+            models.update(m.removesuffix('baseline')+'posthoc' for m in names if m.endswith('.baseline'))
+            pulse = pd.concat(pd.read_csv(DEST/f'{m}-pulse.csv') for m in names)
+            assert pulse.groupby(['season','inputs','target','area','ref']).model.nunique().eq(len(models)).all()
+            pulse.to_csv(OUT/'flu-pulse-paths.csv',index=False)
         for label in ('weekly','issues'):
             scores = pd.concat(pd.read_csv(DEST/f'{m}-{label}.csv') for m in names)
             cells = ['target','season','inputs','group' if label=='weekly' else 'ref']
             by = scores.groupby(cells)
-            assert by.n.nunique().eq(1).all() and by.model.nunique().eq(len(names)).all()
+            assert by.n.nunique().eq(1).all() and by.model.nunique().eq(len(models)).all()
             scores.to_csv(OUT/f'{ROOT.name}-draws-{label}.csv',index=False)
     if ROOT.name in ('rp16-rsv-context','rp16-rsv-delays'):
         import json
