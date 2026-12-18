@@ -297,7 +297,9 @@ if __name__=='__main__':
         rank()
         if FORWARD:
             from long_weights import evaluate
+            import declines
             evaluate()
+            declines.evaluate()
     else:
         planned = {root:{j['name']:j for j in read_jobs(root)} for root in {ROOT,SHORT}}
         for p in PREFIX:
