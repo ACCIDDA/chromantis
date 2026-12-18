@@ -212,6 +212,8 @@ def projected(x,folder,view,fixed,template,seeds,forecasts):
                 if name in ('covid_admissions_tree_ed','covid_admissions_staged_ed','tilted_admissions_staged_ed'):
                     assert fixed['locations'][-1]=='US'
                     variants.update(count_noise.perturb(samples,fixed['dates'][i,0]))
+                    if name=='covid_admissions_staged_ed':
+                        variants.update(count_noise.slope_shocks(samples,fixed['dates'][i,0]))
                 for label,z in variants.items():
                     if label!=method:
                         np.testing.assert_array_equal(np.quantile(z,LEVELS,axis=0),q[:,i])

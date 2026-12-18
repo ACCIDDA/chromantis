@@ -43,7 +43,8 @@ METHODS.extend(SLOPES)
 NOISE = count_noise.METHODS if DISEASE=='covid' else []
 METHODS.extend(NOISE)
 EXTRA = []
-if os.getenv('COVID_MOVEMENT')=='1':
+MOVEMENT = os.getenv('COVID_MOVEMENT')=='1'
+if MOVEMENT:
     assert DISEASE=='covid'
     STUDY = STRICT.with_name('rp16-covid-movement')
     ROOT = STUDY/'rises'
@@ -52,6 +53,8 @@ elif DISEASE=='covid':
     # Distinguish independent weekly variation from the loss on signed changes.
     EXTRA = ['noise','light']
 METHODS.extend(EXTRA)
+if MOVEMENT:
+    METHODS.extend([*count_noise.DRIFTS,'changes_half'])
 
 
 def templates(rate):
@@ -101,6 +104,17 @@ def common(fixed,season,view):
     return q['half_admissions_neighbors_ed' if DISEASE=='rsv' else 'covid_admissions_half_ed']
 
 
+def staged_ed(q,fixed,season,view):
+    from covid_ed import weekly_models
+    folder = STRICT.with_name('rp16-resp-trees-confirm')/f'covid-{season}'
+    with np.load(folder/f'{view}-weekly.npz') as tree:
+        np.testing.assert_array_equal(tree['parent'],fixed['covid'])
+        np.testing.assert_array_equal(tree['half'],fixed['half'])
+        result = q.copy()
+        result[:,:,:,1] = weekly_models(fixed,tree)['later_equal'].swapaxes(0,1)
+    return result
+
+
 def couple(banks,q,day,offset=0):
     # Shared transformations across all seeds. Never mix members independently by week.
     a,b = [np.argsort(v,axis=0,kind='stable') for v in banks[:2]]
@@ -115,6 +129,10 @@ def couple(banks,q,day,offset=0):
             result[name] = z
     for name,bank in zip(EXTRA,banks[2:],strict=True):
         result[name] = match_quantiles(bank.argsort(axis=0,kind='stable'),q)
+    if MOVEMENT:
+        for name,z in count_noise.slope_shocks(changes,day,offset):
+            np.testing.assert_array_equal(np.quantile(z,LEVELS,axis=0),q)
+            result[name] = z
     return result
 
 
@@ -161,18 +179,28 @@ def collect(season,view,rate):
     jobs = {j['name']:j for j in read_jobs(STUDY)}
     names = templates(rate)
     weekly_q = gap_margins(fixed,season,view,names) if GAPS else dict(common=common(fixed,season,view))
+    if MOVEMENT:
+        weekly_q['staged'] = staged_ed(weekly_q['common'],fixed,season,view)
     seeds = jobs[names[0]]['seeds']
     assert all(seeds==jobs[k]['seeds'] for k in names) and len(seeds)==8
     banks = [draw_bank(files(jobs[k],season,view,STUDY),fixed,view,continuous=True) for k in names]
     ids = np.random.default_rng(968).choice(4096,128,replace=False)
     examples = {k:[] for k in METHODS}
-    rows,seed_rows,lag = [],[],[]
+    rows,seed_rows,lag,spatial = [],[],[],[]
+    if MOVEMENT:
+        from spatial_paths import score as spatial_score
     for i,day in enumerate(fixed['dates'][:,0]):
         def paths(sel):
             if GAPS:
                 return gap_draws(banks,weekly_q,i,sel)
-            q = weekly_q['common'][:,i]
-            return couple([b[i,sel] for b in banks],q,day,sel.start or 0)
+            q = weekly_q['staged' if MOVEMENT else 'common'][:,i]
+            result = couple([b[i,sel] for b in banks],q,day,sel.start or 0)
+            if MOVEMENT:
+                # Repeat the same 4096-member trajectory template with the earlier ED blend.
+                order = banks[1][i,sel].argsort(axis=0,kind='stable')
+                result['changes_half'] = match_quantiles(order,weekly_q['common'][:,i])
+                np.testing.assert_array_equal(result['changes_half'][:,:,0],result['changes'][:,:,0])
+            return result
 
         # Repeat the direction assessment seed by seed within each weekly forecast.
         # Sorting within each seed here keeps changes in spread between fits out of this check.
@@ -195,6 +223,11 @@ def collect(season,view,rate):
             keep = np.r_[ids[:64],4096+ids[:64]] if method=='equal_paths' else ids
             examples[method].append(z[keep])
             lag.extend(peak_lag.scores(z,fixed,i,past[i],method))
+            if MOVEMENT:
+                ok = fixed['mask'][i,:,:,:-1].all((0,2))
+                if ok.any():
+                    for stat in spatial_score(z[...,:-1],fixed['truth'][i,:,:,:-1],ok):
+                        spatial.append(dict(ref=day,model=method,**stat))
             for c,target in enumerate(fixed['targets']):
                 take = fixed['mask'][i,:,c].all(0)
                 if not take.any():
@@ -221,6 +254,8 @@ def collect(season,view,rate):
     pd.DataFrame(weekly_rows).to_csv(folder/'weekly.csv',index=False)
     pd.DataFrame(seed_rows).to_csv(folder/'seed.csv',index=False)
     pd.concat(lag).to_csv(folder/'lag.csv.gz',index=False)
+    if MOVEMENT:
+        pd.DataFrame(spatial).to_csv(folder/'spatial.csv',index=False)
     pd.concat(rows).to_csv(folder/'tmp.csv.gz',index=False)
     (folder/'tmp.csv.gz').replace(folder/'paths.csv.gz')
 
@@ -231,6 +266,9 @@ def rank():
              ('equal_paths','changes'),('equal_paths','usual')]
     pairs.extend((k,b) for k in NOISE for b in ('usual','changes'))
     pairs.extend((k,b) for k in EXTRA for b in ('usual','changes','random_trend','noise') if k!=b)
+    if MOVEMENT:
+        pairs.extend((k,b) for k in count_noise.DRIFTS for b in ('changes','random_trend','move'))
+        pairs.extend([('shared_slope','separate_slope'),('changes','changes_half')])
     if GAPS:
         pairs = [(k,b) for k in METHODS[1:] for b in METHODS[:2] if k!=b]+[('both_paths','ed_paths')]
         pairs.extend((k,'ed_paths') for k in SLOPES)
@@ -294,6 +332,14 @@ def rank():
     pd.DataFrame(uncertainty).to_csv(str(dest)+'-uncertainty.csv',index=False)
     pd.concat(weekly_rows).to_csv(str(dest)+'-weekly.csv',index=False)
     pd.concat(seed_rows).to_csv(str(dest)+'-seeds.csv',index=False)
+    if MOVEMENT:
+        spatial = pd.concat(pd.read_csv(ROOT/f'{s}-{v}-{r}'/'spatial.csv').assign(
+            season=s,inputs=v,rate=r) for s,v,r in CASES)
+        keys = ['season','inputs','rate','outcome']
+        by = spatial.groupby(keys+['ref'])
+        assert by.model.nunique().eq(len(METHODS)).all() and by.actual.nunique().eq(1).all()
+        grouped = spatial.groupby(keys+['model'])
+        grouped.mean(numeric_only=True).assign(n=grouped.size()).to_csv(OUT/f'{STUDY.name}-spatial.csv')
     print(d.query("group=='rising' and area=='states' and inputs=='archived' and rate=='base'").pivot(
         index=['season','target','n'],columns='model',values='direction_rps').round(5).to_string())
 

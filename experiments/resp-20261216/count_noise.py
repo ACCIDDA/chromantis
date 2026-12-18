@@ -10,10 +10,31 @@ from fall import LEVELS, OUT, loss
 from trajectory import direction, metrics
 
 METHODS = ['weekly_variation','wider_trend','random_trend']
+DRIFTS = ['separate_slope','shared_slope']
 
 
 def normal(x):
     return ndtri((rankdata(x,axis=0)-.5)/len(x))
+
+
+def slope_shocks(x,day,offset=0):
+    """Increase trend uncertainty in draws already trained with weekly fluctuations.
+
+    Keep the same admission innovations in both arms. ED gets either a
+    separate slope or the very same one. Half of slope variance is national.
+    """
+    assert x.shape[1:]==(4,2,52)
+    rng = np.random.default_rng([190621,int(np.datetime64(day,'D').astype(int))])
+    z = rng.standard_normal((offset+len(x),1,2,52))[offset:]
+    z[...,:-1] = (z[...,:-1]+z[...,[-1]])/np.sqrt(2)
+    time = (np.arange(4)-1.5)[:,None,None]
+    rank = normal(x)
+    values = np.sort(x,axis=0)
+    for name,noise in zip(DRIFTS,(z,z[:,:,:1]),strict=True):
+        result = np.empty_like(x)
+        order = np.argsort(rank+.30*time*noise,axis=0,kind='stable')
+        np.put_along_axis(result,order,values,axis=0)
+        yield name,result
 
 
 def perturb(x,day,offset=0,sd=1.5):
