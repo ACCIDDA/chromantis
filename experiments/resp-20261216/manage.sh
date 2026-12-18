@@ -57,7 +57,7 @@ for e in "$@"; do
             test -s "data/experiments/rp16-fall-inputs/$disease-archived-tasks.npz"
             if [[ $disease != flu ]]; then test -s "data/experiments/rp16-fall-inputs/$disease-thursday-tasks.npz"; fi;;
         rp16-flu) problem=us-flu-short-term-coverage; lanes=4; hours=8;;
-        rp16-flu-changes|rp16-flu-sources|rp16-flu-waves|rp16-flu-wave-confirm|rp16-flu-confirm|rp16-flu-delays|rp16-flu-gap-confirm|rp16-flu-persistence)
+        rp16-flu-changes|rp16-flu-sources|rp16-flu-waves|rp16-flu-wave-confirm|rp16-flu-confirm|rp16-flu-delays|rp16-flu-gap-confirm|rp16-flu-persistence|rp16-flu-synchrony)
             problem=us-flu-short-term-coverage; lanes=3; hours=8; workers=4
             gpu=(--partition=l40-gpu --qos=gpu_access --cpus-per-task=6 --mem=48G);;
         rp16-joint) problem=us-respiratory-joint-short-term-coverage; lanes=3; hours=44;;

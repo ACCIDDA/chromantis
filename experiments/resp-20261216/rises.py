@@ -32,7 +32,7 @@ if os.getenv('RSV_CONTEXT')=='1':
     RATES = ('base','slow','base-masked','slow-masked')
 GAPS = os.getenv('FLU_GAPS')
 if GAPS:
-    assert DISEASE=='flu' and GAPS in ('delays','gap-confirm')
+    assert DISEASE=='flu' and GAPS in ('delays','gap-confirm','synchrony')
     STUDY = STRICT.with_name('rp16-flu-'+GAPS)
 ROOT = STUDY/'rises'
 CASES = [(s,v,r) for s in PROBLEM.folds for v in ('archived','reported') for r in RATES]
@@ -56,9 +56,14 @@ elif DISEASE=='covid':
 METHODS.extend(EXTRA)
 if MOVEMENT:
     METHODS.extend([*count_noise.DRIFTS,'changes_half'])
+if GAPS=='synchrony':
+    LOSSES = ['baseline','local','collective','light','mixed','heavy']
+    METHODS = LOSSES + [k+'_fixed' for k in LOSSES[1:]] + [k+'_native' for k in LOSSES]
 
 
 def templates(rate):
+    if GAPS=='synchrony':
+        return [f'{rate}.weekly.ed.{k}' for k in LOSSES]
     if DISEASE=='covid':
         stem = rate if STUDY.name=='rp16-covid-movement' else f'growth.{rate}.paths'
         return [stem+'.'+k for k in ['usual','changes',*EXTRA]]
@@ -144,17 +149,34 @@ def gap_margins(fixed,season,view,names):
     ref = margins(fixed,tree_quantiles(season,view))
     # Use the ED-delay network for the ED quantiles and the network trained
     # with both kinds of gaps for admissions. Joint ranks still come from one model.
-    q = trees['mix'].copy()
-    for c,name in enumerate((names[2],names[1])):
-        with np.load(STUDY/'paired'/name/f'flu-{season}-{view}.npz') as f:
-            for key in ('dates','locations','targets'):
-                np.testing.assert_array_equal(f[key],fixed[key])
-            q[:,:,:,c] = combination(fixed,ref,trees,f['q'])[:,:,:,c]
-    return {'previous':trees['mix'],'new_weekly':q}
+    def blend(both,ed):
+        q = trees['mix'].copy()
+        for c,name in enumerate((both,ed)):
+            with np.load(STUDY/'paired'/name/f'flu-{season}-{view}.npz') as f:
+                for key in ('dates','locations','targets'):
+                    np.testing.assert_array_equal(f[key],fixed[key])
+                q[:,:,:,c] = combination(fixed,ref,trees,f['q'])[:,:,:,c]
+        return q
+    if GAPS=='synchrony':
+        return {k:blend(name.replace('.ed.','.both.'),name) for k,name in zip(LOSSES,names,strict=True)}
+    return {'previous':trees['mix'],'new_weekly':blend(names[2],names[1])}
 
 
 def gap_draws(banks,margins,i,sel):
     result = {}
+    if GAPS=='synchrony':
+        for name,bank in zip(LOSSES,banks,strict=True):
+            raw = bank[i,sel]
+            native = raw.copy()
+            native[:,:,0] = np.floor(native[:,:,0]+.5)
+            native[:,:,1] = native[:,:,1].clip(0,.25)
+            result[name+'_native'] = native
+            order = np.argsort(raw,axis=0,kind='stable')
+            _,ranks = next(smooth_orders(order,{'trend':SMOOTH['trend']}))
+            result[name] = match_quantiles(ranks,margins[name][:,i])
+            if name!='baseline':
+                result[name+'_fixed'] = match_quantiles(ranks,margins['baseline'][:,i])
+        return result
     for j,name in enumerate(METHODS[1:4]):
         order = np.argsort(banks[j][i,sel],axis=0,kind='stable')
         _,ranks = next(smooth_orders(order,{'trend':SMOOTH['trend']}))
@@ -272,7 +294,11 @@ def rank():
     if MOVEMENT:
         pairs.extend((k,b) for k in count_noise.DRIFTS for b in ('changes','random_trend','move'))
         pairs.extend([('shared_slope','separate_slope'),('changes','changes_half')])
-    if GAPS:
+    if GAPS=='synchrony':
+        pairs = [(k,'baseline') for k in METHODS if k!='baseline' and not k.endswith('_native')]
+        pairs += [(k+'_native','baseline_native') for k in LOSSES[1:]]
+        pairs += [('mixed','local'),('mixed','collective'),('mixed','mixed_fixed')]
+    elif GAPS:
         pairs = [(k,b) for k in METHODS[1:] for b in METHODS[:2] if k!=b]+[('both_paths','ed_paths')]
         pairs.extend((k,'ed_paths') for k in SLOPES)
     for s,v,r in CASES:
@@ -333,7 +359,7 @@ def rank():
         frames = (pd.read_csv(path.with_name('synchrony.csv')).assign(**info) for info,path in completed)
         counts = synchrony.summarize(frames,STUDY.name)
         if GAPS:
-            synchrony.plot(counts,STUDY.name,'ed_paths')
+            synchrony.plot(counts,STUDY.name,'baseline' if GAPS=='synchrony' else 'ed_paths')
     d = pd.concat(summaries)
     dest = OUT/(STUDY.name+'-rises')
     d.to_csv(str(dest)+'.csv',index=False)

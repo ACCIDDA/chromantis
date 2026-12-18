@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 
 from fall import OUT
+from issue_uncertainty import compare
 
 
 def distributions(event):
@@ -58,10 +59,26 @@ def summarize(frames,name):
     assert cases[['actual','n']].nunique().eq(1).all().all()
     assert not d.duplicated(keys+['ref','model','link']).any()
     assert cases.size().groupby(level=keys).nunique().eq(1).all()
-    d.to_csv(OUT/f'{name}-synchrony-issues.csv',index=False)
+    prefix = name.removesuffix('-synchrony')+'-synchrony'
+    d.to_csv(OUT/f'{prefix}-issues.csv',index=False)
     by = d.groupby(keys+['model','link'])
     stat = by[['crps','brier','covered','width']].mean().assign(issues=by.size(),windows=by.n.sum())
-    stat.to_csv(OUT/f'{name}-synchrony.csv')
+    stat.to_csv(OUT/f'{prefix}.csv')
+    if name=='rp16-flu-synchrony':
+        tests = []
+        for values,g in d[d.link=='joint'].groupby(keys):
+            g = g.assign(ref=pd.to_datetime(g.ref),n=1)
+            dates = pd.date_range(g.ref.min(),g.ref.max(),freq='7D')
+            if g.ref.nunique()<5:
+                continue
+            idx = pd.MultiIndex.from_product([dates,g.model.unique()],names=['ref','model'])
+            full = g.set_index(['ref','model'])[['n','crps']].reindex(idx,fill_value=0).reset_index()
+            pairs = [(m,'baseline_native' if m.endswith('_native') else 'baseline')
+                     for m in g.model.unique() if m not in ('baseline','baseline_native')]
+            pairs.extend([('mixed','local'),('mixed','collective'),('mixed','mixed_fixed')])
+            for row in compare(full,pairs,'crps',**dict(zip(keys,values))):
+                tests.append(dict(row,issues=g.ref.nunique()))
+        pd.DataFrame(tests).to_csv(OUT/f'{prefix}-uncertainty.csv',index=False)
     return d
 
 
@@ -114,7 +131,7 @@ def plot(d,name,model):
         'reports are current, or trees and a network trained with reporting gaps otherwise. Archived Wednesday inputs retain gaps. Only\n'
         'issues with at least ten rising jurisdictions and complete outcomes are shown. Treating states independently preserves the mean.',
         va='top',fontsize=9.3,linespacing=1.38)
-    fig.savefig(OUT/f'{name}-synchrony.png',dpi=165)
+    fig.savefig(OUT/(name.removesuffix('-synchrony')+'-synchrony.png'),dpi=165)
 
 
 if __name__=='__main__':

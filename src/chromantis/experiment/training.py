@@ -163,6 +163,41 @@ def movement_loss(draws, truth, present, weights, units):
     return (weights.sum(1) * score).sum()
 
 
+def rise_loss(draws, truth, present, weights, history, visible, collective_share):
+    """Score two ordered cut points per rising state and the fraction crossing each.
+
+    Exclude the separately forecast US series. A four-week history can be
+    one week late. Use only reports visible after all training masks.
+    """
+    seen = visible[:,-5:,:,:-1].bool()
+    recent = torch.where(seen,history[:,-5:,:,:-1],0.)
+    use_last = seen[:,-1:]
+    x = torch.where(use_last,recent[:,1:],recent[:,:4])
+    complete = torch.where(use_last,seen[:,1:],seen[:,:4]).all(1)
+    start,end = x[:,:2].mean(1),x[:,2:].mean(1)
+    delta = end-start
+    minimum = start.new_tensor([5.,.0005])[:,None]
+    eligible = complete & (delta>=torch.maximum(.1*start,minimum)) & present[...,:-1].bool().all(1)
+    mass = weights[...,:-1].sum(1)*eligible
+    # Use the same smooth thresholds on draws and observations. As their
+    # width shrinks, individual fair CRPS approaches the fair Brier score.
+    width = .25*torch.maximum(.1*end,minimum)
+    def events(z):
+        v = torch.where(eligible.unsqueeze(-3),z[...,:-1],0.)
+        diff = v[...,2:4,:,:].mean(-3)-v[...,:2,:,:].mean(-3)
+        return torch.stack((torch.sigmoid(-diff/width),torch.sigmoid((diff-delta)/width)),-1)
+    pred,obs = events(draws),events(truth)
+    individual = (fair_crps_draws(pred,obs).sum(-1)*mass).sum(-1)
+    if not collective_share:
+        return individual.sum()
+    n = eligible.sum(-1)
+    def fractions(z):
+        return (z*eligible[...,None]).sum(-2)/n.clamp_min(1)[...,None]
+    collective = fair_crps_draws(fractions(pred),fractions(obs)).sum(-1)*mass.sum(-1)
+    # Keep the individual objective on issues with few states reporting a rise.
+    return torch.where(n>=10,torch.lerp(individual,collective,collective_share),individual).sum()
+
+
 def continuation_loss(draws, truth, present, weights):
     """Compare the highest admission count in weeks 3–4 to that in weeks 1–2.
 
@@ -318,6 +353,9 @@ def fit_component(train, validation, channels, component, options, problem, scen
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     augmentation_rng = np.random.default_rng(seed + 700000)
+    if scenario.rise_weight and (list(channels)!=[0,1] or tuple(train[0]['input_names'])!=tuple(problem.targets)
+                                 or train[0]['locations'][-1]!='US'):
+        raise ValueError('Rise scoring needs paired targets with US last')
     if scenario.wave_scale!='none':
         if (tuple(problem.target_units)!=('count','proportion') or tuple(train[0]['input_names'])!=tuple(problem.targets)
                 or list(channels)!=[0,1]):
@@ -574,6 +612,12 @@ def fit_component(train, validation, channels, component, options, problem, scen
                                         y_mask[ids][:,h][:,:,channels], weights[ids][:,h],
                                         [problem.target_units[c] for c in channels])
                     loss = loss + scenario.movement_weight * aux * scale
+                if scenario.rise_weight:
+                    h = problem.future_indices(scenario)[:4]
+                    visible = batch_available.bool() if hide is None else batch_available.bool() & ~hide
+                    aux = rise_loss(samples[:,:,h],yb[:,h],y_mask[ids][:,h],weights[ids][:,h],
+                                    batch_values,visible,scenario.collective_share)
+                    loss = loss + scenario.rise_weight * aux * scale
                 if scenario.turn_weight:
                     # Keep early stopping on the same weekly and peak objectives as the parent.
                     h = problem.future_indices(scenario)[:4]

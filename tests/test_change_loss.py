@@ -64,3 +64,62 @@ def test_weekly_shocks_preserve_each_marginal_variance():
         t = torch.arange(4)
         desired = rho**(t[:,None]-t).abs()
         torch.testing.assert_close(covariance,desired.expand_as(covariance))
+
+
+def test_rise_score_separates_common_and_opposing_turns_with_same_state_distributions():
+    from chromantis.experiment.training import rise_loss
+
+    # Five low paths and five high paths in each of two draws versus a
+    # nationwide swing. Every state's marginal distribution stays the same.
+    y = torch.ones(1,4,2,11)*100
+    y[:,2:] = 10
+    history = torch.ones(1,5,2,11)*100
+    history[:,:3] = 50
+    mask = torch.ones_like(y,dtype=torch.bool)
+    visible = torch.ones_like(history,dtype=torch.bool)
+    weight = torch.full_like(y,1/80)
+    draws = torch.stack([y.clone(),y.clone()])
+    draws[1,:,2:] = 190
+    separate = draws.clone()
+    separate[...,5:10] = draws.flip(0)[...,5:10]
+
+    def score(x,share):
+        return rise_loss(x,y,mask,weight,history,visible,share)
+
+    # With two independent members the fair score for the correctly
+    # bracketed observation is zero. Fixed half-up fractions cost 0.5 per cut.
+    torch.testing.assert_close(score(draws,0.),score(separate,0.))
+    torch.testing.assert_close(score(draws,1.),torch.tensor(0.))
+    torch.testing.assert_close(score(separate,1.),torch.tensor(1.))
+    # The direct national forecast must never enter this score.
+    separate[...,10] = 999
+    torch.testing.assert_close(score(separate,.5),torch.tensor(.5))
+
+
+def test_rise_score_respects_visible_history_thresholds_and_complete_labels():
+    from chromantis.experiment.training import rise_loss
+
+    unit = torch.tensor([5.,.0005])[:,None]
+    # First location rises only in the four weeks preceding a missing week.
+    history = torch.tensor([0.,0.,2.,2.,0.])[None,:,None,None]*unit
+    history = history.repeat(1,1,1,4)
+    visible = torch.ones_like(history,dtype=torch.bool)
+    visible[:,-1] = False
+    visible[:,1,:,1] = False
+    history[:,:,:,2] *= .49
+    truth = torch.tensor([1.,1.,5.,5.])[None,:,None,None]*unit
+    truth = truth.repeat(1,1,1,4)
+    truth[:,3,:,0] = float('nan')
+    draws = torch.zeros(3,*truth.shape,requires_grad=True)
+    weight = torch.ones_like(truth)
+    loss = rise_loss(draws,truth,truth.isfinite(),weight,history,visible,.5)
+    loss.backward()
+    assert loss.isfinite() and draws.grad.isfinite().all()
+    assert not draws.grad[...,0].any() and not draws.grad[...,1].any()
+    # Restore the complete first location. The US and sub-threshold
+    # locations are still excluded, with identical units for the two signals.
+    truth[:,3,:,0] = 5*unit.squeeze(-1)
+    value = rise_loss(draws,truth,truth.isfinite(),weight,history,visible,.5)
+    expected = 8*(torch.sigmoid(torch.tensor(16.))-.5 +
+                  torch.sigmoid(torch.tensor(8.))-torch.sigmoid(torch.tensor(-8.)))
+    torch.testing.assert_close(value,expected)

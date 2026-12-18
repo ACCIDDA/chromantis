@@ -418,7 +418,7 @@ class Problem:
         if (scenario.change_weight or scenario.movement_weight) and (
                 self.horizons[:4] != (1, 2, 3, 4) or not set(self.target_units) <= {'count','proportion'}):
             raise ValueError('Change loss requires forecast weeks 1–4 and counts or proportions')
-        if scenario.turn_weight and (self.target_units != ('count', 'proportion') or
+        if (scenario.turn_weight or scenario.rise_weight) and (self.target_units != ('count', 'proportion') or
                                      self.horizons[:4] != (1, 2, 3, 4) or scenario.fit_partition == 'target'):
             raise ValueError('Continuation loss needs paired admissions and ED with horizons 1–4')
         if scenario.sum_wis_weight and (len(self.horizons) != 4 or self.target_units[0] != "count"):

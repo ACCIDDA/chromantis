@@ -180,6 +180,8 @@ MEANING = {
     'turn_weight': 'Training weight for whether the second fortnight exceeds the first and by how much.',
     'change_weight': 'Training weight for fair CRPS of signed changes between all pairs of the first four forecast weeks.',
     'movement_weight': 'Training weight for fair CRPS of the signed change in mean level from the first two to the next two forecast weeks on an asinh scale.',
+    'rise_weight': 'After a reported rise, score decline and continued growth at the earlier pace in sampled four-week paths.',
+    'collective_share': 'Share of the rise loss on fractions of rising states that decline or continue together.',
     'weekly_noise': 'Learn the scale of weekly deviations around each sampled growth path on log count and logit share scales.',
     'weekly_rho': 'Lag-one correlation of the standardized weekly deviations.',
     'learn_rho': 'Predict weekly correlation from local context, bounded between zero and 0.95.',
@@ -342,6 +344,8 @@ class Scenario:
     turn_weight: float = 0.
     change_weight: float = 0.
     movement_weight: float = 0.
+    rise_weight: float = 0.
+    collective_share: float = 0.
     weekly_noise: bool = False
     weekly_rho: float = 0.
     learn_rho: bool = False
@@ -456,6 +460,11 @@ class Scenario:
             raise ValueError('Weekly deviations and nonnegative change weights require sampled growth paths')
         if self.movement_weight < 0 or (self.movement_weight and self.decoder != 'growth'):
             raise ValueError('Movement weight must be nonnegative and requires sampled growth paths')
+        if self.rise_weight < 0 or (self.rise_weight and (self.decoder!='growth' or self.input_set!='target'
+                                                        or self.lookback<5 or self.wave_scale!='none')):
+            raise ValueError('Rise scoring requires sampled growth and at least five weeks of target inputs')
+        if not 0 <= self.collective_share <= 1 or (self.collective_share and not self.rise_weight):
+            raise ValueError('A collective fraction requires positive rise weight')
         if not 0 <= self.curvature_share <= 1 or (self.curvature_share and not self.change_weight):
             raise ValueError('Curvature requires a fraction of a positive change weight')
         if (not 0 <= self.weekly_rho < 1 or (self.learn_rho and self.weekly_rho)

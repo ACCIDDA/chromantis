@@ -183,6 +183,39 @@ def covid_movement():
     (HERE/'rp16-covid-movement.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def flu_synchrony():
+    problem = Problem.load('problems/us-flu-short-term-coverage.json')
+    prior = json.loads((HERE/'rp16-flu-gap-confirm.json').read_text())
+    candidates,parents = {},{}
+    for rate in ('base','slow'):
+        for arm in ('ed','both'):
+            prefix = f'{rate}.weekly.{arm}'
+            base = Scenario.from_string(prior['candidates'][prefix])
+            for label,w,share in [('baseline',0.,0.),('local',2.,0.),('collective',2.,1.),
+                                  ('light',.5,.5),('mixed',2.,.5),('heavy',8.,.5)]:
+                model = replace(base,rise_weight=w,collective_share=share)
+                problem.validate_scenario(model)
+                key = f'{prefix}.{label}'
+                candidates[key] = model.scenario_string
+                if w:
+                    parents[key] = prefix+'.baseline'
+    assert len(set(candidates.values()))==24
+    study = dict(description=(
+        'Flu holiday MLP with weekly deviations and weight 2 on signed changes. Hold out 2024–25 '
+        'and 2025–26 separately from 2022–23 through 2025–26. Use simulated preliminary histories, '
+        'mask the newest ED week half the time and separately add nationwide reporting gaps. '
+        'Keep revised admission and ED labels for four recent and four future weeks. Use visible '
+        'four-week rises only for the additional loss. Score decline and continuation at the old '
+        'pace by state, across states within a member, or equally on both. Below ten eligible states '
+        'use the local score. Keep weekly validation. Primary contrast averages both learning rates '
+        'on archived Wednesdays, equal split at weight 2 versus unchanged. Evaluate the distribution '
+        'of the fraction reversing after a rise and the state direction score for admissions. '
+        'Check ED, peak timing and size, native and blended weekly WIS, and the same fits with '
+        'gaps filled. Keep the baseline weekly blend fixed separately to isolate path ordering.'),
+        candidates=candidates,parents=parents,seeds=list(range(544,552)))
+    (HERE/'rp16-flu-synchrony.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def covid_amplitude():
     problem = Problem.load('problems/us-covid-short-term-coverage.json')
     prior = json.loads((HERE/'rp16-covid-turns.json').read_text())
@@ -547,6 +580,7 @@ def main():
     flu_persistence(flu)
     flu_delays(flu)
     gap_confirmation(flu)
+    flu_synchrony()
     flu_sources(flu)
     flu_waves(flu)
     wave_confirmation(flu)
