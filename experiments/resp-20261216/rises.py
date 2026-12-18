@@ -45,6 +45,7 @@ NOISE = count_noise.METHODS if DISEASE=='covid' else []
 METHODS.extend(NOISE)
 EXTRA = []
 MOVEMENT = os.getenv('COVID_MOVEMENT')=='1'
+SCALED = ('quarter','equal')
 if MOVEMENT:
     assert DISEASE=='covid'
     STUDY = STRICT.with_name('rp16-covid-movement')
@@ -56,6 +57,7 @@ elif DISEASE=='covid':
 METHODS.extend(EXTRA)
 if MOVEMENT:
     METHODS.extend([*count_noise.DRIFTS,'changes_half'])
+    METHODS.extend(f'{k}_{m}' for k in SCALED for m in ('changes','random_trend','shared_slope'))
 if GAPS=='synchrony':
     LOSSES = ['baseline','local','collective','light','mixed','heavy']
     METHODS = LOSSES + [k+'_fixed' for k in LOSSES[1:]] + [k+'_native' for k in LOSSES]
@@ -204,6 +206,8 @@ def collect(season,view,rate):
     weekly_q = gap_margins(fixed,season,view,names) if GAPS else dict(common=common(fixed,season,view))
     if MOVEMENT:
         weekly_q['staged'] = staged_ed(weekly_q['common'],fixed,season,view)
+        from covid_weight import forecasts as scaled
+        weekly_q.update((k,q) for k,q in scaled(weekly_q['staged'],fixed,season,view) if k in SCALED)
     seeds = jobs[names[0]]['seeds']
     assert all(seeds==jobs[k]['seeds'] for k in names) and len(seeds)==8
     banks = [draw_bank(files(jobs[k],season,view,STUDY),fixed,view,continuous=True) for k in names]
@@ -223,6 +227,17 @@ def collect(season,view,rate):
                 order = banks[1][i,sel].argsort(axis=0,kind='stable')
                 result['changes_half'] = match_quantiles(order,weekly_q['common'][:,i])
                 np.testing.assert_array_equal(result['changes_half'][:,:,0],result['changes'][:,:,0])
+                # Secondary comparison on the same two path banks. Change admission
+                # quantiles only, sharing each template member and innovation across arms.
+                order0 = banks[0][i,sel].argsort(axis=0,kind='stable')
+                for k in SCALED:
+                    z = match_quantiles(order,weekly_q[k][:,i])
+                    usual = match_quantiles(order0,weekly_q[k][:,i])
+                    result[k+'_changes'] = z
+                    result[k+'_random_trend'] = dict(count_noise.perturb(usual,day,sel.start or 0))['random_trend']
+                    result[k+'_shared_slope'] = dict(count_noise.slope_shocks(z,day,sel.start or 0))['shared_slope']
+                    for m in ('changes','random_trend','shared_slope'):
+                        np.testing.assert_array_equal(result[k+'_'+m][:,:,1],result[m][:,:,1])
             return result
 
         # Repeat the direction assessment seed by seed within each weekly forecast.
@@ -294,6 +309,9 @@ def rank():
     if MOVEMENT:
         pairs.extend((k,b) for k in count_noise.DRIFTS for b in ('changes','random_trend','move'))
         pairs.extend([('shared_slope','separate_slope'),('changes','changes_half')])
+        for m in ('changes','random_trend','shared_slope'):
+            pairs.extend([(k+'_'+m,m) for k in SCALED])
+            pairs.append(('quarter_'+m,'equal_'+m))
     if GAPS=='synchrony':
         pairs = [(k,'baseline') for k in METHODS if k!='baseline' and not k.endswith('_native')]
         pairs += [(k+'_native','baseline_native') for k in LOSSES[1:]]

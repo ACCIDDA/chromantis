@@ -216,10 +216,11 @@ def projected(x,folder,view,fixed,template,seeds,forecasts):
                     continue
                 samples = match_quantiles(ranks,q[:,i])
                 variants = {method:samples}
-                if name in ('covid_admissions_tree_ed','covid_admissions_staged_ed','tilted_admissions_staged_ed'):
+                if name in ('covid_admissions_tree_ed','covid_admissions_staged_ed','tilted_admissions_staged_ed',
+                            'scaled_quarter','scaled_equal'):
                     assert fixed['locations'][-1]=='US'
                     variants.update(count_noise.perturb(samples,fixed['dates'][i,0]))
-                    if name=='covid_admissions_staged_ed':
+                    if name in ('covid_admissions_staged_ed','scaled_quarter','scaled_equal'):
                         variants.update(count_noise.slope_shocks(samples,fixed['dates'][i,0]))
                 for label,z in variants.items():
                     if label!=method:
@@ -268,6 +269,10 @@ def respiratory_blends(disease,view,fixed,forecasts):
                 staged_q = q.copy()
                 staged_q[:,:,:,1] = staged
                 forecasts[label.replace('tree_ed','staged_ed')] = staged_q
+            from covid_weight import forecasts as scaled
+            for key,q in scaled(forecasts['covid_admissions_staged_ed'],fixed,SEASON,view):
+                if key in ('quarter','equal','trees'):
+                    forecasts['scaled_'+key] = q
 
 
 def rank(root,disease,jobs):
@@ -349,6 +354,9 @@ def rank(root,disease,jobs):
     if disease=='flu':
         pairs.extend([('gap_blend','ed_trees'),('gap_blend','half_gaps'),
                       ('gap_blend','base.weekly.ed'),('gap_blend','base.weekly.both')])
+    if disease=='covid':
+        pairs.extend([(k,'scaled_trees') for k in ('scaled_quarter','scaled_equal')])
+        pairs.append(('scaled_quarter','scaled_equal'))
     assert len(pairs)==len(set(pairs))
     write_scores(root,rows,issues,paths,pairs)
 
