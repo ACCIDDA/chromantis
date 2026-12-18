@@ -1,0 +1,96 @@
+"""Matched four-week respiratory forecasts for the December 18 refinement."""
+from dataclasses import replace
+import json
+from pathlib import Path
+import sys
+
+from chromantis.model.scenario import Scenario
+from chromantis.problem import Problem
+
+HERE = Path(__file__).resolve().parent
+DISEASES = ('flu', 'rsv', 'covid')
+ROUNDS = ('paths', 'dependence', 'context', 'geography', 'architecture', 'reports')
+
+
+def reference(disease):
+    if disease == 'flu':
+        study = json.loads((HERE.parent/'resp-20261216/rp16-flu-pulse.json').read_text())
+        return Scenario.from_string(study['candidates']['base.weekly.ed.relative'])
+    # December GRUs without extra simulated nationwide outages.
+    return Scenario(history_source='artificial', reconstruction_labels=True, error_signals='targets',
+                    input_set='target', correction_weeks=2, correction_ed=True, joint_weight=.1,
+                    correction_penalty=3., reporting_missingness=False, reporting_method='synchronous_phase_log',
+                    reconstruction_weeks=4, ed_transform='logit', turn_width=1., change_weight=2.,
+                    weekly_noise=True, encoder='gru', decoder='growth', save_samples=True, width=256,
+                    epochs=360, patience=40, pathogen_inputs=True, calendar_jitter=35, fit_partition='pathogen',
+                    covariate_encoder='summary', input_normalization='b0', log_loss_weight=.5, newest_mask=.1,
+                    spatial='neighbors_us' if disease == 'rsv' else 'national_broadcast',
+                    continuations='paths' if disease == 'covid' else 'none')
+
+
+def variants(group):
+    if group == 'paths':
+        return dict(signed={}, curvature=dict(curvature_share=.5),
+                    energy=dict(path_loss_weight=1., weekly_selection=True),
+                    peak=dict(peak_loss_weight=1., weekly_selection=True),
+                    both=dict(path_loss_weight=1., peak_loss_weight=1., weekly_selection=True),
+                    fortnight=dict(movement_weight=2.), rise=dict(rise_weight=1.),
+                    collective=dict(rise_weight=1., collective_share=.5))
+    if group == 'dependence':
+        return {f'{loss}-{corr}': dict(curvature_share=share, **kw)
+                for loss, share in [('signed', 0.), ('curvature', .5)]
+                for corr, kw in [('independent', {}), ('moderate', dict(weekly_rho=.4)),
+                                 ('strong', dict(weekly_rho=.8)), ('learned', dict(learn_rho=True))]}
+    if group == 'context':
+        return {f'{history}-{summary}': dict(continuations=history, season_code=size, season_trace=trace)
+                for history in ('none', 'paths')
+                for summary, size, trace in [('local', 0, 'none'), ('pooled', 4, 'none'),
+                                             ('average', 4, 'average'), ('ordered', 4, 'ordered')]}
+    if group == 'geography':
+        return {s: dict(spatial=s) for s in ('none', 'neighbors', 'national_broadcast', 'neighbors_us',
+                                             'adaptive_neighbors_us', 'region_attention', 'gravity', 'pooled')}
+    if group == 'architecture':
+        return {f'{encoder}-{basis}-{width}': dict(encoder=encoder, width=width, turn_width=turn, path_basis=basis)
+                for encoder in ('mlp', 'gru') for basis, turn in [('levels', 0.), ('acceleration', 1.)]
+                for width in (128, 256)}
+    if group == 'reports':
+        return {f'{strength}-{delay}-{weight}': dict(reporting_strength=strength, ed_delay=delay, joint_weight=weight)
+                for strength in (.5, 1.) for delay in (0., .5) for weight in (.1, .5)}
+    raise ValueError(group)
+
+
+def study(name):
+    prefix, disease, group = name.split('-')
+    assert prefix == 'rp18' and disease in DISEASES
+    problem = Problem.load(f'problems/us-{disease}-short-term-coverage.json')
+    base = reference(disease)
+    start = 720 + 8 * ROUNDS.index(group)
+    candidates, parents = {}, {}
+    for rate, lr in [('base', .0005), ('slow', .00025)]:
+        parent = None
+        for arm, options in variants(group).items():
+            model = replace(base, lr=lr, **options)
+            problem.validate_scenario(model)
+            key = f'{rate}.{arm}'
+            candidates[key] = model.scenario_string
+            if model == replace(base, lr=lr):
+                parent = key
+        assert parent
+        parents.update({k: parent for k in candidates if k.startswith(rate+'.') and k != parent})
+    assert len(set(candidates.values())) == len(candidates) == 16
+    return dict(description=f'{disease} four-week sampled paths, {group}. Train on 2022–23 through 2025–26 '
+                'excluding the evaluation season. Primary 2025–26 forward comparison, retrospective 2024–25 '
+                'sensitivity using later training data. Simulated preliminary admissions and ED inputs, '
+                'revised labels for four recent and four future weeks, reported Wednesday T−0 evaluation '
+                'with revised fills. RSV admission labels begin November 2, 2024. Compare matched seeds and '
+                'rates within each season. No 2026–27 evaluation.', candidates=candidates,
+                parents=parents, seeds=list(range(start, start+8)))
+
+
+if __name__ == '__main__':
+    if len(sys.argv) == 1:
+        for group in ROUNDS:
+            for disease in DISEASES:
+                print(f'rp18-{disease}-{group}')
+    else:
+        print(json.dumps(study(sys.argv[1]), indent=2))
