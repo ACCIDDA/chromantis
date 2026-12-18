@@ -4,7 +4,12 @@ export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 D=experiments/resp-20261216
 name=rp16-trees
 script=trees
-if [[ ${SCALE_CONFIRM:-0} == 1 ]]; then
+if [[ ${RSV_FREEZE:-0} == 1 ]]; then
+    name=rp16-rsv-frozen
+    script=rsv_frozen
+    export CHROMANTIS_TORCH_THREADS=1
+    test -s data/experiments/rp16-resp-trees-confirm/rsv-2025-2026/outages-3.npz
+elif [[ ${SCALE_CONFIRM:-0} == 1 ]]; then
     name=rp16-covid-scale-confirm
     script=scale_confirm
     test -s output/resp-20261216/covid-scale-blend-sensitivity.csv
@@ -79,7 +84,7 @@ case "${1:?plan, launch, status or rank}" in
         cases=$(.venv/bin/python "$D/$script.py" plan | tail -1)
         if [[ -z $cases ]]; then exit 0; fi
         mem=6G
-        if [[ $script == scale_confirm ]]; then mem=16G; fi
+        if [[ $script == scale_confirm || $script == rsv_frozen ]]; then mem=16G; fi
         if [[ $script == ed_mask || $script == ed_pairs || $script == resp_trees || $script == covid_scale ]]; then mem=12G; fi
         opts=(--partition=general --time=03:00:00 --mem="$mem" --deadline=2026-12-19T12:00:00 --kill-on-invalid-dep=yes)
         parts=()
@@ -114,6 +119,7 @@ case "${1:?plan, launch, status or rank}" in
         for i in 0 1; do
             year=$((2024+i))
             if [[ $script == covid_scale && ! -s data/experiments/$name/$year-$((year+1))/test.npz ]]; then parts+=("$i"); fi
+            if [[ $script == rsv_frozen && ! -s data/experiments/$name/$year-$((year+1))-test.npz ]]; then parts+=("$i"); fi
             if [[ $script == trees && ! -s data/experiments/$name/$year-$((year+1))-test.npz ]]; then parts+=("$i"); fi
             if [[ $script == delay_trees && ! -s data/experiments/$name/$year-$((year+1))-delay-7.npz ]]; then parts+=("$i"); fi
         done
