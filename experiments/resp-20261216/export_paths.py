@@ -18,7 +18,7 @@ NOTES = {
     'network':'Intact growth draws from the flu holiday MLP with extra ED delays, RSV four-neighbor GRU with national reporting gaps, or COVID national GRU with historical continuations and smaller admission histories.',
     'tree':'Use the same member ranks with pooled seven-leaf tree quantiles. Trees learn revised future changes from simulated preliminary reports. RSV and COVID include gaps and COVID admission trees also use scaled counts and labels.',
     'common_blend':'When admissions are current, mix values within the same draw with 25% tree weight on admissions and 50% on ED. When delayed or missing, use tree paths.',
-    'disease_blend':'Same member ranks with disease-specific weekly quantiles. See flu_blends, rsv_finalists and respiratory_blends in experiments/resp-20261216/refit.py.',
+    'disease_blend':'Same member ranks with disease-specific weekly quantiles. See experiments/resp-20261216/refit.py at commit 14b6734.',
     'flu':'For admissions use equal B7 and holiday quantiles when both feeds are current, otherwise equal gap-trained network and trees. ED uses half trees, one quarter B7 and one quarter ED-delay network.',
     'rsv':'For current admissions use 37.5% four-model parent, 37.5% regional and national GRU and 25% trees. ED uses half GRU and half trees. One week late uses equal GRU and trees for both targets. For longer or absent admission reports use only trees.',
     'covid':'For current admissions use 75% six-model parent and 25% scaled trees. Otherwise use scaled outage trees. For current ED transition from equal parent and national GRU to trees by week two. For late ED average the neural blend and outage trees.'

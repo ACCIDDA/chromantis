@@ -1,39 +1,28 @@
-"""Pooled flu quantile trees on the same folds, Wednesday inputs and labels as the neural network."""
-from dataclasses import replace
+"""Seven-leaf change trees for four-week RSV and COVID forecasts.
+
+Use simulated preliminary inputs from the fitting seasons and revised labels.
+Pass the same fold's corrected reported episodes to forecast().
+"""
 from datetime import date, timedelta
-from itertools import product
 import json
 from pathlib import Path
-import pickle
-import sys
 
 import numpy as np
-import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
 
 from chromantis.dataset import cv
-from chromantis.dataset.build import load
 from chromantis.dataset.reporting_error import ReportingErrors
+from chromantis.evaluation.quantiles import LEVELS
 from chromantis.experiment.fit import forecast_labels
-from chromantis.experiment.planner import seed_state
-from chromantis.experiment.provenance import sha256
-from chromantis.model.scenario import Scenario
-from chromantis.problem import Problem
-from fall import LEVELS, OUT, scores
-from paths import nearest
-from seasons import CACHE, read_model, sources
-from strict import replay_path
 
-ROOT = Path('data/experiments/rp16-trees')
-FLU = ROOT.with_name('rp16-flu')
-P = Problem.load('problems/us-flu-short-term-coverage.json')
-PANEL = Path('data/processed/panel-coverage.npz')
-S = Scenario.from_string(json.loads((Path(__file__).parent/'rp16-flu.json').read_text())['candidates']['holiday.base.equal'])
-VIEWS = ('reported','archived')
-BAGS = range(4)
-GRID = list(product(['change','level'], [7,23], [.04,.10]))
-STEPS = [60,140,260]
-JOBS = list(product(P.folds,BAGS,range(len(GRID))))
+STEPS = (140, 260, 520, 900)
+
+
+def nearest(locs):
+    coords = json.loads(Path('src/chromantis/model/state_coordinates.json').read_text())
+    lat, lon = np.deg2rad([coords[l] for l in locs]).T
+    dist = np.sin(np.subtract.outer(lat,lat)/2)**2 + np.outer(np.cos(lat),np.cos(lat))*np.sin(np.subtract.outer(lon,lon)/2)**2
+    return dist.argsort(axis=1)[:,1:5]
 
 
 def calendar_features(days):
@@ -89,8 +78,7 @@ def design(eps, unit):
     return X, np.broadcast_to(anchor[:,None],X.shape[:-1])
 
 
-def training(panel,season,problem=P,*,seed=552,ed_delay=False,scenario=S,outages=False,
-             corrector=None,admission_factor=1.):
+def training(panel, season, problem, scenario, seed):
     full = cv.fold(panel,problem,scenario,season)
     keep = np.isin(cv.week_roles(panel['dates'],problem,scenario,season),['fit','validation'])
     allowed = set(panel['dates'][keep].astype(str))
@@ -109,72 +97,10 @@ def training(panel,season,problem=P,*,seed=552,ed_delay=False,scenario=S,outages
     years = np.array([folds.index(cv.season(e['context_dates'][-1])) for e in train])
     for bag in range(len(folds)+1):
         simulated = bank.batch(train,np.random.default_rng(seed+bag))
-        if ed_delay:
-            assert list(problem.targets)==['nhsn_flu_admissions','nssp_flu_proportion']
-            hide = np.random.default_rng(seed+bag+740000).random(len(simulated)) < (1. if ed_delay=='all' else .5)
-            for i in np.flatnonzero(hide):
-                report = simulated[i]['available'].copy()
-                report[-1,1,:] = False
-                simulated[i] = dict(simulated[i],available=report)
-        if outages:
-            # Same preliminary values, labels and weights. In one quarter of episodes
-            # hide one to six weeks or all history nationally, with equal probability.
-            rng = np.random.default_rng(seed+bag+730000)
-            lengths = rng.integers(1,13,len(simulated))
-            for i in np.flatnonzero(rng.random(len(simulated))<.25):
-                report = simulated[i]['available'].copy()
-                report[-(lengths[i] if lengths[i]<=6 else len(report)):] = False
-                simulated[i] = dict(simulated[i],available=report)
-        if corrector is not None:
-            simulated = corrector.apply_batch(simulated)
-        outcomes = labels
-        if admission_factor!=1.:
-            assert problem.target_units==('count','proportion') and 0<admission_factor<1
-            factor = np.array([admission_factor,1.],dtype=np.float32)[:,None]
-            simulated = [dict(e,values=e['values']*factor) for e in simulated]
-            outcomes = labels*factor
         X,base = design(simulated,unit)
         # Include one equally weighted fit and one double-weight fit per training season.
         w = np.broadcast_to((1.+(years==bag-1))[:,None,None,None],mask.shape)[mask]
-        yield bag,unit,dict(X=X[mask],anchor=base[mask],level=((outcomes/unit)**.25)[mask],weight=w/w.mean())
-
-
-def prepare(season):
-    ROOT.mkdir(parents=True,exist_ok=True)
-    panel = load(PANEL)
-    attempt,_,done = seed_state(FLU,S.scenario_string,416)
-    assert done
-    source = attempt/f'eval_{season}'
-    meta = json.loads((source/'manifest.json').read_text())
-    assert meta['held_out_season']==season and meta['dataset_sha256']==sha256(PANEL)
-    assert meta['scenario']==S.scenario_string and meta['fold']['training_seasons']==list(cv.training_seasons(P,S,season))
-    with (source/'nowcaster.pkl').open('rb') as f:
-        corrector = pickle.load(f)
-    for bag,unit,data in training(panel,season):
-        np.savez(ROOT/f'{season}-train-{bag}.npz',**data)
-        print(season,bag,data['X'].shape,flush=True)
-    test = dict(unit=unit)
-    with np.load(CACHE/f'flu-{season}.npz') as fixed:
-        for key in ('dates','targets','locations','mask','truth','age'):
-            test[key] = fixed[key]
-        np.testing.assert_array_equal(test['targets'],P.targets)
-        test['reported_reference'] = fixed['holidays']
-    files = sources('holidays',season)
-    strict = [replay_path(f.parents[2])/f.relative_to(f.parents[2]) for f in files]
-    test['archived_reference'] = read_model(strict,test['dates'][:,0],test['locations'],test['targets'])
-    for view in VIEWS:
-        eps = cv.score_episodes(panel,replace(P,evaluation_inputs=view),S,season,'flusight')
-        by_day = {np.datetime64(e['target_dates'][0],'D'):e for e in forecast_labels(P,S,eps)}
-        eps = [by_day[t] for t in test['dates'][:,0]]
-        np.testing.assert_array_equal(eps[0]['locations'],test['locations'])
-        np.testing.assert_array_equal(np.array([e['target_dates'] for e in eps],dtype='datetime64[D]'),test['dates'])
-        m = test['mask']
-        np.testing.assert_array_equal(np.stack([e['target_values'] for e in eps])[m],test['truth'][m])
-        assert np.stack([e['target_available'] for e in eps])[m].all()
-        if view=='archived':
-            assert not any(e['filled'].any() for e in eps)
-        test[view],test[view+'_anchor'] = design(corrector.apply_batch(eps),unit)
-    np.savez(ROOT/f'{season}-test.npz',**test)
+        yield bag,unit,dict(X=X[mask],anchor=base[mask],level=((labels/unit)**.25)[mask],weight=w/w.mean())
 
 
 def predict(X,y,w,Z,leaves,lr,seed,steps=STEPS,*,min_leaf=100):
@@ -188,74 +114,32 @@ def predict(X,y,w,Z,leaves,lr,seed,steps=STEPS,*,min_leaf=100):
     return np.sort(np.stack(predictions,axis=-1),axis=-1)
 
 
-def fit(index,extra=None,destination=ROOT):
-    season,bag,j = JOBS[index]
-    label,leaves,lr = GRID[j]
-    with np.load(ROOT/f'{season}-train-{bag}.npz') as t, np.load(ROOT/f'{season}-test.npz') as test:
-        delta = label=='change'
-        X = t['X']
-        y = t['level'] - delta*t['anchor']
-        Z = np.stack([test[v] for v in VIEWS])
-        base = np.stack([test[v+'_anchor'] for v in VIEWS])
-        if extra is not None:
-            assert destination!=ROOT
-            train_lab,test_lab = extra
-            X = np.concatenate([X,train_lab],axis=-1)
-            Z = np.concatenate([Z,np.broadcast_to(test_lab,(*base.shape,train_lab.shape[-1]))],axis=-1)
-        q = predict(X,y,t['weight'],Z.reshape(-1,X.shape[1]),leaves,lr,552+bag)
-        q = q.reshape(len(STEPS),*base.shape,len(LEVELS))
-        q = (q + delta*base[...,None]).clip(min=0)**4 * test['unit'][...,None]
-        assert np.isfinite(q).all()
-        destination.mkdir(exist_ok=True,parents=True)
-        np.savez_compressed(destination/f'pred-{index}.npz',q=q.astype('float32'))
-        print(index,season,bag,GRID[j],q.shape,flush=True)
+def rounded(q):
+    assert q.ndim==5 and q.shape[-2]==2  # quantile, issue, horizon, target, location
+    z = q.copy()
+    z[:,:,:,0] = np.floor(z[:,:,:,0]+.5)
+    z[:,:,:,1] = z[:,:,:,1].clip(0,1)
+    return z
 
 
-def rank():
-    rows = []
-    for season in P.folds:
-        with np.load(ROOT/f'{season}-test.npz') as f:
-            models = {'holiday':np.stack([np.moveaxis(f[v+'_reference'],0,-1) for v in VIEWS])}
-            for j,(label,leaves,lr) in enumerate(GRID):
-                q = 0.
-                for bag in BAGS:
-                    with np.load(ROOT/f'pred-{JOBS.index((season,bag,j))}.npz') as pred:
-                        q = q + pred['q'].astype(float)/len(BAGS)
-                q[:,:,:,:,0] = np.floor(q[:,:,:,:,0]+.5)
-                q[:,:,:,:,1] = q[:,:,:,:,1].clip(0,.25)
-                for step,z in zip(STEPS,q):
-                    models[f'{label}-{leaves}-{lr}-{step}'] = z
-            for c,signal in enumerate(f['targets']):
-                mask = f['mask'][:,:,c]
-                y = f['truth'][:,:,c][mask]
-                i,h,l = np.nonzero(mask)
-                state = f['locations'][l]!='US'
-                age = f['age'][i,c,l]
-                groups = dict(all=state,later=state&(h>=2),fresh=state&(age==0),stale=state&(age>0),
-                              absent=state&(age<0),US=~state)
-                groups.update({f'h{k}':state&(h==k) for k in range(4)})
-                for name,q in models.items():
-                    for v,view in enumerate(VIEWS):
-                        stat = scores(q[v,:,:,c][mask],y,c==0)
-                        for group,take in groups.items():
-                            if take.any():
-                                rows.append(dict(season=season,inputs=view,target=signal,model=name,group=group,
-                                                 n=take.sum(),**stat[take].mean().to_dict()))
-    df = pd.DataFrame(rows)
-    df.to_csv(OUT/'flu-trees.csv',index=False)
-    a = df[(df.inputs=='archived') & (df.group=='all')]
-    print(a.pivot(index='model',columns=['target','season'],values='wis').round(5).to_string())
-
-
-if __name__=='__main__':
-    action = sys.argv[1]
-    if action=='prepare':
-        prepare(P.folds[int(sys.argv[2])])
-    elif action=='fit':
-        fit(int(sys.argv[2]))
-    elif action=='rank':
-        rank()
-    else:
-        todo = [i for i in range(len(JOBS)) if not (ROOT/f'pred-{i}.npz').is_file()]
-        print(len(JOBS),'pooled tree fits across two seasons,',len(todo),'remaining')
-        print(','.join(map(str,todo)))
+def forecast(panel, season, problem, scenario, corrected_episodes, seed=864):
+    """Return quantiles by issue, horizon, target and location, in the original units."""
+    total = 0.
+    count = 0
+    for bag, unit, data in training(panel, season, problem, scenario, seed):
+        z, base = design(corrected_episodes, unit)
+        x = data['X']
+        y = data['level'] - data['anchor']
+        for rate in (.04, .10):
+            q = predict(x, y, data['weight'], z.reshape(-1, x.shape[1]), 7, rate, seed+bag)
+            q = q.reshape(len(STEPS), *base.shape, len(LEVELS))
+            values = (q + base[..., None]).clip(min=0)**4 * unit[..., None]
+            total += values.astype('float32').astype(float)
+            count += 1
+    short, long = (a.mean(axis=0) for a in np.split(total/count, 2))
+    # Use the longer fits for ED, retaining the wider outer 5% on each side.
+    z = short.copy()
+    z[:, :, 1] = long[:, :, 1]
+    z[:, :, 1, :, :3] = np.minimum(z[:, :, 1, :, :3], short[:, :, 1, :, :3])
+    z[:, :, 1, :, -3:] = np.maximum(z[:, :, 1, :, -3:], short[:, :, 1, :, -3:])
+    return rounded(np.moveaxis(z, -1, 0))
