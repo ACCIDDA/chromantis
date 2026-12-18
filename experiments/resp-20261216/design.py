@@ -375,23 +375,28 @@ def covid_amplitude():
     (HERE/'rp16-covid-amplitude.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def holiday_candidates(problem,prior,prefixes):
+    candidates,parents = {},{}
+    for prefix in prefixes:
+        base = Scenario.from_string(prior['candidates'][prefix])
+        assert base.save_samples and base.reconstruction_labels
+        for label,gain,relative in [('baseline',0.,False),('absolute',4.,False),('light',1.,True),
+                                    ('relative',4.,True),('strong',16.,True)]:
+            model = replace(base,holiday_gain=gain,holiday_relative=relative)
+            problem.validate_scenario(model)
+            key = f'{prefix}.{label}'
+            candidates[key] = model.scenario_string
+            if gain:
+                parents[key] = prefix+'.baseline'
+    assert len(set(candidates.values()))==20
+    return candidates,parents
+
+
 def covid_pulse():
     problem = Problem.load('problems/us-covid-short-term-coverage.json')
     prior = json.loads((HERE/'rp16-covid-amplitude.json').read_text())
-    candidates,parents = {},{}
-    for rate in ('base','slow'):
-        for scale in ('none','admissions'):
-            prefix = f'growth.{rate}.paths.changes.{scale}'
-            base = Scenario.from_string(prior['candidates'][prefix])
-            for label,gain,relative in [('baseline',0.,False),('absolute',4.,False),('light',1.,True),
-                                        ('relative',4.,True),('strong',16.,True)]:
-                model = replace(base,holiday_gain=gain,holiday_relative=relative)
-                problem.validate_scenario(model)
-                key = f'{prefix}.{label}'
-                candidates[key] = model.scenario_string
-                if gain:
-                    parents[key] = prefix+'.baseline'
-    assert len(set(candidates.values()))==20
+    prefixes = [f'growth.{rate}.paths.changes.{scale}' for rate in ('base','slow') for scale in ('none','admissions')]
+    candidates,parents = holiday_candidates(problem,prior,prefixes)
     study = dict(description=(
         'Fit national COVID GRUs with historical continuations, weekly variation and signed '
         'change loss 2 on three of 2022–23 through 2025–26. Hold out 2024–25 and 2025–26 in '
@@ -614,6 +619,28 @@ def rsv_delays():
         'revised fills. Seven late releases are one historical interruption, not replications.'),
         candidates=candidates,parents=parents,seeds=list(range(552,560)))
     (HERE/'rp16-rsv-delays.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
+def rsv_pulse():
+    problem = Problem.load('problems/us-rsv-short-term-coverage.json')
+    prior = json.loads((HERE/'rp16-rsv-delays.json').read_text())
+    prefixes = [f'{rate}.half.{delay}' for rate in ('base','slow') for delay in ('original','ed')]
+    candidates,parents = holiday_candidates(problem,prior,prefixes)
+    study = dict(description=(
+        'Can one training winter of mandatory RSV admissions teach a holiday effect better '
+        'than transferring it from flu and COVID? Fit growth GRUs with national and four-neighbor '
+        'context on three of 2022–23 through 2025–26, holding out 2024–25 and 2025–26 in turn. '
+        'Mask admissions before November 2, 2024. Simulate preliminary reports with common gaps '
+        'in 25% of training examples. Learn revised admissions and ED shares for four recent and '
+        'four future weeks. Average paired effects over two rates and extra one-week ED delays '
+        'in zero or half the examples. Compare learned Christmas and following-week offsets '
+        'relative to the last visible report at gain 4 with no offsets and with the same forecasts '
+        'adjusted using 2022 and 2023 flu and COVID admissions and RSV ED shares. Check gains 1 '
+        'and 16 and no subtraction. Score archived Wednesdays with and without revised fills. '
+        'Primary outcome is admission WIS over nine issues centered on Christmas. Check peak '
+        'timing and size, reversals, ED, current week and other weeks. Both winters informed selection.'),
+        candidates=candidates,parents=parents,seeds=list(range(608,616)))
+    (HERE/'rp16-rsv-pulse.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
 def rsv_refit():
@@ -898,6 +925,7 @@ def main():
     rsv_paths(nearby)
     rsv_context(nearby)
     rsv_delays()
+    rsv_pulse()
     rsv_refit()
     build('joint', 'us-respiratory-joint-short-term-coverage', {
         'national-growth': national,

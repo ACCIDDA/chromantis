@@ -32,12 +32,14 @@ def groups(dates,h,season):
 
 
 def pulse(draws,fixed,info):
-    """Score five overlapping flu forecasts, or nine COVID issues including delayed reports."""
+    """Score five overlapping flu forecasts, or nine COVID or RSV issues including delayed reports."""
     from refit import path_scores, sampled_quantiles
     season = info['season']
-    covid = fixed['targets'][0]=='nhsn_covid_admissions'
-    ix = groups(fixed['dates'],np.arange(4),season)['nine_issues' if covid else 'holidays'].any(1)
-    assert ix.sum()==(9 if covid else 5)
+    disease = fixed['targets'][0].split('_')[1]
+    assert disease in ('flu','covid','rsv')
+    relative = disease!='flu'
+    ix = groups(fixed['dates'],np.arange(4),season)['nine_issues' if relative else 'holidays'].any(1)
+    assert ix.sum()==(9 if relative else 5)
     window = {k:fixed[k][ix] for k in ('dates','mask','past','truth')}
     window.update(locations=fixed['locations'],targets=fixed['targets'])
     x = draws[ix]
@@ -46,11 +48,11 @@ def pulse(draws,fixed,info):
     if info['model'].endswith('.baseline'):
         # Apply the earlier two-winter adjustment to the identical draws.
         changed = dict(info,model=info['model'].removesuffix('baseline')+'posthoc')
-        if covid:
+        if relative:
             from rsv_holiday import offsets,change
             # Use the same archive-derived decision in the gap-filled sensitivity.
             window['age'] = fixed['age'][ix]
-            revised = change(window,x.swapaxes(0,1),season,offsets('covid')).swapaxes(0,1).astype(x.dtype)
+            revised = change(window,x.swapaxes(0,1),season,offsets(disease)).swapaxes(0,1).astype(x.dtype)
         else:
             revised = transform(x,adjustment(window['dates'],season)[:,None]).astype(x.dtype)
         scores.append(path_scores(revised,window,changed))

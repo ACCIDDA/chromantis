@@ -14,9 +14,9 @@ from strict import replay_path
 ROOT = Path('data/experiments')/(sys.argv[2] if __name__=='__main__' else 'rp16-flu')
 DEST = ROOT/'trajectories'
 DISEASE = ROOT.name.split('-')[1]
-SCORE_DRAWS = ROOT.name in ('rp16-flu-gap-confirm','rp16-flu-synchrony','rp16-flu-pulse','rp16-flu-release','rp16-rsv-delays',
+SCORE_DRAWS = ROOT.name in ('rp16-flu-gap-confirm','rp16-flu-synchrony','rp16-flu-pulse','rp16-flu-release','rp16-rsv-delays','rp16-rsv-pulse',
                              'rp16-covid-movement','rp16-covid-amplitude','rp16-covid-pulse')
-PULSE = ROOT.name in ('rp16-flu-pulse','rp16-covid-pulse')
+PULSE = ROOT.name in ('rp16-flu-pulse','rp16-covid-pulse','rp16-rsv-pulse')
 COVID_TEMPLATES = [f'growth.{rate}.paths.changes.none.{arm}' for rate in ('base','slow')
                    for arm in ('baseline','relative')]
 
