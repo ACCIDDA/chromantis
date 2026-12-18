@@ -128,7 +128,7 @@ def rank(root,jobs):
     tests = []
     for (arm,window,correction,season,target),data in w.groupby(['arm',*keys[1:5]]):
         by = data.groupby(['ref','model'])
-        assert by.size().eq(2).all() and data.n.eq(51).all() and data.ref.nunique()==5
+        assert by.size().eq(2).all() and data.n.eq(51*4).all() and data.ref.nunique()==5
         means = by[['n','wis','logwis']].mean().reset_index()
         means['ref'] = pd.to_datetime(means.ref)
         for metric in ('wis','logwis'):
