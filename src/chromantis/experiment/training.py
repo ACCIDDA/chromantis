@@ -333,6 +333,9 @@ def release_mask(scenario, units, shape, release_rng, delay_rng, device):
     if scenario.long_outages:
         lengths = release_rng.integers(1, 13, size=n)
         spans *= np.where(lengths > 6, weeks, lengths)
+    elif scenario.uniform_outages:
+        # With 12 weeks of input the paired draws of 1–6 are unchanged.
+        spans *= release_rng.integers(1, weeks+1, size=n)
     gaps = spans[:, None] * channels
     if scenario.ed_delay:
         ed = np.asarray(units) == 'proportion'

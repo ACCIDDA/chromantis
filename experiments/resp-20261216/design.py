@@ -391,6 +391,41 @@ def rsv_context(nearby):
     (HERE/'rp16-rsv-context.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def rsv_delays():
+    problem = Problem.load('problems/us-rsv-short-term-coverage.json')
+    prior = json.loads((HERE/'rp16-rsv-context.json').read_text())
+    candidates,parents = {},{}
+    for rate in ('base','slow'):
+        for context in ('near','half'):
+            prefix = f'{rate}.{context}.'
+            model = Scenario.from_string(prior['candidates'][f'{rate}.code0.changes.{context}'])
+            assert model.long_outages and model.release_dropout==.25 and model.lookback==12
+            for label,uniform,delay,code in [('original',False,0.,0),('summary',False,0.,4),
+                    ('uniform',True,0.,0),('ed',False,.5,0),('both',True,.5,0)]:
+                variant = replace(model,long_outages=not uniform,uniform_outages=uniform,
+                                  ed_delay=delay,season_code=code)
+                problem.validate_scenario(variant)
+                candidates[prefix+label] = variant.scenario_string
+                if label!='original':
+                    parents[prefix+label] = prefix+('ed' if label=='both' else 'original')
+    assert len(set(candidates.values()))==20
+    study = dict(description=(
+        'Fit RSV growth GRUs with weekly variation and weight 2 on signed changes. Train with '
+        'simulated preliminary reports and revised admissions and ED labels for four recent and '
+        'four future weeks in three of 2022–23 through 2025–26. Hold out 2024–25 and 2025–26 in '
+        'turn, masking admissions before mandatory reporting. Withhold both inputs nationwide '
+        'in 25% of training episodes. Compare uniform delays of 1–12 weeks with the same 1–6 '
+        'week gaps but all longer delays replaced by empty histories. Independently hide one '
+        'extra ED week with probability 0 or 0.5. Average paired effects over two rates and four '
+        'neighbors alone or averaged with the US. Separately confirm removing the season summary '
+        'with the original delays. Primary outcomes are admission WIS on the seven late releases '
+        'and ED WIS on current admission dates. Check current admissions for harm, complete paths, '
+        'peak timing and size and reversals. Compare archived Wednesday reports with and without '
+        'revised fills. Seven late releases are one historical interruption, not replications.'),
+        candidates=candidates,parents=parents,seeds=list(range(552,560)))
+    (HERE/'rp16-rsv-delays.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def flu_changes(flu):
     problem = Problem.load('problems/us-flu-short-term-coverage.json')
     candidates, parents = {}, {}
@@ -636,6 +671,7 @@ def main():
     nearby = live('live16-gru.json', 'own.base-gru-neighbors-turn.code4')
     rsv_paths(nearby)
     rsv_context(nearby)
+    rsv_delays()
     build('joint', 'us-respiratory-joint-short-term-coverage', {
         'national-growth': national,
         'national-direct': replace(national, decoder='quantile', turn_width=0),

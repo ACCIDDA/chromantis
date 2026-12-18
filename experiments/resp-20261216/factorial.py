@@ -13,7 +13,7 @@ from issue_uncertainty import compare, OUT
 ROOT = Path('data/experiments')
 KEYS = ['season','inputs','target']
 SEEDS = list(map(str,range(416,424)))
-RSV_SEEDS = list(map(str,range(512,520)))
+RSV_SEEDS = {'rsv-context':list(map(str,range(512,520))), 'rsv-delays':list(map(str,range(552,560)))}
 
 
 def design(study):
@@ -21,15 +21,27 @@ def design(study):
     cases = {}
     for name in (['joint','cross'] if study=='cross' else [study]):
         spec = json.loads(Path(__file__).with_name(f'rp16-{name}.json').read_text())
-        assert list(map(str,spec['seeds']))==(RSV_SEEDS if study=='rsv-context' else SEEDS)
+        assert list(map(str,spec['seeds']))==RSV_SEEDS.get(study,SEEDS)
         for label,text in spec['candidates'].items():
             s = Scenario.from_string(text)
             if study=='cross' and (s.far_share or s.season_bag):
                 continue
             cases[label] = (s,ROOT/f'rp16-{name}'/'paired'/label)
     inverse = {s.scenario_string:k for k,(s,_) in cases.items()}
-    assert len(cases)==len(inverse)=={'joint':32,'rsv-context':36}.get(study,16)
+    assert len(cases)==len(inverse)=={'joint':32,'rsv-context':36,'rsv-delays':20}.get(study,16)
     contrasts = {}
+    if study=='rsv-delays':
+        for label,control,change,n in [
+                ('uniform_gaps',dict(season_code=0,long_outages=True),
+                 dict(uniform_outages=True,long_outages=False),8),
+                ('ed_delay',dict(season_code=0,ed_delay=0.),dict(ed_delay=.5),8),
+                ('remove_summary',dict(season_code=4),dict(season_code=0),4),
+                ('equal_context',dict(spatial='neighbors'),dict(spatial='neighbors_us'),10)]:
+            pairs = [(inverse[replace(s,**change).scenario_string],k) for k,(s,_) in cases.items()
+                     if all(getattr(s,a)==v for a,v in control.items())]
+            assert len(pairs)==n
+            contrasts[label] = pairs
+        return cases,contrasts
     def effect(label,control,change,**where):
         pairs = []
         for k,(s,_) in cases.items():
@@ -118,7 +130,11 @@ def uncertainty(data,contrasts,*,rsv_context=False):
             assert target.split('_')[1]=='rsv' and season=='2024-2025'
         if rsv_context:
             from outage_switch import ages
-            periods['current_admissions'] = ages('rsv',season).set_index('ref').loc[counts.index,'age']==0
+            age = ages('rsv',season).set_index('ref').loc[counts.index,'age']
+            periods['current_admissions'] = age==0
+            if season=='2025-2026':
+                assert (age>0).sum()==7
+                periods['delayed_admissions'] = age>0
         for metric in ['wis','logwis']:
             if metric=='logwis' and target.startswith('nssp_'):
                 continue
@@ -133,16 +149,19 @@ def uncertainty(data,contrasts,*,rsv_context=False):
             for period,keep in periods.items():
                 # Keep the complete calendar with zero task weight on excluded dates.
                 weekly['n'] = weekly.ref.map(counts.iloc[:,0].where(keep,0))
-                for row in compare(weekly,pairs,metric,season=season,inputs=view,target=target,period=period):
+                # The seven consecutive delays are one event. Report deletion
+                # sensitivity without a season bootstrap over zero-weight dates.
+                subset = weekly[weekly.n>0] if period=='delayed_admissions' else weekly
+                for row in compare(subset,pairs,metric,season=season,inputs=view,target=target,period=period):
                     row['issues'] = int(keep.sum())
                     rows.append(row)
     return pd.DataFrame(rows).rename(columns={'model':'factor'}).drop(columns='baseline')
 
 
-def rsv_paths(data,panel):
+def rsv_paths(data,panel,study='rsv-context'):
     """Score four-week paths on the same state trends as the weekly RSV comparisons."""
     from paired import rsv_trends, FIXED
-    cases,contrasts = design('rsv-context')
+    cases,contrasts = design(study)
     metrics = ['peak_week_rps','peak_wis','peak_logwis','total_wis','total_logwis',
                'reversal_brier','large_brier','interior_brier','later_brier']
     rows = []
@@ -156,7 +175,12 @@ def rsv_paths(data,panel):
         g = g.merge(tags,on=['ref','location'],validate='m:1',how='left')
         assert g.current_admissions.notna().all() and not g.duplicated(['name','ref','location']).any()
         dates = sorted(tags.ref.unique())
-        for group in ['current_admissions','opposite_trend','same_trend']:
+        groups = ['current_admissions','opposite_trend','same_trend']
+        if study=='rsv-delays' and season=='2025-2026':
+            groups.append('delayed_admissions')
+            for df in (g,tags):
+                df['delayed_admissions'] = ~df.current_admissions
+        for group in groups:
             by = g[g[group]].groupby(['ref','name'])
             n = tags[tags[group]].groupby('ref').size().reindex(dates,fill_value=0)
             stat = by[metrics].mean()
@@ -172,6 +196,9 @@ def rsv_paths(data,panel):
                 d = pd.DataFrame(sides).reset_index().melt(id_vars='ref',var_name='model',value_name=metric)
                 # Keep skipped dates at zero weight to preserve actual four-week blocks.
                 d['n'] = d.ref.map(n)
+                if group=='delayed_admissions':
+                    d = d[d.n>0]
+                    assert d.ref.nunique()==7
                 for row in compare(d,[(k,k+'_base') for k in contrasts],metric,
                                    season=season,inputs=view,target=target,group=group):
                     row['issues'] = int((n>0).sum())
@@ -181,7 +208,7 @@ def rsv_paths(data,panel):
 
 def analyze(study):
     cases,contrasts = design(study)
-    seed_ids = RSV_SEEDS if study=='rsv-context' else SEEDS
+    seed_ids = RSV_SEEDS.get(study,SEEDS)
     if study=='cross':
         manifests = [json.loads((ROOT/f'rp16-{key}'/'experiment.json').read_text()) for key in ['joint','cross']]
         for key in ('dataset_sha256','problem_sha256','population_sha256','eval_members'):
@@ -197,13 +224,13 @@ def analyze(study):
         scores.append(s[s.kind.isin(['mixture',*seed_ids])])
         issues.append(d)
     effects = statistics(pd.concat(scores),contrasts,seed_ids)
-    intervals = uncertainty(pd.concat(issues),contrasts,rsv_context=study=='rsv-context')
+    intervals = uncertainty(pd.concat(issues),contrasts,rsv_context=study in RSV_SEEDS)
     keys = KEYS+['factor','metric','n']
     full = intervals.query("period=='all'").set_index(keys)
     state = effects.query("group=='states'").set_index(keys)
     assert len(full)==len(state)
     np.testing.assert_allclose(state[['score','baseline']],full.loc[state.index,['score','reference_score']],rtol=1e-8)
-    if study=='rsv-context':
+    if study in RSV_SEEDS:
         now = intervals.query("period=='current_admissions'").set_index(keys)
         check = effects.query("group=='current_admissions'").set_index(keys)
         assert len(now)==len(check)

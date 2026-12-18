@@ -44,7 +44,7 @@ def evaluate(root, job):
     assert diseases
     cache = root/'paired'/job['name']
     cache.mkdir(parents=True,exist_ok=True)
-    if root.name=='rp16-rsv-context':
+    if root.name in ('rp16-rsv-context','rp16-rsv-delays'):
         from chromantis.dataset.build import load, for_hub
         from chromantis.experiment.provenance import sha256
         meta = json.loads((root/'experiment.json').read_text())
@@ -64,7 +64,7 @@ def evaluate(root, job):
                 baseline = FIXED/'rv-s-r01' if disease=='rsv' else FIXED
                 with np.load(baseline/view/f'{disease}-{season}.npz') as fixed:
                     dates,locs,targets = fixed['dates'],fixed['locations'],fixed['targets']
-                    if root.name=='rp16-rsv-context':
+                    if root.name in ('rp16-rsv-context','rp16-rsv-delays'):
                         trends = rsv_trends(panel,fixed)
                     mix, members = read_model(files,dates[:,0],locs,targets,return_members=True)
                     np.savez_compressed(cache/f'{disease}-{season}-{view}.npz',q=mix,dates=dates,locations=locs,targets=targets)
@@ -83,7 +83,7 @@ def evaluate(root, job):
                                      fresh=age==0,stale=age>0,absent=age<0,
                                      summer=np.isin(pd.DatetimeIndex(dates[i,h]).month,[6,7,8]))
                         parts.update({f'h{j}':h==j for j in range(4)})
-                        if root.name=='rp16-rsv-context':
+                        if root.name in ('rp16-rsv-context','rp16-rsv-delays'):
                             parts.update({k:v[i,l] for k,v in trends.items()})
                         if root.name=='rp16-covid-amplitude':
                             fresh = fixed['age'][i,0,l]==0
@@ -169,7 +169,7 @@ if __name__=='__main__':
         if root.name=='rp16-flu-wave-confirm':
             from transfer_blend import analyze
             analyze(root.name)
-        if root.name in ('rp16-joint','rp16-cross','rp16-flu','rp16-rsv-context'):
+        if root.name in ('rp16-joint','rp16-cross','rp16-flu','rp16-rsv-context','rp16-rsv-delays'):
             from factorial import analyze
             if root.name!='rp16-cross':
                 analyze(root.name.removeprefix('rp16-'))

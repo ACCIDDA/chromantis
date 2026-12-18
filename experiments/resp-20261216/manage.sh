@@ -65,6 +65,8 @@ for e in "$@"; do
         rp16-covid-extended|rp16-covid-long-changes) problem=us-covid-12week-coverage; lanes=3; hours=16;;
         rp16-covid-movement|rp16-covid-amplitude) problem=us-covid-short-term-coverage; lanes=3; hours=12;;
         rp16-rsv-context) problem=us-rsv-short-term-coverage; lanes=3; hours=14;;
+        rp16-rsv-delays) problem=us-rsv-short-term-coverage; lanes=3; hours=12; workers=4
+            gpu=(--partition=l40-gpu --qos=gpu_access --cpus-per-task=6 --mem=48G);;
         rp16-covid-paths|rp16-covid-outages|rp16-covid-turns|rp16-rsv-paths)
             disease=${e#rp16-}
             problem=us-${disease%%-*}-short-term-coverage; lanes=2; hours=12; workers=4
