@@ -8,11 +8,12 @@ action=${1:?plan, launch, status or rank}
 shift
 if (( ! $# )); then set -- rp16-flu rp16-joint; fi
 previous=${AFTER:-}
-if [[ $# == 1 && ( $1 == rp16-direct || $1 == rp16-flu-rises || $1 == rp16-covid-feedback ) ]]; then
+if [[ $# == 1 && ( $1 == rp16-direct || $1 == rp16-flu-rises || $1 == rp16-covid-feedback || $1 == rp16-covid-bridge ) ]]; then
     e=$1
     script=direct
     if [[ $e == rp16-flu-rises ]]; then script=flu_rise_transfer; fi
     if [[ $e == rp16-covid-feedback ]]; then script=covid_feedback; fi
+    if [[ $e == rp16-covid-bridge ]]; then script=covid_bridge; fi
     case $action in
         plan|status|rank)
             if [[ $action == status ]]; then squeue -ah -u "$USER" -o '%i %j %T %M %R' | grep "$e" || true; fi
@@ -24,11 +25,12 @@ if [[ $# == 1 && ( $1 == rp16-direct || $1 == rp16-flu-rises || $1 == rp16-covid
             opts=(--partition=general --time=02:00:00 --mem=12G --deadline=2026-12-19T12:00:00 --kill-on-invalid-dep=yes)
             groups=(ready)
             if [[ $e == rp16-covid-feedback ]]; then groups+=(pulse forward); fi
+            if [[ $e == rp16-covid-bridge ]]; then groups+=(forward); fi
             deps=afterok
             for group in "${groups[@]}"; do
                 subset=$ids
                 dep=()
-                if [[ $e == rp16-covid-feedback ]]; then
+                if (( ${#groups[@]} > 1 )); then
                     subset=$(.venv/bin/python "$D/$script.py" plan "$group" | tail -1)
                     if [[ -z $subset ]]; then continue; fi
                     if [[ $group == pulse && -n ${PULSE_ARCHIVE:-} ]]; then dep=(--dependency="afterok:$PULSE_ARCHIVE"); fi
