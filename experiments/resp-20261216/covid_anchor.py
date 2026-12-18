@@ -64,11 +64,7 @@ def collect(root,job,season,fixed,x):
         frame.to_csv(dest/f'{name}-{season}-anchor-{key}.csv',index=False)
 
 
-def sensitivity(frame,metrics):
-    pairs = [(f'{arm}.{anchor}',f'{arm}.default') for arm in ('counts','both','scaled')
-             for anchor in ('scale','ed')]
-    pairs += [('counts.default','plain'),('counts.scale','plain'),('counts.ed','plain'),
-              ('counts.scale','both.scale'),('scaled.scale','counts.scale')]
+def sensitivity(frame,metrics,pairs):
     for (s,v,t),g in frame.groupby(['season','inputs','target']):
         # Average the two learning-rate scores, then compare on identical weeks and locations.
         g = g.assign(model=g.model.str.split('.',n=1).str[-1],ref=pd.to_datetime(g.ref))
@@ -86,6 +82,10 @@ def sensitivity(frame,metrics):
 
 
 def rank(dest,names,seasons):
+    pairs = [(f'{arm}.{anchor}',f'{arm}.default') for arm in ('counts','both','scaled')
+             for anchor in ('scale','ed')]
+    pairs += [('counts.default','plain'),('counts.scale','plain'),('counts.ed','plain'),
+              ('counts.scale','both.scale'),('scaled.scale','counts.scale')]
     changes = []
     for key in ('weekly','issues','paths'):
         frame = pd.concat(pd.read_csv(dest/f'{m}-{s}-anchor-{key}.csv') for m in names for s in seasons)
@@ -94,7 +94,7 @@ def rank(dest,names,seasons):
         assert by.n.nunique().eq(1).all() and by.model.nunique().eq(len(names)).all()
         frame.to_csv(OUT/f'covid-anchor-{key}.csv',index=False)
         if key=='issues':
-            changes.extend(sensitivity(frame,['wis','logwis']))
+            changes.extend(sensitivity(frame,['wis','logwis'],pairs))
         if key=='paths':
-            changes.extend(sensitivity(frame[frame.area=='states'],['peak_week_rps','peak_wis','reversal_brier']))
+            changes.extend(sensitivity(frame[frame.area=='states'],['peak_week_rps','peak_wis','reversal_brier'],pairs))
     pd.DataFrame(changes).to_csv(OUT/'covid-anchor-paired-changes.csv',index=False)
