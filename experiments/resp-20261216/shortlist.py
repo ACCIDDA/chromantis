@@ -61,7 +61,7 @@ def candidates(disease,s,v,study):
                 key = '.half.original' if study==FRESH[disease] else '.code0.changes.half'
                 blends = mixtures(fixed,network(rate+key),models['tree'])
                 if rate=='base':
-                    for k in ('previous','previous_fallback','neural','split','equal','quarter'):
+                    for k in ('previous','previous_fallback','neural','split','short_gap','equal','quarter'):
                         models['rsv_'+k] = blends[k]
                 else:
                     models['rsv_split_slow'] = blends['split']

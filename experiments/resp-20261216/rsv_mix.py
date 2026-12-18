@@ -22,6 +22,9 @@ ROOT = Path('data/experiments/rp16-rsv-delays')
 NAMES = [f'{rate}.{spatial}.original' for rate,spatial in product(('base','slow'),('near','half'))]
 
 
+SAVED = ('previous','previous_fallback','neural','split','short_gap','tree')
+
+
 def mixtures(fixed,network,tree):
     # Prior policy pairs four neural models and the original neighbor GRU
     # for admissions, and uses the neighbor GRU alone for ED.
@@ -37,6 +40,12 @@ def mixtures(fixed,network,tree):
                tree=tree,network=network,parent=fixed['rsv'],half=fixed['half'])
     for k,w in [('neural',0.),('quarter',.25),('equal',.5),('split',np.array([.25,.5])[:,None])]:
         out[k] = np.where(current,rule(network,w),tree)
+    # One missed admission report still leaves recent growth information.
+    # With absent history or a longer delay keep the original tree fallback.
+    late = (fixed['age'][:,0]==1)[None,:,None,None,:]
+    q = (tree+network)/2
+    q[:,:,:,0] = np.floor(q[:,:,:,0]+.5)
+    out['short_gap'] = np.where(late,q,out['split'])
     return out
 
 
@@ -99,7 +108,7 @@ def collect(name,season,view,paths,draws,seeds):
     pd.concat(weeks).to_csv(folder/'issues.csv',index=False)
     ids = np.random.default_rng(968).choice(4096,128,replace=False)
     assert draws.shape==(len(fixed['dates']),4096,4,2,52)
-    saved = {k:[] for k in ('previous','previous_fallback','neural','split','tree')}
+    saved = {k:[] for k in SAVED}
     for i,x in enumerate(draws):
         order = x.argsort(axis=0,kind='stable')
         window = {k:fixed[k][i:i+1] for k in ('dates','mask','truth','past')}
@@ -123,15 +132,22 @@ def rank():
         rows.append(pd.read_csv(folder/'weekly.csv').assign(**info))
         w = pd.read_csv(folder/'issues.csv')
         p = pd.read_csv(folder/'paths.csv.gz')
-        assert p.groupby(['target','ref','location']).model.nunique().eq(5).all()
+        assert p.groupby(['target','ref','location']).model.nunique().eq(len(SAVED)).all()
         p = p[p.location!='US']
         a = ages('rsv',s).set_index('ref').age
-        for group in ('all','current'):
-            get = lambda d: d if group=='all' else d[d.ref.map(a)==0]
+        assert p.ref.isin(a.index).all()
+        for group in ('all','current','one_late'):
+            def get(d):
+                if group=='all':
+                    return d
+                age = 1 if group=='one_late' else 0
+                return d[d.ref.map(a)==age]
             keys = ['target','model']
             active = get(p).groupby(keys)
             states.append(active.mean(numeric_only=True).assign(n=active.size(),n_rising=active.rising.sum(),
                           group=group,**info).reset_index())
+            if group=='one_late':
+                continue  # Only 1–3 dates in a season, too few to resample.
             for target,d in get(w).groupby('target'):
                 z = get(p[p.target==target])
                 for metric in ['wis','logwis','direction_rps','peak_week_rps','peak_wis','large_brier','reversal_brier']:
@@ -142,7 +158,7 @@ def rank():
                         by = x[metric].mean().to_frame().assign(n=x.size())
                     if by.empty or by[metric].isna().all():
                         continue
-                    dates = pd.date_range(d.ref.min(),d.ref.max(),freq='7D').strftime('%Y-%m-%d')
+                    dates = pd.date_range(w.ref.min(),w.ref.max(),freq='7D').strftime('%Y-%m-%d')
                     models = by.index.get_level_values('model').unique()
                     idx = pd.MultiIndex.from_product([dates,models],names=['ref','model'])
                     full = by.reindex(idx,fill_value=0).reset_index()

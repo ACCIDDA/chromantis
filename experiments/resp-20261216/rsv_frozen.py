@@ -61,11 +61,13 @@ def episodes(season,root,job):
     return p,scenario,ep,ix,frozen
 
 
-def prepare(season):
+def prepare(season,dest=ROOT,inputs=None):
     study,name = STUDIES['rsv']
     root = ROOT.with_name(study)
     job = next(j for j in read_jobs(root) if j['name']==name)
     _,_,ep,ix,frozen = episodes(season,root,job)
+    if inputs is not None:
+        frozen = inputs(ep,ix,frozen)
     fold = files(job,season,'reported',root)[0].parents[1]
     with (fold/'nowcaster.pkl').open('rb') as stream:
         corrector = pickle.load(stream)
@@ -80,15 +82,15 @@ def prepare(season):
         x,b = design(corrector.apply_batch(eps),unit)
         features.append(x)
         bases.append(b)
-    ROOT.mkdir(exist_ok=True,parents=True)
-    fn = ROOT/f'{season}-test.npz'
+    dest.mkdir(exist_ok=True,parents=True)
+    fn = dest/f'{season}-test.npz'
     np.savez(fn.with_suffix('.tmp.npz'),X=np.concatenate(features),anchor=np.concatenate(bases),ix=ix,unit=unit)
     fn.with_suffix('.tmp.npz').replace(fn)
     print(season,len(ix),'paired Wednesdays')
 
 
-def tree(season,bag,rate):
-    with np.load(CACHE/f'rsv-{season}'/f'outages-{bag}.npz') as data,np.load(ROOT/f'{season}-test.npz') as test:
+def tree(season,bag,rate,dest=ROOT):
+    with np.load(CACHE/f'rsv-{season}'/f'outages-{bag}.npz') as data,np.load(dest/f'{season}-test.npz') as test:
         X = test['X']
         a = test['anchor']
         q = predict(data['X'],data['level']-data['anchor'],data['weight'],
@@ -97,39 +99,44 @@ def tree(season,bag,rate):
         return dict(q=((q+a[...,None]).clip(min=0)**4*test['unit'][...,None]).astype('float32'))
 
 
-def network(season,name):
-    job = next(j for j in read_jobs(NET) if j['name']==name)
-    p,scenario,_,ix,frozen = episodes(season,NET,job)
-    with np.load(ROOT/f'{season}-test.npz') as f:
+def network(season,name,source=NET,dest=ROOT,inputs=None):
+    job = next(j for j in read_jobs(source) if j['name']==name)
+    p,scenario,ep,ix,frozen = episodes(season,source,job)
+    if inputs is not None:
+        frozen = inputs(ep,ix,frozen)
+    with np.load(dest/f'{season}-test.npz') as f:
         np.testing.assert_array_equal(ix,f['ix'])
     with np.load(reference('rsv',season)) as z:
         fixed = {k:z[k][ix] for k in ('dates','truth','mask')}
         fixed.update(locations=z['locations'],targets=z['targets'])
     out = {}
     with TemporaryDirectory() as folder:
-        for run,seed in zip(files(job,season,'reported',NET),job['seeds'],strict=True):
-            replay(run.parents[1],scenario,p,season,seed,frozen,Path(folder))
+        for run,seed in zip(files(job,season,'reported',source),job['seeds'],strict=True):
+            for key,eps in frozen.items():
+                lag = key if inputs is None else 1
+                replay(run.parents[1],scenario,p,season,seed,{lag:eps},Path(folder)/str(key))
             print(name,season,seed,flush=True)
-        for lag,eps in frozen.items():
-            paths = [Path(folder)/str(lag)/str(seed)/'forecasts.npz' for seed in job['seeds']]
-            out[f'q{lag}'] = read_model(paths,fixed['dates'][:,0],fixed['locations'],fixed['targets'])
+        for key,eps in frozen.items():
+            lag = key if inputs is None else 1
+            paths = [Path(folder)/str(key)/str(lag)/str(seed)/'forecasts.npz' for seed in job['seeds']]
+            out[f'q{key}'] = read_model(paths,fixed['dates'][:,0],fixed['locations'],fixed['targets'])
             draws = draw_bank(paths,fixed,'frozen',continuous=True)
             assert draws.shape[1]==4096
-            out[f'order{lag}'] = draws.argsort(axis=1,kind='stable').astype('uint16')
+            out[f'order{key}'] = draws.argsort(axis=1,kind='stable').astype('uint16')
             available = np.stack([e['available'] for e in eps])
             age = np.where(available.any(1),available[:,::-1].argmax(1),-1)
             assert (age[:,0]==lag).all()
-            out[f'past{lag}'] = recent_rise(eps,age)
-            out[f'age{lag}'] = age
+            out[f'past{key}'] = recent_rise(eps,age)
+            out[f'age{key}'] = age
     return out
 
 
-def trees(season):
+def trees(season,dest=ROOT):
     avg = 0.
     for rate in RATES:
         val = 0.
         for bag in range(4):
-            with np.load(result(CASES.index((season,bag,rate)))) as z:
+            with np.load(result(CASES.index((season,bag,rate)),dest)) as z:
                 val = val+z['q'].astype(float)/4
         avg = avg+val/len(RATES)
     q = avg[:2].mean(0)
@@ -213,8 +220,8 @@ def rank():
     pd.DataFrame(tests).to_csv(OUT/'rsv-frozen-uncertainty.csv',index=False)
 
 
-def result(i):
-    return ROOT/f'pred-{i}.npz'
+def result(i,dest=ROOT):
+    return dest/f'pred-{i}.npz'
 
 
 if __name__=='__main__':

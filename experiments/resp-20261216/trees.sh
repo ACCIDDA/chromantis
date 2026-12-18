@@ -4,7 +4,12 @@ export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 D=experiments/resp-20261216
 name=rp16-trees
 script=trees
-if [[ ${RSV_FREEZE:-0} == 1 ]]; then
+if [[ ${RSV_UPDATES:-0} == 1 ]]; then
+    name=rp16-rsv-updates
+    script=rsv_updates
+    export CHROMANTIS_TORCH_THREADS=1
+    for s in 2024-2025 2025-2026; do test -s data/experiments/rp16-rsv-frozen/$s-weekly.npz; done
+elif [[ ${RSV_FREEZE:-0} == 1 ]]; then
     name=rp16-rsv-frozen
     script=rsv_frozen
     export CHROMANTIS_TORCH_THREADS=1
@@ -84,7 +89,7 @@ case "${1:?plan, launch, status or rank}" in
         cases=$(.venv/bin/python "$D/$script.py" plan | tail -1)
         if [[ -z $cases ]]; then exit 0; fi
         mem=6G
-        if [[ $script == scale_confirm || $script == rsv_frozen ]]; then mem=16G; fi
+        if [[ $script == scale_confirm || $script == rsv_frozen || $script == rsv_updates ]]; then mem=16G; fi
         if [[ $script == ed_mask || $script == ed_pairs || $script == resp_trees || $script == covid_scale ]]; then mem=12G; fi
         opts=(--partition=general --time=03:00:00 --mem="$mem" --deadline=2026-12-19T12:00:00 --kill-on-invalid-dep=yes)
         parts=()
@@ -119,6 +124,7 @@ case "${1:?plan, launch, status or rank}" in
         for i in 0 1; do
             year=$((2024+i))
             if [[ $script == covid_scale && ! -s data/experiments/$name/$year-$((year+1))/test.npz ]]; then parts+=("$i"); fi
+            if [[ $script == rsv_updates && ( ! -s data/experiments/$name/$year-$((year+1))-test.npz || ! -s data/experiments/$name/$year-$((year+1))-audit.csv ) ]]; then parts+=("$i"); fi
             if [[ $script == rsv_frozen && ! -s data/experiments/$name/$year-$((year+1))-test.npz ]]; then parts+=("$i"); fi
             if [[ $script == trees && ! -s data/experiments/$name/$year-$((year+1))-test.npz ]]; then parts+=("$i"); fi
             if [[ $script == delay_trees && ! -s data/experiments/$name/$year-$((year+1))-delay-7.npz ]]; then parts+=("$i"); fi
@@ -131,6 +137,9 @@ case "${1:?plan, launch, status or rank}" in
                 --output=output/slurm/%x-%A_%a.log --wrap=".venv/bin/python $D/$script.py prepare \$SLURM_ARRAY_TASK_ID")
             echo "Prepare $prep"
             dep=(--dependency="afterok:${prep%%;*}")
+        fi
+        if [[ $script == rsv_updates && -n ${AFTER:-} ]]; then
+            dep=(--dependency="afterok:$AFTER${prep:+:${prep%%;*}}")
         fi
         job=$(sbatch --parsable "${opts[@]}" "${dep[@]}" --job-name="$name" --array="$cases%24" \
             --output=output/slurm/%x-%A_%a.log --wrap=".venv/bin/python $D/$script.py fit \$SLURM_ARRAY_TASK_ID")

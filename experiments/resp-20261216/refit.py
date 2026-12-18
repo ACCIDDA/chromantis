@@ -347,7 +347,7 @@ def rank(root,disease,jobs):
                 from rsv_mix import mixtures
                 blends = mixtures(fixed,models['base.half.original'],forecasts['tree'])
                 np.testing.assert_array_equal(blends['previous'],forecasts['half_admissions_neighbors_ed'])
-                for k in ('previous_fallback','neural','split','equal','quarter'):
+                for k in ('previous_fallback','neural','split','short_gap','equal','quarter'):
                     forecasts['rsv_'+k] = blends[k]
         for name,q in forecasts.items():
             if name in models:
@@ -409,7 +409,7 @@ def rank(root,disease,jobs):
         pairs.append(('scaled_quarter','scaled_equal'))
         pairs.extend((k,'scaled_quarter') for k in models if k.startswith('draws.'))
     if disease=='rsv':
-        pairs.extend(('rsv_split',k) for k in ('rsv_previous_fallback','rsv_neural','base.half.original',
+        pairs.extend(('rsv_split',k) for k in ('rsv_short_gap','rsv_previous_fallback','rsv_neural','base.half.original',
                                                 'half_admissions_neighbors_ed','tree_parent'))
     assert len(pairs)==len(set(pairs))
     write_scores(root,rows,issues,paths,pairs)
