@@ -216,6 +216,41 @@ def flu_synchrony():
     (HERE/'rp16-flu-synchrony.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def flu_release():
+    problem = Problem.load('problems/us-flu-short-term-coverage.json')
+    prior = json.loads((HERE/'rp16-flu-gap-confirm.json').read_text())
+    candidates,parents = {},{}
+    for rate in ('base','slow'):
+        prefix = rate+'.weekly.'
+        models = {arm:Scenario.from_string(prior['candidates'][prefix+arm])
+                  for arm in ('ed','both','rare','donor_ed')}
+        donor = models['donor_ed']
+        models.update(donor_light=replace(donor,ed_delay=.25),donor_heavy=replace(donor,ed_delay=.75),
+                      donor_rare=replace(models['rare'],reporting_missingness=True))
+        for arm,model in models.items():
+            problem.validate_scenario(model)
+            candidates[prefix+arm] = model.scenario_string
+            if arm!='ed':
+                parents[prefix+arm] = prefix+dict(both='ed',rare='both',donor_ed='ed').get(arm,'donor_ed')
+    assert len(set(candidates.values()))==14
+    study = dict(description=(
+        'Flu holiday growth MLP with sampled weekly variation and signed change loss 2. Train on the '
+        'other three seasons of 2022–23 through 2025–26, holding out 2024–25 and 2025–26 separately. '
+        'Simulate preliminary reports and learn revised recent and future four weeks of admissions '
+        'and ED. Hide the newest ED week in half the examples. Compare an additional 25% or 8% common '
+        'outage, archived training donor masks, both donor masks and 8% outages, and 25% or 75% ED '
+        'delay with donor masks. Primary comparison averages both rates on archived Wednesday inputs. '
+        'Keep equal B7 and holiday admissions when current. For late admissions use 75% of the 8% '
+        'outage network plus 25% trees. For ED-only gaps use half donor-mask network and half trees. '
+        'Compare against half trees and half 25% outage network for either gap. For ED use half trees '
+        'and half donor-mask network, replacing half the network weight with B7 when ED is late, versus '
+        'half trees and a quarter each B7 and ED-delay network. Hold the latter network trajectory ranks '
+        'fixed. Check current-week WIS, rise direction, peak week and size, reversals, and revised fills. '
+        'Fresh seeds check stability on previously examined epidemics.'),
+        candidates=candidates,parents=parents,seeds=list(range(568,576)))
+    (HERE/'rp16-flu-release.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def flu_pulse():
     problem = Problem.load('problems/us-flu-short-term-coverage.json')
     prior = json.loads((HERE/'rp16-flu-gap-confirm.json').read_text())
@@ -686,6 +721,7 @@ def main():
     gap_confirmation(flu)
     flu_synchrony()
     flu_pulse()
+    flu_release()
     flu_sources(flu)
     flu_waves(flu)
     wave_confirmation(flu)

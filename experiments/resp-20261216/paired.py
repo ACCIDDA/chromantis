@@ -92,7 +92,7 @@ def evaluate(root, job):
                             fresh = fixed['age'][i,0,l]==0
                             parts.update(current_admissions=fresh,summer_current=fresh & np.isin(
                                 pd.DatetimeIndex(ref).month,[6,7,8,9]))
-                        if root.name in ('rp16-flu-wave-confirm','rp16-flu-delays','rp16-flu-gap-confirm','rp16-flu-synchrony'):
+                        if root.name in ('rp16-flu-wave-confirm','rp16-flu-delays','rp16-flu-gap-confirm','rp16-flu-synchrony','rp16-flu-release'):
                             # Use the archive's availability before retrospective fills in both views.
                             admissions,ed = fixed['age'][i,:,l].T
                             parts.update(both_current=(admissions==0)&(ed==0),
@@ -172,6 +172,9 @@ if __name__=='__main__':
         if root.name=='rp16-flu-wave-confirm':
             from transfer_blend import analyze
             analyze(root.name)
+        if root.name=='rp16-flu-release':
+            import flu_release
+            flu_release.evaluate(root.name)
         if root.name in ('rp16-joint','rp16-cross','rp16-flu','rp16-rsv-context','rp16-rsv-delays'):
             from factorial import analyze
             if root.name!='rp16-cross':

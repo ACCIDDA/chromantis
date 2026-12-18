@@ -20,9 +20,10 @@ if [[ -n ${RISES:-} ]]; then
     name=rp16-$RISES-rises
     script=rises
     if [[ -n ${FLU_GAPS:-} ]]; then
-        [[ $RISES == flu && ${SPATIAL:-0} == 0 && ( $FLU_GAPS == delays || $FLU_GAPS == gap-confirm || $FLU_GAPS == synchrony ) ]]
+        [[ $RISES == flu && ${SPATIAL:-0} == 0 && ( $FLU_GAPS == delays || $FLU_GAPS == gap-confirm || $FLU_GAPS == synchrony || $FLU_GAPS == release ) ]]
         name=rp16-flu-$FLU_GAPS-rises
         if [[ $FLU_GAPS == synchrony ]]; then resources=(--time=03:00:00 --mem=12G); fi
+        if [[ $FLU_GAPS == release ]]; then resources=(--time=02:00:00 --mem=10G); fi
     fi
     if [[ ${RSV_CONTEXT:-0} == 1 ]]; then
         [[ $RISES == rsv && ${SPATIAL:-0} == 0 ]]

@@ -32,7 +32,7 @@ if os.getenv('RSV_CONTEXT')=='1':
     RATES = ('base','slow','base-masked','slow-masked')
 GAPS = os.getenv('FLU_GAPS')
 if GAPS:
-    assert DISEASE=='flu' and GAPS in ('delays','gap-confirm','synchrony')
+    assert DISEASE=='flu' and GAPS in ('delays','gap-confirm','synchrony','release')
     STUDY = STRICT.with_name('rp16-flu-'+GAPS)
 ROOT = STUDY/'rises'
 CASES = [(s,v,r) for s in PROBLEM.folds for v in ('archived','reported') for r in RATES]
@@ -64,9 +64,14 @@ if MOVEMENT:
 if GAPS=='synchrony':
     LOSSES = ['baseline','local','collective','light','mixed','heavy']
     METHODS = LOSSES + [k+'_fixed' for k in LOSSES[1:]] + [k+'_native' for k in LOSSES]
+if GAPS=='release':
+    RELEASE = ['prior','prior_wide','current_ed','split','split_wide','simple','combined','tree']
+    METHODS = RELEASE+['donor_paths','combined_paths','native_pair']
 
 
 def templates(rate):
+    if GAPS=='release':
+        return [f'{rate}.weekly.{k}' for k in ('ed','donor_ed','donor_rare','rare')]
     if GAPS=='synchrony':
         return [f'{rate}.weekly.ed.{k}' for k in LOSSES]
     if DISEASE=='covid':
@@ -137,6 +142,12 @@ def couple(banks,q,day,offset=0):
 
 
 def gap_margins(fixed,season,view,names):
+    if GAPS=='release':
+        from flu_release import forecasts
+        f,models = forecasts(season,view,names[0].split('.')[0])
+        for k in ('locations','targets','dates','mask','past','age'):
+            np.testing.assert_array_equal(f[k],fixed[k])
+        return {k:models[k] for k in RELEASE}
     from ed_trees import forecasts
     from gap_blend import combination
     trees = forecasts(season,view,fixed)
@@ -158,6 +169,18 @@ def gap_margins(fixed,season,view,names):
 
 def gap_draws(banks,margins,i,sel):
     result = {}
+    if GAPS=='release':
+        for j,keys in enumerate((RELEASE,['donor_paths'],['combined_paths'])):
+            order = np.argsort(banks[j][i,sel],axis=0,kind='stable')
+            _,ranks = next(smooth_orders(order,{'trend':SMOOTH['trend']}))
+            for key in keys:
+                result[key] = match_quantiles(ranks,margins[key if j==0 else 'current_ed'][:,i])
+        # Pool complete draws across both targets and every state. No weekly adjustment.
+        x = np.concatenate([banks[j][i,sel] for j in (1,3)])
+        x[:,:,0] = np.floor(x[:,:,0]+.5)
+        x[:,:,1] = x[:,:,1].clip(0,.25)
+        result['native_pair'] = x
+        return result
     if GAPS=='synchrony':
         for name,bank in zip(LOSSES,banks,strict=True):
             raw = bank[i,sel]
@@ -216,6 +239,7 @@ def collect(season,view,rate):
     banks = [draw_bank(files(jobs[k],season,view,STUDY),fixed,view,continuous=True) for k in names]
     ids = np.random.default_rng(968).choice(4096,128,replace=False)
     examples = {k:[] for k in METHODS}
+    pooled_q = []
     rows,seed_rows,lag,spatial,counts = [],[],[],[],[]
     if MOVEMENT:
         from spatial_paths import score as spatial_score
@@ -264,7 +288,10 @@ def collect(season,view,rate):
                         seed_rows.append(dict(seed=seed,model=method,target=target,n=len(y),ref=day,
                                               direction_rps=stat['direction_rps'].mean()))
         for method,z in paths(slice(None)).items():
-            keep = np.r_[ids[:64],4096+ids[:64]] if method=='equal_paths' else ids
+            if method=='native_pair':
+                from refit import sampled_quantiles
+                pooled_q.append(sampled_quantiles(z[None]))
+            keep = np.r_[ids[:64],4096+ids[:64]] if method in ('equal_paths','native_pair') else ids
             examples[method].append(z[keep])
             lag.extend(peak_lag.scores(z,fixed,i,past[i],method))
             counts.extend(synchrony.evaluate(z,fixed,i,past[i],method))
@@ -291,11 +318,20 @@ def collect(season,view,rate):
                                           age=fixed['age'][i,c,take],admission_age=fixed['age'][i,0,take],rising=rise))
     folder = ROOT/f'{season}-{view}-{rate}'
     folder.mkdir(parents=True,exist_ok=True)
+    if GAPS=='release':
+        weekly_q['native_pair'] = np.concatenate(pooled_q,axis=1)
     np.savez_compressed(folder/'examples.npz',**{k:np.stack(v) for k,v in examples.items()},
                         seeds=seeds,templates=names,member=ids,
+                        **(dict(native_pair_member=np.r_[ids[:64],4096+ids[:64]]) if GAPS=='release' else {}),
                         **({} if GAPS else dict(equal_paths_member=np.r_[ids[:64],4096+ids[:64]])),
                         **{k:fixed[k] for k in ['dates','targets','locations','mask','truth','age']},past=past)
-    weekly_rows = [r for k,q in weekly_q.items() for r in weekly(q,fixed,dict(model=k))[0]]
+    weekly_rows,issues = [],[]
+    for k,q in weekly_q.items():
+        r,w = weekly(q,fixed,dict(model=k))
+        weekly_rows.extend(r)
+        issues.extend(w)
+    if GAPS=='release':
+        pd.concat(issues).to_csv(folder/'issues.csv',index=False)
     pd.DataFrame(weekly_rows).to_csv(folder/'weekly.csv',index=False)
     pd.DataFrame(seed_rows).to_csv(folder/'seed.csv',index=False)
     pd.concat(lag).to_csv(folder/'lag.csv.gz',index=False)
@@ -319,7 +355,11 @@ def rank():
         for m in ('changes','random_trend','shared_slope'):
             pairs.extend([(k+'_'+m,m) for k in SCALED])
             pairs.append(('quarter_'+m,'equal_'+m))
-    if GAPS=='synchrony':
+    if GAPS=='release':
+        pairs = [(k,'prior') for k in METHODS if k!='prior']
+        pairs.extend((k,'current_ed') for k in METHODS if k not in ('current_ed','prior'))
+        pairs.append(('split_wide','prior_wide'))
+    elif GAPS=='synchrony':
         pairs = [(k,'baseline') for k in METHODS if k!='baseline' and not k.endswith('_native')]
         pairs += [(k+'_native','baseline_native') for k in LOSSES[1:]]
         pairs += [('mixed','local'),('mixed','collective'),('mixed','mixed_fixed')]
@@ -385,8 +425,11 @@ def rank():
     if all(path.with_name('synchrony.csv').exists() for _,path in completed):
         frames = (pd.read_csv(path.with_name('synchrony.csv')).assign(**info) for info,path in completed)
         counts = synchrony.summarize(frames,STUDY.name)
-        if GAPS:
+        if GAPS and GAPS!='release':
             synchrony.plot(counts,STUDY.name,'baseline' if GAPS=='synchrony' else 'ed_paths')
+    if GAPS=='release':
+        from flu_release import native_scores
+        native_scores(pd.concat(pd.read_csv(path.with_name('issues.csv')).assign(**info) for info,path in completed))
     d = pd.concat(summaries)
     dest = OUT/(STUDY.name+'-rises')
     d.to_csv(str(dest)+'.csv',index=False)
