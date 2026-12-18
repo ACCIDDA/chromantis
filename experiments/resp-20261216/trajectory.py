@@ -204,13 +204,14 @@ def collect(name,job):
                 rsv_mix.collect(name,season,view,paths,draws,job['seeds'])
                 round_draws(draws,DISEASE)
             if SCORE_DRAWS:
-                from strict import reference
+                from strict import archived_rises, reference
                 from refit import sampled_quantiles,weekly
                 with np.load(reference(DISEASE,season,view)) as f:
                     for key in ('dates','mask','locations','targets'):
                         np.testing.assert_array_equal(fixed[key],f[key])
                     np.testing.assert_array_equal(fixed['truth'][fixed['mask']],f['truth'][f['mask']])
                     fixed['age'] = f['age']
+                fixed['past'] = archived_rises(DISEASE,season,fixed)
                 q = sampled_quantiles(draws)
                 r,w = weekly(q,fixed,dict(model=name,season=season,inputs=view))
                 rows.extend(r)

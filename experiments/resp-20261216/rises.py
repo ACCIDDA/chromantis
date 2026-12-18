@@ -18,7 +18,7 @@ from issue_uncertainty import compare
 import peak_lag
 import synchrony
 from rank_sensitivity import variants
-from refit import fixed_margins, weekly
+from refit import fixed_margins, weekly, wider_rises
 from seasons import PAIRS, PROBLEM
 from strict import DEST as STRICT
 from trajectory import direction, draw_bank, files, metrics
@@ -41,6 +41,8 @@ METHODS = ['previous','new_weekly','ed_paths','both_paths'] if GAPS else ['usual
 # quarter of each target's rank slope, or only a quarter of the other slope.
 SLOPES = {'shared_trend':('shared',.5),'other_trend':('other',.25)} if GAPS=='gap-confirm' else {}
 METHODS.extend(SLOPES)
+if GAPS=='gap-confirm':
+    METHODS.append('wider_rises')
 NOISE = count_noise.METHODS if DISEASE=='covid' else []
 METHODS.extend(NOISE)
 EXTRA = []
@@ -185,6 +187,8 @@ def gap_draws(banks,margins,i,sel):
         if j==0:
             result['previous'] = match_quantiles(ranks,margins['previous'][:,i])
         result[name] = match_quantiles(ranks,margins['new_weekly'][:,i])
+        if name=='ed_paths' and GAPS=='gap-confirm':
+            result['wider_rises'] = match_quantiles(ranks,margins['wider_rises'][:,i])
     if SLOPES:
         for name,z in zip(SLOPES,variants(result['ed_paths'],SLOPES.values()),strict=True):
             np.testing.assert_array_equal(np.quantile(z,LEVELS,axis=0),margins['new_weekly'][:,i])
@@ -201,9 +205,12 @@ def collect(season,view,rate):
     assert sha256(meta['dataset'])==meta['dataset_sha256']
     panel = for_hub(load(meta['dataset']),'flusight' if DISEASE=='flu' else DISEASE)
     past = prefix(panel,fixed)
+    fixed['past'] = past
     jobs = {j['name']:j for j in read_jobs(STUDY)}
     names = templates(rate)
     weekly_q = gap_margins(fixed,season,view,names) if GAPS else dict(common=common(fixed,season,view))
+    if GAPS=='gap-confirm':
+        weekly_q['wider_rises'] = wider_rises(weekly_q['new_weekly'],past)
     if MOVEMENT:
         weekly_q['staged'] = staged_ed(weekly_q['common'],fixed,season,view)
         from covid_weight import forecasts as scaled
@@ -319,6 +326,8 @@ def rank():
     elif GAPS:
         pairs = [(k,b) for k in METHODS[1:] for b in METHODS[:2] if k!=b]+[('both_paths','ed_paths')]
         pairs.extend((k,'ed_paths') for k in SLOPES)
+        if GAPS=='gap-confirm':
+            pairs.append(('wider_rises','ed_paths'))
     for s,v,r in CASES:
         folder = ROOT/f'{s}-{v}-{r}'
         info = dict(season=s,inputs=v,rate=r)

@@ -169,6 +169,12 @@ def weekly(q,fixed,info):
                       both_fresh=state&both,either_gap=state&~both,
                       absent=state&(age<0),later=state&(h>=2),latest_three=state&(i>=len(fixed['dates'])-3))
         groups.update({f'h{j}':state&(h==j) for j in range(4)})
+        if 'past' in fixed:
+            rising = state & np.isfinite(fixed['past'][i,c,l])
+            current = state & (fixed['age'][i,0,l]==0)
+            groups.update(rising=rising,rising_h0=rising&(h==0),rising_later=rising&(h>=2),
+                          current_admissions=current,current_h0=current&(h==0),current_later=current&(h>=2),
+                          admissions_gap=state&~current,ed_only_gap=current&(fixed['age'][i,1,l]!=0))
         # Short fall windows cannot identify the peak of the complete season.
         if len(fixed['dates'])>=50:
             groups.update({k:state&take for k,take in phase(fixed['dates'][i,h],locs,y).items()})
@@ -212,7 +218,7 @@ def projected(x,folder,view,fixed,template,seeds,forecasts):
             orders.update(smooth_orders(order,{'trend':SMOOTH['trend']}))
         for name,q in forecasts.items():
             for method,ranks in orders.items():
-                if method!='intact' and name not in ('half_gaps','ed_trees','gap_blend'):
+                if method!='intact' and name not in ('half_gaps','ed_trees','gap_blend','wider_rises'):
                     continue
                 samples = match_quantiles(ranks,q[:,i])
                 variants = {method:samples}
@@ -236,10 +242,22 @@ def projected(x,folder,view,fixed,template,seeds,forecasts):
     return pd.concat(stats,ignore_index=True)
 
 
-def flu_blends(fixed,forecasts,models):
+def wider_rises(q,past):
+    """Pilot choice for flu admissions. Widen weeks two and three on the log1p scale."""
+    result = q.copy()
+    counts = q[:,:,2:,0]
+    logq = np.log1p(counts)
+    median = logq[len(LEVELS)//2]
+    revised = np.floor(np.expm1(median+1.2*(logq-median)).clip(min=0)+.5)
+    result[:,:,2:,0] = np.where(np.isfinite(past[:,0,None,:]),revised,counts)
+    np.testing.assert_array_equal(q[len(LEVELS)//2],result[len(LEVELS)//2])
+    return result
+
+
+def flu_blends(fixed,forecasts,models,season=SEASON,view='archived'):
     from ed_trees import forecasts as ed_forecasts
     from gap_blend import combination
-    trees = ed_forecasts(SEASON,'archived',fixed)
+    trees = ed_forecasts(season,view,fixed)
     forecasts['ed_trees'] = trees['mix']
     # The ED benchmark uses the longer fits with the wider outer tails.
     forecasts['tree'] = forecasts['tree'].copy()
@@ -249,12 +267,14 @@ def flu_blends(fixed,forecasts,models):
     for c,name in enumerate(('base.weekly.both','base.weekly.ed')):
         q[:,:,:,c] = combination(fixed,forecasts,trees,models[name])[:,:,:,c]
     forecasts['gap_blend'] = q
+    forecasts['wider_rises'] = wider_rises(q,fixed['past'])
 
 
-def respiratory_blends(disease,view,fixed,forecasts):
-    """Select the same four-season tree forecasts for every neural trajectory template."""
-    folder = Path('data/experiments/rp16-resp-trees-confirm')/f'{disease}-{SEASON}'
-    with np.load(folder/f'{view}-paths.npz') as saved:
+def respiratory_blends(disease,view,fixed,forecasts,season=SEASON):
+    """Select the same tree forecasts for every neural trajectory template."""
+    folder = Path('data/experiments/rp16-resp-trees-confirm')/f'{disease}-{season}'
+    source = 'archived' if view=='reported' else view
+    with np.load(folder/f'{source}-paths.npz') as saved:
         for k in ('locations','targets','dates','age'):
             np.testing.assert_array_equal(saved[k],fixed[k])
     with np.load(folder/f'{view}-weekly.npz') as saved:
@@ -273,7 +293,7 @@ def respiratory_blends(disease,view,fixed,forecasts):
                 staged_q[:,:,:,1] = staged
                 forecasts[label.replace('tree_ed','staged_ed')] = staged_q
             from covid_weight import forecasts as scaled
-            for key,q in scaled(forecasts['covid_admissions_staged_ed'],fixed,SEASON,view):
+            for key,q in scaled(forecasts['covid_admissions_staged_ed'],fixed,season,view):
                 if key in ('quarter','equal','trees'):
                     forecasts['scaled_'+key] = q
             # Keep the pure-tree benchmark free of the staged ED blend.
@@ -366,7 +386,7 @@ def rank(root,disease,jobs):
         if name not in base and name!='tree':
             pairs.append((name,'tree'))
     if disease=='flu':
-        pairs.extend([('gap_blend','ed_trees'),('gap_blend','half_gaps'),
+        pairs.extend([('wider_rises','gap_blend'),('gap_blend','ed_trees'),('gap_blend','half_gaps'),
                       ('gap_blend','base.weekly.ed'),('gap_blend','base.weekly.both')])
     if disease=='covid':
         pairs.extend([(k,'scaled_trees') for k in ('scaled_quarter','scaled_equal')])

@@ -20,6 +20,16 @@ def reference(disease,season,view='archived'):
     return folder/view/f'{disease}-{season}.npz'
 
 
+def archived_rises(disease,s,fixed):
+    # Identify a rise using the original reports, including in the revised-fill replay.
+    history = DEST.with_name('rp16-flu-delays')/'rises'/f'{s}-archived-base'/'examples.npz' if disease=='flu' else (
+        DEST.with_name('rp16-resp-trees-confirm')/f'{disease}-{s}'/'archived-paths.npz')
+    with np.load(history) as saved:
+        for k in ('dates','targets','locations','mask','age'):
+            np.testing.assert_array_equal(saved[k],fixed[k])
+        return saved['past']
+
+
 def original(run):
     return Path(str(run).replace('/replay-reported/', '/'))
 
