@@ -8,6 +8,26 @@ action=${1:?plan, launch, status or rank}
 shift
 if (( ! $# )); then set -- rp16-flu rp16-joint; fi
 previous=${AFTER:-}
+if [[ $# == 1 && $1 == rp16-direct ]]; then
+    e=$1
+    case $action in
+        plan|status|rank)
+            if [[ $action == status ]]; then squeue -ah -u "$USER" -o '%i %j %T %M %R' | grep "$e" || true; fi
+            .venv/bin/python "$D/direct.py" "$action";;
+        launch)
+            if squeue -ah -u "$USER" -o '%j' | grep -E "^$e(-rank)?$"; then exit 1; fi
+            ids=$(.venv/bin/python "$D/direct.py" plan | tail -1)
+            if [[ -z $ids ]]; then exit 0; fi
+            opts=(--partition=general --time=02:00:00 --mem=12G --deadline=2026-12-19T12:00:00 --kill-on-invalid-dep=yes)
+            job=$(sbatch --parsable "${opts[@]}" --job-name="$e" --array="$ids%16" \
+                --output=output/slurm/%x-%A_%a.log --wrap=".venv/bin/python $D/direct.py collect \$SLURM_ARRAY_TASK_ID")
+            echo "$job"
+            sbatch "${opts[@]}" --job-name="$e-rank" --dependency="afterok:${job%%;*}" \
+                --output=output/slurm/%x-%j.log --wrap="bash $D/manage.sh rank $e";;
+        *) exit 2;;
+    esac
+    exit
+fi
 if [[ $action == *-resume ]]; then
     [[ $# == 1 && $1 == rp16-joint ]]
     e=$1
