@@ -92,7 +92,7 @@ def evaluate(root, job):
                             fresh = fixed['age'][i,0,l]==0
                             parts.update(current_admissions=fresh,summer_current=fresh & np.isin(
                                 pd.DatetimeIndex(ref).month,[6,7,8,9]))
-                        if root.name in ('rp16-flu-wave-confirm','rp16-flu-delays','rp16-flu-gap-confirm','rp16-flu-synchrony','rp16-flu-release'):
+                        if root.name in ('rp16-flu-forward','rp16-flu-wave-confirm','rp16-flu-delays','rp16-flu-gap-confirm','rp16-flu-synchrony','rp16-flu-release'):
                             # Use the archive's availability before retrospective fills in both views.
                             admissions,ed = fixed['age'][i,:,l].T
                             parts.update(both_current=(admissions==0)&(ed==0),
@@ -158,7 +158,11 @@ if __name__=='__main__':
     root = Path('data/experiments')/sys.argv[1]
     jobs = read_jobs(root)
     if sys.argv[2]=='collect':
-        evaluate(root,jobs[int(sys.argv[3])])
+        job = jobs[int(sys.argv[3])]
+        evaluate(root,job)
+        if root.name=='rp16-flu-forward':
+            import flu_forward
+            flu_forward.collect(root,job)
     elif sys.argv[2]=='rank':
         rank(root,jobs)
         from hub_weeks import study
@@ -172,6 +176,9 @@ if __name__=='__main__':
         if root.name=='rp16-flu-wave-confirm':
             from transfer_blend import analyze
             analyze(root.name)
+        if root.name=='rp16-flu-forward':
+            import flu_forward
+            flu_forward.rank(root,jobs)
         if root.name=='rp16-flu-release':
             import flu_release
             flu_release.evaluate(root.name)

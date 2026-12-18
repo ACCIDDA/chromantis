@@ -216,6 +216,38 @@ def flu_synchrony():
     (HERE/'rp16-flu-synchrony.json').write_text(json.dumps(study,indent=2)+'\n')
 
 
+def flu_forward():
+    problem = Problem.load('problems/us-flu-short-term-coverage.json')
+    prior = json.loads((HERE/'rp16-flu-gap-confirm.json').read_text())
+    candidates,parents = {},{}
+    for rate in ('base','slow'):
+        for arm in ('usual','ed','both','rare'):
+            name = rate+'.weekly.'+arm
+            model = replace(Scenario.from_string(prior['candidates'][name]),
+                            correction_ed=False,training_window='recent2')
+            problem.validate_scenario(model)
+            candidates[name] = model.scenario_string
+            if arm!='usual':
+                parents[name] = prior['parents'][name]
+    assert len(set(candidates.values()))==8
+    study = dict(description=(
+        'Chronological by season. Fit flu holiday MLPs with weekly deviations and signed change loss '
+        'on 2022–23 and 2023–24 for 2024–25, then 2023–24 and 2024–25 for 2025–26. Simulate '
+        'preliminary histories and learn revised recent and future four weeks of admissions and ED. '
+        'The 2023–24 report archive has only five eligible joint windows and zero for inner selection. '
+        'Exclude ED vintages issued before August 2024 only from the reporting process, retaining '
+        'revised ED histories and labels. Learn admission corrections only. Compare no extra delay, '
+        'one extra ED delay in half of training examples, then also 25% or 8% common outages. '
+        'Use both learning rates and the same eight seeds as rp16-flu-gap-confirm. Compare raw and '
+        'corrected archived inputs and separately score the same fits with revised fills. Check '
+        'the January adjustment against unchanged native draws for the ED-delay network with 8% '
+        'common gaps, averaging rates on archived inputs with admission corrections. Keep the '
+        'other three networks and no correction as sensitivity checks. The comparison with the '
+        'three-season fits changes both training years and the reporting process.'),
+        candidates=candidates,parents=parents,seeds=prior['seeds'])
+    (HERE/'rp16-flu-forward.json').write_text(json.dumps(study,indent=2)+'\n')
+
+
 def flu_release():
     problem = Problem.load('problems/us-flu-short-term-coverage.json')
     prior = json.loads((HERE/'rp16-flu-gap-confirm.json').read_text())
@@ -750,6 +782,7 @@ def main():
     flu_synchrony()
     flu_pulse()
     flu_release()
+    flu_forward()
     flu_sources(flu)
     flu_waves(flu)
     wave_confirmation(flu)
