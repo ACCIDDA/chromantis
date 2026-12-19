@@ -86,6 +86,17 @@ def variants(group, disease):
                 for loss, weight in [('signed', 0.), ('both', 1.)]
                 for context, dated, history in [('paths', True, 'paths'), ('prefix', True, 'prefix'),
                                                 ('calendar', True, 'none'), ('undated', False, 'none')]}
+    if group == 'geography' and disease == 'flu':
+        # In the forward replay the weekly state summary helped predict reversals.
+        # Compare the same encoder with its input averaged over time. Check whether
+        # six-week growth features complement the ordered sequence.
+        return {f'{loss}-{context}': dict(rise_weight=weight, season_code=size,
+                season_trace=trace, continuations=features)
+                for loss, weight in [('signed', 0.), ('rise', 1.)]
+                for context, size, trace, features in [('neighbors', 0, 'none', 'none'),
+                                                       ('average', 4, 'average', 'none'),
+                                                       ('ordered', 4, 'ordered', 'none'),
+                                                       ('ordered-prefix', 4, 'ordered', 'prefix')]}
     if group == 'geography':
         return {s: dict(spatial=s) for s in ('none', 'neighbors', 'national_broadcast', 'neighbors_us',
                                              'adaptive_neighbors_us', 'region_attention', 'gravity', 'pooled')}
