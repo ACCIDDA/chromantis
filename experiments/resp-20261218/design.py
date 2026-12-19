@@ -44,6 +44,15 @@ def variants(group, disease):
                 for loss, rise, energy in [('signed', 0., 0.), ('rise', 1., 0.),
                                            ('energy', 0., 1.), ('rise-energy', 1., 1.)]
                 for corr, learn in [('independent', False), ('learned', True)]}
+    if group == 'dependence' and disease == 'rsv':
+        # Only one winter has admission labels in each fit. Late forecasts after a
+        # rise were too low in 2024–25 and too high in 2025–26. Separate reliance
+        # on that winter's timing and local scales from weekly error correlation.
+        return {f'{dates}-{scale}-{corr}': dict(annual_calendar=calendar,
+                calendar_jitter=35 if calendar else 0, input_normalization=scale, learn_rho=learn)
+                for dates, calendar in [('calendar', True), ('undated', False)]
+                for scale in ('b0', 'none')
+                for corr, learn in [('independent', False), ('learned', True)]}
     if group == 'dependence':
         return {f'{loss}-{corr}': dict(curvature_share=share, **kw)
                 for loss, share in [('signed', 0.), ('curvature', .5)]
