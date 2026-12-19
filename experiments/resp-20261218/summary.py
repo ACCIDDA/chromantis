@@ -13,9 +13,13 @@ def summarize(folder):
     week = pd.read_csv(folder/'weekly.csv.gz').query("location != 'US'")
     path = pd.read_csv(folder/'paths.csv.gz').query("location != 'US'")
     keys = ['target','model']
+    models = {'native', 'matched'}
+    if folder.parents[1].name.split('-')[-1] in ('geography', 'architecture', 'reports'):
+        models.update(['half','early'])
     for data, extra in [(week,['horizon']), (path,[])]:
+        assert set(data.model)==models
         counts = data.groupby(['issue','location','target',*extra]).model.agg(['size','nunique'])
-        assert (counts==2).all().all()
+        assert (counts==len(models)).all().all()
     result = week.groupby(keys).agg(tasks=('wis','size'), wis=('wis','mean'), logwis=('logwis','mean'),
                                    coverage50=('cover50','mean'), coverage90=('cover90','mean'),
                                    width90=('width90','mean'), median_bias=('bias','mean'))

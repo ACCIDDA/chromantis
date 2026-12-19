@@ -99,6 +99,26 @@ def wis(q, y):
     return (2*(LEVELS[:,None]-(error<0))*error).mean(0)
 
 
+def adjustments(x, benchmark, disease, partial):
+    order = x.argsort(axis=0, kind='stable')
+    matched = match(order, benchmark)
+    x[:,:,0] = np.floor(x[:,:,0].clip(min=0)+.5)
+    x[:,:,1] = x[:,:,1].clip(0, .25 if disease=='flu' else 1.)
+    yield 'native', x
+    yield 'matched', matched
+    if partial:
+        # Fixed choices before the geography round. Week 0 often favored the
+        # benchmark, while matching all four weeks sometimes hurt reversals.
+        q = np.quantile(x, LEVELS, axis=0)
+        q[:,:,0] = np.floor(q[:,:,0]+.5)
+        q = (q+benchmark)/2
+        q[:,:,0] = np.floor(q[:,:,0]+.5)
+        half = match(order, q)
+        yield 'half', half
+        # Benchmark weights 100%, 50%, 0%, 0%. Keep the late draws intact.
+        yield 'early', np.concatenate([matched[:,:1], half[:,1:2], x[:,2:]], axis=1)
+
+
 def scores(x, f, i, rising, model):
     for c, target in enumerate(f['targets']):
         scale = 100 if c else 1
@@ -153,20 +173,18 @@ def evaluate(name, index):
     dest.mkdir(exist_ok=True, parents=True)
     rows = dict(weekly=[], paths=[])
     keep = np.random.default_rng(1812).choice(bank.shape[1],128,replace=False)
-    examples = dict(native=[], matched=[])
+    partial = name.split('-')[-1] in ('geography', 'architecture', 'reports')
+    examples = {}
     for i, x in enumerate(bank):
-        y = match(x.argsort(axis=0,kind='stable'), benchmark[:,i])
-        x[:,:,0] = np.floor(x[:,:,0].clip(min=0)+.5)
-        x[:,:,1] = x[:,:,1].clip(0, .25 if disease=='flu' else 1.)
-        for label, data in [('native',x), ('matched',y)]:
-            examples[label].append(data[keep])
+        for label, data in adjustments(x, benchmark[:,i], disease, partial):
+            examples.setdefault(label, []).append(data[keep])
             for kind, frame in scores(data, f, i, rising, label):
                 rows[kind].append(frame)
     np.savez_compressed(dest/'examples.npz', **examples, member=keep, seeds=job['seeds'], rise=rising,
                         **{k:f[k] for k in ('dates','locations','targets','mask','truth')})
     for kind, blocks in rows.items():
         table = pd.concat(blocks, ignore_index=True)
-        assert len(table)==2*(f['mask'].sum() if kind=='weekly' else f['mask'].all(1).sum())
+        assert len(table)==len(examples)*(f['mask'].sum() if kind=='weekly' else f['mask'].all(1).sum())
         table.to_csv(dest/f'{kind}.csv.gz',index=False)
         print(table[table.location!='US'].groupby(['target','model']).mean(numeric_only=True).to_string())
 
