@@ -27,7 +27,12 @@ def summarize(folder):
     rises = path[path.rise].groupby(keys)
     result['rises'] = rises.size()
     result['reversal_brier'] = rises.decline_brier.mean()
-    return result.reset_index().assign(recipe=folder.parent.name, season=folder.name)
+    horizon = week.groupby(keys+['horizon']).agg(
+        tasks=('wis','size'), wis=('wis','mean'), logwis=('logwis','mean'),
+        median_bias=('bias','mean'), coverage50=('cover50','mean'),
+        coverage90=('cover90','mean'), width90=('width90','mean'))
+    return [t.reset_index().assign(recipe=folder.parent.name, season=folder.name)
+            for t in (result, horizon)]
 
 
 def report(name):
@@ -35,13 +40,15 @@ def report(name):
     if not files:
         print(name, 'no completed comparisons')
         return
-    table = pd.concat([summarize(p.parent) for p in files], ignore_index=True)
+    table, horizons = [pd.concat(rows, ignore_index=True)
+                       for rows in zip(*(summarize(p.parent) for p in files))]
     # Mapping the draws must recover identical weekly benchmarks for every recipe.
     matched = table[table.model=='matched'].groupby(['season','target'])
     for _, rows in matched:
         for metric in ('wis','week0_wis','late_wis','coverage90'):
             np.testing.assert_allclose(rows[metric], rows[metric].iloc[0], atol=1e-8)
     table.to_csv(OUT/f'{name}-comparison.csv', index=False)
+    horizons.to_csv(OUT/f'{name}-horizons.csv', index=False)
     print(name, len(files), 'completed season and recipe pairs')
     print(table.sort_values(['season','target','recipe','model']).round(5).to_string(index=False))
 
