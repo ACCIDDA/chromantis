@@ -14,8 +14,11 @@ def summarize(folder):
     path = pd.read_csv(folder/'paths.csv.gz').query("location != 'US'")
     keys = ['target','model']
     models = {'native', 'matched'}
-    if folder.parents[1].name.split('-')[-1] in ('geography', 'architecture', 'reports'):
+    group = folder.parents[1].name.split('-')[-1]
+    if group in ('geography', 'architecture', 'reports'):
         models.update(['half','early'])
+    if group in ('architecture', 'reports'):
+        models.add('shift')
     for data, extra in [(week,['horizon']), (path,[])]:
         assert set(data.model)==models
         counts = data.groupby(['issue','location','target',*extra]).model.agg(['size','nunique'])

@@ -99,14 +99,14 @@ def wis(q, y):
     return (2*(LEVELS[:,None]-(error<0))*error).mean(0)
 
 
-def adjustments(x, benchmark, disease, partial):
+def adjustments(x, benchmark, disease, group):
     order = x.argsort(axis=0, kind='stable')
     matched = match(order, benchmark)
     x[:,:,0] = np.floor(x[:,:,0].clip(min=0)+.5)
     x[:,:,1] = x[:,:,1].clip(0, .25 if disease=='flu' else 1.)
     yield 'native', x
     yield 'matched', matched
-    if partial:
+    if group in ('geography', 'architecture', 'reports'):
         # Fixed choices before the geography round. Week 0 often favored the
         # benchmark, while matching all four weeks sometimes hurt reversals.
         q = np.quantile(x, LEVELS, axis=0)
@@ -117,6 +117,15 @@ def adjustments(x, benchmark, disease, partial):
         yield 'half', half
         # Benchmark weights 100%, 50%, 0%, 0%. Keep the late draws intact.
         yield 'early', np.concatenate([matched[:,:1], half[:,1:2], x[:,2:]], axis=1)
+    if group in ('architecture', 'reports'):
+        # The early adjustment consistently hurt flu reversal probabilities.
+        # Carry each member's week 0 adjustment through all four weeks to
+        # preserve absolute changes except where a physical bound intervenes.
+        shifted = x + (matched[:,:1] - x[:,:1])
+        shifted[:,:,0] = shifted[:,:,0].clip(min=0)
+        shifted[:,:,1] = shifted[:,:,1].clip(0, .25 if disease=='flu' else 1.)
+        shifted[:,0] = matched[:,0]
+        yield 'shift', shifted
 
 
 def scores(x, f, i, rising, model):
@@ -173,10 +182,10 @@ def evaluate(name, index):
     dest.mkdir(exist_ok=True, parents=True)
     rows = dict(weekly=[], paths=[])
     keep = np.random.default_rng(1812).choice(bank.shape[1],128,replace=False)
-    partial = name.split('-')[-1] in ('geography', 'architecture', 'reports')
+    group = name.split('-')[-1]
     examples = {}
     for i, x in enumerate(bank):
-        for label, data in adjustments(x, benchmark[:,i], disease, partial):
+        for label, data in adjustments(x, benchmark[:,i], disease, group):
             examples.setdefault(label, []).append(data[keep])
             for kind, frame in scores(data, f, i, rising, label):
                 rows[kind].append(frame)
