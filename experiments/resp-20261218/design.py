@@ -70,6 +70,13 @@ def variants(group, disease):
                 for context, options in [('local', {}), ('prefix', dict(continuations='prefix')),
                                          ('paths', dict(continuations='paths')),
                                          ('ordered', dict(season_code=4, season_trace='ordered'))]}
+    if group == 'context' and disease == 'rsv':
+        # With one reporting winter, an RSV admission has no other training
+        # winter to retrieve. Separate local count scaling from ED centering
+        # and scaling, with and without a recurrent summary across states.
+        return {f'{scale}-{summary}': dict(input_normalization=scale, season_code=size, season_trace=trace)
+                for scale in ('b0', 'count', 'proportion', 'none')
+                for summary, size, trace in [('local', 0, 'none'), ('ordered', 4, 'ordered')]}
     if group == 'context':
         return {f'{history}-{summary}': dict(continuations=history, season_code=size, season_trace=trace)
                 for history in ('none', 'paths')

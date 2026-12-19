@@ -64,10 +64,10 @@ def model_options(batch, problem, scenario, pop):
             for loc in first['locations']}
         if any(not group for group in options['location_groups'].values()):
             raise ValueError('Grouped attention requires known state/region membership')
-    if scenario.input_normalization == 'b0':
+    if scenario.input_normalization != 'none':
         normalization = [dict(e, X=np.stack((e['values'], e['available']), axis=2)) for e in batch]
         options.update(input_scales(normalization, scenario.count_transform, scenario.ed_transform, pop,
-                                    first['input_units']))
+                                    first['input_units'], scenario.input_normalization))
     if covariate_names:
         offset, scale, trained = covariate_scales(batch)
         if not scenario.network_coverage:
@@ -1186,7 +1186,7 @@ def evaluate(model, eps, eval_members, device, output, keep_samples=False):
     return [dict(context_end=e['context_dates'][-1]) for e in eps]
 
 
-def input_scales(episodes, transform, ed_transform, populations, units):
+def input_scales(episodes, transform, ed_transform, populations, units, normalization='b0'):
     """Training-only scales (and logit centers) in each channel's model space."""
     import torch
     from chromantis.model.network import transform_counts, transform_proportions
@@ -1223,6 +1223,10 @@ def input_scales(episodes, transform, ed_transform, populations, units):
     # pooled value where a location has no observations of a channel.
     scales, offsets = [], []
     for c, unit in enumerate(units):
+        if normalization not in ('b0', unit):
+            scales.append([1.] * len(locations))
+            offsets.append([0.] * len(locations))
+            continue
         pooled = transformed[:, c][valid[:, c]]
         logit_channel = unit == 'proportion' and ed_transform == 'logit'
         floor = .1 if logit_channel else (1 if unit == 'count' and transform == 'raw' else .001)

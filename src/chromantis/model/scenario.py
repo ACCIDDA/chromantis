@@ -43,7 +43,7 @@ import hashlib
 # of silently becoming a new field the way an unconstrained string would.
 CODES = {
     'reporting_method': {'local_log', 'calendar_log', 'local_additive', 'synchronous_log', 'phase_log', 'synchronous_phase_log'},
-    'input_normalization': {'none', 'b0'},
+    'input_normalization': {'none', 'b0', 'count', 'proportion'},
     'validation_calendar': {'season', 'b0'},
     'count_transform': {'raw', 'rate', 'sqrt', 'fourth_root', 'log1p'},
     'ed_transform': {'linear', 'logit', 'fourth_root'},
@@ -161,7 +161,7 @@ MEANING = {
     'joint_weight': 'joint only: weight of the reconstruction loss relative to the forecast loss.',
     'signal_features': 'Optional causal 3/6/12-week level, slope and curvature features for targets and covariates, with optional three-week smoothing.',
     'coordinates': 'Census state internal-point latitude/longitude and non-US indicator.',
-    'input_normalization': 'none, or B0 per-location transformed target scales fitted on training contexts only.',
+    'input_normalization': 'Fit per-location scales on training contexts only. Apply to all transformed inputs (b0), only counts (count), only shares (proportion), or neither (none).',
     'validation_calendar': 'season-relative blocks, or B0 blocks counted from the first stored week of each season.',
     'lookback': 'Context weeks per episode (the history the network sees).',
     'count_transform': 'Admissions in model space: raw counts, rate per 100,000, or its sqrt / fourth root / log1p '
