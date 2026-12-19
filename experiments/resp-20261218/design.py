@@ -78,10 +78,14 @@ def variants(group, disease):
                 for scale in ('b0', 'count', 'proportion', 'none')
                 for summary, size, trace in [('local', 0, 'none'), ('ordered', 4, 'ordered')]}
     if group == 'context':
-        return {f'{history}-{summary}': dict(continuations=history, season_code=size, season_trace=trace)
-                for history in ('none', 'paths')
-                for summary, size, trace in [('local', 0, 'none'), ('pooled', 4, 'none'),
-                                             ('average', 4, 'average'), ('ordered', 4, 'ordered')]}
+        # COVID overpredicted June–September admissions. Separate the seasonal
+        # clock, six-week growth features and the retrieved historical changes.
+        return {f'{loss}-{context}': dict(annual_calendar=dated, calendar_jitter=35 if dated else 0,
+                continuations=history, path_loss_weight=weight, peak_loss_weight=weight,
+                weekly_selection=bool(weight))
+                for loss, weight in [('signed', 0.), ('both', 1.)]
+                for context, dated, history in [('paths', True, 'paths'), ('prefix', True, 'prefix'),
+                                                ('calendar', True, 'none'), ('undated', False, 'none')]}
     if group == 'geography':
         return {s: dict(spatial=s) for s in ('none', 'neighbors', 'national_broadcast', 'neighbors_us',
                                              'adaptive_neighbors_us', 'region_attention', 'gravity', 'pooled')}
