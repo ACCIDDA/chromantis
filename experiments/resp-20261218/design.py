@@ -54,10 +54,14 @@ def variants(group, disease):
                 for scale in ('b0', 'none')
                 for corr, learn in [('independent', False), ('learned', True)]}
     if group == 'dependence':
-        return {f'{loss}-{corr}': dict(curvature_share=share, **kw)
+        # COVID peak timing favored curvature, while admission WIS in 2025–26
+        # favored joint path and peak training. Check both effects on fresh seeds.
+        return {f'{loss}-{objective}-{corr}': dict(curvature_share=share,
+                path_loss_weight=weight, peak_loss_weight=weight,
+                weekly_selection=bool(weight), learn_rho=learn)
                 for loss, share in [('signed', 0.), ('curvature', .5)]
-                for corr, kw in [('independent', {}), ('moderate', dict(weekly_rho=.4)),
-                                 ('strong', dict(weekly_rho=.8)), ('learned', dict(learn_rho=True))]}
+                for objective, weight in [('weekly', 0.), ('both', 1.)]
+                for corr, learn in [('independent', False), ('learned', True)]}
     if group == 'context':
         return {f'{history}-{summary}': dict(continuations=history, season_code=size, season_trace=trace)
                 for history in ('none', 'paths')
