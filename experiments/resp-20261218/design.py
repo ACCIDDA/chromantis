@@ -62,6 +62,14 @@ def variants(group, disease):
                 for loss, share in [('signed', 0.), ('curvature', .5)]
                 for objective, weight in [('weekly', 0.), ('both', 1.)]
                 for corr, learn in [('independent', False), ('learned', True)]}
+    if group == 'context' and disease == 'flu':
+        # Reversal gains repeated in 2025–26 only. Check whether retrieval adds
+        # anything beyond giving the model the same six-week matching features.
+        return {f'{loss}-{context}': dict(rise_weight=weight, **options)
+                for loss, weight in [('signed', 0.), ('rise', 1.)]
+                for context, options in [('local', {}), ('prefix', dict(continuations='prefix')),
+                                         ('paths', dict(continuations='paths')),
+                                         ('ordered', dict(season_code=4, season_trace='ordered'))]}
     if group == 'context':
         return {f'{history}-{summary}': dict(continuations=history, season_code=size, season_trace=trace)
                 for history in ('none', 'paths')
