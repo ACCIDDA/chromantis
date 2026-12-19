@@ -28,7 +28,7 @@ def reference(disease):
                     continuations='paths' if disease == 'covid' else 'none')
 
 
-def variants(group):
+def variants(group, disease):
     if group == 'paths':
         return dict(signed={}, curvature=dict(curvature_share=.5),
                     energy=dict(path_loss_weight=1., weekly_selection=True),
@@ -36,6 +36,14 @@ def variants(group):
                     both=dict(path_loss_weight=1., peak_loss_weight=1., weekly_selection=True),
                     fortnight=dict(movement_weight=2.), rise=dict(rise_weight=1.),
                     collective=dict(rise_weight=1., collective_share=.5))
+    if group == 'dependence' and disease == 'flu':
+        # The first eight seeds favored the rise loss for ED and gave opposite
+        # admission results by winter for path energy. Repeat both on new seeds.
+        return {f'{loss}-{corr}': dict(rise_weight=rise, path_loss_weight=energy,
+                                       weekly_selection=bool(energy), learn_rho=learn)
+                for loss, rise, energy in [('signed', 0., 0.), ('rise', 1., 0.),
+                                           ('energy', 0., 1.), ('rise-energy', 1., 1.)]
+                for corr, learn in [('independent', False), ('learned', True)]}
     if group == 'dependence':
         return {f'{loss}-{corr}': dict(curvature_share=share, **kw)
                 for loss, share in [('signed', 0.), ('curvature', .5)]
@@ -68,7 +76,7 @@ def study(name):
     candidates, parents = {}, {}
     for rate, lr in [('base', .0005), ('slow', .00025)]:
         parent = None
-        for arm, options in variants(group).items():
+        for arm, options in variants(group, disease).items():
             model = replace(base, lr=lr, **options)
             problem.validate_scenario(model)
             key = f'{rate}.{arm}'
