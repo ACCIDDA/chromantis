@@ -97,6 +97,13 @@ def variants(group, disease):
                                                        ('average', 4, 'average', 'none'),
                                                        ('ordered', 4, 'ordered', 'none'),
                                                        ('ordered-prefix', 4, 'ordered', 'prefix')]}
+    if group == 'geography' and disease == 'rsv':
+        # Per-location normalization improved admission WIS in 2024–25 and
+        # hurt it in 2025–26. Test whether either effect requires passing
+        # the national or neighboring states' histories between locations.
+        return {f'{scale}-{space}': dict(input_normalization=scale, spatial=space)
+                for scale in ('b0', 'none')
+                for space in ('none', 'neighbors', 'national_broadcast', 'neighbors_us')}
     if group == 'geography':
         return {s: dict(spatial=s) for s in ('none', 'neighbors', 'national_broadcast', 'neighbors_us',
                                              'adaptive_neighbors_us', 'region_attention', 'gravity', 'pooled')}
