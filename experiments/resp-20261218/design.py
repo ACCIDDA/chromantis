@@ -122,6 +122,14 @@ def variants(group, disease):
                 season_code=size, season_trace=trace)
                 for encoder in ('mlp', 'gru') for width in (128, 256)
                 for context, size, trace in [('neighbors', 0, 'none'), ('ordered', 4, 'ordered')]}
+    if group == 'architecture' and disease == 'rsv':
+        # At both rates, averaging weekly admission quantiles with the
+        # reference helped in both seasons for the normalized neighbors GRU.
+        # Repeat and vary the encoder, path basis and national signal.
+        return {f'{encoder}-{basis}-{space}': dict(encoder=encoder, path_basis=basis,
+                turn_width=turn, spatial=space)
+                for encoder in ('mlp', 'gru') for basis, turn in [('levels', 0.), ('acceleration', 1.)]
+                for space in ('neighbors', 'neighbors_us')}
     if group == 'architecture':
         return {f'{encoder}-{basis}-{width}': dict(encoder=encoder, width=width, turn_width=turn, path_basis=basis)
                 for encoder in ('mlp', 'gru') for basis, turn in [('levels', 0.), ('acceleration', 1.)]
