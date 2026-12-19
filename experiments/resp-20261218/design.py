@@ -105,8 +105,15 @@ def variants(group, disease):
                 for scale in ('b0', 'none')
                 for space in ('none', 'neighbors', 'national_broadcast', 'neighbors_us')}
     if group == 'geography':
-        return {s: dict(spatial=s) for s in ('none', 'neighbors', 'national_broadcast', 'neighbors_us',
-                                             'adaptive_neighbors_us', 'region_attention', 'gravity', 'pooled')}
+        # COVID admission WIS favored the six-week summary alone over
+        # retrieval in 2025–26. Repeat on fresh seeds and test if passing the
+        # US history contributes to summer overprediction. Both summaries
+        # still include growth among the four nearest states.
+        return {f'{loss}-{history}-{space}': dict(spatial=space, continuations=history,
+                path_loss_weight=weight, peak_loss_weight=weight, weekly_selection=bool(weight))
+                for loss, weight in [('signed', 0.), ('both', 1.)]
+                for history in ('paths', 'prefix')
+                for space in ('national_broadcast', 'none')}
     if group == 'architecture':
         return {f'{encoder}-{basis}-{width}': dict(encoder=encoder, width=width, turn_width=turn, path_basis=basis)
                 for encoder in ('mlp', 'gru') for basis, turn in [('levels', 0.), ('acceleration', 1.)]
