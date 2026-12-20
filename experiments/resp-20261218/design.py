@@ -161,8 +161,16 @@ def variants(group, disease):
                 for space in ('neighbors', 'neighbors_us')
                 for strength in (.5, 1.) for delay in (0., .5)}
     if group == 'reports':
-        return {f'{strength}-{delay}-{weight}': dict(reporting_strength=strength, ed_delay=delay, joint_weight=weight)
-                for strength in (.5, 1.) for delay in (0., .5) for weight in (.1, .5)}
+        # Week 0 shifts helped forward COVID admissions but still overshot
+        # the retrospective summer. Repeat on fresh seeds while varying
+        # the reporting errors applied to training histories.
+        return {f'{encoder}-{arm}': dict(encoder=encoder, continuations=history,
+                path_loss_weight=weight, peak_loss_weight=weight, weekly_selection=bool(weight),
+                reporting_strength=strength, ed_delay=delay)
+                for encoder in ('mlp', 'gru')
+                for arm, history, weight, strength, delay in [('paths', 'paths', 0., 1., 0.),
+                    ('prefix-both', 'prefix', 1., 1., 0.), ('smaller-errors', 'prefix', 1., .5, 0.),
+                    ('ed-delay', 'prefix', 1., 1., .5)]}
     raise ValueError(group)
 
 

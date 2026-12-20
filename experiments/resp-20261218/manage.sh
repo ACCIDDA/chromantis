@@ -82,6 +82,13 @@ for e in "$@"; do
             remaining=$((deadline - $(date +%s)))
             (( remaining > 0 )) || exit 0
             if [[ $action == worker ]]; then
+                # The final study may reach the deadline before all seeds fit.
+                # Complete three matched seeds across all recipes first.
+                if [[ $e == rp18-covid-reports ]]; then
+                    LANES=3 GPUS=6 NTFY=0 timeout -k 30 "$remaining" bash scripts/jlessler.sbatch "$e" --retry-failed --seeds 760 761 762
+                    remaining=$((deadline - $(date +%s)))
+                    (( remaining > 0 )) || exit 0
+                fi
                 LANES=3 GPUS=6 NTFY=0 timeout -k 30 "$remaining" bash scripts/jlessler.sbatch "$e" --retry-failed
             else
                 timeout -k 30 "$remaining" bash "$D/manage.sh" rank "$e"

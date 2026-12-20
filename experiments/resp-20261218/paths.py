@@ -69,7 +69,7 @@ def draws(root, job, season, f):
             np.testing.assert_allclose(z['truth'][ix][use], f['truth'][use])
             pieces.append(z['samples'][ix])
     x = np.concatenate(pieces, axis=1)
-    assert x.shape == (len(ix),4096,4,2,52) and np.isfinite(x).all()
+    assert x.shape == (len(ix),512*len(job['seeds']),4,2,52) and np.isfinite(x).all()
     return x
 
 
@@ -179,6 +179,10 @@ def evaluate(name, index):
         job, = [j for j in jobs if j['name']==label]
     else:
         job = jobs[index//2]
+    if name == 'rp18-covid-reports':
+        # Use the same prespecified subset even if faster recipes finish more seeds.
+        assert job['seeds'][:3] == [760, 761, 762]
+        job = dict(job, seeds=job['seeds'][:3])
     print(name, job['name'], season, flush=True)
     f, benchmark = fixed(disease, season)
     problem = Problem.load(root/'problem.json')
