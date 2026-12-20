@@ -97,7 +97,10 @@ for e in "$@"; do
             echo "$e"
             "${P[@]}" status -e "$e" | awk -F '\t' 'NF>=5 {a[$1]++;next} END {for(k in a)print k,a[k]}';;
         rank)
-            "${P[@]}" rank -e "$e" --no-report --allow-incomplete;;
+            # Use the same seed set as paths.py while later fits continue.
+            seeds=()
+            if [[ $e == rp18-covid-reports ]]; then seeds=(--seeds 760 761 762); fi
+            "${P[@]}" rank -e "$e" --no-report --allow-incomplete "${seeds[@]}";;
         *) exit 2;;
     esac
 done
