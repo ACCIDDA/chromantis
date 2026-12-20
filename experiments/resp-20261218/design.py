@@ -131,9 +131,18 @@ def variants(group, disease):
                 for encoder in ('mlp', 'gru') for basis, turn in [('levels', 0.), ('acceleration', 1.)]
                 for space in ('neighbors', 'neighbors_us')}
     if group == 'architecture':
-        return {f'{encoder}-{basis}-{width}': dict(encoder=encoder, width=width, turn_width=turn, path_basis=basis)
-                for encoder in ('mlp', 'gru') for basis, turn in [('levels', 0.), ('acceleration', 1.)]
-                for width in (128, 256)}
+        # National histories helped COVID in both seasons. The six-week
+        # summary and path/peak losses improved forward admissions twice,
+        # but summer overprediction persisted. Compare direct level offsets
+        # with the switch between two growth rates, holding those gains fixed.
+        return {f'{encoder}-{arm}': dict(encoder=encoder, continuations=history,
+                path_loss_weight=weight, peak_loss_weight=weight, weekly_selection=bool(weight),
+                turn_width=0. if levels else 1., path_basis='levels' if levels else 'acceleration')
+                for encoder in ('mlp', 'gru')
+                for arm, history, weight, levels in [('paths', 'paths', 0., False),
+                                                     ('prefix', 'prefix', 0., False),
+                                                     ('prefix-both', 'prefix', 1., False),
+                                                     ('prefix-both-levels', 'prefix', 1., True)]}
     if group == 'reports':
         return {f'{strength}-{delay}-{weight}': dict(reporting_strength=strength, ed_delay=delay, joint_weight=weight)
                 for strength in (.5, 1.) for delay in (0., .5) for weight in (.1, .5)}
