@@ -19,6 +19,8 @@ def summarize(folder):
         models.update(['half','early'])
     if group in ('architecture', 'reports'):
         models.add('shift')
+    if group == 'reports':
+        models.add('half_shift')
     for data, extra in [(week,['horizon']), (path,[])]:
         assert set(data.model)==models
         counts = data.groupby(['issue','location','target',*extra]).model.agg(['size','nunique'])

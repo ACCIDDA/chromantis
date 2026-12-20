@@ -121,11 +121,17 @@ def adjustments(x, benchmark, disease, group):
         # The early adjustment consistently hurt flu reversal probabilities.
         # Carry each member's week 0 adjustment through all four weeks to
         # preserve absolute changes except where a physical bound intervenes.
-        shifted = x + (matched[:,:1] - x[:,:1])
-        shifted[:,:,0] = shifted[:,:,0].clip(min=0)
-        shifted[:,:,1] = shifted[:,:,1].clip(0, .25 if disease=='flu' else 1.)
-        shifted[:,0] = matched[:,0]
-        yield 'shift', shifted
+        anchors = [('shift', matched)]
+        if group == 'reports':
+            # Full shifts helped raw flu admission WIS but lost ground on
+            # log WIS. Apply the same procedure with 50/50 week 0 quantiles.
+            anchors.append(('half_shift', half))
+        for label, anchor in anchors:
+            shifted = x + (anchor[:,:1] - x[:,:1])
+            shifted[:,:,0] = shifted[:,:,0].clip(min=0)
+            shifted[:,:,1] = shifted[:,:,1].clip(0, .25 if disease=='flu' else 1.)
+            shifted[:,0] = anchor[:,0]
+            yield label, shifted
 
 
 def scores(x, f, i, rising, model):

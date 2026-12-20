@@ -143,6 +143,15 @@ def variants(group, disease):
                                                      ('prefix', 'prefix', 0., False),
                                                      ('prefix-both', 'prefix', 1., False),
                                                      ('prefix-both-levels', 'prefix', 1., True)]}
+    if group == 'reports' and disease == 'flu':
+        # With the same holiday MLP, repeat week 0 shifts on fresh seeds.
+        # Check how much they depend on hiding the latest ED report in
+        # half of the training examples. Evaluation inputs remain fixed.
+        return {f'mlp-{width}-{context}-delay{delay}': dict(width=width, ed_delay=delay,
+                season_code=size, season_trace=trace)
+                for width in (128, 256)
+                for context, size, trace in [('neighbors', 0, 'none'), ('ordered', 4, 'ordered')]
+                for delay in (0., .5)}
     if group == 'reports':
         return {f'{strength}-{delay}-{weight}': dict(reporting_strength=strength, ed_delay=delay, joint_weight=weight)
                 for strength in (.5, 1.) for delay in (0., .5) for weight in (.1, .5)}
