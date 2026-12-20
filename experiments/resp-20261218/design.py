@@ -152,6 +152,14 @@ def variants(group, disease):
                 for width in (128, 256)
                 for context, size, trace in [('neighbors', 0, 'none'), ('ordered', 4, 'ordered')]
                 for delay in (0., .5)}
+    if group == 'reports' and disease == 'rsv':
+        # The 50/50 blend with a neighbors GRU helped RSV admissions at
+        # week 0, but later weeks still favored the fixed ensemble. Vary
+        # simulated reporting errors and ED delays with and without US input.
+        return {f'{space}-strength{strength}-delay{delay}': dict(spatial=space,
+                reporting_strength=strength, ed_delay=delay)
+                for space in ('neighbors', 'neighbors_us')
+                for strength in (.5, 1.) for delay in (0., .5)}
     if group == 'reports':
         return {f'{strength}-{delay}-{weight}': dict(reporting_strength=strength, ed_delay=delay, joint_weight=weight)
                 for strength in (.5, 1.) for delay in (0., .5) for weight in (.1, .5)}
