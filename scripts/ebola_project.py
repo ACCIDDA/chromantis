@@ -178,7 +178,7 @@ def fit(args):
     device = torch.device(args.device)
     for seed in args.seeds:
         torch.manual_seed(seed)
-        noise = InputNoise(problem, args.input_noise) if args.input_noise else None   # see ebola_noise.py
+        noise = InputNoise(problem, args.input_noise, args.noise_bias, args.noise_spread) if args.input_noise or args.noise_bias else None   # see ebola_noise.py
         model, _ = training.fit_models(train, None, train, problem, scenario, seed, device, pop, augmenter=noise)
         # Sample on the CPU: fitted input scales stay CPU tensors, and 100 forward passes are cheap.
         model = model.cpu().eval()
@@ -286,6 +286,8 @@ def main():
     parser.add_argument('--train-behind', type=int, default=TRAIN_WEEKS_BEHIND, help='weeks between the last BDBV training week and the last data week')
     parser.add_argument('--recipe-extra', default='', help='key=value tokens appended to the recipe (later tokens win), for forecast-step tests')
     parser.add_argument('--input-noise', type=float, default=.5, help='strength of artificial nowcast noise in training (ebola_noise.py); 0 = none (the default until the 14 Nov resubmission)')
+    parser.add_argument('--noise-bias', type=float, default=0., help='mean log shift lowering the newest training inputs (ebola_noise.py)')
+    parser.add_argument('--noise-spread', action='store_true', help='draw each episode\'s noise strength uniformly in [0, 2 x --input-noise]')
     args = parser.parse_args()
     Path(args.out).mkdir(parents=True, exist_ok=True)
     fit(args) if args.command == 'fit' else merge(args)

@@ -27,19 +27,22 @@ SHARED = np.array([.35, .2, .12, .06, .03])   # age 0 (newest) .. 4
 class InputNoise:
     transport_missingness = False   # read by training.fit_component
 
-    def __init__(self, problem, strength=1.):
+    def __init__(self, problem, strength=1., bias=0., spread=False):
         meta = pd.read_csv(problem.locations).set_index('location')
-        self.strength = strength
+        self.strength, self.bias, self.spread = strength, bias, spread
         self.level_scale = {c: {'local': 1., 'middle': .5}.get(meta.level[c], 0.) for c in meta.index}
 
     def draw(self, episode, rng):
-        if self.strength == 0:
+        if self.strength == 0 and self.bias == 0:
             return episode
-        sd = self.strength * SHARED
+        # spread: each episode draws its own strength uniformly in [0, 2 x strength] (same mean, every noise level seen)
+        sd = (rng.uniform(0, 2 * self.strength) if self.spread else self.strength) * SHARED
         ages = len(sd)
         v = episode['values'].copy()                      # [lookback, channels, locations]
         scale = np.array([self.level_scale.get(c, 0.) for c in episode['locations']])
-        shared = rng.normal(0, sd)                        # [ages]
+        # bias: inputs lowered on average by exp(-bias) at the newest week, in proportion to SHARED at older weeks
+        # (nowcast medians ran 0 to 21% below the later counts at ages 0-1), so the model learns to correct upward
+        shared = rng.normal(-self.bias * SHARED / SHARED[0], sd)   # [ages]
         own = rng.normal(0, 1, (ages, v.shape[2])) * sd[:, None] * scale[None]
         log_factor = (shared[:, None] + own)[::-1]        # rows ordered oldest -> newest
         tail = v[-ages:]
