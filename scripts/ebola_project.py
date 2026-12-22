@@ -44,6 +44,7 @@ merge recomputed them and differed slightly from the fit jobs' draws.
 import argparse
 import dataclasses
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -76,8 +77,8 @@ RECIPES = {
                            'noise=local,latent=4,epochs=160,batch_size=32,members=16,annual_calendar=0,weight_decay=0.0001,'
                            'covariate_encoder=growth,covariate_set=outbreak,log_loss_weight=1.0,forecast_view=raw',
 }
-RELEASE = '2026-12-13'       # default round: latest hub target-data release (`as_of`); the 12 Dec round used 6 Dec
-FORECAST_DATE = '2026-12-15'  # the day the model is run; the hub checks it against the PR date
+RELEASE = '2026-12-20'       # default round: latest hub target-data release (`as_of`); the 19 Dec round used 13 Dec
+FORECAST_DATE = '2026-12-22'  # the day the model is run; the hub checks it against the PR date
 TRAIN_WEEKS_BEHIND = 5       # training stops five weeks before the last data week: later BDBV weeks are still growing
 DRAWS = 100
 
@@ -130,7 +131,7 @@ class Setup:
             lead = (pd.Timestamp(self.forecast_date) - pd.Timestamp(self.release)).days + 1
             model = ProvinceTrend(base, hub, fit_lag=True, mix=.5, lead=lead)
         self.draws = np.asarray(model.sample(self.release, self.recent, DRAWS))
-        tmp = cache.with_suffix('.tmp.npz')   # parallel fit jobs: whole files only
+        tmp = cache.with_suffix(f'.{os.getpid()}.tmp.npz')   # parallel fit jobs: whole files only, one temporary file per job
         np.savez(tmp, draws=self.draws, hz=np.array(self.hz), weeks=np.array(self.recent))
         tmp.replace(cache)
 
