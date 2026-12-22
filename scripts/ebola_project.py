@@ -103,7 +103,7 @@ class Setup:
         last = pd.Timestamp(self.reported.index.max())
         self.last = str(last.date())
         self.reference_date = str((last + pd.Timedelta(weeks=1)).date())
-        self.train_until = str((last - pd.Timedelta(weeks=TRAIN_WEEKS_BEHIND)).date())
+        self.train_until = str((last - pd.Timedelta(weeks=args.train_behind)).date())
         if self.dates[-1] != self.last:
             raise ValueError(f'Panel ends {self.dates[-1]}, release {self.release} ends {self.last}: build the panel from that release')
         first = str(np.datetime64(self.last) - np.timedelta64(28, 'D'))   # lags 0-4
@@ -161,10 +161,15 @@ def fit(args):
         f.mkdir(exist_ok=True)
     setups = [Setup(args, n, folders[n]) for n in args.nowcast]
     s = setups[0]
-    problem, scenario = s.problem, Scenario.from_string(RECIPES[args.recipe])
+    recipe = args.recipe_string or RECIPES[args.recipe]
+    recipe += ',' + args.recipe_extra if args.recipe_extra else ''
+    problem, scenario = s.problem, Scenario.from_string(recipe)
     names = problem.input_names(scenario.input_set), problem.covariate_names(scenario.covariate_set)
     keep = s.dates <= s.train_until
-    train = [e for e in episodes(masked(s.panel, keep), problem, names[0], scenario.lookback, 'scheduled_final', names[1],
+    tp = masked(s.panel, keep)
+    if args.bdbv_only:   # West Africa and Kivu weeks unavailable: no episode or label from them
+        tp['targets'] = np.where(s.bdbv[None, :, None], tp['targets'], np.nan).astype(np.float32)
+    train = [e for e in episodes(tp, problem, names[0], scenario.lookback, 'scheduled_final', names[1],
                                  horizons=problem.model_horizons(scenario)) if e['context_dates'][-1] in set(s.dates[keep])]
     pop = problem.populations(train[0]['locations'])
     origins = {u.nowcast: [next(e for e in episodes(u.full_panel(d), problem, names[0], scenario.lookback, 'scheduled_final',
@@ -189,7 +194,7 @@ def fit(args):
                 samples.append(out[:, 0, :])
             np.savez_compressed(folders[nowcast] / f'samples-{args.recipe}-s{seed}.npz', samples=np.array(samples),
                                 target_dates=np.array(starts[0]['target_dates']), locations=s.locations,
-                                recipe=RECIPES[args.recipe], seed=seed, input_noise=args.input_noise)
+                                recipe=recipe, seed=seed, input_noise=args.input_noise)
         print(f'{args.recipe} seed {seed} done', flush=True)
 
 
@@ -263,7 +268,8 @@ def merge(args):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('command', choices=['fit', 'merge'])
-    parser.add_argument('--recipe', choices=list(RECIPES))
+    parser.add_argument('--recipe', help='a name in RECIPES, or any name with --recipe-string')
+    parser.add_argument('--recipe-string', help='full recipe (scenario string), for architecture searches; --recipe then only names the files')
     parser.add_argument('--seeds', type=int, nargs='+', default=[42, 43, 44, 45])
     parser.add_argument('--out', required=True)
     parser.add_argument('--hub', default='production/hubs/BDBV-Modeling-Hub')
@@ -276,6 +282,9 @@ def main():
                         help='sitrep: half province trends fitted to the hub and the INSP sitreps, half release-pair draws; '
                              'mix: half national daily-delay trend, half release-pair (until the first 12 Dec submission); '
                              'pairs: release-pair only (until the 21 Nov round)')
+    parser.add_argument('--bdbv-only', action='store_true', help='train on BDBV weeks only (no West Africa 2014-15, no Kivu 2018-20)')
+    parser.add_argument('--train-behind', type=int, default=TRAIN_WEEKS_BEHIND, help='weeks between the last BDBV training week and the last data week')
+    parser.add_argument('--recipe-extra', default='', help='key=value tokens appended to the recipe (later tokens win), for forecast-step tests')
     parser.add_argument('--input-noise', type=float, default=.5, help='strength of artificial nowcast noise in training (ebola_noise.py); 0 = none (the default until the 14 Nov resubmission)')
     args = parser.parse_args()
     Path(args.out).mkdir(parents=True, exist_ok=True)
