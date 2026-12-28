@@ -9,7 +9,7 @@ bundle.parent.mkdir(parents=True, exist_ok=True)
 files = {Path('forecast.py')}
 for suffix in ('*.py', '*.json'):
     files.update(Path('src/chromantis').rglob(suffix))
-for name in ('b7-cs050', 'live16-holidays'):
+for name in ('b7-cs050', 'live16-holidays', 'flu-paths-1226'):
     path = Path(f'production/releases/{name}.json')
     release = json.loads(path.read_text())
     problem = Path(release['problem'])

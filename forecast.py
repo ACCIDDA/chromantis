@@ -35,9 +35,10 @@ from chromantis.dataset.build import DEADLINE_ZONE, context_end, deadline, save,
 from chromantis.dataset.cv import season
 from chromantis.dataset.extract import LOCATIONS, TARGET_SOURCES, kinsa_frame, resolve, resolve_reports, revisions
 from chromantis.production.export import export
+from chromantis.production.weekly import FLU_RELEASES, flu_weekly
 from chromantis.production.forecast import forecast_release, read_release
 
-RELEASES = ('b7-cs050', 'live16-holidays')
+RELEASES = FLU_RELEASES
 INPUTS = ('nhsn_flu_admissions', 'nssp_flu_proportion')
 HUB = 'hub_flusight_current'
 KINSA = 'pophive_kinsa_ili'
@@ -97,26 +98,6 @@ def prepare(repo, issuance, folder):
     save(panel, folder / 'panel.npz')
 
 
-def blend(paths, destination):
-    # December 16 weekly submission: mix seeds within each release first, then
-    # average matched quantiles across releases and round admission counts half up.
-    def read(path):
-        frame = pd.read_csv(path, dtype=str)
-        values = frame.set_index(list(frame.columns.drop('value'))).value.astype(float)
-        if not values.index.is_unique:
-            raise ValueError(f'Duplicate FluSight tasks in {path}')
-        return values
-    left, right = map(read, paths)
-    values = (left + right.reindex(left.index)) / 2
-    if len(left) != len(right) or not np.isfinite(values).all():
-        raise ValueError('The two releases produced different FluSight tasks or invalid values')
-    counts = values.index.get_level_values('target') == 'wk inc flu hosp'
-    values.loc[counts] = np.floor(values.loc[counts] + .5)
-    temporary = destination.with_suffix('.tmp')
-    values.to_csv(temporary)
-    temporary.replace(destination)
-
-
 def main():
     os.chdir(ROOT)
     parser = argparse.ArgumentParser(description=__doc__)
@@ -151,14 +132,17 @@ def main():
     out = Path('output/weekly-flu') / issuance
     out.mkdir(parents=True, exist_ok=True)
     paths = []
-    for release in releases:
-        print(f'Running {release["name"]}', flush=True)
-        # New temporary directory on every call so a same-day refresh cannot reuse old predictions.
-        with TemporaryDirectory(dir=out) as scratch:
-            members = forecast_release(release, panel, issuance, Path(scratch), jobs=1)
+    with TemporaryDirectory(dir=out) as scratch:
+        for release in releases:
+            print(f'Running {release["name"]}', flush=True)
+            members = forecast_release(release, panel, issuance, Path(scratch)/release['name'], jobs=1)
             paths.append(export(release, members, folder, out / release['name']))
-    destination = out / paths[0].name
-    blend(paths, destination)
+        final, baseline = flu_weekly(paths[0], paths[1], members, folder)
+        destination = out / paths[0].name
+        baseline.to_csv(out/'previous-blend.csv',index=False)
+        temporary = destination.with_suffix('.tmp')
+        final.to_csv(temporary,index=False)
+        temporary.replace(destination)
     print(f'Weekly forecast saved to {destination.resolve()}')
 
 

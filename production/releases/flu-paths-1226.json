@@ -1,0 +1,79 @@
+{
+  "name": "flu-paths-1226",
+  "problem": "problems/us-flu-production-coverage.json",
+  "model_abbr": "Chromantis",
+  "hub": "flusight",
+  "rule": "mixture",
+  "view": "corrected",
+  "description": "Production flu trajectories for 2026-27. Train on 2022-23 through 2025-26 with simulated reporting errors and extra ED delays. Learn revised recent and future admissions and ED shares. Apply the week zero half shift separately at each learning rate.",
+  "recipes": {
+    "base.mlp-256-ordered-delay0.5": [
+      {
+        "checkpoint": "data/experiments/flu-paths-1226/mlp-pathogen-scheduled_final-97baba9e045e/s760/attempt-001/eval_2026-2027",
+        "sha256": "aeec9827910d50147621ccf35e8b08bf796cd2acdcb3793a03ef8f6d513ac069"
+      },
+      {
+        "checkpoint": "data/experiments/flu-paths-1226/mlp-pathogen-scheduled_final-97baba9e045e/s761/attempt-001/eval_2026-2027",
+        "sha256": "c5521a6a98d9da2708ac0178e6abf5bbed26232a364096f30b3103f74042ab44"
+      },
+      {
+        "checkpoint": "data/experiments/flu-paths-1226/mlp-pathogen-scheduled_final-97baba9e045e/s762/attempt-001/eval_2026-2027",
+        "sha256": "937d68efaef488cbd5b476921003866b699d1bbc0617f274519d46d707054a85"
+      },
+      {
+        "checkpoint": "data/experiments/flu-paths-1226/mlp-pathogen-scheduled_final-97baba9e045e/s763/attempt-001/eval_2026-2027",
+        "sha256": "ec6455b4e971bdc9cba90969aa899f11dd6bbcb65491e6611fa0b0404bb7dcb4"
+      },
+      {
+        "checkpoint": "data/experiments/flu-paths-1226/mlp-pathogen-scheduled_final-97baba9e045e/s764/attempt-001/eval_2026-2027",
+        "sha256": "fca40a39a7424f32d8e9ddc3ee5f6229209801f80062159fbc3127436319cef0"
+      },
+      {
+        "checkpoint": "data/experiments/flu-paths-1226/mlp-pathogen-scheduled_final-97baba9e045e/s765/attempt-001/eval_2026-2027",
+        "sha256": "d82db6f8b749a65029951f2dca5964779cb70656cbc25d90fc51b4ab83963c50"
+      },
+      {
+        "checkpoint": "data/experiments/flu-paths-1226/mlp-pathogen-scheduled_final-97baba9e045e/s766/attempt-001/eval_2026-2027",
+        "sha256": "27be6454d93eeda16522ce6d38eb84aeef2d40597ee47b472d3a3826013c4431"
+      },
+      {
+        "checkpoint": "data/experiments/flu-paths-1226/mlp-pathogen-scheduled_final-97baba9e045e/s767/attempt-001/eval_2026-2027",
+        "sha256": "df1cf7942a8fbaca39050408a290b29b99df4aa932dadf92b45e7568e1e85f9b"
+      }
+    ],
+    "slow.mlp-256-ordered-delay0.5": [
+      {
+        "checkpoint": "data/experiments/flu-paths-1226/mlp-pathogen-scheduled_final-bcc7cf5c9aae/s760/attempt-001/eval_2026-2027",
+        "sha256": "545e8e6347857642399d2a8f503d59f03244fc31e3e188c9808f769a1c609f87"
+      },
+      {
+        "checkpoint": "data/experiments/flu-paths-1226/mlp-pathogen-scheduled_final-bcc7cf5c9aae/s761/attempt-001/eval_2026-2027",
+        "sha256": "c979fb1f636f970c6afc2bc475da4219ee7d485ea51dca2322b68333981d9aaa"
+      },
+      {
+        "checkpoint": "data/experiments/flu-paths-1226/mlp-pathogen-scheduled_final-bcc7cf5c9aae/s762/attempt-001/eval_2026-2027",
+        "sha256": "cea18f7c7d21b0a7a9e788060b0a855c66c28c12c6e02b7cf32f57785fa7be17"
+      },
+      {
+        "checkpoint": "data/experiments/flu-paths-1226/mlp-pathogen-scheduled_final-bcc7cf5c9aae/s763/attempt-001/eval_2026-2027",
+        "sha256": "0d53293f14a7848d1e6191839ccaa983c3d57524e1cf1c52e841f8174df440a2"
+      },
+      {
+        "checkpoint": "data/experiments/flu-paths-1226/mlp-pathogen-scheduled_final-bcc7cf5c9aae/s764/attempt-001/eval_2026-2027",
+        "sha256": "10b90a50f6022c6b6488000f2900135ac44d55732aa6da38c98a604cfa66c196"
+      },
+      {
+        "checkpoint": "data/experiments/flu-paths-1226/mlp-pathogen-scheduled_final-bcc7cf5c9aae/s765/attempt-001/eval_2026-2027",
+        "sha256": "f62dce2abc4c7c6b969db49132a7fa89bb16c4f7178c588c22c6b80f071521ee"
+      },
+      {
+        "checkpoint": "data/experiments/flu-paths-1226/mlp-pathogen-scheduled_final-bcc7cf5c9aae/s766/attempt-001/eval_2026-2027",
+        "sha256": "bf6b842703e3099e4c4f2dd56007065dcab8e372b630b990124c9c69c29d8a80"
+      },
+      {
+        "checkpoint": "data/experiments/flu-paths-1226/mlp-pathogen-scheduled_final-bcc7cf5c9aae/s767/attempt-001/eval_2026-2027",
+        "sha256": "d720866ab0cb468b41fa06c1aff6105bfcc5ac5ecf11515c91cd1e8f1e5b6016"
+      }
+    ]
+  }
+}
