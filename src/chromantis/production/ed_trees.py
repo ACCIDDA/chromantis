@@ -1,10 +1,18 @@
 """Seven-leaf change trees for four-week RSV and COVID forecasts.
 
 Use simulated preliminary inputs from the fitting seasons and revised labels.
-Pass the same fold's corrected reported episodes to forecast().
+Fit once on 2022-23 through 2025-26 and reuse the same trees every week.
 """
 from datetime import date, timedelta
 import json
+import pickle
+import sys
+
+from chromantis.dataset.build import load, for_hub
+from chromantis.dataset.episodes import episodes
+from chromantis.experiment.fit import fit_corrector
+from chromantis.problem import Problem
+from chromantis.model.scenario import Scenario
 from pathlib import Path
 
 import numpy as np
@@ -103,43 +111,89 @@ def training(panel, season, problem, scenario, seed):
         yield bag,unit,dict(X=X[mask],anchor=base[mask],level=((labels/unit)**.25)[mask],weight=w/w.mean())
 
 
-def predict(X,y,w,Z,leaves,lr,seed,steps=STEPS,*,min_leaf=100):
-    predictions = []
-    for q in LEVELS:
-        tree = HistGradientBoostingRegressor(loss='quantile',quantile=float(q),learning_rate=lr,
-            max_leaf_nodes=leaves,min_samples_leaf=min_leaf,max_iter=max(steps),early_stopping=False,
-            random_state=seed).fit(X,y,sample_weight=w)
-        predictions.append(np.stack([v for i,v in enumerate(tree.staged_predict(Z),1) if i in steps]))
-    # Rearrange crossing quantiles before inversion.
-    return np.sort(np.stack(predictions,axis=-1),axis=-1)
+ROOT = Path('data/production-fits/ed-trees-1226')
+RATES = (.04, .10)
+SEED = 864
+SEASON = '2026-2027'
 
 
-def rounded(q):
-    assert q.ndim==5 and q.shape[-2]==2  # quantile, issue, horizon, target, location
-    z = q.copy()
-    z[:,:,:,0] = np.floor(z[:,:,:,0]+.5)
-    z[:,:,:,1] = z[:,:,:,1].clip(0,1)
-    return z
+def settings(disease):
+    problem = Problem.load(f'problems/us-{disease}-production-coverage.json')
+    scenario = Scenario.from_string(json.loads(Path('production/releases/ed-trees.json').read_text())[disease])
+    return problem, scenario
 
 
-def forecast(panel, season, problem, scenario, corrected_episodes, seed=864):
-    """Return quantiles by issue, horizon, target and location, in the original units."""
+def prepare(disease):
+    problem, scenario = settings(disease)
+    panel = load(problem.panel)
+    assert list(cv.training_seasons(problem, scenario, SEASON)) == [f'{y}-{y+1}' for y in range(2022, 2026)]
+    if disease == 'rsv':
+        channel = list(panel['target_names']).index(problem.targets[0])
+        assert not np.isfinite(panel['targets'][panel['dates'] < np.datetime64('2024-11-02'), :, channel]).any()
+    root = ROOT / disease
+    root.mkdir(parents=True, exist_ok=True)
+    keep = np.isin(cv.week_roles(panel['dates'], problem, scenario, SEASON), ['fit', 'validation'])
+    bank = ReportingErrors(panel, problem, scenario, SEASON, keep)
+    train = cv.fold(panel, problem, scenario, SEASON, inputs='scheduled_final').train
+    corrector = fit_corrector(train, bank, problem, scenario, SEED)
+    for bag, unit, data in training(panel, SEASON, problem, scenario, SEED):
+        np.savez(root / f'fit-{bag}.npz', **data)
+        print(disease, bag, len(data['X']), flush=True)
+    assert bag == 4
+    with (root / 'context.pkl').open('wb') as f:
+        pickle.dump((corrector, unit, panel['locations']), f)
+
+
+def fit(index):
+    disease = ['covid','rsv'][index // 10]
+    bag, rate = divmod(index % 10, 2)
+    root = ROOT / disease
+    path = root / f'trees-{bag}-{rate}.pkl'
+    with np.load(root / f'fit-{bag}.npz') as data, path.with_suffix('.tmp').open('wb') as f:
+        x, y, w = data['X'], data['level'] - data['anchor'], data['weight']
+        for q in LEVELS:
+            tree = HistGradientBoostingRegressor(loss='quantile', quantile=float(q), learning_rate=RATES[rate],
+                max_leaf_nodes=7, min_samples_leaf=100, max_iter=max(STEPS), early_stopping=False,
+                random_state=SEED+bag).fit(x, y, sample_weight=w)
+            pickle.dump(tree, f)
+            print(disease, bag, RATES[rate], q, flush=True)
+    path.with_suffix('.tmp').replace(path)
+
+
+def forecast(disease, dataset, issuance):
+    problem, scenario = settings(disease)
+    root = ROOT / disease
+    with (root / 'context.pkl').open('rb') as f:
+        corrector, unit, locations = pickle.load(f)
+    panel = for_hub(load(dataset), disease)
+    eps = episodes(panel, problem, problem.targets, scenario.lookback, 'reported', require_labels=False)
+    e, = [ep for ep in eps if ep['issuance'] == issuance]
+    np.testing.assert_array_equal(e['locations'], locations)
+    assert not e['target_available'].any()
+    x, base = design(corrector.apply_batch([e]), unit)
+    x = x.reshape(-1, x.shape[-1])
     total = 0.
-    count = 0
-    for bag, unit, data in training(panel, season, problem, scenario, seed):
-        z, base = design(corrected_episodes, unit)
-        x = data['X']
-        y = data['level'] - data['anchor']
-        for rate in (.04, .10):
-            q = predict(x, y, data['weight'], z.reshape(-1, x.shape[1]), 7, rate, seed+bag)
-            q = q.reshape(len(STEPS), *base.shape, len(LEVELS))
-            values = (q + base[..., None]).clip(min=0)**4 * unit[..., None]
-            total += values.astype('float32').astype(float)
-            count += 1
-    short, long = (a.mean(axis=0) for a in np.split(total/count, 2))
-    # Use the longer fits for ED, retaining the wider outer 5% on each side.
-    z = short.copy()
-    z[:, :, 1] = long[:, :, 1]
-    z[:, :, 1, :, :3] = np.minimum(z[:, :, 1, :, :3], short[:, :, 1, :, :3])
-    z[:, :, 1, :, -3:] = np.maximum(z[:, :, 1, :, -3:], short[:, :, 1, :, -3:])
-    return rounded(np.moveaxis(z, -1, 0))
+    for bag in range(5):
+        for rate in range(2):
+            with (root / f'trees-{bag}-{rate}.pkl').open('rb') as f:
+                forecasts = []
+                for _ in LEVELS:
+                    tree = pickle.load(f)
+                    forecasts.append(np.stack([v for i,v in enumerate(tree.staged_predict(x),1) if i in STEPS]))
+            q = np.sort(np.stack(forecasts, axis=-1), axis=-1).reshape(len(STEPS), *base.shape, len(LEVELS))
+            total += ((q + base[..., None]).clip(min=0)**4 * unit[..., None]).astype('float32').astype(float)
+    # Retain the wider outer tails of the short and long fits.
+    short, long = [a.mean(axis=0) for a in np.split(total[:,0,:,1]/10, 2)]
+    long[..., :3] = np.minimum(long[..., :3], short[..., :3])
+    long[..., -3:] = np.maximum(long[..., -3:], short[..., -3:])
+    return locations, long.clip(0,1)
+
+
+if __name__ == '__main__':
+    if sys.argv[1] == 'prepare':
+        for disease in ('covid', 'rsv'):
+            prepare(disease)
+    elif sys.argv[1] == 'fit':
+        fit(int(sys.argv[2]))
+    else:
+        raise SystemExit('Use prepare or fit INDEX')

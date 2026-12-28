@@ -97,6 +97,10 @@ HOLIDAY_DEADLINES = {
               '2025-12-27': '2025-12-29', '2026-01-03': '2026-01-04'},
     'rsv': {'2025-12-27': '2025-12-29', '2026-01-03': '2026-01-04'},
 }
+# Holiday extensions apply to the reporting cutoff only. The last input
+# week is still the Saturday preceding the reference date.
+for deadlines in HOLIDAY_DEADLINES.values():
+    deadlines.update({'2026-12-26': '2026-12-28', '2027-01-02': '2027-01-04'})
 DEADLINE_ZONE, DEADLINE_HOUR = ZoneInfo('America/New_York'), 23
 
 
