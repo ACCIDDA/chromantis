@@ -10,7 +10,7 @@
 # Forecast-step tests on the six replayed BDBV rounds (reference dates 31 Oct - 5 Dec, 22 Dec 2026).
 # Every variant starts from the same saved sitrep nowcast draws and panel of each round (SRC, made by
 # ebola_replay.sbatch); only the training of the 12 models (3 recipes x 4 seeds) changes.
-# Array element = variant * 6 + round.   sbatch --array=0-155 scripts/ebola_variants.sbatch
+# Array element = variant * 6 + round.   sbatch --array=0-173 scripts/ebola_variants.sbatch
 set -euo pipefail
 export PYTHONPATH=$PWD/src PYTHONUNBUFFERED=1 OMP_NUM_THREADS=4
 releases=(2026-10-24 2026-11-01 2026-11-08 2026-11-15 2026-11-22 2026-11-29)
@@ -43,6 +43,9 @@ variants=(
   "noise2_bias005|--input-noise 2 --noise-bias 0.05"
   "noise25_bias01|--input-noise 2.5 --noise-bias 0.1"
   "noise2_bias015|--input-noise 2 --noise-bias 0.15"
+  "noise25_bias03|--input-noise 2.5 --noise-bias 0.3"
+  "noise2_bias03|--input-noise 2 --noise-bias 0.3"
+  "noise25_bias02|--input-noise 2.5 --noise-bias 0.2"
 )
 v=${variants[$((SLURM_ARRAY_TASK_ID / 6))]} i=$((SLURM_ARRAY_TASK_ID % 6))
 name=${v%%|*} opts=${v#*|}
