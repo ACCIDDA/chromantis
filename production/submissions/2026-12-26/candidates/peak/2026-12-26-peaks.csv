@@ -1,0 +1,2965 @@
+reference_date,target,horizon,target_end_date,location,output_type,output_type_id,value
+2026-12-26,peak week inc flu hosp,,,02,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,02,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,02,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,02,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,02,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,02,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,02,pmf,2026-11-21,0.8626666666666667
+2026-12-26,peak week inc flu hosp,,,02,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,02,pmf,2026-12-05,0.0
+2026-12-26,peak week inc flu hosp,,,02,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,02,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,02,pmf,2026-12-26,0.08216666666666667
+2026-12-26,peak week inc flu hosp,,,02,pmf,2027-01-02,0.0125
+2026-12-26,peak week inc flu hosp,,,02,pmf,2027-01-09,0.014333333333333333
+2026-12-26,peak week inc flu hosp,,,02,pmf,2027-01-16,0.010666666666666666
+2026-12-26,peak week inc flu hosp,,,02,pmf,2027-01-23,0.006833333333333334
+2026-12-26,peak week inc flu hosp,,,02,pmf,2027-01-30,0.004
+2026-12-26,peak week inc flu hosp,,,02,pmf,2027-02-06,0.003833333333333333
+2026-12-26,peak week inc flu hosp,,,02,pmf,2027-02-13,0.0015
+2026-12-26,peak week inc flu hosp,,,02,pmf,2027-02-20,0.0005
+2026-12-26,peak week inc flu hosp,,,02,pmf,2027-02-27,0.0006666666666666666
+2026-12-26,peak week inc flu hosp,,,02,pmf,2027-03-06,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,02,pmf,2027-03-13,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,02,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,02,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,02,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,02,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,02,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,02,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,02,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,02,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,02,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,02,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,02,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,02,quantile,0.01,42.0
+2026-12-26,peak inc flu hosp,,,02,quantile,0.025,42.0
+2026-12-26,peak inc flu hosp,,,02,quantile,0.05,42.0
+2026-12-26,peak inc flu hosp,,,02,quantile,0.1,42.0
+2026-12-26,peak inc flu hosp,,,02,quantile,0.15,42.0
+2026-12-26,peak inc flu hosp,,,02,quantile,0.2,42.0
+2026-12-26,peak inc flu hosp,,,02,quantile,0.25,42.0
+2026-12-26,peak inc flu hosp,,,02,quantile,0.3,42.0
+2026-12-26,peak inc flu hosp,,,02,quantile,0.35,42.0
+2026-12-26,peak inc flu hosp,,,02,quantile,0.4,42.0
+2026-12-26,peak inc flu hosp,,,02,quantile,0.45,42.0
+2026-12-26,peak inc flu hosp,,,02,quantile,0.5,42.0
+2026-12-26,peak inc flu hosp,,,02,quantile,0.55,42.0
+2026-12-26,peak inc flu hosp,,,02,quantile,0.6,42.0
+2026-12-26,peak inc flu hosp,,,02,quantile,0.65,42.0
+2026-12-26,peak inc flu hosp,,,02,quantile,0.7,42.0
+2026-12-26,peak inc flu hosp,,,02,quantile,0.75,42.0
+2026-12-26,peak inc flu hosp,,,02,quantile,0.8,42.0
+2026-12-26,peak inc flu hosp,,,02,quantile,0.85,42.0
+2026-12-26,peak inc flu hosp,,,02,quantile,0.9,45.946126556396486
+2026-12-26,peak inc flu hosp,,,02,quantile,0.95,54.64567661285401
+2026-12-26,peak inc flu hosp,,,02,quantile,0.975,63.78134098052977
+2026-12-26,peak inc flu hosp,,,02,quantile,0.99,77.854451828003
+2026-12-26,peak week inc flu hosp,,,01,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,01,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,01,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,01,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,01,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,01,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,01,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,01,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,01,pmf,2026-12-05,0.49716666666666665
+2026-12-26,peak week inc flu hosp,,,01,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,01,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,01,pmf,2026-12-26,0.381
+2026-12-26,peak week inc flu hosp,,,01,pmf,2027-01-02,0.041
+2026-12-26,peak week inc flu hosp,,,01,pmf,2027-01-09,0.034
+2026-12-26,peak week inc flu hosp,,,01,pmf,2027-01-16,0.023833333333333335
+2026-12-26,peak week inc flu hosp,,,01,pmf,2027-01-23,0.013
+2026-12-26,peak week inc flu hosp,,,01,pmf,2027-01-30,0.006833333333333334
+2026-12-26,peak week inc flu hosp,,,01,pmf,2027-02-06,0.0016666666666666668
+2026-12-26,peak week inc flu hosp,,,01,pmf,2027-02-13,0.001
+2026-12-26,peak week inc flu hosp,,,01,pmf,2027-02-20,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,01,pmf,2027-02-27,0.0003333333333333333
+2026-12-26,peak week inc flu hosp,,,01,pmf,2027-03-06,0.0
+2026-12-26,peak week inc flu hosp,,,01,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,01,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,01,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,01,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,01,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,01,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,01,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,01,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,01,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,01,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,01,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,01,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,01,quantile,0.01,420.0
+2026-12-26,peak inc flu hosp,,,01,quantile,0.025,420.0
+2026-12-26,peak inc flu hosp,,,01,quantile,0.05,420.0
+2026-12-26,peak inc flu hosp,,,01,quantile,0.1,420.0
+2026-12-26,peak inc flu hosp,,,01,quantile,0.15,420.0
+2026-12-26,peak inc flu hosp,,,01,quantile,0.2,420.0
+2026-12-26,peak inc flu hosp,,,01,quantile,0.25,420.0
+2026-12-26,peak inc flu hosp,,,01,quantile,0.3,420.0
+2026-12-26,peak inc flu hosp,,,01,quantile,0.35,420.0
+2026-12-26,peak inc flu hosp,,,01,quantile,0.4,420.0
+2026-12-26,peak inc flu hosp,,,01,quantile,0.45,420.0
+2026-12-26,peak inc flu hosp,,,01,quantile,0.5,420.7237243652344
+2026-12-26,peak inc flu hosp,,,01,quantile,0.55,440.02901458740234
+2026-12-26,peak inc flu hosp,,,01,quantile,0.6,459.32843017578125
+2026-12-26,peak inc flu hosp,,,01,quantile,0.65,479.04052276611327
+2026-12-26,peak inc flu hosp,,,01,quantile,0.7,501.5451568603516
+2026-12-26,peak inc flu hosp,,,01,quantile,0.75,528.5679473876953
+2026-12-26,peak inc flu hosp,,,01,quantile,0.8,559.8951782226562
+2026-12-26,peak inc flu hosp,,,01,quantile,0.85,598.8176330566406
+2026-12-26,peak inc flu hosp,,,01,quantile,0.9,652.8145629882813
+2026-12-26,peak inc flu hosp,,,01,quantile,0.95,733.2262298583985
+2026-12-26,peak inc flu hosp,,,01,quantile,0.975,819.7786651611327
+2026-12-26,peak inc flu hosp,,,01,quantile,0.99,909.2954992675784
+2026-12-26,peak week inc flu hosp,,,05,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,05,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,05,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,05,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,05,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,05,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,05,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,05,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,05,pmf,2026-12-05,0.0
+2026-12-26,peak week inc flu hosp,,,05,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,05,pmf,2026-12-19,0.2105
+2026-12-26,peak week inc flu hosp,,,05,pmf,2026-12-26,0.6606666666666666
+2026-12-26,peak week inc flu hosp,,,05,pmf,2027-01-02,0.042333333333333334
+2026-12-26,peak week inc flu hosp,,,05,pmf,2027-01-09,0.03716666666666667
+2026-12-26,peak week inc flu hosp,,,05,pmf,2027-01-16,0.025166666666666667
+2026-12-26,peak week inc flu hosp,,,05,pmf,2027-01-23,0.0145
+2026-12-26,peak week inc flu hosp,,,05,pmf,2027-01-30,0.006166666666666667
+2026-12-26,peak week inc flu hosp,,,05,pmf,2027-02-06,0.002
+2026-12-26,peak week inc flu hosp,,,05,pmf,2027-02-13,0.0015
+2026-12-26,peak week inc flu hosp,,,05,pmf,2027-02-20,0.0
+2026-12-26,peak week inc flu hosp,,,05,pmf,2027-02-27,0.0
+2026-12-26,peak week inc flu hosp,,,05,pmf,2027-03-06,0.0
+2026-12-26,peak week inc flu hosp,,,05,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,05,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,05,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,05,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,05,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,05,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,05,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,05,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,05,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,05,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,05,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,05,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,05,quantile,0.01,245.0
+2026-12-26,peak inc flu hosp,,,05,quantile,0.025,245.0
+2026-12-26,peak inc flu hosp,,,05,quantile,0.05,245.0
+2026-12-26,peak inc flu hosp,,,05,quantile,0.1,245.0
+2026-12-26,peak inc flu hosp,,,05,quantile,0.15,245.0
+2026-12-26,peak inc flu hosp,,,05,quantile,0.2,245.0
+2026-12-26,peak inc flu hosp,,,05,quantile,0.25,258.67264556884766
+2026-12-26,peak inc flu hosp,,,05,quantile,0.3,272.5999359130859
+2026-12-26,peak inc flu hosp,,,05,quantile,0.35,287.99261779785155
+2026-12-26,peak inc flu hosp,,,05,quantile,0.4,302.3225341796875
+2026-12-26,peak inc flu hosp,,,05,quantile,0.45,315.58230438232425
+2026-12-26,peak inc flu hosp,,,05,quantile,0.5,329.93316650390625
+2026-12-26,peak inc flu hosp,,,05,quantile,0.55,344.8478958129883
+2026-12-26,peak inc flu hosp,,,05,quantile,0.6,360.70151977539064
+2026-12-26,peak inc flu hosp,,,05,quantile,0.65,377.6254821777344
+2026-12-26,peak inc flu hosp,,,05,quantile,0.7,394.6963562011719
+2026-12-26,peak inc flu hosp,,,05,quantile,0.75,416.00606536865234
+2026-12-26,peak inc flu hosp,,,05,quantile,0.8,440.1121154785156
+2026-12-26,peak inc flu hosp,,,05,quantile,0.85,466.1267745971679
+2026-12-26,peak inc flu hosp,,,05,quantile,0.9,502.6100952148438
+2026-12-26,peak inc flu hosp,,,05,quantile,0.95,573.7849182128907
+2026-12-26,peak inc flu hosp,,,05,quantile,0.975,629.5652755737303
+2026-12-26,peak inc flu hosp,,,05,quantile,0.99,710.0047381591799
+2026-12-26,peak week inc flu hosp,,,04,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,04,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,04,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,04,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,04,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,04,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,04,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,04,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,04,pmf,2026-12-05,0.0
+2026-12-26,peak week inc flu hosp,,,04,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,04,pmf,2026-12-19,0.1445
+2026-12-26,peak week inc flu hosp,,,04,pmf,2026-12-26,0.659
+2026-12-26,peak week inc flu hosp,,,04,pmf,2027-01-02,0.05533333333333333
+2026-12-26,peak week inc flu hosp,,,04,pmf,2027-01-09,0.04883333333333333
+2026-12-26,peak week inc flu hosp,,,04,pmf,2027-01-16,0.04133333333333333
+2026-12-26,peak week inc flu hosp,,,04,pmf,2027-01-23,0.027333333333333334
+2026-12-26,peak week inc flu hosp,,,04,pmf,2027-01-30,0.015166666666666667
+2026-12-26,peak week inc flu hosp,,,04,pmf,2027-02-06,0.005666666666666667
+2026-12-26,peak week inc flu hosp,,,04,pmf,2027-02-13,0.0025
+2026-12-26,peak week inc flu hosp,,,04,pmf,2027-02-20,0.0003333333333333333
+2026-12-26,peak week inc flu hosp,,,04,pmf,2027-02-27,0.0
+2026-12-26,peak week inc flu hosp,,,04,pmf,2027-03-06,0.0
+2026-12-26,peak week inc flu hosp,,,04,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,04,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,04,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,04,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,04,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,04,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,04,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,04,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,04,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,04,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,04,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,04,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,04,quantile,0.01,589.0
+2026-12-26,peak inc flu hosp,,,04,quantile,0.025,589.0
+2026-12-26,peak inc flu hosp,,,04,quantile,0.05,589.0
+2026-12-26,peak inc flu hosp,,,04,quantile,0.1,589.0
+2026-12-26,peak inc flu hosp,,,04,quantile,0.15,595.5172912597657
+2026-12-26,peak inc flu hosp,,,04,quantile,0.2,644.0356201171875
+2026-12-26,peak inc flu hosp,,,04,quantile,0.25,693.7657775878906
+2026-12-26,peak inc flu hosp,,,04,quantile,0.3,735.1392578125
+2026-12-26,peak inc flu hosp,,,04,quantile,0.35,774.7655456542968
+2026-12-26,peak inc flu hosp,,,04,quantile,0.4,812.8853515625
+2026-12-26,peak inc flu hosp,,,04,quantile,0.45,853.1704864501953
+2026-12-26,peak inc flu hosp,,,04,quantile,0.5,892.2684631347656
+2026-12-26,peak inc flu hosp,,,04,quantile,0.55,937.2761322021485
+2026-12-26,peak inc flu hosp,,,04,quantile,0.6,981.7568603515625
+2026-12-26,peak inc flu hosp,,,04,quantile,0.65,1026.9178894042968
+2026-12-26,peak inc flu hosp,,,04,quantile,0.7,1076.9059448242188
+2026-12-26,peak inc flu hosp,,,04,quantile,0.75,1132.1901245117188
+2026-12-26,peak inc flu hosp,,,04,quantile,0.8,1205.683984375
+2026-12-26,peak inc flu hosp,,,04,quantile,0.85,1295.7758422851562
+2026-12-26,peak inc flu hosp,,,04,quantile,0.9,1401.554333496094
+2026-12-26,peak inc flu hosp,,,04,quantile,0.95,1574.3670227050782
+2026-12-26,peak inc flu hosp,,,04,quantile,0.975,1771.857974243164
+2026-12-26,peak inc flu hosp,,,04,quantile,0.99,1990.5546960449253
+2026-12-26,peak week inc flu hosp,,,06,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,06,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,06,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,06,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,06,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,06,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,06,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,06,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,06,pmf,2026-12-05,0.0
+2026-12-26,peak week inc flu hosp,,,06,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,06,pmf,2026-12-19,0.4195
+2026-12-26,peak week inc flu hosp,,,06,pmf,2026-12-26,0.5486666666666666
+2026-12-26,peak week inc flu hosp,,,06,pmf,2027-01-02,0.015
+2026-12-26,peak week inc flu hosp,,,06,pmf,2027-01-09,0.009666666666666667
+2026-12-26,peak week inc flu hosp,,,06,pmf,2027-01-16,0.003833333333333333
+2026-12-26,peak week inc flu hosp,,,06,pmf,2027-01-23,0.0018333333333333333
+2026-12-26,peak week inc flu hosp,,,06,pmf,2027-01-30,0.0013333333333333333
+2026-12-26,peak week inc flu hosp,,,06,pmf,2027-02-06,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,06,pmf,2027-02-13,0.0
+2026-12-26,peak week inc flu hosp,,,06,pmf,2027-02-20,0.0
+2026-12-26,peak week inc flu hosp,,,06,pmf,2027-02-27,0.0
+2026-12-26,peak week inc flu hosp,,,06,pmf,2027-03-06,0.0
+2026-12-26,peak week inc flu hosp,,,06,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,06,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,06,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,06,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,06,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,06,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,06,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,06,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,06,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,06,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,06,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,06,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,06,quantile,0.01,2658.0
+2026-12-26,peak inc flu hosp,,,06,quantile,0.025,2658.0
+2026-12-26,peak inc flu hosp,,,06,quantile,0.05,2658.0
+2026-12-26,peak inc flu hosp,,,06,quantile,0.1,2658.0
+2026-12-26,peak inc flu hosp,,,06,quantile,0.15,2658.0
+2026-12-26,peak inc flu hosp,,,06,quantile,0.2,2658.0
+2026-12-26,peak inc flu hosp,,,06,quantile,0.25,2658.0
+2026-12-26,peak inc flu hosp,,,06,quantile,0.3,2658.0
+2026-12-26,peak inc flu hosp,,,06,quantile,0.35,2658.0
+2026-12-26,peak inc flu hosp,,,06,quantile,0.4,2658.0
+2026-12-26,peak inc flu hosp,,,06,quantile,0.45,2726.2663818359374
+2026-12-26,peak inc flu hosp,,,06,quantile,0.5,2836.1007080078125
+2026-12-26,peak inc flu hosp,,,06,quantile,0.55,2963.8240356445317
+2026-12-26,peak inc flu hosp,,,06,quantile,0.6,3086.671923828125
+2026-12-26,peak inc flu hosp,,,06,quantile,0.65,3206.83681640625
+2026-12-26,peak inc flu hosp,,,06,quantile,0.7,3347.0063964843753
+2026-12-26,peak inc flu hosp,,,06,quantile,0.75,3485.834228515625
+2026-12-26,peak inc flu hosp,,,06,quantile,0.8,3658.22333984375
+2026-12-26,peak inc flu hosp,,,06,quantile,0.85,3872.9748901367184
+2026-12-26,peak inc flu hosp,,,06,quantile,0.9,4132.5064453125
+2026-12-26,peak inc flu hosp,,,06,quantile,0.95,4514.891333007813
+2026-12-26,peak inc flu hosp,,,06,quantile,0.975,4963.166345214842
+2026-12-26,peak inc flu hosp,,,06,quantile,0.99,5539.869384765627
+2026-12-26,peak week inc flu hosp,,,08,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,08,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,08,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,08,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,08,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,08,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,08,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,08,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,08,pmf,2026-12-05,0.22083333333333333
+2026-12-26,peak week inc flu hosp,,,08,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,08,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,08,pmf,2026-12-26,0.6276666666666667
+2026-12-26,peak week inc flu hosp,,,08,pmf,2027-01-02,0.05216666666666667
+2026-12-26,peak week inc flu hosp,,,08,pmf,2027-01-09,0.03783333333333333
+2026-12-26,peak week inc flu hosp,,,08,pmf,2027-01-16,0.030833333333333334
+2026-12-26,peak week inc flu hosp,,,08,pmf,2027-01-23,0.017833333333333333
+2026-12-26,peak week inc flu hosp,,,08,pmf,2027-01-30,0.008333333333333333
+2026-12-26,peak week inc flu hosp,,,08,pmf,2027-02-06,0.003
+2026-12-26,peak week inc flu hosp,,,08,pmf,2027-02-13,0.0011666666666666668
+2026-12-26,peak week inc flu hosp,,,08,pmf,2027-02-20,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,08,pmf,2027-02-27,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,08,pmf,2027-03-06,0.0
+2026-12-26,peak week inc flu hosp,,,08,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,08,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,08,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,08,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,08,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,08,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,08,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,08,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,08,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,08,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,08,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,08,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,08,quantile,0.01,370.0
+2026-12-26,peak inc flu hosp,,,08,quantile,0.025,370.0
+2026-12-26,peak inc flu hosp,,,08,quantile,0.05,370.0
+2026-12-26,peak inc flu hosp,,,08,quantile,0.1,370.0
+2026-12-26,peak inc flu hosp,,,08,quantile,0.15,370.0
+2026-12-26,peak inc flu hosp,,,08,quantile,0.2,370.0
+2026-12-26,peak inc flu hosp,,,08,quantile,0.25,383.0102233886719
+2026-12-26,peak inc flu hosp,,,08,quantile,0.3,404.7443786621094
+2026-12-26,peak inc flu hosp,,,08,quantile,0.35,426.12451324462893
+2026-12-26,peak inc flu hosp,,,08,quantile,0.4,446.9140991210937
+2026-12-26,peak inc flu hosp,,,08,quantile,0.45,469.4188995361328
+2026-12-26,peak inc flu hosp,,,08,quantile,0.5,490.75990295410156
+2026-12-26,peak inc flu hosp,,,08,quantile,0.55,514.0708587646485
+2026-12-26,peak inc flu hosp,,,08,quantile,0.6,535.7812866210937
+2026-12-26,peak inc flu hosp,,,08,quantile,0.65,562.1830780029297
+2026-12-26,peak inc flu hosp,,,08,quantile,0.7,588.6497497558594
+2026-12-26,peak inc flu hosp,,,08,quantile,0.75,622.4113006591797
+2026-12-26,peak inc flu hosp,,,08,quantile,0.8,658.4266967773438
+2026-12-26,peak inc flu hosp,,,08,quantile,0.85,702.0752014160156
+2026-12-26,peak inc flu hosp,,,08,quantile,0.9,764.854315185547
+2026-12-26,peak inc flu hosp,,,08,quantile,0.95,871.051467895508
+2026-12-26,peak inc flu hosp,,,08,quantile,0.975,973.4126052856437
+2026-12-26,peak inc flu hosp,,,08,quantile,0.99,1099.5561645507814
+2026-12-26,peak week inc flu hosp,,,09,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,09,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,09,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,09,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,09,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,09,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,09,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,09,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,09,pmf,2026-12-05,0.2683333333333333
+2026-12-26,peak week inc flu hosp,,,09,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,09,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,09,pmf,2026-12-26,0.5018333333333334
+2026-12-26,peak week inc flu hosp,,,09,pmf,2027-01-02,0.059833333333333336
+2026-12-26,peak week inc flu hosp,,,09,pmf,2027-01-09,0.057
+2026-12-26,peak week inc flu hosp,,,09,pmf,2027-01-16,0.042333333333333334
+2026-12-26,peak week inc flu hosp,,,09,pmf,2027-01-23,0.03233333333333333
+2026-12-26,peak week inc flu hosp,,,09,pmf,2027-01-30,0.0205
+2026-12-26,peak week inc flu hosp,,,09,pmf,2027-02-06,0.011
+2026-12-26,peak week inc flu hosp,,,09,pmf,2027-02-13,0.003833333333333333
+2026-12-26,peak week inc flu hosp,,,09,pmf,2027-02-20,0.002
+2026-12-26,peak week inc flu hosp,,,09,pmf,2027-02-27,0.0006666666666666666
+2026-12-26,peak week inc flu hosp,,,09,pmf,2027-03-06,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,09,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,09,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,09,pmf,2027-03-27,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,09,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,09,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,09,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,09,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,09,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,09,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,09,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,09,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,09,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,09,quantile,0.01,226.0
+2026-12-26,peak inc flu hosp,,,09,quantile,0.025,226.0
+2026-12-26,peak inc flu hosp,,,09,quantile,0.05,226.0
+2026-12-26,peak inc flu hosp,,,09,quantile,0.1,226.0
+2026-12-26,peak inc flu hosp,,,09,quantile,0.15,226.0
+2026-12-26,peak inc flu hosp,,,09,quantile,0.2,226.0
+2026-12-26,peak inc flu hosp,,,09,quantile,0.25,226.0
+2026-12-26,peak inc flu hosp,,,09,quantile,0.3,234.87154541015624
+2026-12-26,peak inc flu hosp,,,09,quantile,0.35,247.85074768066406
+2026-12-26,peak inc flu hosp,,,09,quantile,0.4,261.2657409667969
+2026-12-26,peak inc flu hosp,,,09,quantile,0.45,273.8133026123047
+2026-12-26,peak inc flu hosp,,,09,quantile,0.5,288.18748474121094
+2026-12-26,peak inc flu hosp,,,09,quantile,0.55,302.50868225097656
+2026-12-26,peak inc flu hosp,,,09,quantile,0.6,318.638623046875
+2026-12-26,peak inc flu hosp,,,09,quantile,0.65,334.3095642089844
+2026-12-26,peak inc flu hosp,,,09,quantile,0.7,350.4099426269531
+2026-12-26,peak inc flu hosp,,,09,quantile,0.75,371.5879669189453
+2026-12-26,peak inc flu hosp,,,09,quantile,0.8,397.6637939453125
+2026-12-26,peak inc flu hosp,,,09,quantile,0.85,429.3788040161132
+2026-12-26,peak inc flu hosp,,,09,quantile,0.9,470.4882476806641
+2026-12-26,peak inc flu hosp,,,09,quantile,0.95,534.3694641113282
+2026-12-26,peak inc flu hosp,,,09,quantile,0.975,604.9624679565427
+2026-12-26,peak inc flu hosp,,,09,quantile,0.99,699.8114709472658
+2026-12-26,peak week inc flu hosp,,,11,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,11,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,11,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,11,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,11,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,11,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,11,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,11,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,11,pmf,2026-12-05,0.0
+2026-12-26,peak week inc flu hosp,,,11,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,11,pmf,2026-12-19,0.16716666666666666
+2026-12-26,peak week inc flu hosp,,,11,pmf,2026-12-26,0.5635
+2026-12-26,peak week inc flu hosp,,,11,pmf,2027-01-02,0.061
+2026-12-26,peak week inc flu hosp,,,11,pmf,2027-01-09,0.057166666666666664
+2026-12-26,peak week inc flu hosp,,,11,pmf,2027-01-16,0.051
+2026-12-26,peak week inc flu hosp,,,11,pmf,2027-01-23,0.0415
+2026-12-26,peak week inc flu hosp,,,11,pmf,2027-01-30,0.028
+2026-12-26,peak week inc flu hosp,,,11,pmf,2027-02-06,0.018166666666666668
+2026-12-26,peak week inc flu hosp,,,11,pmf,2027-02-13,0.0075
+2026-12-26,peak week inc flu hosp,,,11,pmf,2027-02-20,0.0028333333333333335
+2026-12-26,peak week inc flu hosp,,,11,pmf,2027-02-27,0.001
+2026-12-26,peak week inc flu hosp,,,11,pmf,2027-03-06,0.0006666666666666666
+2026-12-26,peak week inc flu hosp,,,11,pmf,2027-03-13,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,11,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,11,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,11,pmf,2027-04-03,0.0003333333333333333
+2026-12-26,peak week inc flu hosp,,,11,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,11,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,11,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,11,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,11,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,11,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,11,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,11,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,11,quantile,0.01,35.0
+2026-12-26,peak inc flu hosp,,,11,quantile,0.025,35.0
+2026-12-26,peak inc flu hosp,,,11,quantile,0.05,35.0
+2026-12-26,peak inc flu hosp,,,11,quantile,0.1,35.0
+2026-12-26,peak inc flu hosp,,,11,quantile,0.15,35.0
+2026-12-26,peak inc flu hosp,,,11,quantile,0.2,37.11329956054688
+2026-12-26,peak inc flu hosp,,,11,quantile,0.25,40.24058246612549
+2026-12-26,peak inc flu hosp,,,11,quantile,0.3,43.3678783416748
+2026-12-26,peak inc flu hosp,,,11,quantile,0.35,45.972078514099124
+2026-12-26,peak inc flu hosp,,,11,quantile,0.4,48.967185974121094
+2026-12-26,peak inc flu hosp,,,11,quantile,0.45,51.86776256561279
+2026-12-26,peak inc flu hosp,,,11,quantile,0.5,54.65280532836914
+2026-12-26,peak inc flu hosp,,,11,quantile,0.55,58.21412525177002
+2026-12-26,peak inc flu hosp,,,11,quantile,0.6,61.68725738525391
+2026-12-26,peak inc flu hosp,,,11,quantile,0.65,65.61385765075684
+2026-12-26,peak inc flu hosp,,,11,quantile,0.7,69.88690567016602
+2026-12-26,peak inc flu hosp,,,11,quantile,0.75,74.68391990661621
+2026-12-26,peak inc flu hosp,,,11,quantile,0.8,79.82884521484374
+2026-12-26,peak inc flu hosp,,,11,quantile,0.85,87.3731777191162
+2026-12-26,peak inc flu hosp,,,11,quantile,0.9,97.02002105712894
+2026-12-26,peak inc flu hosp,,,11,quantile,0.95,115.49112930297855
+2026-12-26,peak inc flu hosp,,,11,quantile,0.975,133.4958011627197
+2026-12-26,peak inc flu hosp,,,11,quantile,0.99,161.4146333312989
+2026-12-26,peak week inc flu hosp,,,10,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,10,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,10,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,10,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,10,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,10,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,10,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,10,pmf,2026-11-28,0.6333333333333333
+2026-12-26,peak week inc flu hosp,,,10,pmf,2026-12-05,0.0
+2026-12-26,peak week inc flu hosp,,,10,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,10,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,10,pmf,2026-12-26,0.31633333333333336
+2026-12-26,peak week inc flu hosp,,,10,pmf,2027-01-02,0.023333333333333334
+2026-12-26,peak week inc flu hosp,,,10,pmf,2027-01-09,0.013
+2026-12-26,peak week inc flu hosp,,,10,pmf,2027-01-16,0.008666666666666666
+2026-12-26,peak week inc flu hosp,,,10,pmf,2027-01-23,0.004333333333333333
+2026-12-26,peak week inc flu hosp,,,10,pmf,2027-01-30,0.0003333333333333333
+2026-12-26,peak week inc flu hosp,,,10,pmf,2027-02-06,0.0005
+2026-12-26,peak week inc flu hosp,,,10,pmf,2027-02-13,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,10,pmf,2027-02-20,0.0
+2026-12-26,peak week inc flu hosp,,,10,pmf,2027-02-27,0.0
+2026-12-26,peak week inc flu hosp,,,10,pmf,2027-03-06,0.0
+2026-12-26,peak week inc flu hosp,,,10,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,10,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,10,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,10,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,10,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,10,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,10,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,10,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,10,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,10,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,10,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,10,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,10,quantile,0.01,140.0
+2026-12-26,peak inc flu hosp,,,10,quantile,0.025,140.0
+2026-12-26,peak inc flu hosp,,,10,quantile,0.05,140.0
+2026-12-26,peak inc flu hosp,,,10,quantile,0.1,140.0
+2026-12-26,peak inc flu hosp,,,10,quantile,0.15,140.0
+2026-12-26,peak inc flu hosp,,,10,quantile,0.2,140.0
+2026-12-26,peak inc flu hosp,,,10,quantile,0.25,140.0
+2026-12-26,peak inc flu hosp,,,10,quantile,0.3,140.0
+2026-12-26,peak inc flu hosp,,,10,quantile,0.35,140.0
+2026-12-26,peak inc flu hosp,,,10,quantile,0.4,140.0
+2026-12-26,peak inc flu hosp,,,10,quantile,0.45,140.0
+2026-12-26,peak inc flu hosp,,,10,quantile,0.5,140.0
+2026-12-26,peak inc flu hosp,,,10,quantile,0.55,140.0
+2026-12-26,peak inc flu hosp,,,10,quantile,0.6,140.0
+2026-12-26,peak inc flu hosp,,,10,quantile,0.65,142.40766525268555
+2026-12-26,peak inc flu hosp,,,10,quantile,0.7,149.12654113769534
+2026-12-26,peak inc flu hosp,,,10,quantile,0.75,157.35438537597656
+2026-12-26,peak inc flu hosp,,,10,quantile,0.8,166.9552307128906
+2026-12-26,peak inc flu hosp,,,10,quantile,0.85,178.2765007019043
+2026-12-26,peak inc flu hosp,,,10,quantile,0.9,194.29651489257813
+2026-12-26,peak inc flu hosp,,,10,quantile,0.95,216.29572448730468
+2026-12-26,peak inc flu hosp,,,10,quantile,0.975,243.56493988037107
+2026-12-26,peak inc flu hosp,,,10,quantile,0.99,269.10563385009806
+2026-12-26,peak week inc flu hosp,,,12,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,12,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,12,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,12,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,12,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,12,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,12,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,12,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,12,pmf,2026-12-05,0.3645
+2026-12-26,peak week inc flu hosp,,,12,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,12,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,12,pmf,2026-12-26,0.28983333333333333
+2026-12-26,peak week inc flu hosp,,,12,pmf,2027-01-02,0.06683333333333333
+2026-12-26,peak week inc flu hosp,,,12,pmf,2027-01-09,0.06783333333333333
+2026-12-26,peak week inc flu hosp,,,12,pmf,2027-01-16,0.060833333333333336
+2026-12-26,peak week inc flu hosp,,,12,pmf,2027-01-23,0.053
+2026-12-26,peak week inc flu hosp,,,12,pmf,2027-01-30,0.0395
+2026-12-26,peak week inc flu hosp,,,12,pmf,2027-02-06,0.0235
+2026-12-26,peak week inc flu hosp,,,12,pmf,2027-02-13,0.015166666666666667
+2026-12-26,peak week inc flu hosp,,,12,pmf,2027-02-20,0.009333333333333334
+2026-12-26,peak week inc flu hosp,,,12,pmf,2027-02-27,0.004833333333333334
+2026-12-26,peak week inc flu hosp,,,12,pmf,2027-03-06,0.0028333333333333335
+2026-12-26,peak week inc flu hosp,,,12,pmf,2027-03-13,0.001
+2026-12-26,peak week inc flu hosp,,,12,pmf,2027-03-20,0.0008333333333333334
+2026-12-26,peak week inc flu hosp,,,12,pmf,2027-03-27,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,12,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,12,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,12,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,12,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,12,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,12,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,12,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,12,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,12,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,12,quantile,0.01,1821.0
+2026-12-26,peak inc flu hosp,,,12,quantile,0.025,1821.0
+2026-12-26,peak inc flu hosp,,,12,quantile,0.05,1821.0
+2026-12-26,peak inc flu hosp,,,12,quantile,0.1,1821.0
+2026-12-26,peak inc flu hosp,,,12,quantile,0.15,1821.0
+2026-12-26,peak inc flu hosp,,,12,quantile,0.2,1821.0
+2026-12-26,peak inc flu hosp,,,12,quantile,0.25,1821.0
+2026-12-26,peak inc flu hosp,,,12,quantile,0.3,1821.0
+2026-12-26,peak inc flu hosp,,,12,quantile,0.35,1821.0
+2026-12-26,peak inc flu hosp,,,12,quantile,0.4,1871.8085205078125
+2026-12-26,peak inc flu hosp,,,12,quantile,0.45,1952.3296508789062
+2026-12-26,peak inc flu hosp,,,12,quantile,0.5,2041.394287109375
+2026-12-26,peak inc flu hosp,,,12,quantile,0.55,2125.615991210938
+2026-12-26,peak inc flu hosp,,,12,quantile,0.6,2219.886328125
+2026-12-26,peak inc flu hosp,,,12,quantile,0.65,2311.5656494140626
+2026-12-26,peak inc flu hosp,,,12,quantile,0.7,2414.05
+2026-12-26,peak inc flu hosp,,,12,quantile,0.75,2540.3408813476562
+2026-12-26,peak inc flu hosp,,,12,quantile,0.8,2672.135498046875
+2026-12-26,peak inc flu hosp,,,12,quantile,0.85,2841.4689331054688
+2026-12-26,peak inc flu hosp,,,12,quantile,0.9,3068.6380615234375
+2026-12-26,peak inc flu hosp,,,12,quantile,0.95,3458.757226562501
+2026-12-26,peak inc flu hosp,,,12,quantile,0.975,3856.6553283691364
+2026-12-26,peak inc flu hosp,,,12,quantile,0.99,4298.311796875001
+2026-12-26,peak week inc flu hosp,,,13,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,13,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,13,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,13,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,13,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,13,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,13,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,13,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,13,pmf,2026-12-05,0.4691666666666667
+2026-12-26,peak week inc flu hosp,,,13,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,13,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,13,pmf,2026-12-26,0.2688333333333333
+2026-12-26,peak week inc flu hosp,,,13,pmf,2027-01-02,0.058166666666666665
+2026-12-26,peak week inc flu hosp,,,13,pmf,2027-01-09,0.059833333333333336
+2026-12-26,peak week inc flu hosp,,,13,pmf,2027-01-16,0.0575
+2026-12-26,peak week inc flu hosp,,,13,pmf,2027-01-23,0.04083333333333333
+2026-12-26,peak week inc flu hosp,,,13,pmf,2027-01-30,0.022333333333333334
+2026-12-26,peak week inc flu hosp,,,13,pmf,2027-02-06,0.012
+2026-12-26,peak week inc flu hosp,,,13,pmf,2027-02-13,0.0055
+2026-12-26,peak week inc flu hosp,,,13,pmf,2027-02-20,0.0035
+2026-12-26,peak week inc flu hosp,,,13,pmf,2027-02-27,0.0011666666666666668
+2026-12-26,peak week inc flu hosp,,,13,pmf,2027-03-06,0.0006666666666666666
+2026-12-26,peak week inc flu hosp,,,13,pmf,2027-03-13,0.0003333333333333333
+2026-12-26,peak week inc flu hosp,,,13,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,13,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,13,pmf,2027-04-03,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,13,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,13,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,13,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,13,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,13,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,13,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,13,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,13,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,13,quantile,0.01,538.0
+2026-12-26,peak inc flu hosp,,,13,quantile,0.025,538.0
+2026-12-26,peak inc flu hosp,,,13,quantile,0.05,538.0
+2026-12-26,peak inc flu hosp,,,13,quantile,0.1,538.0
+2026-12-26,peak inc flu hosp,,,13,quantile,0.15,538.0
+2026-12-26,peak inc flu hosp,,,13,quantile,0.2,538.0
+2026-12-26,peak inc flu hosp,,,13,quantile,0.25,538.0
+2026-12-26,peak inc flu hosp,,,13,quantile,0.3,538.0
+2026-12-26,peak inc flu hosp,,,13,quantile,0.35,538.0
+2026-12-26,peak inc flu hosp,,,13,quantile,0.4,538.0
+2026-12-26,peak inc flu hosp,,,13,quantile,0.45,538.0
+2026-12-26,peak inc flu hosp,,,13,quantile,0.5,553.6636352539062
+2026-12-26,peak inc flu hosp,,,13,quantile,0.55,582.0244873046876
+2026-12-26,peak inc flu hosp,,,13,quantile,0.6,614.4577026367188
+2026-12-26,peak inc flu hosp,,,13,quantile,0.65,646.9488342285156
+2026-12-26,peak inc flu hosp,,,13,quantile,0.7,686.3314147949219
+2026-12-26,peak inc flu hosp,,,13,quantile,0.75,733.6643524169922
+2026-12-26,peak inc flu hosp,,,13,quantile,0.8,790.2709960937499
+2026-12-26,peak inc flu hosp,,,13,quantile,0.85,858.0360168457031
+2026-12-26,peak inc flu hosp,,,13,quantile,0.9,951.7899902343751
+2026-12-26,peak inc flu hosp,,,13,quantile,0.95,1107.5429687500002
+2026-12-26,peak inc flu hosp,,,13,quantile,0.975,1262.086407470703
+2026-12-26,peak inc flu hosp,,,13,quantile,0.99,1451.4111755371114
+2026-12-26,peak week inc flu hosp,,,15,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,15,pmf,2026-10-17,0.9055
+2026-12-26,peak week inc flu hosp,,,15,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,15,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,15,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,15,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,15,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,15,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,15,pmf,2026-12-05,0.0
+2026-12-26,peak week inc flu hosp,,,15,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,15,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,15,pmf,2026-12-26,0.07533333333333334
+2026-12-26,peak week inc flu hosp,,,15,pmf,2027-01-02,0.005666666666666667
+2026-12-26,peak week inc flu hosp,,,15,pmf,2027-01-09,0.004333333333333333
+2026-12-26,peak week inc flu hosp,,,15,pmf,2027-01-16,0.004333333333333333
+2026-12-26,peak week inc flu hosp,,,15,pmf,2027-01-23,0.0018333333333333333
+2026-12-26,peak week inc flu hosp,,,15,pmf,2027-01-30,0.0016666666666666668
+2026-12-26,peak week inc flu hosp,,,15,pmf,2027-02-06,0.0006666666666666666
+2026-12-26,peak week inc flu hosp,,,15,pmf,2027-02-13,0.0005
+2026-12-26,peak week inc flu hosp,,,15,pmf,2027-02-20,0.0
+2026-12-26,peak week inc flu hosp,,,15,pmf,2027-02-27,0.0
+2026-12-26,peak week inc flu hosp,,,15,pmf,2027-03-06,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,15,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,15,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,15,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,15,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,15,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,15,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,15,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,15,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,15,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,15,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,15,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,15,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,15,quantile,0.01,99.0
+2026-12-26,peak inc flu hosp,,,15,quantile,0.025,99.0
+2026-12-26,peak inc flu hosp,,,15,quantile,0.05,99.0
+2026-12-26,peak inc flu hosp,,,15,quantile,0.1,99.0
+2026-12-26,peak inc flu hosp,,,15,quantile,0.15,99.0
+2026-12-26,peak inc flu hosp,,,15,quantile,0.2,99.0
+2026-12-26,peak inc flu hosp,,,15,quantile,0.25,99.0
+2026-12-26,peak inc flu hosp,,,15,quantile,0.3,99.0
+2026-12-26,peak inc flu hosp,,,15,quantile,0.35,99.0
+2026-12-26,peak inc flu hosp,,,15,quantile,0.4,99.0
+2026-12-26,peak inc flu hosp,,,15,quantile,0.45,99.0
+2026-12-26,peak inc flu hosp,,,15,quantile,0.5,99.0
+2026-12-26,peak inc flu hosp,,,15,quantile,0.55,99.0
+2026-12-26,peak inc flu hosp,,,15,quantile,0.6,99.0
+2026-12-26,peak inc flu hosp,,,15,quantile,0.65,99.0
+2026-12-26,peak inc flu hosp,,,15,quantile,0.7,99.0
+2026-12-26,peak inc flu hosp,,,15,quantile,0.75,99.0
+2026-12-26,peak inc flu hosp,,,15,quantile,0.8,99.0
+2026-12-26,peak inc flu hosp,,,15,quantile,0.85,99.0
+2026-12-26,peak inc flu hosp,,,15,quantile,0.9,99.0
+2026-12-26,peak inc flu hosp,,,15,quantile,0.95,111.16849555969239
+2026-12-26,peak inc flu hosp,,,15,quantile,0.975,124.34161777496332
+2026-12-26,peak inc flu hosp,,,15,quantile,0.99,142.80519439697267
+2026-12-26,peak week inc flu hosp,,,19,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,19,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,19,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,19,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,19,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,19,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,19,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,19,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,19,pmf,2026-12-05,0.0
+2026-12-26,peak week inc flu hosp,,,19,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,19,pmf,2026-12-19,0.058666666666666666
+2026-12-26,peak week inc flu hosp,,,19,pmf,2026-12-26,0.37233333333333335
+2026-12-26,peak week inc flu hosp,,,19,pmf,2027-01-02,0.085
+2026-12-26,peak week inc flu hosp,,,19,pmf,2027-01-09,0.09716666666666667
+2026-12-26,peak week inc flu hosp,,,19,pmf,2027-01-16,0.102
+2026-12-26,peak week inc flu hosp,,,19,pmf,2027-01-23,0.096
+2026-12-26,peak week inc flu hosp,,,19,pmf,2027-01-30,0.07633333333333334
+2026-12-26,peak week inc flu hosp,,,19,pmf,2027-02-06,0.051666666666666666
+2026-12-26,peak week inc flu hosp,,,19,pmf,2027-02-13,0.030666666666666665
+2026-12-26,peak week inc flu hosp,,,19,pmf,2027-02-20,0.016833333333333332
+2026-12-26,peak week inc flu hosp,,,19,pmf,2027-02-27,0.007833333333333333
+2026-12-26,peak week inc flu hosp,,,19,pmf,2027-03-06,0.0035
+2026-12-26,peak week inc flu hosp,,,19,pmf,2027-03-13,0.0013333333333333333
+2026-12-26,peak week inc flu hosp,,,19,pmf,2027-03-20,0.0006666666666666666
+2026-12-26,peak week inc flu hosp,,,19,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,19,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,19,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,19,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,19,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,19,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,19,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,19,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,19,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,19,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,19,quantile,0.01,145.0
+2026-12-26,peak inc flu hosp,,,19,quantile,0.025,145.0
+2026-12-26,peak inc flu hosp,,,19,quantile,0.05,145.0
+2026-12-26,peak inc flu hosp,,,19,quantile,0.1,166.2675323486328
+2026-12-26,peak inc flu hosp,,,19,quantile,0.15,184.1114715576172
+2026-12-26,peak inc flu hosp,,,19,quantile,0.2,201.49682006835937
+2026-12-26,peak inc flu hosp,,,19,quantile,0.25,216.5760498046875
+2026-12-26,peak inc flu hosp,,,19,quantile,0.3,231.54662170410157
+2026-12-26,peak inc flu hosp,,,19,quantile,0.35,246.2391159057617
+2026-12-26,peak inc flu hosp,,,19,quantile,0.4,261.00023193359374
+2026-12-26,peak inc flu hosp,,,19,quantile,0.45,275.8498443603516
+2026-12-26,peak inc flu hosp,,,19,quantile,0.5,289.33580017089844
+2026-12-26,peak inc flu hosp,,,19,quantile,0.55,304.66060638427734
+2026-12-26,peak inc flu hosp,,,19,quantile,0.6,318.9220031738281
+2026-12-26,peak inc flu hosp,,,19,quantile,0.65,335.496028137207
+2026-12-26,peak inc flu hosp,,,19,quantile,0.7,355.70054016113284
+2026-12-26,peak inc flu hosp,,,19,quantile,0.75,378.9779510498047
+2026-12-26,peak inc flu hosp,,,19,quantile,0.8,404.4229064941406
+2026-12-26,peak inc flu hosp,,,19,quantile,0.85,440.3339416503906
+2026-12-26,peak inc flu hosp,,,19,quantile,0.9,486.0644500732422
+2026-12-26,peak inc flu hosp,,,19,quantile,0.95,555.7042388916016
+2026-12-26,peak inc flu hosp,,,19,quantile,0.975,625.1038665771484
+2026-12-26,peak inc flu hosp,,,19,quantile,0.99,717.3138433837908
+2026-12-26,peak week inc flu hosp,,,16,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,16,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,16,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,16,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,16,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,16,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,16,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,16,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,16,pmf,2026-12-05,0.0
+2026-12-26,peak week inc flu hosp,,,16,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,16,pmf,2026-12-19,0.295
+2026-12-26,peak week inc flu hosp,,,16,pmf,2026-12-26,0.6065
+2026-12-26,peak week inc flu hosp,,,16,pmf,2027-01-02,0.03816666666666667
+2026-12-26,peak week inc flu hosp,,,16,pmf,2027-01-09,0.0285
+2026-12-26,peak week inc flu hosp,,,16,pmf,2027-01-16,0.018666666666666668
+2026-12-26,peak week inc flu hosp,,,16,pmf,2027-01-23,0.007833333333333333
+2026-12-26,peak week inc flu hosp,,,16,pmf,2027-01-30,0.004166666666666667
+2026-12-26,peak week inc flu hosp,,,16,pmf,2027-02-06,0.0008333333333333334
+2026-12-26,peak week inc flu hosp,,,16,pmf,2027-02-13,0.0003333333333333333
+2026-12-26,peak week inc flu hosp,,,16,pmf,2027-02-20,0.0
+2026-12-26,peak week inc flu hosp,,,16,pmf,2027-02-27,0.0
+2026-12-26,peak week inc flu hosp,,,16,pmf,2027-03-06,0.0
+2026-12-26,peak week inc flu hosp,,,16,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,16,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,16,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,16,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,16,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,16,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,16,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,16,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,16,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,16,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,16,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,16,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,16,quantile,0.01,164.0
+2026-12-26,peak inc flu hosp,,,16,quantile,0.025,164.0
+2026-12-26,peak inc flu hosp,,,16,quantile,0.05,164.0
+2026-12-26,peak inc flu hosp,,,16,quantile,0.1,164.0
+2026-12-26,peak inc flu hosp,,,16,quantile,0.15,164.0
+2026-12-26,peak inc flu hosp,,,16,quantile,0.2,164.0
+2026-12-26,peak inc flu hosp,,,16,quantile,0.25,164.0
+2026-12-26,peak inc flu hosp,,,16,quantile,0.3,164.82552947998047
+2026-12-26,peak inc flu hosp,,,16,quantile,0.35,173.67684020996094
+2026-12-26,peak inc flu hosp,,,16,quantile,0.4,181.68982849121093
+2026-12-26,peak inc flu hosp,,,16,quantile,0.45,190.24328231811523
+2026-12-26,peak inc flu hosp,,,16,quantile,0.5,198.22148895263672
+2026-12-26,peak inc flu hosp,,,16,quantile,0.55,207.3260612487793
+2026-12-26,peak inc flu hosp,,,16,quantile,0.6,215.7040771484375
+2026-12-26,peak inc flu hosp,,,16,quantile,0.65,225.08261947631837
+2026-12-26,peak inc flu hosp,,,16,quantile,0.7,235.00019226074218
+2026-12-26,peak inc flu hosp,,,16,quantile,0.75,245.90838623046875
+2026-12-26,peak inc flu hosp,,,16,quantile,0.8,260.26777343749995
+2026-12-26,peak inc flu hosp,,,16,quantile,0.85,275.67714691162104
+2026-12-26,peak inc flu hosp,,,16,quantile,0.9,298.7858428955078
+2026-12-26,peak inc flu hosp,,,16,quantile,0.95,334.28826293945315
+2026-12-26,peak inc flu hosp,,,16,quantile,0.975,368.05067977905264
+2026-12-26,peak inc flu hosp,,,16,quantile,0.99,420.97494781494146
+2026-12-26,peak week inc flu hosp,,,17,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,17,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,17,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,17,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,17,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,17,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,17,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,17,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,17,pmf,2026-12-05,0.2575
+2026-12-26,peak week inc flu hosp,,,17,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,17,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,17,pmf,2026-12-26,0.353
+2026-12-26,peak week inc flu hosp,,,17,pmf,2027-01-02,0.08466666666666667
+2026-12-26,peak week inc flu hosp,,,17,pmf,2027-01-09,0.085
+2026-12-26,peak week inc flu hosp,,,17,pmf,2027-01-16,0.07566666666666666
+2026-12-26,peak week inc flu hosp,,,17,pmf,2027-01-23,0.057
+2026-12-26,peak week inc flu hosp,,,17,pmf,2027-01-30,0.044833333333333336
+2026-12-26,peak week inc flu hosp,,,17,pmf,2027-02-06,0.022166666666666668
+2026-12-26,peak week inc flu hosp,,,17,pmf,2027-02-13,0.011
+2026-12-26,peak week inc flu hosp,,,17,pmf,2027-02-20,0.005833333333333334
+2026-12-26,peak week inc flu hosp,,,17,pmf,2027-02-27,0.0025
+2026-12-26,peak week inc flu hosp,,,17,pmf,2027-03-06,0.0006666666666666666
+2026-12-26,peak week inc flu hosp,,,17,pmf,2027-03-13,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,17,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,17,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,17,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,17,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,17,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,17,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,17,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,17,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,17,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,17,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,17,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,17,quantile,0.01,997.0
+2026-12-26,peak inc flu hosp,,,17,quantile,0.025,997.0
+2026-12-26,peak inc flu hosp,,,17,quantile,0.05,997.0
+2026-12-26,peak inc flu hosp,,,17,quantile,0.1,997.0
+2026-12-26,peak inc flu hosp,,,17,quantile,0.15,997.0
+2026-12-26,peak inc flu hosp,,,17,quantile,0.2,997.0
+2026-12-26,peak inc flu hosp,,,17,quantile,0.25,997.0
+2026-12-26,peak inc flu hosp,,,17,quantile,0.3,1045.6547607421876
+2026-12-26,peak inc flu hosp,,,17,quantile,0.35,1110.0457702636718
+2026-12-26,peak inc flu hosp,,,17,quantile,0.4,1165.0827392578126
+2026-12-26,peak inc flu hosp,,,17,quantile,0.45,1226.990057373047
+2026-12-26,peak inc flu hosp,,,17,quantile,0.5,1285.4429931640625
+2026-12-26,peak inc flu hosp,,,17,quantile,0.55,1349.2964355468753
+2026-12-26,peak inc flu hosp,,,17,quantile,0.6,1416.55517578125
+2026-12-26,peak inc flu hosp,,,17,quantile,0.65,1483.9296447753907
+2026-12-26,peak inc flu hosp,,,17,quantile,0.7,1567.2609619140626
+2026-12-26,peak inc flu hosp,,,17,quantile,0.75,1664.9631042480469
+2026-12-26,peak inc flu hosp,,,17,quantile,0.8,1762.656884765625
+2026-12-26,peak inc flu hosp,,,17,quantile,0.85,1901.3565795898435
+2026-12-26,peak inc flu hosp,,,17,quantile,0.9,2072.961181640625
+2026-12-26,peak inc flu hosp,,,17,quantile,0.95,2359.4345703125
+2026-12-26,peak inc flu hosp,,,17,quantile,0.975,2648.057812499999
+2026-12-26,peak inc flu hosp,,,17,quantile,0.99,3035.129152832033
+2026-12-26,peak week inc flu hosp,,,18,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,18,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,18,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,18,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,18,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,18,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,18,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,18,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,18,pmf,2026-12-05,0.2275
+2026-12-26,peak week inc flu hosp,,,18,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,18,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,18,pmf,2026-12-26,0.49016666666666664
+2026-12-26,peak week inc flu hosp,,,18,pmf,2027-01-02,0.07916666666666666
+2026-12-26,peak week inc flu hosp,,,18,pmf,2027-01-09,0.069
+2026-12-26,peak week inc flu hosp,,,18,pmf,2027-01-16,0.0555
+2026-12-26,peak week inc flu hosp,,,18,pmf,2027-01-23,0.04083333333333333
+2026-12-26,peak week inc flu hosp,,,18,pmf,2027-01-30,0.019666666666666666
+2026-12-26,peak week inc flu hosp,,,18,pmf,2027-02-06,0.011166666666666667
+2026-12-26,peak week inc flu hosp,,,18,pmf,2027-02-13,0.004666666666666667
+2026-12-26,peak week inc flu hosp,,,18,pmf,2027-02-20,0.0016666666666666668
+2026-12-26,peak week inc flu hosp,,,18,pmf,2027-02-27,0.0006666666666666666
+2026-12-26,peak week inc flu hosp,,,18,pmf,2027-03-06,0.0
+2026-12-26,peak week inc flu hosp,,,18,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,18,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,18,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,18,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,18,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,18,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,18,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,18,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,18,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,18,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,18,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,18,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,18,quantile,0.01,686.0
+2026-12-26,peak inc flu hosp,,,18,quantile,0.025,686.0
+2026-12-26,peak inc flu hosp,,,18,quantile,0.05,686.0
+2026-12-26,peak inc flu hosp,,,18,quantile,0.1,686.0
+2026-12-26,peak inc flu hosp,,,18,quantile,0.15,686.0
+2026-12-26,peak inc flu hosp,,,18,quantile,0.2,686.0
+2026-12-26,peak inc flu hosp,,,18,quantile,0.25,704.4536895751953
+2026-12-26,peak inc flu hosp,,,18,quantile,0.3,746.0588806152343
+2026-12-26,peak inc flu hosp,,,18,quantile,0.35,784.3349426269531
+2026-12-26,peak inc flu hosp,,,18,quantile,0.4,823.997509765625
+2026-12-26,peak inc flu hosp,,,18,quantile,0.45,865.6220092773438
+2026-12-26,peak inc flu hosp,,,18,quantile,0.5,902.5795593261719
+2026-12-26,peak inc flu hosp,,,18,quantile,0.55,945.7560852050782
+2026-12-26,peak inc flu hosp,,,18,quantile,0.6,989.970849609375
+2026-12-26,peak inc flu hosp,,,18,quantile,0.65,1038.025244140625
+2026-12-26,peak inc flu hosp,,,18,quantile,0.7,1085.4952270507813
+2026-12-26,peak inc flu hosp,,,18,quantile,0.75,1141.9532775878906
+2026-12-26,peak inc flu hosp,,,18,quantile,0.8,1211.30888671875
+2026-12-26,peak inc flu hosp,,,18,quantile,0.85,1294.604034423828
+2026-12-26,peak inc flu hosp,,,18,quantile,0.9,1404.657067871094
+2026-12-26,peak inc flu hosp,,,18,quantile,0.95,1584.9490905761727
+2026-12-26,peak inc flu hosp,,,18,quantile,0.975,1782.8564971923827
+2026-12-26,peak inc flu hosp,,,18,quantile,0.99,2027.261873779298
+2026-12-26,peak week inc flu hosp,,,20,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,20,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,20,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,20,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,20,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,20,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,20,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,20,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,20,pmf,2026-12-05,0.0
+2026-12-26,peak week inc flu hosp,,,20,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,20,pmf,2026-12-19,0.0635
+2026-12-26,peak week inc flu hosp,,,20,pmf,2026-12-26,0.4455
+2026-12-26,peak week inc flu hosp,,,20,pmf,2027-01-02,0.08066666666666666
+2026-12-26,peak week inc flu hosp,,,20,pmf,2027-01-09,0.09016666666666667
+2026-12-26,peak week inc flu hosp,,,20,pmf,2027-01-16,0.10166666666666667
+2026-12-26,peak week inc flu hosp,,,20,pmf,2027-01-23,0.08433333333333333
+2026-12-26,peak week inc flu hosp,,,20,pmf,2027-01-30,0.061
+2026-12-26,peak week inc flu hosp,,,20,pmf,2027-02-06,0.03716666666666667
+2026-12-26,peak week inc flu hosp,,,20,pmf,2027-02-13,0.019166666666666665
+2026-12-26,peak week inc flu hosp,,,20,pmf,2027-02-20,0.011166666666666667
+2026-12-26,peak week inc flu hosp,,,20,pmf,2027-02-27,0.003833333333333333
+2026-12-26,peak week inc flu hosp,,,20,pmf,2027-03-06,0.0016666666666666668
+2026-12-26,peak week inc flu hosp,,,20,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,20,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,20,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,20,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,20,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,20,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,20,pmf,2027-04-24,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,20,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,20,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,20,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,20,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,20,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,20,quantile,0.01,122.0
+2026-12-26,peak inc flu hosp,,,20,quantile,0.025,122.0
+2026-12-26,peak inc flu hosp,,,20,quantile,0.05,122.0
+2026-12-26,peak inc flu hosp,,,20,quantile,0.1,136.8830352783203
+2026-12-26,peak inc flu hosp,,,20,quantile,0.15,154.10992431640625
+2026-12-26,peak inc flu hosp,,,20,quantile,0.2,169.0813232421875
+2026-12-26,peak inc flu hosp,,,20,quantile,0.25,182.55148696899414
+2026-12-26,peak inc flu hosp,,,20,quantile,0.3,194.56898193359376
+2026-12-26,peak inc flu hosp,,,20,quantile,0.35,206.35885314941407
+2026-12-26,peak inc flu hosp,,,20,quantile,0.4,217.36915893554686
+2026-12-26,peak inc flu hosp,,,20,quantile,0.45,228.00704040527344
+2026-12-26,peak inc flu hosp,,,20,quantile,0.5,240.58110809326172
+2026-12-26,peak inc flu hosp,,,20,quantile,0.55,253.8218200683594
+2026-12-26,peak inc flu hosp,,,20,quantile,0.6,267.26982421875
+2026-12-26,peak inc flu hosp,,,20,quantile,0.65,282.8267837524414
+2026-12-26,peak inc flu hosp,,,20,quantile,0.7,301.5981079101563
+2026-12-26,peak inc flu hosp,,,20,quantile,0.75,319.5116958618164
+2026-12-26,peak inc flu hosp,,,20,quantile,0.8,341.69428100585935
+2026-12-26,peak inc flu hosp,,,20,quantile,0.85,368.9738174438477
+2026-12-26,peak inc flu hosp,,,20,quantile,0.9,407.96192016601566
+2026-12-26,peak inc flu hosp,,,20,quantile,0.95,466.64026031494143
+2026-12-26,peak inc flu hosp,,,20,quantile,0.975,526.4390838623042
+2026-12-26,peak inc flu hosp,,,20,quantile,0.99,596.499615478516
+2026-12-26,peak week inc flu hosp,,,21,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,21,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,21,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,21,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,21,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,21,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,21,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,21,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,21,pmf,2026-12-05,0.5336666666666666
+2026-12-26,peak week inc flu hosp,,,21,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,21,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,21,pmf,2026-12-26,0.3348333333333333
+2026-12-26,peak week inc flu hosp,,,21,pmf,2027-01-02,0.041666666666666664
+2026-12-26,peak week inc flu hosp,,,21,pmf,2027-01-09,0.035166666666666666
+2026-12-26,peak week inc flu hosp,,,21,pmf,2027-01-16,0.025833333333333333
+2026-12-26,peak week inc flu hosp,,,21,pmf,2027-01-23,0.015166666666666667
+2026-12-26,peak week inc flu hosp,,,21,pmf,2027-01-30,0.009
+2026-12-26,peak week inc flu hosp,,,21,pmf,2027-02-06,0.0025
+2026-12-26,peak week inc flu hosp,,,21,pmf,2027-02-13,0.0013333333333333333
+2026-12-26,peak week inc flu hosp,,,21,pmf,2027-02-20,0.0006666666666666666
+2026-12-26,peak week inc flu hosp,,,21,pmf,2027-02-27,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,21,pmf,2027-03-06,0.0
+2026-12-26,peak week inc flu hosp,,,21,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,21,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,21,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,21,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,21,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,21,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,21,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,21,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,21,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,21,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,21,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,21,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,21,quantile,0.01,559.0
+2026-12-26,peak inc flu hosp,,,21,quantile,0.025,559.0
+2026-12-26,peak inc flu hosp,,,21,quantile,0.05,559.0
+2026-12-26,peak inc flu hosp,,,21,quantile,0.1,559.0
+2026-12-26,peak inc flu hosp,,,21,quantile,0.15,559.0
+2026-12-26,peak inc flu hosp,,,21,quantile,0.2,559.0
+2026-12-26,peak inc flu hosp,,,21,quantile,0.25,559.0
+2026-12-26,peak inc flu hosp,,,21,quantile,0.3,559.0
+2026-12-26,peak inc flu hosp,,,21,quantile,0.35,559.0
+2026-12-26,peak inc flu hosp,,,21,quantile,0.4,559.0
+2026-12-26,peak inc flu hosp,,,21,quantile,0.45,559.0
+2026-12-26,peak inc flu hosp,,,21,quantile,0.5,559.0
+2026-12-26,peak inc flu hosp,,,21,quantile,0.55,568.2646697998048
+2026-12-26,peak inc flu hosp,,,21,quantile,0.6,593.6668579101563
+2026-12-26,peak inc flu hosp,,,21,quantile,0.65,622.3489654541015
+2026-12-26,peak inc flu hosp,,,21,quantile,0.7,650.4898620605469
+2026-12-26,peak inc flu hosp,,,21,quantile,0.75,684.9701080322266
+2026-12-26,peak inc flu hosp,,,21,quantile,0.8,726.0784912109375
+2026-12-26,peak inc flu hosp,,,21,quantile,0.85,779.2346923828122
+2026-12-26,peak inc flu hosp,,,21,quantile,0.9,856.0553771972657
+2026-12-26,peak inc flu hosp,,,21,quantile,0.95,970.3458557128907
+2026-12-26,peak inc flu hosp,,,21,quantile,0.975,1084.2875183105468
+2026-12-26,peak inc flu hosp,,,21,quantile,0.99,1240.1574829101583
+2026-12-26,peak week inc flu hosp,,,22,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,22,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,22,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,22,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,22,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,22,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,22,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,22,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,22,pmf,2026-12-05,0.6328333333333334
+2026-12-26,peak week inc flu hosp,,,22,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,22,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,22,pmf,2026-12-26,0.29733333333333334
+2026-12-26,peak week inc flu hosp,,,22,pmf,2027-01-02,0.027333333333333334
+2026-12-26,peak week inc flu hosp,,,22,pmf,2027-01-09,0.018833333333333334
+2026-12-26,peak week inc flu hosp,,,22,pmf,2027-01-16,0.014
+2026-12-26,peak week inc flu hosp,,,22,pmf,2027-01-23,0.006
+2026-12-26,peak week inc flu hosp,,,22,pmf,2027-01-30,0.0025
+2026-12-26,peak week inc flu hosp,,,22,pmf,2027-02-06,0.0006666666666666666
+2026-12-26,peak week inc flu hosp,,,22,pmf,2027-02-13,0.0005
+2026-12-26,peak week inc flu hosp,,,22,pmf,2027-02-20,0.0
+2026-12-26,peak week inc flu hosp,,,22,pmf,2027-02-27,0.0
+2026-12-26,peak week inc flu hosp,,,22,pmf,2027-03-06,0.0
+2026-12-26,peak week inc flu hosp,,,22,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,22,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,22,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,22,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,22,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,22,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,22,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,22,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,22,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,22,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,22,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,22,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,22,quantile,0.01,503.0
+2026-12-26,peak inc flu hosp,,,22,quantile,0.025,503.0
+2026-12-26,peak inc flu hosp,,,22,quantile,0.05,503.0
+2026-12-26,peak inc flu hosp,,,22,quantile,0.1,503.0
+2026-12-26,peak inc flu hosp,,,22,quantile,0.15,503.0
+2026-12-26,peak inc flu hosp,,,22,quantile,0.2,503.0
+2026-12-26,peak inc flu hosp,,,22,quantile,0.25,503.0
+2026-12-26,peak inc flu hosp,,,22,quantile,0.3,503.0
+2026-12-26,peak inc flu hosp,,,22,quantile,0.35,503.0
+2026-12-26,peak inc flu hosp,,,22,quantile,0.4,503.0
+2026-12-26,peak inc flu hosp,,,22,quantile,0.45,503.0
+2026-12-26,peak inc flu hosp,,,22,quantile,0.5,503.0
+2026-12-26,peak inc flu hosp,,,22,quantile,0.55,503.0
+2026-12-26,peak inc flu hosp,,,22,quantile,0.6,503.0
+2026-12-26,peak inc flu hosp,,,22,quantile,0.65,510.4037338256836
+2026-12-26,peak inc flu hosp,,,22,quantile,0.7,536.2998718261719
+2026-12-26,peak inc flu hosp,,,22,quantile,0.75,563.4019165039062
+2026-12-26,peak inc flu hosp,,,22,quantile,0.8,595.2453125
+2026-12-26,peak inc flu hosp,,,22,quantile,0.85,631.8089111328125
+2026-12-26,peak inc flu hosp,,,22,quantile,0.9,688.903289794922
+2026-12-26,peak inc flu hosp,,,22,quantile,0.95,773.672006225586
+2026-12-26,peak inc flu hosp,,,22,quantile,0.975,860.0845428466787
+2026-12-26,peak inc flu hosp,,,22,quantile,0.99,992.7544445800795
+2026-12-26,peak week inc flu hosp,,,25,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,25,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,25,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,25,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,25,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,25,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,25,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,25,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,25,pmf,2026-12-05,0.5883333333333334
+2026-12-26,peak week inc flu hosp,,,25,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,25,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,25,pmf,2026-12-26,0.23566666666666666
+2026-12-26,peak week inc flu hosp,,,25,pmf,2027-01-02,0.04416666666666667
+2026-12-26,peak week inc flu hosp,,,25,pmf,2027-01-09,0.03916666666666667
+2026-12-26,peak week inc flu hosp,,,25,pmf,2027-01-16,0.03816666666666667
+2026-12-26,peak week inc flu hosp,,,25,pmf,2027-01-23,0.023166666666666665
+2026-12-26,peak week inc flu hosp,,,25,pmf,2027-01-30,0.016666666666666666
+2026-12-26,peak week inc flu hosp,,,25,pmf,2027-02-06,0.006666666666666667
+2026-12-26,peak week inc flu hosp,,,25,pmf,2027-02-13,0.0045
+2026-12-26,peak week inc flu hosp,,,25,pmf,2027-02-20,0.0021666666666666666
+2026-12-26,peak week inc flu hosp,,,25,pmf,2027-02-27,0.0005
+2026-12-26,peak week inc flu hosp,,,25,pmf,2027-03-06,0.0006666666666666666
+2026-12-26,peak week inc flu hosp,,,25,pmf,2027-03-13,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,25,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,25,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,25,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,25,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,25,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,25,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,25,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,25,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,25,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,25,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,25,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,25,quantile,0.01,323.0
+2026-12-26,peak inc flu hosp,,,25,quantile,0.025,323.0
+2026-12-26,peak inc flu hosp,,,25,quantile,0.05,323.0
+2026-12-26,peak inc flu hosp,,,25,quantile,0.1,323.0
+2026-12-26,peak inc flu hosp,,,25,quantile,0.15,323.0
+2026-12-26,peak inc flu hosp,,,25,quantile,0.2,323.0
+2026-12-26,peak inc flu hosp,,,25,quantile,0.25,323.0
+2026-12-26,peak inc flu hosp,,,25,quantile,0.3,323.0
+2026-12-26,peak inc flu hosp,,,25,quantile,0.35,323.0
+2026-12-26,peak inc flu hosp,,,25,quantile,0.4,323.0
+2026-12-26,peak inc flu hosp,,,25,quantile,0.45,323.0
+2026-12-26,peak inc flu hosp,,,25,quantile,0.5,323.0
+2026-12-26,peak inc flu hosp,,,25,quantile,0.55,323.0
+2026-12-26,peak inc flu hosp,,,25,quantile,0.6,327.4650634765625
+2026-12-26,peak inc flu hosp,,,25,quantile,0.65,349.9332992553711
+2026-12-26,peak inc flu hosp,,,25,quantile,0.7,371.54679260253914
+2026-12-26,peak inc flu hosp,,,25,quantile,0.75,397.7315444946289
+2026-12-26,peak inc flu hosp,,,25,quantile,0.8,429.73314208984374
+2026-12-26,peak inc flu hosp,,,25,quantile,0.85,470.48119354248047
+2026-12-26,peak inc flu hosp,,,25,quantile,0.9,530.3186340332031
+2026-12-26,peak inc flu hosp,,,25,quantile,0.95,646.0323699951173
+2026-12-26,peak inc flu hosp,,,25,quantile,0.975,753.4424896240232
+2026-12-26,peak inc flu hosp,,,25,quantile,0.99,898.3823309326176
+2026-12-26,peak week inc flu hosp,,,24,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,24,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,24,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,24,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,24,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,24,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,24,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,24,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,24,pmf,2026-12-05,0.0
+2026-12-26,peak week inc flu hosp,,,24,pmf,2026-12-12,0.16666666666666666
+2026-12-26,peak week inc flu hosp,,,24,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,24,pmf,2026-12-26,0.5448333333333333
+2026-12-26,peak week inc flu hosp,,,24,pmf,2027-01-02,0.06816666666666667
+2026-12-26,peak week inc flu hosp,,,24,pmf,2027-01-09,0.0615
+2026-12-26,peak week inc flu hosp,,,24,pmf,2027-01-16,0.061
+2026-12-26,peak week inc flu hosp,,,24,pmf,2027-01-23,0.043
+2026-12-26,peak week inc flu hosp,,,24,pmf,2027-01-30,0.027666666666666666
+2026-12-26,peak week inc flu hosp,,,24,pmf,2027-02-06,0.014333333333333333
+2026-12-26,peak week inc flu hosp,,,24,pmf,2027-02-13,0.0075
+2026-12-26,peak week inc flu hosp,,,24,pmf,2027-02-20,0.0036666666666666666
+2026-12-26,peak week inc flu hosp,,,24,pmf,2027-02-27,0.0013333333333333333
+2026-12-26,peak week inc flu hosp,,,24,pmf,2027-03-06,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,24,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,24,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,24,pmf,2027-03-27,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,24,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,24,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,24,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,24,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,24,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,24,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,24,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,24,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,24,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,24,quantile,0.01,211.0
+2026-12-26,peak inc flu hosp,,,24,quantile,0.025,211.0
+2026-12-26,peak inc flu hosp,,,24,quantile,0.05,211.0
+2026-12-26,peak inc flu hosp,,,24,quantile,0.1,211.0
+2026-12-26,peak inc flu hosp,,,24,quantile,0.15,211.0
+2026-12-26,peak inc flu hosp,,,24,quantile,0.2,220.96524658203126
+2026-12-26,peak inc flu hosp,,,24,quantile,0.25,235.07245635986328
+2026-12-26,peak inc flu hosp,,,24,quantile,0.3,247.4287887573242
+2026-12-26,peak inc flu hosp,,,24,quantile,0.35,260.5674072265625
+2026-12-26,peak inc flu hosp,,,24,quantile,0.4,273.4395751953125
+2026-12-26,peak inc flu hosp,,,24,quantile,0.45,286.7271438598633
+2026-12-26,peak inc flu hosp,,,24,quantile,0.5,301.46995544433594
+2026-12-26,peak inc flu hosp,,,24,quantile,0.55,316.6611923217774
+2026-12-26,peak inc flu hosp,,,24,quantile,0.6,332.5193237304687
+2026-12-26,peak inc flu hosp,,,24,quantile,0.65,349.9632934570312
+2026-12-26,peak inc flu hosp,,,24,quantile,0.7,368.1694610595703
+2026-12-26,peak inc flu hosp,,,24,quantile,0.75,389.28184509277344
+2026-12-26,peak inc flu hosp,,,24,quantile,0.8,417.0823181152344
+2026-12-26,peak inc flu hosp,,,24,quantile,0.85,451.6290130615234
+2026-12-26,peak inc flu hosp,,,24,quantile,0.9,496.3100952148438
+2026-12-26,peak inc flu hosp,,,24,quantile,0.95,568.7450500488281
+2026-12-26,peak inc flu hosp,,,24,quantile,0.975,653.5738922119137
+2026-12-26,peak inc flu hosp,,,24,quantile,0.99,750.9044665527344
+2026-12-26,peak week inc flu hosp,,,23,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,23,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,23,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,23,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,23,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,23,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,23,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,23,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,23,pmf,2026-12-05,0.0
+2026-12-26,peak week inc flu hosp,,,23,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,23,pmf,2026-12-19,0.3365
+2026-12-26,peak week inc flu hosp,,,23,pmf,2026-12-26,0.5173333333333333
+2026-12-26,peak week inc flu hosp,,,23,pmf,2027-01-02,0.04633333333333333
+2026-12-26,peak week inc flu hosp,,,23,pmf,2027-01-09,0.037
+2026-12-26,peak week inc flu hosp,,,23,pmf,2027-01-16,0.029
+2026-12-26,peak week inc flu hosp,,,23,pmf,2027-01-23,0.0185
+2026-12-26,peak week inc flu hosp,,,23,pmf,2027-01-30,0.0105
+2026-12-26,peak week inc flu hosp,,,23,pmf,2027-02-06,0.0025
+2026-12-26,peak week inc flu hosp,,,23,pmf,2027-02-13,0.0018333333333333333
+2026-12-26,peak week inc flu hosp,,,23,pmf,2027-02-20,0.0005
+2026-12-26,peak week inc flu hosp,,,23,pmf,2027-02-27,0.0
+2026-12-26,peak week inc flu hosp,,,23,pmf,2027-03-06,0.0
+2026-12-26,peak week inc flu hosp,,,23,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,23,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,23,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,23,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,23,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,23,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,23,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,23,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,23,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,23,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,23,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,23,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,23,quantile,0.01,118.0
+2026-12-26,peak inc flu hosp,,,23,quantile,0.025,118.0
+2026-12-26,peak inc flu hosp,,,23,quantile,0.05,118.0
+2026-12-26,peak inc flu hosp,,,23,quantile,0.1,118.0
+2026-12-26,peak inc flu hosp,,,23,quantile,0.15,118.0
+2026-12-26,peak inc flu hosp,,,23,quantile,0.2,118.0
+2026-12-26,peak inc flu hosp,,,23,quantile,0.25,118.0
+2026-12-26,peak inc flu hosp,,,23,quantile,0.3,118.0
+2026-12-26,peak inc flu hosp,,,23,quantile,0.35,119.81138801574707
+2026-12-26,peak inc flu hosp,,,23,quantile,0.4,126.28807830810547
+2026-12-26,peak inc flu hosp,,,23,quantile,0.45,132.84276123046874
+2026-12-26,peak inc flu hosp,,,23,quantile,0.5,139.2730941772461
+2026-12-26,peak inc flu hosp,,,23,quantile,0.55,145.63121719360353
+2026-12-26,peak inc flu hosp,,,23,quantile,0.6,153.01109008789064
+2026-12-26,peak inc flu hosp,,,23,quantile,0.65,160.4869758605957
+2026-12-26,peak inc flu hosp,,,23,quantile,0.7,168.83061523437502
+2026-12-26,peak inc flu hosp,,,23,quantile,0.75,179.1133918762207
+2026-12-26,peak inc flu hosp,,,23,quantile,0.8,189.89194335937498
+2026-12-26,peak inc flu hosp,,,23,quantile,0.85,204.55648040771484
+2026-12-26,peak inc flu hosp,,,23,quantile,0.9,221.8508239746094
+2026-12-26,peak inc flu hosp,,,23,quantile,0.95,253.48880767822274
+2026-12-26,peak inc flu hosp,,,23,quantile,0.975,283.42246932983386
+2026-12-26,peak inc flu hosp,,,23,quantile,0.99,318.39339294433614
+2026-12-26,peak week inc flu hosp,,,26,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,26,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,26,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,26,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,26,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,26,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,26,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,26,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,26,pmf,2026-12-05,0.0
+2026-12-26,peak week inc flu hosp,,,26,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,26,pmf,2026-12-19,0.07983333333333334
+2026-12-26,peak week inc flu hosp,,,26,pmf,2026-12-26,0.5261666666666667
+2026-12-26,peak week inc flu hosp,,,26,pmf,2027-01-02,0.08466666666666667
+2026-12-26,peak week inc flu hosp,,,26,pmf,2027-01-09,0.08566666666666667
+2026-12-26,peak week inc flu hosp,,,26,pmf,2027-01-16,0.08183333333333333
+2026-12-26,peak week inc flu hosp,,,26,pmf,2027-01-23,0.060833333333333336
+2026-12-26,peak week inc flu hosp,,,26,pmf,2027-01-30,0.03866666666666667
+2026-12-26,peak week inc flu hosp,,,26,pmf,2027-02-06,0.021833333333333333
+2026-12-26,peak week inc flu hosp,,,26,pmf,2027-02-13,0.012
+2026-12-26,peak week inc flu hosp,,,26,pmf,2027-02-20,0.0055
+2026-12-26,peak week inc flu hosp,,,26,pmf,2027-02-27,0.002
+2026-12-26,peak week inc flu hosp,,,26,pmf,2027-03-06,0.0006666666666666666
+2026-12-26,peak week inc flu hosp,,,26,pmf,2027-03-13,0.0003333333333333333
+2026-12-26,peak week inc flu hosp,,,26,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,26,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,26,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,26,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,26,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,26,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,26,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,26,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,26,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,26,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,26,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,26,quantile,0.01,689.0
+2026-12-26,peak inc flu hosp,,,26,quantile,0.025,689.0
+2026-12-26,peak inc flu hosp,,,26,quantile,0.05,689.0
+2026-12-26,peak inc flu hosp,,,26,quantile,0.1,728.4932189941406
+2026-12-26,peak inc flu hosp,,,26,quantile,0.15,805.3231842041016
+2026-12-26,peak inc flu hosp,,,26,quantile,0.2,872.3187622070312
+2026-12-26,peak inc flu hosp,,,26,quantile,0.25,929.1373443603516
+2026-12-26,peak inc flu hosp,,,26,quantile,0.3,984.3241943359375
+2026-12-26,peak inc flu hosp,,,26,quantile,0.35,1032.1519775390625
+2026-12-26,peak inc flu hosp,,,26,quantile,0.4,1083.17353515625
+2026-12-26,peak inc flu hosp,,,26,quantile,0.45,1137.6629516601563
+2026-12-26,peak inc flu hosp,,,26,quantile,0.5,1186.5283813476562
+2026-12-26,peak inc flu hosp,,,26,quantile,0.55,1242.7321716308595
+2026-12-26,peak inc flu hosp,,,26,quantile,0.6,1298.597900390625
+2026-12-26,peak inc flu hosp,,,26,quantile,0.65,1364.1384399414062
+2026-12-26,peak inc flu hosp,,,26,quantile,0.7,1435.2302368164062
+2026-12-26,peak inc flu hosp,,,26,quantile,0.75,1521.5697326660156
+2026-12-26,peak inc flu hosp,,,26,quantile,0.8,1614.7368896484372
+2026-12-26,peak inc flu hosp,,,26,quantile,0.85,1734.0535766601563
+2026-12-26,peak inc flu hosp,,,26,quantile,0.9,1882.8591674804688
+2026-12-26,peak inc flu hosp,,,26,quantile,0.95,2155.0337402343753
+2026-12-26,peak inc flu hosp,,,26,quantile,0.975,2405.1917785644528
+2026-12-26,peak inc flu hosp,,,26,quantile,0.99,2699.032810058594
+2026-12-26,peak week inc flu hosp,,,27,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,27,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,27,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,27,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,27,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,27,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,27,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,27,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,27,pmf,2026-12-05,0.043166666666666666
+2026-12-26,peak week inc flu hosp,,,27,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,27,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,27,pmf,2026-12-26,0.23233333333333334
+2026-12-26,peak week inc flu hosp,,,27,pmf,2027-01-02,0.07933333333333334
+2026-12-26,peak week inc flu hosp,,,27,pmf,2027-01-09,0.11033333333333334
+2026-12-26,peak week inc flu hosp,,,27,pmf,2027-01-16,0.12766666666666668
+2026-12-26,peak week inc flu hosp,,,27,pmf,2027-01-23,0.117
+2026-12-26,peak week inc flu hosp,,,27,pmf,2027-01-30,0.1075
+2026-12-26,peak week inc flu hosp,,,27,pmf,2027-02-06,0.0765
+2026-12-26,peak week inc flu hosp,,,27,pmf,2027-02-13,0.04783333333333333
+2026-12-26,peak week inc flu hosp,,,27,pmf,2027-02-20,0.028833333333333332
+2026-12-26,peak week inc flu hosp,,,27,pmf,2027-02-27,0.01633333333333333
+2026-12-26,peak week inc flu hosp,,,27,pmf,2027-03-06,0.007333333333333333
+2026-12-26,peak week inc flu hosp,,,27,pmf,2027-03-13,0.003833333333333333
+2026-12-26,peak week inc flu hosp,,,27,pmf,2027-03-20,0.0013333333333333333
+2026-12-26,peak week inc flu hosp,,,27,pmf,2027-03-27,0.0005
+2026-12-26,peak week inc flu hosp,,,27,pmf,2027-04-03,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,27,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,27,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,27,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,27,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,27,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,27,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,27,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,27,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,27,quantile,0.01,209.0
+2026-12-26,peak inc flu hosp,,,27,quantile,0.025,209.0
+2026-12-26,peak inc flu hosp,,,27,quantile,0.05,215.8746124267578
+2026-12-26,peak inc flu hosp,,,27,quantile,0.1,255.69959716796876
+2026-12-26,peak inc flu hosp,,,27,quantile,0.15,288.3232086181641
+2026-12-26,peak inc flu hosp,,,27,quantile,0.2,319.23377685546876
+2026-12-26,peak inc flu hosp,,,27,quantile,0.25,346.22203826904297
+2026-12-26,peak inc flu hosp,,,27,quantile,0.3,371.6405029296875
+2026-12-26,peak inc flu hosp,,,27,quantile,0.35,395.76897583007815
+2026-12-26,peak inc flu hosp,,,27,quantile,0.4,420.3592895507812
+2026-12-26,peak inc flu hosp,,,27,quantile,0.45,448.198275756836
+2026-12-26,peak inc flu hosp,,,27,quantile,0.5,473.78448486328125
+2026-12-26,peak inc flu hosp,,,27,quantile,0.55,501.655224609375
+2026-12-26,peak inc flu hosp,,,27,quantile,0.6,532.4785766601562
+2026-12-26,peak inc flu hosp,,,27,quantile,0.65,566.0644439697265
+2026-12-26,peak inc flu hosp,,,27,quantile,0.7,601.7049255371094
+2026-12-26,peak inc flu hosp,,,27,quantile,0.75,642.7412872314453
+2026-12-26,peak inc flu hosp,,,27,quantile,0.8,689.6894287109375
+2026-12-26,peak inc flu hosp,,,27,quantile,0.85,750.8646606445311
+2026-12-26,peak inc flu hosp,,,27,quantile,0.9,843.5515747070314
+2026-12-26,peak inc flu hosp,,,27,quantile,0.95,999.0523864746095
+2026-12-26,peak inc flu hosp,,,27,quantile,0.975,1135.4187255859374
+2026-12-26,peak inc flu hosp,,,27,quantile,0.99,1325.3515002441409
+2026-12-26,peak week inc flu hosp,,,29,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,29,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,29,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,29,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,29,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,29,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,29,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,29,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,29,pmf,2026-12-05,0.0
+2026-12-26,peak week inc flu hosp,,,29,pmf,2026-12-12,0.127
+2026-12-26,peak week inc flu hosp,,,29,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,29,pmf,2026-12-26,0.5156666666666667
+2026-12-26,peak week inc flu hosp,,,29,pmf,2027-01-02,0.074
+2026-12-26,peak week inc flu hosp,,,29,pmf,2027-01-09,0.08
+2026-12-26,peak week inc flu hosp,,,29,pmf,2027-01-16,0.06816666666666667
+2026-12-26,peak week inc flu hosp,,,29,pmf,2027-01-23,0.059666666666666666
+2026-12-26,peak week inc flu hosp,,,29,pmf,2027-01-30,0.03666666666666667
+2026-12-26,peak week inc flu hosp,,,29,pmf,2027-02-06,0.021166666666666667
+2026-12-26,peak week inc flu hosp,,,29,pmf,2027-02-13,0.010166666666666666
+2026-12-26,peak week inc flu hosp,,,29,pmf,2027-02-20,0.004
+2026-12-26,peak week inc flu hosp,,,29,pmf,2027-02-27,0.0023333333333333335
+2026-12-26,peak week inc flu hosp,,,29,pmf,2027-03-06,0.001
+2026-12-26,peak week inc flu hosp,,,29,pmf,2027-03-13,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,29,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,29,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,29,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,29,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,29,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,29,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,29,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,29,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,29,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,29,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,29,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,29,quantile,0.01,316.0
+2026-12-26,peak inc flu hosp,,,29,quantile,0.025,316.0
+2026-12-26,peak inc flu hosp,,,29,quantile,0.05,316.0
+2026-12-26,peak inc flu hosp,,,29,quantile,0.1,316.0
+2026-12-26,peak inc flu hosp,,,29,quantile,0.15,330.2907653808594
+2026-12-26,peak inc flu hosp,,,29,quantile,0.2,361.4078002929688
+2026-12-26,peak inc flu hosp,,,29,quantile,0.25,387.34510803222656
+2026-12-26,peak inc flu hosp,,,29,quantile,0.3,410.9081298828125
+2026-12-26,peak inc flu hosp,,,29,quantile,0.35,435.3445617675781
+2026-12-26,peak inc flu hosp,,,29,quantile,0.4,460.9031066894531
+2026-12-26,peak inc flu hosp,,,29,quantile,0.45,483.3329299926758
+2026-12-26,peak inc flu hosp,,,29,quantile,0.5,513.1256713867188
+2026-12-26,peak inc flu hosp,,,29,quantile,0.55,541.724853515625
+2026-12-26,peak inc flu hosp,,,29,quantile,0.6,573.9667846679688
+2026-12-26,peak inc flu hosp,,,29,quantile,0.65,607.6999633789062
+2026-12-26,peak inc flu hosp,,,29,quantile,0.7,645.3393859863281
+2026-12-26,peak inc flu hosp,,,29,quantile,0.75,690.6995849609375
+2026-12-26,peak inc flu hosp,,,29,quantile,0.8,735.2527709960935
+2026-12-26,peak inc flu hosp,,,29,quantile,0.85,798.2168518066405
+2026-12-26,peak inc flu hosp,,,29,quantile,0.9,884.8938659667971
+2026-12-26,peak inc flu hosp,,,29,quantile,0.95,1046.6810974121095
+2026-12-26,peak inc flu hosp,,,29,quantile,0.975,1213.6348907470692
+2026-12-26,peak inc flu hosp,,,29,quantile,0.99,1413.1940661621095
+2026-12-26,peak week inc flu hosp,,,28,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2026-12-05,0.756
+2026-12-26,peak week inc flu hosp,,,28,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2026-12-26,0.21566666666666667
+2026-12-26,peak week inc flu hosp,,,28,pmf,2027-01-02,0.014166666666666666
+2026-12-26,peak week inc flu hosp,,,28,pmf,2027-01-09,0.008
+2026-12-26,peak week inc flu hosp,,,28,pmf,2027-01-16,0.0036666666666666666
+2026-12-26,peak week inc flu hosp,,,28,pmf,2027-01-23,0.002
+2026-12-26,peak week inc flu hosp,,,28,pmf,2027-01-30,0.0005
+2026-12-26,peak week inc flu hosp,,,28,pmf,2027-02-06,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2027-02-13,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2027-02-20,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2027-02-27,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2027-03-06,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,28,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,28,quantile,0.01,351.0
+2026-12-26,peak inc flu hosp,,,28,quantile,0.025,351.0
+2026-12-26,peak inc flu hosp,,,28,quantile,0.05,351.0
+2026-12-26,peak inc flu hosp,,,28,quantile,0.1,351.0
+2026-12-26,peak inc flu hosp,,,28,quantile,0.15,351.0
+2026-12-26,peak inc flu hosp,,,28,quantile,0.2,351.0
+2026-12-26,peak inc flu hosp,,,28,quantile,0.25,351.0
+2026-12-26,peak inc flu hosp,,,28,quantile,0.3,351.0
+2026-12-26,peak inc flu hosp,,,28,quantile,0.35,351.0
+2026-12-26,peak inc flu hosp,,,28,quantile,0.4,351.0
+2026-12-26,peak inc flu hosp,,,28,quantile,0.45,351.0
+2026-12-26,peak inc flu hosp,,,28,quantile,0.5,351.0
+2026-12-26,peak inc flu hosp,,,28,quantile,0.55,351.0
+2026-12-26,peak inc flu hosp,,,28,quantile,0.6,351.0
+2026-12-26,peak inc flu hosp,,,28,quantile,0.65,351.0
+2026-12-26,peak inc flu hosp,,,28,quantile,0.7,351.0
+2026-12-26,peak inc flu hosp,,,28,quantile,0.75,351.0
+2026-12-26,peak inc flu hosp,,,28,quantile,0.8,367.58722534179685
+2026-12-26,peak inc flu hosp,,,28,quantile,0.85,390.50246429443354
+2026-12-26,peak inc flu hosp,,,28,quantile,0.9,426.85718688964846
+2026-12-26,peak inc flu hosp,,,28,quantile,0.95,485.56744689941416
+2026-12-26,peak inc flu hosp,,,28,quantile,0.975,535.1203140258788
+2026-12-26,peak inc flu hosp,,,28,quantile,0.99,604.4339056396485
+2026-12-26,peak week inc flu hosp,,,30,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,30,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,30,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,30,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,30,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,30,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,30,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,30,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,30,pmf,2026-12-05,0.0
+2026-12-26,peak week inc flu hosp,,,30,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,30,pmf,2026-12-19,0.283
+2026-12-26,peak week inc flu hosp,,,30,pmf,2026-12-26,0.5488333333333333
+2026-12-26,peak week inc flu hosp,,,30,pmf,2027-01-02,0.051833333333333335
+2026-12-26,peak week inc flu hosp,,,30,pmf,2027-01-09,0.041833333333333333
+2026-12-26,peak week inc flu hosp,,,30,pmf,2027-01-16,0.029166666666666667
+2026-12-26,peak week inc flu hosp,,,30,pmf,2027-01-23,0.021666666666666667
+2026-12-26,peak week inc flu hosp,,,30,pmf,2027-01-30,0.014166666666666666
+2026-12-26,peak week inc flu hosp,,,30,pmf,2027-02-06,0.0065
+2026-12-26,peak week inc flu hosp,,,30,pmf,2027-02-13,0.0016666666666666668
+2026-12-26,peak week inc flu hosp,,,30,pmf,2027-02-20,0.001
+2026-12-26,peak week inc flu hosp,,,30,pmf,2027-02-27,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,30,pmf,2027-03-06,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,30,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,30,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,30,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,30,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,30,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,30,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,30,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,30,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,30,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,30,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,30,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,30,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,30,quantile,0.01,102.0
+2026-12-26,peak inc flu hosp,,,30,quantile,0.025,102.0
+2026-12-26,peak inc flu hosp,,,30,quantile,0.05,102.0
+2026-12-26,peak inc flu hosp,,,30,quantile,0.1,102.0
+2026-12-26,peak inc flu hosp,,,30,quantile,0.15,102.0
+2026-12-26,peak inc flu hosp,,,30,quantile,0.2,102.0
+2026-12-26,peak inc flu hosp,,,30,quantile,0.25,102.0
+2026-12-26,peak inc flu hosp,,,30,quantile,0.3,104.29804000854492
+2026-12-26,peak inc flu hosp,,,30,quantile,0.35,109.88702507019043
+2026-12-26,peak inc flu hosp,,,30,quantile,0.4,115.21856231689453
+2026-12-26,peak inc flu hosp,,,30,quantile,0.45,120.74496841430664
+2026-12-26,peak inc flu hosp,,,30,quantile,0.5,126.19189834594727
+2026-12-26,peak inc flu hosp,,,30,quantile,0.55,132.3257034301758
+2026-12-26,peak inc flu hosp,,,30,quantile,0.6,138.69366760253905
+2026-12-26,peak inc flu hosp,,,30,quantile,0.65,144.94873580932617
+2026-12-26,peak inc flu hosp,,,30,quantile,0.7,152.8812210083008
+2026-12-26,peak inc flu hosp,,,30,quantile,0.75,161.66712188720703
+2026-12-26,peak inc flu hosp,,,30,quantile,0.8,172.33082580566406
+2026-12-26,peak inc flu hosp,,,30,quantile,0.85,184.48513641357422
+2026-12-26,peak inc flu hosp,,,30,quantile,0.9,202.7027694702149
+2026-12-26,peak inc flu hosp,,,30,quantile,0.95,231.46688537597666
+2026-12-26,peak inc flu hosp,,,30,quantile,0.975,259.16644973754876
+2026-12-26,peak inc flu hosp,,,30,quantile,0.99,294.39416625976565
+2026-12-26,peak week inc flu hosp,,,37,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,37,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,37,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,37,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,37,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,37,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,37,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,37,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,37,pmf,2026-12-05,0.0
+2026-12-26,peak week inc flu hosp,,,37,pmf,2026-12-12,0.16316666666666665
+2026-12-26,peak week inc flu hosp,,,37,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,37,pmf,2026-12-26,0.5568333333333333
+2026-12-26,peak week inc flu hosp,,,37,pmf,2027-01-02,0.07183333333333333
+2026-12-26,peak week inc flu hosp,,,37,pmf,2027-01-09,0.068
+2026-12-26,peak week inc flu hosp,,,37,pmf,2027-01-16,0.05533333333333333
+2026-12-26,peak week inc flu hosp,,,37,pmf,2027-01-23,0.03983333333333333
+2026-12-26,peak week inc flu hosp,,,37,pmf,2027-01-30,0.0245
+2026-12-26,peak week inc flu hosp,,,37,pmf,2027-02-06,0.013333333333333334
+2026-12-26,peak week inc flu hosp,,,37,pmf,2027-02-13,0.005333333333333333
+2026-12-26,peak week inc flu hosp,,,37,pmf,2027-02-20,0.0013333333333333333
+2026-12-26,peak week inc flu hosp,,,37,pmf,2027-02-27,0.0005
+2026-12-26,peak week inc flu hosp,,,37,pmf,2027-03-06,0.0
+2026-12-26,peak week inc flu hosp,,,37,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,37,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,37,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,37,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,37,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,37,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,37,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,37,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,37,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,37,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,37,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,37,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,37,quantile,0.01,797.0
+2026-12-26,peak inc flu hosp,,,37,quantile,0.025,797.0
+2026-12-26,peak inc flu hosp,,,37,quantile,0.05,797.0
+2026-12-26,peak inc flu hosp,,,37,quantile,0.1,797.0
+2026-12-26,peak inc flu hosp,,,37,quantile,0.15,797.0
+2026-12-26,peak inc flu hosp,,,37,quantile,0.2,844.5120849609375
+2026-12-26,peak inc flu hosp,,,37,quantile,0.25,892.7910003662109
+2026-12-26,peak inc flu hosp,,,37,quantile,0.3,944.1282531738282
+2026-12-26,peak inc flu hosp,,,37,quantile,0.35,987.1858551025391
+2026-12-26,peak inc flu hosp,,,37,quantile,0.4,1034.0211669921875
+2026-12-26,peak inc flu hosp,,,37,quantile,0.45,1080.3880004882812
+2026-12-26,peak inc flu hosp,,,37,quantile,0.5,1128.9900512695312
+2026-12-26,peak inc flu hosp,,,37,quantile,0.55,1179.8065612792968
+2026-12-26,peak inc flu hosp,,,37,quantile,0.6,1231.956103515625
+2026-12-26,peak inc flu hosp,,,37,quantile,0.65,1288.432391357422
+2026-12-26,peak inc flu hosp,,,37,quantile,0.7,1358.3092651367188
+2026-12-26,peak inc flu hosp,,,37,quantile,0.75,1433.279541015625
+2026-12-26,peak inc flu hosp,,,37,quantile,0.8,1526.0985107421875
+2026-12-26,peak inc flu hosp,,,37,quantile,0.85,1633.9118652343745
+2026-12-26,peak inc flu hosp,,,37,quantile,0.9,1781.880212402344
+2026-12-26,peak inc flu hosp,,,37,quantile,0.95,2027.7167846679688
+2026-12-26,peak inc flu hosp,,,37,quantile,0.975,2246.2986022949217
+2026-12-26,peak inc flu hosp,,,37,quantile,0.99,2533.9285107421874
+2026-12-26,peak week inc flu hosp,,,38,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,38,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,38,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,38,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,38,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,38,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,38,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,38,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,38,pmf,2026-12-05,0.0
+2026-12-26,peak week inc flu hosp,,,38,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,38,pmf,2026-12-19,0.10016666666666667
+2026-12-26,peak week inc flu hosp,,,38,pmf,2026-12-26,0.488
+2026-12-26,peak week inc flu hosp,,,38,pmf,2027-01-02,0.0855
+2026-12-26,peak week inc flu hosp,,,38,pmf,2027-01-09,0.08083333333333333
+2026-12-26,peak week inc flu hosp,,,38,pmf,2027-01-16,0.0745
+2026-12-26,peak week inc flu hosp,,,38,pmf,2027-01-23,0.071
+2026-12-26,peak week inc flu hosp,,,38,pmf,2027-01-30,0.044833333333333336
+2026-12-26,peak week inc flu hosp,,,38,pmf,2027-02-06,0.030166666666666668
+2026-12-26,peak week inc flu hosp,,,38,pmf,2027-02-13,0.012666666666666666
+2026-12-26,peak week inc flu hosp,,,38,pmf,2027-02-20,0.0075
+2026-12-26,peak week inc flu hosp,,,38,pmf,2027-02-27,0.0028333333333333335
+2026-12-26,peak week inc flu hosp,,,38,pmf,2027-03-06,0.0015
+2026-12-26,peak week inc flu hosp,,,38,pmf,2027-03-13,0.0005
+2026-12-26,peak week inc flu hosp,,,38,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,38,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,38,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,38,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,38,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,38,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,38,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,38,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,38,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,38,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,38,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,38,quantile,0.01,46.0
+2026-12-26,peak inc flu hosp,,,38,quantile,0.025,46.0
+2026-12-26,peak inc flu hosp,,,38,quantile,0.05,46.0
+2026-12-26,peak inc flu hosp,,,38,quantile,0.1,46.0
+2026-12-26,peak inc flu hosp,,,38,quantile,0.15,51.59380607604981
+2026-12-26,peak inc flu hosp,,,38,quantile,0.2,56.448953247070314
+2026-12-26,peak inc flu hosp,,,38,quantile,0.25,61.04415416717529
+2026-12-26,peak inc flu hosp,,,38,quantile,0.3,65.23247833251953
+2026-12-26,peak inc flu hosp,,,38,quantile,0.35,69.16695899963379
+2026-12-26,peak inc flu hosp,,,38,quantile,0.4,72.76159515380859
+2026-12-26,peak inc flu hosp,,,38,quantile,0.45,76.45331840515136
+2026-12-26,peak inc flu hosp,,,38,quantile,0.5,80.83576965332031
+2026-12-26,peak inc flu hosp,,,38,quantile,0.55,84.96925811767578
+2026-12-26,peak inc flu hosp,,,38,quantile,0.6,89.43992767333985
+2026-12-26,peak inc flu hosp,,,38,quantile,0.65,94.5398941040039
+2026-12-26,peak inc flu hosp,,,38,quantile,0.7,99.57069168090821
+2026-12-26,peak inc flu hosp,,,38,quantile,0.75,105.52033424377441
+2026-12-26,peak inc flu hosp,,,38,quantile,0.8,112.42793731689451
+2026-12-26,peak inc flu hosp,,,38,quantile,0.85,120.56360206604003
+2026-12-26,peak inc flu hosp,,,38,quantile,0.9,132.91876373291018
+2026-12-26,peak inc flu hosp,,,38,quantile,0.95,151.0854705810547
+2026-12-26,peak inc flu hosp,,,38,quantile,0.975,170.74275093078603
+2026-12-26,peak inc flu hosp,,,38,quantile,0.99,195.98363296508796
+2026-12-26,peak week inc flu hosp,,,31,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,31,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,31,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,31,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,31,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,31,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,31,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,31,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,31,pmf,2026-12-05,0.0
+2026-12-26,peak week inc flu hosp,,,31,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,31,pmf,2026-12-19,0.21583333333333332
+2026-12-26,peak week inc flu hosp,,,31,pmf,2026-12-26,0.6066666666666667
+2026-12-26,peak week inc flu hosp,,,31,pmf,2027-01-02,0.06183333333333333
+2026-12-26,peak week inc flu hosp,,,31,pmf,2027-01-09,0.0485
+2026-12-26,peak week inc flu hosp,,,31,pmf,2027-01-16,0.03216666666666667
+2026-12-26,peak week inc flu hosp,,,31,pmf,2027-01-23,0.0215
+2026-12-26,peak week inc flu hosp,,,31,pmf,2027-01-30,0.009333333333333334
+2026-12-26,peak week inc flu hosp,,,31,pmf,2027-02-06,0.0031666666666666666
+2026-12-26,peak week inc flu hosp,,,31,pmf,2027-02-13,0.0008333333333333334
+2026-12-26,peak week inc flu hosp,,,31,pmf,2027-02-20,0.0
+2026-12-26,peak week inc flu hosp,,,31,pmf,2027-02-27,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,31,pmf,2027-03-06,0.0
+2026-12-26,peak week inc flu hosp,,,31,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,31,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,31,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,31,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,31,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,31,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,31,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,31,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,31,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,31,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,31,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,31,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,31,quantile,0.01,179.0
+2026-12-26,peak inc flu hosp,,,31,quantile,0.025,179.0
+2026-12-26,peak inc flu hosp,,,31,quantile,0.05,179.0
+2026-12-26,peak inc flu hosp,,,31,quantile,0.1,179.0
+2026-12-26,peak inc flu hosp,,,31,quantile,0.15,179.0
+2026-12-26,peak inc flu hosp,,,31,quantile,0.2,179.0
+2026-12-26,peak inc flu hosp,,,31,quantile,0.25,188.19401931762695
+2026-12-26,peak inc flu hosp,,,31,quantile,0.3,199.18759307861328
+2026-12-26,peak inc flu hosp,,,31,quantile,0.35,209.96991119384765
+2026-12-26,peak inc flu hosp,,,31,quantile,0.4,219.8263427734375
+2026-12-26,peak inc flu hosp,,,31,quantile,0.45,230.8747673034668
+2026-12-26,peak inc flu hosp,,,31,quantile,0.5,240.78233337402344
+2026-12-26,peak inc flu hosp,,,31,quantile,0.55,250.8260810852051
+2026-12-26,peak inc flu hosp,,,31,quantile,0.6,261.91367797851564
+2026-12-26,peak inc flu hosp,,,31,quantile,0.65,272.3983779907227
+2026-12-26,peak inc flu hosp,,,31,quantile,0.7,285.09563903808595
+2026-12-26,peak inc flu hosp,,,31,quantile,0.75,300.50550079345703
+2026-12-26,peak inc flu hosp,,,31,quantile,0.8,316.20477905273435
+2026-12-26,peak inc flu hosp,,,31,quantile,0.85,336.19390869140625
+2026-12-26,peak inc flu hosp,,,31,quantile,0.9,361.5730224609375
+2026-12-26,peak inc flu hosp,,,31,quantile,0.95,407.2616516113282
+2026-12-26,peak inc flu hosp,,,31,quantile,0.975,455.37712860107405
+2026-12-26,peak inc flu hosp,,,31,quantile,0.99,508.16823089599666
+2026-12-26,peak week inc flu hosp,,,33,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,33,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,33,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,33,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,33,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,33,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,33,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,33,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,33,pmf,2026-12-05,0.0
+2026-12-26,peak week inc flu hosp,,,33,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,33,pmf,2026-12-19,0.23783333333333334
+2026-12-26,peak week inc flu hosp,,,33,pmf,2026-12-26,0.5965
+2026-12-26,peak week inc flu hosp,,,33,pmf,2027-01-02,0.050166666666666665
+2026-12-26,peak week inc flu hosp,,,33,pmf,2027-01-09,0.043833333333333335
+2026-12-26,peak week inc flu hosp,,,33,pmf,2027-01-16,0.03166666666666667
+2026-12-26,peak week inc flu hosp,,,33,pmf,2027-01-23,0.0225
+2026-12-26,peak week inc flu hosp,,,33,pmf,2027-01-30,0.010333333333333333
+2026-12-26,peak week inc flu hosp,,,33,pmf,2027-02-06,0.005
+2026-12-26,peak week inc flu hosp,,,33,pmf,2027-02-13,0.0018333333333333333
+2026-12-26,peak week inc flu hosp,,,33,pmf,2027-02-20,0.0003333333333333333
+2026-12-26,peak week inc flu hosp,,,33,pmf,2027-02-27,0.0
+2026-12-26,peak week inc flu hosp,,,33,pmf,2027-03-06,0.0
+2026-12-26,peak week inc flu hosp,,,33,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,33,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,33,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,33,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,33,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,33,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,33,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,33,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,33,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,33,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,33,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,33,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,33,quantile,0.01,110.0
+2026-12-26,peak inc flu hosp,,,33,quantile,0.025,110.0
+2026-12-26,peak inc flu hosp,,,33,quantile,0.05,110.0
+2026-12-26,peak inc flu hosp,,,33,quantile,0.1,110.0
+2026-12-26,peak inc flu hosp,,,33,quantile,0.15,110.0
+2026-12-26,peak inc flu hosp,,,33,quantile,0.2,110.0
+2026-12-26,peak inc flu hosp,,,33,quantile,0.25,112.0960865020752
+2026-12-26,peak inc flu hosp,,,33,quantile,0.3,118.38322067260742
+2026-12-26,peak inc flu hosp,,,33,quantile,0.35,125.07792930603027
+2026-12-26,peak inc flu hosp,,,33,quantile,0.4,131.40341796875
+2026-12-26,peak inc flu hosp,,,33,quantile,0.45,137.44020080566406
+2026-12-26,peak inc flu hosp,,,33,quantile,0.5,144.12920379638672
+2026-12-26,peak inc flu hosp,,,33,quantile,0.55,150.66508255004882
+2026-12-26,peak inc flu hosp,,,33,quantile,0.6,157.6561737060547
+2026-12-26,peak inc flu hosp,,,33,quantile,0.65,165.34294509887695
+2026-12-26,peak inc flu hosp,,,33,quantile,0.7,173.6627655029297
+2026-12-26,peak inc flu hosp,,,33,quantile,0.75,183.71172714233398
+2026-12-26,peak inc flu hosp,,,33,quantile,0.8,195.96608276367186
+2026-12-26,peak inc flu hosp,,,33,quantile,0.85,209.99404983520506
+2026-12-26,peak inc flu hosp,,,33,quantile,0.9,229.7217559814453
+2026-12-26,peak inc flu hosp,,,33,quantile,0.95,263.4144515991211
+2026-12-26,peak inc flu hosp,,,33,quantile,0.975,290.03814315795887
+2026-12-26,peak inc flu hosp,,,33,quantile,0.99,334.2507315063483
+2026-12-26,peak week inc flu hosp,,,34,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,34,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,34,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,34,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,34,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,34,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,34,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,34,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,34,pmf,2026-12-05,0.41933333333333334
+2026-12-26,peak week inc flu hosp,,,34,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,34,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,34,pmf,2026-12-26,0.3785
+2026-12-26,peak week inc flu hosp,,,34,pmf,2027-01-02,0.0565
+2026-12-26,peak week inc flu hosp,,,34,pmf,2027-01-09,0.04883333333333333
+2026-12-26,peak week inc flu hosp,,,34,pmf,2027-01-16,0.04066666666666666
+2026-12-26,peak week inc flu hosp,,,34,pmf,2027-01-23,0.025166666666666667
+2026-12-26,peak week inc flu hosp,,,34,pmf,2027-01-30,0.016166666666666666
+2026-12-26,peak week inc flu hosp,,,34,pmf,2027-02-06,0.006833333333333334
+2026-12-26,peak week inc flu hosp,,,34,pmf,2027-02-13,0.003833333333333333
+2026-12-26,peak week inc flu hosp,,,34,pmf,2027-02-20,0.003
+2026-12-26,peak week inc flu hosp,,,34,pmf,2027-02-27,0.0005
+2026-12-26,peak week inc flu hosp,,,34,pmf,2027-03-06,0.0003333333333333333
+2026-12-26,peak week inc flu hosp,,,34,pmf,2027-03-13,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,34,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,34,pmf,2027-03-27,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,34,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,34,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,34,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,34,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,34,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,34,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,34,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,34,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,34,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,34,quantile,0.01,638.0
+2026-12-26,peak inc flu hosp,,,34,quantile,0.025,638.0
+2026-12-26,peak inc flu hosp,,,34,quantile,0.05,638.0
+2026-12-26,peak inc flu hosp,,,34,quantile,0.1,638.0
+2026-12-26,peak inc flu hosp,,,34,quantile,0.15,638.0
+2026-12-26,peak inc flu hosp,,,34,quantile,0.2,638.0
+2026-12-26,peak inc flu hosp,,,34,quantile,0.25,638.0
+2026-12-26,peak inc flu hosp,,,34,quantile,0.3,638.0
+2026-12-26,peak inc flu hosp,,,34,quantile,0.35,638.0
+2026-12-26,peak inc flu hosp,,,34,quantile,0.4,638.0
+2026-12-26,peak inc flu hosp,,,34,quantile,0.45,655.7957794189454
+2026-12-26,peak inc flu hosp,,,34,quantile,0.5,686.2449951171875
+2026-12-26,peak inc flu hosp,,,34,quantile,0.55,718.8251037597656
+2026-12-26,peak inc flu hosp,,,34,quantile,0.6,753.0298950195313
+2026-12-26,peak inc flu hosp,,,34,quantile,0.65,792.7495025634765
+2026-12-26,peak inc flu hosp,,,34,quantile,0.7,833.8883239746094
+2026-12-26,peak inc flu hosp,,,34,quantile,0.75,884.4736785888672
+2026-12-26,peak inc flu hosp,,,34,quantile,0.8,939.3191650390625
+2026-12-26,peak inc flu hosp,,,34,quantile,0.85,1015.3025085449218
+2026-12-26,peak inc flu hosp,,,34,quantile,0.9,1108.695251464844
+2026-12-26,peak inc flu hosp,,,34,quantile,0.95,1267.1150939941408
+2026-12-26,peak inc flu hosp,,,34,quantile,0.975,1443.7086181640611
+2026-12-26,peak inc flu hosp,,,34,quantile,0.99,1693.3545751953131
+2026-12-26,peak week inc flu hosp,,,35,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,35,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,35,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,35,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,35,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,35,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,35,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,35,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,35,pmf,2026-12-05,0.0
+2026-12-26,peak week inc flu hosp,,,35,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,35,pmf,2026-12-19,0.23783333333333334
+2026-12-26,peak week inc flu hosp,,,35,pmf,2026-12-26,0.6815
+2026-12-26,peak week inc flu hosp,,,35,pmf,2027-01-02,0.035666666666666666
+2026-12-26,peak week inc flu hosp,,,35,pmf,2027-01-09,0.0225
+2026-12-26,peak week inc flu hosp,,,35,pmf,2027-01-16,0.014333333333333333
+2026-12-26,peak week inc flu hosp,,,35,pmf,2027-01-23,0.005833333333333334
+2026-12-26,peak week inc flu hosp,,,35,pmf,2027-01-30,0.002
+2026-12-26,peak week inc flu hosp,,,35,pmf,2027-02-06,0.0003333333333333333
+2026-12-26,peak week inc flu hosp,,,35,pmf,2027-02-13,0.0
+2026-12-26,peak week inc flu hosp,,,35,pmf,2027-02-20,0.0
+2026-12-26,peak week inc flu hosp,,,35,pmf,2027-02-27,0.0
+2026-12-26,peak week inc flu hosp,,,35,pmf,2027-03-06,0.0
+2026-12-26,peak week inc flu hosp,,,35,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,35,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,35,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,35,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,35,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,35,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,35,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,35,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,35,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,35,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,35,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,35,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,35,quantile,0.01,270.0
+2026-12-26,peak inc flu hosp,,,35,quantile,0.025,270.0
+2026-12-26,peak inc flu hosp,,,35,quantile,0.05,270.0
+2026-12-26,peak inc flu hosp,,,35,quantile,0.1,270.0
+2026-12-26,peak inc flu hosp,,,35,quantile,0.15,270.0
+2026-12-26,peak inc flu hosp,,,35,quantile,0.2,270.0
+2026-12-26,peak inc flu hosp,,,35,quantile,0.25,274.9682083129883
+2026-12-26,peak inc flu hosp,,,35,quantile,0.3,293.238671875
+2026-12-26,peak inc flu hosp,,,35,quantile,0.35,310.53212890625
+2026-12-26,peak inc flu hosp,,,35,quantile,0.4,326.75538330078126
+2026-12-26,peak inc flu hosp,,,35,quantile,0.45,343.07288360595703
+2026-12-26,peak inc flu hosp,,,35,quantile,0.5,360.2675018310547
+2026-12-26,peak inc flu hosp,,,35,quantile,0.55,376.6701187133789
+2026-12-26,peak inc flu hosp,,,35,quantile,0.6,394.27756958007814
+2026-12-26,peak inc flu hosp,,,35,quantile,0.65,410.79728546142576
+2026-12-26,peak inc flu hosp,,,35,quantile,0.7,431.1271118164062
+2026-12-26,peak inc flu hosp,,,35,quantile,0.75,451.13502502441406
+2026-12-26,peak inc flu hosp,,,35,quantile,0.8,476.48683471679686
+2026-12-26,peak inc flu hosp,,,35,quantile,0.85,507.1658233642578
+2026-12-26,peak inc flu hosp,,,35,quantile,0.9,548.8191528320312
+2026-12-26,peak inc flu hosp,,,35,quantile,0.95,612.5069580078125
+2026-12-26,peak inc flu hosp,,,35,quantile,0.975,670.8046279907223
+2026-12-26,peak inc flu hosp,,,35,quantile,0.99,748.5527972412135
+2026-12-26,peak week inc flu hosp,,,32,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,32,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,32,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,32,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,32,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,32,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,32,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,32,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,32,pmf,2026-12-05,0.264
+2026-12-26,peak week inc flu hosp,,,32,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,32,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,32,pmf,2026-12-26,0.662
+2026-12-26,peak week inc flu hosp,,,32,pmf,2027-01-02,0.0285
+2026-12-26,peak week inc flu hosp,,,32,pmf,2027-01-09,0.021666666666666667
+2026-12-26,peak week inc flu hosp,,,32,pmf,2027-01-16,0.0125
+2026-12-26,peak week inc flu hosp,,,32,pmf,2027-01-23,0.006333333333333333
+2026-12-26,peak week inc flu hosp,,,32,pmf,2027-01-30,0.0035
+2026-12-26,peak week inc flu hosp,,,32,pmf,2027-02-06,0.0011666666666666668
+2026-12-26,peak week inc flu hosp,,,32,pmf,2027-02-13,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,32,pmf,2027-02-20,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,32,pmf,2027-02-27,0.0
+2026-12-26,peak week inc flu hosp,,,32,pmf,2027-03-06,0.0
+2026-12-26,peak week inc flu hosp,,,32,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,32,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,32,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,32,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,32,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,32,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,32,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,32,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,32,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,32,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,32,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,32,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,32,quantile,0.01,182.0
+2026-12-26,peak inc flu hosp,,,32,quantile,0.025,182.0
+2026-12-26,peak inc flu hosp,,,32,quantile,0.05,182.0
+2026-12-26,peak inc flu hosp,,,32,quantile,0.1,182.0
+2026-12-26,peak inc flu hosp,,,32,quantile,0.15,182.0
+2026-12-26,peak inc flu hosp,,,32,quantile,0.2,182.0
+2026-12-26,peak inc flu hosp,,,32,quantile,0.25,182.0
+2026-12-26,peak inc flu hosp,,,32,quantile,0.3,189.65218658447267
+2026-12-26,peak inc flu hosp,,,32,quantile,0.35,198.5209053039551
+2026-12-26,peak inc flu hosp,,,32,quantile,0.4,208.76105346679685
+2026-12-26,peak inc flu hosp,,,32,quantile,0.45,218.1558837890625
+2026-12-26,peak inc flu hosp,,,32,quantile,0.5,228.20797729492188
+2026-12-26,peak inc flu hosp,,,32,quantile,0.55,238.88395614624025
+2026-12-26,peak inc flu hosp,,,32,quantile,0.6,249.77057495117188
+2026-12-26,peak inc flu hosp,,,32,quantile,0.65,260.3780029296875
+2026-12-26,peak inc flu hosp,,,32,quantile,0.7,272.4715148925781
+2026-12-26,peak inc flu hosp,,,32,quantile,0.75,286.1484146118164
+2026-12-26,peak inc flu hosp,,,32,quantile,0.8,302.1438293457031
+2026-12-26,peak inc flu hosp,,,32,quantile,0.85,323.73857269287106
+2026-12-26,peak inc flu hosp,,,32,quantile,0.9,353.025048828125
+2026-12-26,peak inc flu hosp,,,32,quantile,0.95,396.98112487792974
+2026-12-26,peak inc flu hosp,,,32,quantile,0.975,439.624745941162
+2026-12-26,peak inc flu hosp,,,32,quantile,0.99,499.86208435058614
+2026-12-26,peak week inc flu hosp,,,36,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,36,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,36,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,36,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,36,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,36,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,36,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,36,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,36,pmf,2026-12-05,0.24166666666666667
+2026-12-26,peak week inc flu hosp,,,36,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,36,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,36,pmf,2026-12-26,0.5485
+2026-12-26,peak week inc flu hosp,,,36,pmf,2027-01-02,0.0595
+2026-12-26,peak week inc flu hosp,,,36,pmf,2027-01-09,0.050666666666666665
+2026-12-26,peak week inc flu hosp,,,36,pmf,2027-01-16,0.03883333333333333
+2026-12-26,peak week inc flu hosp,,,36,pmf,2027-01-23,0.027333333333333334
+2026-12-26,peak week inc flu hosp,,,36,pmf,2027-01-30,0.017166666666666667
+2026-12-26,peak week inc flu hosp,,,36,pmf,2027-02-06,0.009
+2026-12-26,peak week inc flu hosp,,,36,pmf,2027-02-13,0.004
+2026-12-26,peak week inc flu hosp,,,36,pmf,2027-02-20,0.0023333333333333335
+2026-12-26,peak week inc flu hosp,,,36,pmf,2027-02-27,0.0006666666666666666
+2026-12-26,peak week inc flu hosp,,,36,pmf,2027-03-06,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,36,pmf,2027-03-13,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,36,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,36,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,36,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,36,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,36,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,36,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,36,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,36,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,36,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,36,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,36,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,36,quantile,0.01,1583.0
+2026-12-26,peak inc flu hosp,,,36,quantile,0.025,1583.0
+2026-12-26,peak inc flu hosp,,,36,quantile,0.05,1583.0
+2026-12-26,peak inc flu hosp,,,36,quantile,0.1,1583.0
+2026-12-26,peak inc flu hosp,,,36,quantile,0.15,1583.0
+2026-12-26,peak inc flu hosp,,,36,quantile,0.2,1583.0
+2026-12-26,peak inc flu hosp,,,36,quantile,0.25,1597.482666015625
+2026-12-26,peak inc flu hosp,,,36,quantile,0.3,1677.4591674804688
+2026-12-26,peak inc flu hosp,,,36,quantile,0.35,1755.2683349609376
+2026-12-26,peak inc flu hosp,,,36,quantile,0.4,1829.6670654296875
+2026-12-26,peak inc flu hosp,,,36,quantile,0.45,1921.3244384765626
+2026-12-26,peak inc flu hosp,,,36,quantile,0.5,2000.6011962890625
+2026-12-26,peak inc flu hosp,,,36,quantile,0.55,2090.1070434570315
+2026-12-26,peak inc flu hosp,,,36,quantile,0.6,2179.5470703125
+2026-12-26,peak inc flu hosp,,,36,quantile,0.65,2274.327600097656
+2026-12-26,peak inc flu hosp,,,36,quantile,0.7,2392.1529296875
+2026-12-26,peak inc flu hosp,,,36,quantile,0.75,2505.2889404296875
+2026-12-26,peak inc flu hosp,,,36,quantile,0.8,2658.980810546875
+2026-12-26,peak inc flu hosp,,,36,quantile,0.85,2846.838488769531
+2026-12-26,peak inc flu hosp,,,36,quantile,0.9,3087.320092773438
+2026-12-26,peak inc flu hosp,,,36,quantile,0.95,3495.377319335939
+2026-12-26,peak inc flu hosp,,,36,quantile,0.975,3868.293328857422
+2026-12-26,peak inc flu hosp,,,36,quantile,0.99,4429.017856445313
+2026-12-26,peak week inc flu hosp,,,39,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,39,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,39,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,39,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,39,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,39,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,39,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,39,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,39,pmf,2026-12-05,0.0
+2026-12-26,peak week inc flu hosp,,,39,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,39,pmf,2026-12-19,0.12716666666666668
+2026-12-26,peak week inc flu hosp,,,39,pmf,2026-12-26,0.5883333333333334
+2026-12-26,peak week inc flu hosp,,,39,pmf,2027-01-02,0.074
+2026-12-26,peak week inc flu hosp,,,39,pmf,2027-01-09,0.06783333333333333
+2026-12-26,peak week inc flu hosp,,,39,pmf,2027-01-16,0.057833333333333334
+2026-12-26,peak week inc flu hosp,,,39,pmf,2027-01-23,0.041666666666666664
+2026-12-26,peak week inc flu hosp,,,39,pmf,2027-01-30,0.0245
+2026-12-26,peak week inc flu hosp,,,39,pmf,2027-02-06,0.011166666666666667
+2026-12-26,peak week inc flu hosp,,,39,pmf,2027-02-13,0.005166666666666667
+2026-12-26,peak week inc flu hosp,,,39,pmf,2027-02-20,0.0021666666666666666
+2026-12-26,peak week inc flu hosp,,,39,pmf,2027-02-27,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,39,pmf,2027-03-06,0.0
+2026-12-26,peak week inc flu hosp,,,39,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,39,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,39,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,39,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,39,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,39,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,39,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,39,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,39,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,39,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,39,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,39,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,39,quantile,0.01,1012.0
+2026-12-26,peak inc flu hosp,,,39,quantile,0.025,1012.0
+2026-12-26,peak inc flu hosp,,,39,quantile,0.05,1012.0
+2026-12-26,peak inc flu hosp,,,39,quantile,0.1,1012.0
+2026-12-26,peak inc flu hosp,,,39,quantile,0.15,1049.4790954589844
+2026-12-26,peak inc flu hosp,,,39,quantile,0.2,1129.6015869140624
+2026-12-26,peak inc flu hosp,,,39,quantile,0.25,1198.3092346191406
+2026-12-26,peak inc flu hosp,,,39,quantile,0.3,1259.833544921875
+2026-12-26,peak inc flu hosp,,,39,quantile,0.35,1332.20185546875
+2026-12-26,peak inc flu hosp,,,39,quantile,0.4,1399.5746337890625
+2026-12-26,peak inc flu hosp,,,39,quantile,0.45,1464.6937561035156
+2026-12-26,peak inc flu hosp,,,39,quantile,0.5,1533.5902709960938
+2026-12-26,peak inc flu hosp,,,39,quantile,0.55,1602.7624450683593
+2026-12-26,peak inc flu hosp,,,39,quantile,0.6,1671.599072265625
+2026-12-26,peak inc flu hosp,,,39,quantile,0.65,1739.0193725585937
+2026-12-26,peak inc flu hosp,,,39,quantile,0.7,1821.2095703125
+2026-12-26,peak inc flu hosp,,,39,quantile,0.75,1918.2099304199219
+2026-12-26,peak inc flu hosp,,,39,quantile,0.8,2035.4582763671874
+2026-12-26,peak inc flu hosp,,,39,quantile,0.85,2157.985876464844
+2026-12-26,peak inc flu hosp,,,39,quantile,0.9,2337.7538818359376
+2026-12-26,peak inc flu hosp,,,39,quantile,0.95,2622.5002929687503
+2026-12-26,peak inc flu hosp,,,39,quantile,0.975,2893.183447265624
+2026-12-26,peak inc flu hosp,,,39,quantile,0.99,3246.897590332036
+2026-12-26,peak week inc flu hosp,,,40,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,40,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,40,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,40,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,40,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,40,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,40,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,40,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,40,pmf,2026-12-05,0.15033333333333335
+2026-12-26,peak week inc flu hosp,,,40,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,40,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,40,pmf,2026-12-26,0.6443333333333333
+2026-12-26,peak week inc flu hosp,,,40,pmf,2027-01-02,0.0565
+2026-12-26,peak week inc flu hosp,,,40,pmf,2027-01-09,0.052
+2026-12-26,peak week inc flu hosp,,,40,pmf,2027-01-16,0.042833333333333334
+2026-12-26,peak week inc flu hosp,,,40,pmf,2027-01-23,0.026333333333333334
+2026-12-26,peak week inc flu hosp,,,40,pmf,2027-01-30,0.01633333333333333
+2026-12-26,peak week inc flu hosp,,,40,pmf,2027-02-06,0.006333333333333333
+2026-12-26,peak week inc flu hosp,,,40,pmf,2027-02-13,0.0028333333333333335
+2026-12-26,peak week inc flu hosp,,,40,pmf,2027-02-20,0.0018333333333333333
+2026-12-26,peak week inc flu hosp,,,40,pmf,2027-02-27,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,40,pmf,2027-03-06,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,40,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,40,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,40,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,40,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,40,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,40,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,40,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,40,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,40,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,40,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,40,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,40,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,40,quantile,0.01,268.0
+2026-12-26,peak inc flu hosp,,,40,quantile,0.025,268.0
+2026-12-26,peak inc flu hosp,,,40,quantile,0.05,268.0
+2026-12-26,peak inc flu hosp,,,40,quantile,0.1,268.0
+2026-12-26,peak inc flu hosp,,,40,quantile,0.15,268.0
+2026-12-26,peak inc flu hosp,,,40,quantile,0.2,291.4185302734375
+2026-12-26,peak inc flu hosp,,,40,quantile,0.25,311.5325622558594
+2026-12-26,peak inc flu hosp,,,40,quantile,0.3,331.24416198730466
+2026-12-26,peak inc flu hosp,,,40,quantile,0.35,351.04646759033204
+2026-12-26,peak inc flu hosp,,,40,quantile,0.4,368.8050598144531
+2026-12-26,peak inc flu hosp,,,40,quantile,0.45,386.8356430053711
+2026-12-26,peak inc flu hosp,,,40,quantile,0.5,405.6425323486328
+2026-12-26,peak inc flu hosp,,,40,quantile,0.55,426.4162338256836
+2026-12-26,peak inc flu hosp,,,40,quantile,0.6,446.18348999023436
+2026-12-26,peak inc flu hosp,,,40,quantile,0.65,468.5858673095703
+2026-12-26,peak inc flu hosp,,,40,quantile,0.7,496.9126861572266
+2026-12-26,peak inc flu hosp,,,40,quantile,0.75,521.5456390380859
+2026-12-26,peak inc flu hosp,,,40,quantile,0.8,557.577978515625
+2026-12-26,peak inc flu hosp,,,40,quantile,0.85,603.5342132568359
+2026-12-26,peak inc flu hosp,,,40,quantile,0.9,666.09951171875
+2026-12-26,peak inc flu hosp,,,40,quantile,0.95,765.39775390625
+2026-12-26,peak inc flu hosp,,,40,quantile,0.975,880.7442092895503
+2026-12-26,peak inc flu hosp,,,40,quantile,0.99,1020.4607855224609
+2026-12-26,peak week inc flu hosp,,,41,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,41,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,41,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,41,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,41,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,41,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,41,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,41,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,41,pmf,2026-12-05,0.6621666666666667
+2026-12-26,peak week inc flu hosp,,,41,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,41,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,41,pmf,2026-12-26,0.23316666666666666
+2026-12-26,peak week inc flu hosp,,,41,pmf,2027-01-02,0.027833333333333335
+2026-12-26,peak week inc flu hosp,,,41,pmf,2027-01-09,0.026
+2026-12-26,peak week inc flu hosp,,,41,pmf,2027-01-16,0.02
+2026-12-26,peak week inc flu hosp,,,41,pmf,2027-01-23,0.0155
+2026-12-26,peak week inc flu hosp,,,41,pmf,2027-01-30,0.008
+2026-12-26,peak week inc flu hosp,,,41,pmf,2027-02-06,0.004166666666666667
+2026-12-26,peak week inc flu hosp,,,41,pmf,2027-02-13,0.0018333333333333333
+2026-12-26,peak week inc flu hosp,,,41,pmf,2027-02-20,0.0006666666666666666
+2026-12-26,peak week inc flu hosp,,,41,pmf,2027-02-27,0.0005
+2026-12-26,peak week inc flu hosp,,,41,pmf,2027-03-06,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,41,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,41,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,41,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,41,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,41,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,41,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,41,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,41,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,41,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,41,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,41,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,41,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,41,quantile,0.01,264.0
+2026-12-26,peak inc flu hosp,,,41,quantile,0.025,264.0
+2026-12-26,peak inc flu hosp,,,41,quantile,0.05,264.0
+2026-12-26,peak inc flu hosp,,,41,quantile,0.1,264.0
+2026-12-26,peak inc flu hosp,,,41,quantile,0.15,264.0
+2026-12-26,peak inc flu hosp,,,41,quantile,0.2,264.0
+2026-12-26,peak inc flu hosp,,,41,quantile,0.25,264.0
+2026-12-26,peak inc flu hosp,,,41,quantile,0.3,264.0
+2026-12-26,peak inc flu hosp,,,41,quantile,0.35,264.0
+2026-12-26,peak inc flu hosp,,,41,quantile,0.4,264.0
+2026-12-26,peak inc flu hosp,,,41,quantile,0.45,264.0
+2026-12-26,peak inc flu hosp,,,41,quantile,0.5,264.0
+2026-12-26,peak inc flu hosp,,,41,quantile,0.55,264.0
+2026-12-26,peak inc flu hosp,,,41,quantile,0.6,264.0
+2026-12-26,peak inc flu hosp,,,41,quantile,0.65,264.0
+2026-12-26,peak inc flu hosp,,,41,quantile,0.7,275.7986267089844
+2026-12-26,peak inc flu hosp,,,41,quantile,0.75,294.44659423828125
+2026-12-26,peak inc flu hosp,,,41,quantile,0.8,316.11094360351564
+2026-12-26,peak inc flu hosp,,,41,quantile,0.85,343.0247238159179
+2026-12-26,peak inc flu hosp,,,41,quantile,0.9,379.83967590332037
+2026-12-26,peak inc flu hosp,,,41,quantile,0.95,441.37526702880865
+2026-12-26,peak inc flu hosp,,,41,quantile,0.975,523.1350448608397
+2026-12-26,peak inc flu hosp,,,41,quantile,0.99,610.3372778320316
+2026-12-26,peak week inc flu hosp,,,42,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,42,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,42,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,42,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,42,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,42,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,42,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,42,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,42,pmf,2026-12-05,0.2808333333333333
+2026-12-26,peak week inc flu hosp,,,42,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,42,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,42,pmf,2026-12-26,0.5026666666666667
+2026-12-26,peak week inc flu hosp,,,42,pmf,2027-01-02,0.05533333333333333
+2026-12-26,peak week inc flu hosp,,,42,pmf,2027-01-09,0.05216666666666667
+2026-12-26,peak week inc flu hosp,,,42,pmf,2027-01-16,0.043
+2026-12-26,peak week inc flu hosp,,,42,pmf,2027-01-23,0.03216666666666667
+2026-12-26,peak week inc flu hosp,,,42,pmf,2027-01-30,0.018333333333333333
+2026-12-26,peak week inc flu hosp,,,42,pmf,2027-02-06,0.008
+2026-12-26,peak week inc flu hosp,,,42,pmf,2027-02-13,0.004833333333333334
+2026-12-26,peak week inc flu hosp,,,42,pmf,2027-02-20,0.0015
+2026-12-26,peak week inc flu hosp,,,42,pmf,2027-02-27,0.0003333333333333333
+2026-12-26,peak week inc flu hosp,,,42,pmf,2027-03-06,0.0008333333333333334
+2026-12-26,peak week inc flu hosp,,,42,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,42,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,42,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,42,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,42,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,42,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,42,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,42,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,42,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,42,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,42,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,42,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,42,quantile,0.01,1524.0
+2026-12-26,peak inc flu hosp,,,42,quantile,0.025,1524.0
+2026-12-26,peak inc flu hosp,,,42,quantile,0.05,1524.0
+2026-12-26,peak inc flu hosp,,,42,quantile,0.1,1524.0
+2026-12-26,peak inc flu hosp,,,42,quantile,0.15,1524.0
+2026-12-26,peak inc flu hosp,,,42,quantile,0.2,1524.0
+2026-12-26,peak inc flu hosp,,,42,quantile,0.25,1524.0
+2026-12-26,peak inc flu hosp,,,42,quantile,0.3,1550.43857421875
+2026-12-26,peak inc flu hosp,,,42,quantile,0.35,1622.5599609375001
+2026-12-26,peak inc flu hosp,,,42,quantile,0.4,1692.181787109375
+2026-12-26,peak inc flu hosp,,,42,quantile,0.45,1770.3339294433595
+2026-12-26,peak inc flu hosp,,,42,quantile,0.5,1849.7061157226562
+2026-12-26,peak inc flu hosp,,,42,quantile,0.55,1922.9136901855472
+2026-12-26,peak inc flu hosp,,,42,quantile,0.6,2006.9253662109375
+2026-12-26,peak inc flu hosp,,,42,quantile,0.65,2099.7739379882814
+2026-12-26,peak inc flu hosp,,,42,quantile,0.7,2200.8718505859374
+2026-12-26,peak inc flu hosp,,,42,quantile,0.75,2320.4400024414062
+2026-12-26,peak inc flu hosp,,,42,quantile,0.8,2466.580078125
+2026-12-26,peak inc flu hosp,,,42,quantile,0.85,2630.5231323242188
+2026-12-26,peak inc flu hosp,,,42,quantile,0.9,2875.3648681640634
+2026-12-26,peak inc flu hosp,,,42,quantile,0.95,3277.3499755859375
+2026-12-26,peak inc flu hosp,,,42,quantile,0.975,3610.907946777343
+2026-12-26,peak inc flu hosp,,,42,quantile,0.99,4150.731523437501
+2026-12-26,peak week inc flu hosp,,,44,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,44,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,44,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,44,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,44,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,44,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,44,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,44,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,44,pmf,2026-12-05,0.48233333333333334
+2026-12-26,peak week inc flu hosp,,,44,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,44,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,44,pmf,2026-12-26,0.415
+2026-12-26,peak week inc flu hosp,,,44,pmf,2027-01-02,0.0365
+2026-12-26,peak week inc flu hosp,,,44,pmf,2027-01-09,0.026166666666666668
+2026-12-26,peak week inc flu hosp,,,44,pmf,2027-01-16,0.022
+2026-12-26,peak week inc flu hosp,,,44,pmf,2027-01-23,0.010333333333333333
+2026-12-26,peak week inc flu hosp,,,44,pmf,2027-01-30,0.004333333333333333
+2026-12-26,peak week inc flu hosp,,,44,pmf,2027-02-06,0.0023333333333333335
+2026-12-26,peak week inc flu hosp,,,44,pmf,2027-02-13,0.0006666666666666666
+2026-12-26,peak week inc flu hosp,,,44,pmf,2027-02-20,0.0003333333333333333
+2026-12-26,peak week inc flu hosp,,,44,pmf,2027-02-27,0.0
+2026-12-26,peak week inc flu hosp,,,44,pmf,2027-03-06,0.0
+2026-12-26,peak week inc flu hosp,,,44,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,44,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,44,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,44,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,44,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,44,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,44,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,44,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,44,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,44,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,44,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,44,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,44,quantile,0.01,92.0
+2026-12-26,peak inc flu hosp,,,44,quantile,0.025,92.0
+2026-12-26,peak inc flu hosp,,,44,quantile,0.05,92.0
+2026-12-26,peak inc flu hosp,,,44,quantile,0.1,92.0
+2026-12-26,peak inc flu hosp,,,44,quantile,0.15,92.0
+2026-12-26,peak inc flu hosp,,,44,quantile,0.2,92.0
+2026-12-26,peak inc flu hosp,,,44,quantile,0.25,92.0
+2026-12-26,peak inc flu hosp,,,44,quantile,0.3,92.0
+2026-12-26,peak inc flu hosp,,,44,quantile,0.35,92.0
+2026-12-26,peak inc flu hosp,,,44,quantile,0.4,92.0
+2026-12-26,peak inc flu hosp,,,44,quantile,0.45,92.0
+2026-12-26,peak inc flu hosp,,,44,quantile,0.5,93.43966293334961
+2026-12-26,peak inc flu hosp,,,44,quantile,0.55,98.09010276794433
+2026-12-26,peak inc flu hosp,,,44,quantile,0.6,102.51979064941406
+2026-12-26,peak inc flu hosp,,,44,quantile,0.65,107.21941719055175
+2026-12-26,peak inc flu hosp,,,44,quantile,0.7,112.49787216186523
+2026-12-26,peak inc flu hosp,,,44,quantile,0.75,119.0064640045166
+2026-12-26,peak inc flu hosp,,,44,quantile,0.8,126.95782623291015
+2026-12-26,peak inc flu hosp,,,44,quantile,0.85,136.07544479370117
+2026-12-26,peak inc flu hosp,,,44,quantile,0.9,147.71865539550782
+2026-12-26,peak inc flu hosp,,,44,quantile,0.95,169.93948516845708
+2026-12-26,peak inc flu hosp,,,44,quantile,0.975,189.59906425476058
+2026-12-26,peak inc flu hosp,,,44,quantile,0.99,217.80375991821307
+2026-12-26,peak week inc flu hosp,,,45,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,45,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,45,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,45,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,45,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,45,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,45,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,45,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,45,pmf,2026-12-05,0.2145
+2026-12-26,peak week inc flu hosp,,,45,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,45,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,45,pmf,2026-12-26,0.3556666666666667
+2026-12-26,peak week inc flu hosp,,,45,pmf,2027-01-02,0.0825
+2026-12-26,peak week inc flu hosp,,,45,pmf,2027-01-09,0.08616666666666667
+2026-12-26,peak week inc flu hosp,,,45,pmf,2027-01-16,0.0805
+2026-12-26,peak week inc flu hosp,,,45,pmf,2027-01-23,0.06683333333333333
+2026-12-26,peak week inc flu hosp,,,45,pmf,2027-01-30,0.04583333333333333
+2026-12-26,peak week inc flu hosp,,,45,pmf,2027-02-06,0.029
+2026-12-26,peak week inc flu hosp,,,45,pmf,2027-02-13,0.022333333333333334
+2026-12-26,peak week inc flu hosp,,,45,pmf,2027-02-20,0.009
+2026-12-26,peak week inc flu hosp,,,45,pmf,2027-02-27,0.005
+2026-12-26,peak week inc flu hosp,,,45,pmf,2027-03-06,0.0015
+2026-12-26,peak week inc flu hosp,,,45,pmf,2027-03-13,0.0006666666666666666
+2026-12-26,peak week inc flu hosp,,,45,pmf,2027-03-20,0.0005
+2026-12-26,peak week inc flu hosp,,,45,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,45,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,45,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,45,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,45,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,45,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,45,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,45,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,45,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,45,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,45,quantile,0.01,436.0
+2026-12-26,peak inc flu hosp,,,45,quantile,0.025,436.0
+2026-12-26,peak inc flu hosp,,,45,quantile,0.05,436.0
+2026-12-26,peak inc flu hosp,,,45,quantile,0.1,436.0
+2026-12-26,peak inc flu hosp,,,45,quantile,0.15,436.0
+2026-12-26,peak inc flu hosp,,,45,quantile,0.2,436.0
+2026-12-26,peak inc flu hosp,,,45,quantile,0.25,454.2093505859375
+2026-12-26,peak inc flu hosp,,,45,quantile,0.3,480.63095703125003
+2026-12-26,peak inc flu hosp,,,45,quantile,0.35,504.33558959960936
+2026-12-26,peak inc flu hosp,,,45,quantile,0.4,530.5908081054687
+2026-12-26,peak inc flu hosp,,,45,quantile,0.45,554.3013122558594
+2026-12-26,peak inc flu hosp,,,45,quantile,0.5,581.3151245117188
+2026-12-26,peak inc flu hosp,,,45,quantile,0.55,608.1707946777344
+2026-12-26,peak inc flu hosp,,,45,quantile,0.6,636.3031494140625
+2026-12-26,peak inc flu hosp,,,45,quantile,0.65,664.8133544921875
+2026-12-26,peak inc flu hosp,,,45,quantile,0.7,699.6415954589844
+2026-12-26,peak inc flu hosp,,,45,quantile,0.75,736.6345520019531
+2026-12-26,peak inc flu hosp,,,45,quantile,0.8,780.4566528320312
+2026-12-26,peak inc flu hosp,,,45,quantile,0.85,831.8067657470702
+2026-12-26,peak inc flu hosp,,,45,quantile,0.9,904.3984985351565
+2026-12-26,peak inc flu hosp,,,45,quantile,0.95,1033.6968139648438
+2026-12-26,peak inc flu hosp,,,45,quantile,0.975,1133.5875335693354
+2026-12-26,peak inc flu hosp,,,45,quantile,0.99,1278.4583642578132
+2026-12-26,peak week inc flu hosp,,,46,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,46,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,46,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,46,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,46,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,46,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,46,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,46,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,46,pmf,2026-12-05,0.0
+2026-12-26,peak week inc flu hosp,,,46,pmf,2026-12-12,0.12083333333333333
+2026-12-26,peak week inc flu hosp,,,46,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,46,pmf,2026-12-26,0.444
+2026-12-26,peak week inc flu hosp,,,46,pmf,2027-01-02,0.08383333333333333
+2026-12-26,peak week inc flu hosp,,,46,pmf,2027-01-09,0.07983333333333334
+2026-12-26,peak week inc flu hosp,,,46,pmf,2027-01-16,0.07816666666666666
+2026-12-26,peak week inc flu hosp,,,46,pmf,2027-01-23,0.073
+2026-12-26,peak week inc flu hosp,,,46,pmf,2027-01-30,0.0495
+2026-12-26,peak week inc flu hosp,,,46,pmf,2027-02-06,0.036333333333333336
+2026-12-26,peak week inc flu hosp,,,46,pmf,2027-02-13,0.017666666666666667
+2026-12-26,peak week inc flu hosp,,,46,pmf,2027-02-20,0.010333333333333333
+2026-12-26,peak week inc flu hosp,,,46,pmf,2027-02-27,0.0033333333333333335
+2026-12-26,peak week inc flu hosp,,,46,pmf,2027-03-06,0.0025
+2026-12-26,peak week inc flu hosp,,,46,pmf,2027-03-13,0.0006666666666666666
+2026-12-26,peak week inc flu hosp,,,46,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,46,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,46,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,46,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,46,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,46,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,46,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,46,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,46,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,46,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,46,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,46,quantile,0.01,55.0
+2026-12-26,peak inc flu hosp,,,46,quantile,0.025,55.0
+2026-12-26,peak inc flu hosp,,,46,quantile,0.05,55.0
+2026-12-26,peak inc flu hosp,,,46,quantile,0.1,55.0
+2026-12-26,peak inc flu hosp,,,46,quantile,0.15,58.39203014373779
+2026-12-26,peak inc flu hosp,,,46,quantile,0.2,62.855561065673825
+2026-12-26,peak inc flu hosp,,,46,quantile,0.25,67.59689521789551
+2026-12-26,peak inc flu hosp,,,46,quantile,0.3,72.55811157226563
+2026-12-26,peak inc flu hosp,,,46,quantile,0.35,77.38682327270509
+2026-12-26,peak inc flu hosp,,,46,quantile,0.4,81.73736267089843
+2026-12-26,peak inc flu hosp,,,46,quantile,0.45,85.6675033569336
+2026-12-26,peak inc flu hosp,,,46,quantile,0.5,90.81565856933594
+2026-12-26,peak inc flu hosp,,,46,quantile,0.55,95.9094306945801
+2026-12-26,peak inc flu hosp,,,46,quantile,0.6,100.8528335571289
+2026-12-26,peak inc flu hosp,,,46,quantile,0.65,106.40115509033203
+2026-12-26,peak inc flu hosp,,,46,quantile,0.7,113.15609512329102
+2026-12-26,peak inc flu hosp,,,46,quantile,0.75,120.31048011779785
+2026-12-26,peak inc flu hosp,,,46,quantile,0.8,128.20900268554686
+2026-12-26,peak inc flu hosp,,,46,quantile,0.85,137.922061920166
+2026-12-26,peak inc flu hosp,,,46,quantile,0.9,152.20069885253915
+2026-12-26,peak inc flu hosp,,,46,quantile,0.95,173.4408935546875
+2026-12-26,peak inc flu hosp,,,46,quantile,0.975,195.13016548156725
+2026-12-26,peak inc flu hosp,,,46,quantile,0.99,220.79025955200206
+2026-12-26,peak week inc flu hosp,,,47,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,47,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,47,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,47,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,47,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,47,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,47,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,47,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,47,pmf,2026-12-05,0.631
+2026-12-26,peak week inc flu hosp,,,47,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,47,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,47,pmf,2026-12-26,0.3065
+2026-12-26,peak week inc flu hosp,,,47,pmf,2027-01-02,0.024333333333333332
+2026-12-26,peak week inc flu hosp,,,47,pmf,2027-01-09,0.019
+2026-12-26,peak week inc flu hosp,,,47,pmf,2027-01-16,0.010166666666666666
+2026-12-26,peak week inc flu hosp,,,47,pmf,2027-01-23,0.005833333333333334
+2026-12-26,peak week inc flu hosp,,,47,pmf,2027-01-30,0.002
+2026-12-26,peak week inc flu hosp,,,47,pmf,2027-02-06,0.0008333333333333334
+2026-12-26,peak week inc flu hosp,,,47,pmf,2027-02-13,0.0003333333333333333
+2026-12-26,peak week inc flu hosp,,,47,pmf,2027-02-20,0.0
+2026-12-26,peak week inc flu hosp,,,47,pmf,2027-02-27,0.0
+2026-12-26,peak week inc flu hosp,,,47,pmf,2027-03-06,0.0
+2026-12-26,peak week inc flu hosp,,,47,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,47,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,47,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,47,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,47,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,47,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,47,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,47,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,47,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,47,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,47,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,47,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,47,quantile,0.01,758.0
+2026-12-26,peak inc flu hosp,,,47,quantile,0.025,758.0
+2026-12-26,peak inc flu hosp,,,47,quantile,0.05,758.0
+2026-12-26,peak inc flu hosp,,,47,quantile,0.1,758.0
+2026-12-26,peak inc flu hosp,,,47,quantile,0.15,758.0
+2026-12-26,peak inc flu hosp,,,47,quantile,0.2,758.0
+2026-12-26,peak inc flu hosp,,,47,quantile,0.25,758.0
+2026-12-26,peak inc flu hosp,,,47,quantile,0.3,758.0
+2026-12-26,peak inc flu hosp,,,47,quantile,0.35,758.0
+2026-12-26,peak inc flu hosp,,,47,quantile,0.4,758.0
+2026-12-26,peak inc flu hosp,,,47,quantile,0.45,758.0
+2026-12-26,peak inc flu hosp,,,47,quantile,0.5,758.0
+2026-12-26,peak inc flu hosp,,,47,quantile,0.55,758.0
+2026-12-26,peak inc flu hosp,,,47,quantile,0.6,758.0
+2026-12-26,peak inc flu hosp,,,47,quantile,0.65,769.7920806884765
+2026-12-26,peak inc flu hosp,,,47,quantile,0.7,804.3194152832032
+2026-12-26,peak inc flu hosp,,,47,quantile,0.75,841.4865264892578
+2026-12-26,peak inc flu hosp,,,47,quantile,0.8,885.2288818359375
+2026-12-26,peak inc flu hosp,,,47,quantile,0.85,935.6978118896483
+2026-12-26,peak inc flu hosp,,,47,quantile,0.9,1001.5450256347657
+2026-12-26,peak inc flu hosp,,,47,quantile,0.95,1122.0140747070313
+2026-12-26,peak inc flu hosp,,,47,quantile,0.975,1236.6017028808585
+2026-12-26,peak inc flu hosp,,,47,quantile,0.99,1407.6935021972658
+2026-12-26,peak week inc flu hosp,,,48,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,48,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,48,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,48,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,48,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,48,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,48,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,48,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,48,pmf,2026-12-05,0.49466666666666664
+2026-12-26,peak week inc flu hosp,,,48,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,48,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,48,pmf,2026-12-26,0.4681666666666667
+2026-12-26,peak week inc flu hosp,,,48,pmf,2027-01-02,0.016166666666666666
+2026-12-26,peak week inc flu hosp,,,48,pmf,2027-01-09,0.012333333333333333
+2026-12-26,peak week inc flu hosp,,,48,pmf,2027-01-16,0.0065
+2026-12-26,peak week inc flu hosp,,,48,pmf,2027-01-23,0.0013333333333333333
+2026-12-26,peak week inc flu hosp,,,48,pmf,2027-01-30,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,48,pmf,2027-02-06,0.0006666666666666666
+2026-12-26,peak week inc flu hosp,,,48,pmf,2027-02-13,0.0
+2026-12-26,peak week inc flu hosp,,,48,pmf,2027-02-20,0.0
+2026-12-26,peak week inc flu hosp,,,48,pmf,2027-02-27,0.0
+2026-12-26,peak week inc flu hosp,,,48,pmf,2027-03-06,0.0
+2026-12-26,peak week inc flu hosp,,,48,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,48,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,48,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,48,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,48,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,48,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,48,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,48,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,48,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,48,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,48,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,48,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,48,quantile,0.01,2652.0
+2026-12-26,peak inc flu hosp,,,48,quantile,0.025,2652.0
+2026-12-26,peak inc flu hosp,,,48,quantile,0.05,2652.0
+2026-12-26,peak inc flu hosp,,,48,quantile,0.1,2652.0
+2026-12-26,peak inc flu hosp,,,48,quantile,0.15,2652.0
+2026-12-26,peak inc flu hosp,,,48,quantile,0.2,2652.0
+2026-12-26,peak inc flu hosp,,,48,quantile,0.25,2652.0
+2026-12-26,peak inc flu hosp,,,48,quantile,0.3,2652.0
+2026-12-26,peak inc flu hosp,,,48,quantile,0.35,2652.0
+2026-12-26,peak inc flu hosp,,,48,quantile,0.4,2652.0
+2026-12-26,peak inc flu hosp,,,48,quantile,0.45,2652.0
+2026-12-26,peak inc flu hosp,,,48,quantile,0.5,2664.456787109375
+2026-12-26,peak inc flu hosp,,,48,quantile,0.55,2773.36806640625
+2026-12-26,peak inc flu hosp,,,48,quantile,0.6,2891.4021484375003
+2026-12-26,peak inc flu hosp,,,48,quantile,0.65,3016.7538452148438
+2026-12-26,peak inc flu hosp,,,48,quantile,0.7,3138.598193359375
+2026-12-26,peak inc flu hosp,,,48,quantile,0.75,3278.9254150390625
+2026-12-26,peak inc flu hosp,,,48,quantile,0.8,3426.6875
+2026-12-26,peak inc flu hosp,,,48,quantile,0.85,3608.235729980469
+2026-12-26,peak inc flu hosp,,,48,quantile,0.9,3859.546948242188
+2026-12-26,peak inc flu hosp,,,48,quantile,0.95,4287.558422851564
+2026-12-26,peak inc flu hosp,,,48,quantile,0.975,4701.8340454101535
+2026-12-26,peak inc flu hosp,,,48,quantile,0.99,5160.423999023438
+2026-12-26,peak week inc flu hosp,,,49,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2026-12-05,0.4075
+2026-12-26,peak week inc flu hosp,,,49,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2026-12-26,0.5541666666666667
+2026-12-26,peak week inc flu hosp,,,49,pmf,2027-01-02,0.018833333333333334
+2026-12-26,peak week inc flu hosp,,,49,pmf,2027-01-09,0.012
+2026-12-26,peak week inc flu hosp,,,49,pmf,2027-01-16,0.004666666666666667
+2026-12-26,peak week inc flu hosp,,,49,pmf,2027-01-23,0.0026666666666666666
+2026-12-26,peak week inc flu hosp,,,49,pmf,2027-01-30,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,49,pmf,2027-02-06,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2027-02-13,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2027-02-20,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2027-02-27,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2027-03-06,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,49,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,49,quantile,0.01,246.0
+2026-12-26,peak inc flu hosp,,,49,quantile,0.025,246.0
+2026-12-26,peak inc flu hosp,,,49,quantile,0.05,246.0
+2026-12-26,peak inc flu hosp,,,49,quantile,0.1,246.0
+2026-12-26,peak inc flu hosp,,,49,quantile,0.15,246.0
+2026-12-26,peak inc flu hosp,,,49,quantile,0.2,246.0
+2026-12-26,peak inc flu hosp,,,49,quantile,0.25,246.0
+2026-12-26,peak inc flu hosp,,,49,quantile,0.3,246.0
+2026-12-26,peak inc flu hosp,,,49,quantile,0.35,246.0
+2026-12-26,peak inc flu hosp,,,49,quantile,0.4,246.0
+2026-12-26,peak inc flu hosp,,,49,quantile,0.45,255.0107406616211
+2026-12-26,peak inc flu hosp,,,49,quantile,0.5,265.28016662597656
+2026-12-26,peak inc flu hosp,,,49,quantile,0.55,276.7839233398438
+2026-12-26,peak inc flu hosp,,,49,quantile,0.6,287.37562866210936
+2026-12-26,peak inc flu hosp,,,49,quantile,0.65,298.99224853515625
+2026-12-26,peak inc flu hosp,,,49,quantile,0.7,310.4450592041016
+2026-12-26,peak inc flu hosp,,,49,quantile,0.75,324.6822052001953
+2026-12-26,peak inc flu hosp,,,49,quantile,0.8,340.33464965820315
+2026-12-26,peak inc flu hosp,,,49,quantile,0.85,358.5730712890625
+2026-12-26,peak inc flu hosp,,,49,quantile,0.9,388.6102050781251
+2026-12-26,peak inc flu hosp,,,49,quantile,0.95,426.9918197631836
+2026-12-26,peak inc flu hosp,,,49,quantile,0.975,469.0525985717773
+2026-12-26,peak inc flu hosp,,,49,quantile,0.99,509.69363922119146
+2026-12-26,peak week inc flu hosp,,,51,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,51,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,51,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,51,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,51,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,51,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,51,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,51,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,51,pmf,2026-12-05,0.337
+2026-12-26,peak week inc flu hosp,,,51,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,51,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,51,pmf,2026-12-26,0.4756666666666667
+2026-12-26,peak week inc flu hosp,,,51,pmf,2027-01-02,0.05733333333333333
+2026-12-26,peak week inc flu hosp,,,51,pmf,2027-01-09,0.050833333333333335
+2026-12-26,peak week inc flu hosp,,,51,pmf,2027-01-16,0.034333333333333334
+2026-12-26,peak week inc flu hosp,,,51,pmf,2027-01-23,0.0225
+2026-12-26,peak week inc flu hosp,,,51,pmf,2027-01-30,0.012166666666666666
+2026-12-26,peak week inc flu hosp,,,51,pmf,2027-02-06,0.0065
+2026-12-26,peak week inc flu hosp,,,51,pmf,2027-02-13,0.003
+2026-12-26,peak week inc flu hosp,,,51,pmf,2027-02-20,0.0006666666666666666
+2026-12-26,peak week inc flu hosp,,,51,pmf,2027-02-27,0.0
+2026-12-26,peak week inc flu hosp,,,51,pmf,2027-03-06,0.0
+2026-12-26,peak week inc flu hosp,,,51,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,51,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,51,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,51,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,51,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,51,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,51,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,51,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,51,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,51,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,51,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,51,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,51,quantile,0.01,564.0
+2026-12-26,peak inc flu hosp,,,51,quantile,0.025,564.0
+2026-12-26,peak inc flu hosp,,,51,quantile,0.05,564.0
+2026-12-26,peak inc flu hosp,,,51,quantile,0.1,564.0
+2026-12-26,peak inc flu hosp,,,51,quantile,0.15,564.0
+2026-12-26,peak inc flu hosp,,,51,quantile,0.2,564.0
+2026-12-26,peak inc flu hosp,,,51,quantile,0.25,564.0
+2026-12-26,peak inc flu hosp,,,51,quantile,0.3,564.0
+2026-12-26,peak inc flu hosp,,,51,quantile,0.35,569.7005859375
+2026-12-26,peak inc flu hosp,,,51,quantile,0.4,597.0387817382813
+2026-12-26,peak inc flu hosp,,,51,quantile,0.45,624.2946105957031
+2026-12-26,peak inc flu hosp,,,51,quantile,0.5,652.62451171875
+2026-12-26,peak inc flu hosp,,,51,quantile,0.55,684.0735565185548
+2026-12-26,peak inc flu hosp,,,51,quantile,0.6,712.1299926757813
+2026-12-26,peak inc flu hosp,,,51,quantile,0.65,744.6461151123046
+2026-12-26,peak inc flu hosp,,,51,quantile,0.7,779.4815490722657
+2026-12-26,peak inc flu hosp,,,51,quantile,0.75,818.3159484863281
+2026-12-26,peak inc flu hosp,,,51,quantile,0.8,865.5724609375
+2026-12-26,peak inc flu hosp,,,51,quantile,0.85,919.660968017578
+2026-12-26,peak inc flu hosp,,,51,quantile,0.9,1007.0319946289063
+2026-12-26,peak inc flu hosp,,,51,quantile,0.95,1140.4091186523438
+2026-12-26,peak inc flu hosp,,,51,quantile,0.975,1276.0701019287098
+2026-12-26,peak inc flu hosp,,,51,quantile,0.99,1418.7266357421877
+2026-12-26,peak week inc flu hosp,,,50,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,50,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,50,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,50,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,50,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,50,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,50,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,50,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,50,pmf,2026-12-05,0.0
+2026-12-26,peak week inc flu hosp,,,50,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,50,pmf,2026-12-19,0.1235
+2026-12-26,peak week inc flu hosp,,,50,pmf,2026-12-26,0.4775
+2026-12-26,peak week inc flu hosp,,,50,pmf,2027-01-02,0.07966666666666666
+2026-12-26,peak week inc flu hosp,,,50,pmf,2027-01-09,0.076
+2026-12-26,peak week inc flu hosp,,,50,pmf,2027-01-16,0.07283333333333333
+2026-12-26,peak week inc flu hosp,,,50,pmf,2027-01-23,0.0635
+2026-12-26,peak week inc flu hosp,,,50,pmf,2027-01-30,0.0445
+2026-12-26,peak week inc flu hosp,,,50,pmf,2027-02-06,0.03183333333333333
+2026-12-26,peak week inc flu hosp,,,50,pmf,2027-02-13,0.015833333333333335
+2026-12-26,peak week inc flu hosp,,,50,pmf,2027-02-20,0.009333333333333334
+2026-12-26,peak week inc flu hosp,,,50,pmf,2027-02-27,0.0026666666666666666
+2026-12-26,peak week inc flu hosp,,,50,pmf,2027-03-06,0.0015
+2026-12-26,peak week inc flu hosp,,,50,pmf,2027-03-13,0.0008333333333333334
+2026-12-26,peak week inc flu hosp,,,50,pmf,2027-03-20,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,50,pmf,2027-03-27,0.0003333333333333333
+2026-12-26,peak week inc flu hosp,,,50,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,50,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,50,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,50,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,50,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,50,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,50,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,50,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,50,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,50,quantile,0.01,28.0
+2026-12-26,peak inc flu hosp,,,50,quantile,0.025,28.0
+2026-12-26,peak inc flu hosp,,,50,quantile,0.05,28.0
+2026-12-26,peak inc flu hosp,,,50,quantile,0.1,28.0
+2026-12-26,peak inc flu hosp,,,50,quantile,0.15,29.56398344039917
+2026-12-26,peak inc flu hosp,,,50,quantile,0.2,32.11360092163086
+2026-12-26,peak inc flu hosp,,,50,quantile,0.25,34.72065830230713
+2026-12-26,peak inc flu hosp,,,50,quantile,0.3,37.361551666259764
+2026-12-26,peak inc flu hosp,,,50,quantile,0.35,39.513841819763186
+2026-12-26,peak inc flu hosp,,,50,quantile,0.4,41.87183685302735
+2026-12-26,peak inc flu hosp,,,50,quantile,0.45,44.14743232727051
+2026-12-26,peak inc flu hosp,,,50,quantile,0.5,46.55529594421387
+2026-12-26,peak inc flu hosp,,,50,quantile,0.55,48.957444763183595
+2026-12-26,peak inc flu hosp,,,50,quantile,0.6,51.55812225341797
+2026-12-26,peak inc flu hosp,,,50,quantile,0.65,54.61479187011719
+2026-12-26,peak inc flu hosp,,,50,quantile,0.7,57.905093383789065
+2026-12-26,peak inc flu hosp,,,50,quantile,0.75,61.58500385284424
+2026-12-26,peak inc flu hosp,,,50,quantile,0.8,66.03829193115234
+2026-12-26,peak inc flu hosp,,,50,quantile,0.85,71.56595344543457
+2026-12-26,peak inc flu hosp,,,50,quantile,0.9,79.2031150817871
+2026-12-26,peak inc flu hosp,,,50,quantile,0.95,90.37836227416994
+2026-12-26,peak inc flu hosp,,,50,quantile,0.975,102.24305381774899
+2026-12-26,peak inc flu hosp,,,50,quantile,0.99,117.83213691711428
+2026-12-26,peak week inc flu hosp,,,53,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,53,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,53,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,53,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,53,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,53,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,53,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,53,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,53,pmf,2026-12-05,0.8503333333333334
+2026-12-26,peak week inc flu hosp,,,53,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,53,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,53,pmf,2026-12-26,0.1165
+2026-12-26,peak week inc flu hosp,,,53,pmf,2027-01-02,0.0125
+2026-12-26,peak week inc flu hosp,,,53,pmf,2027-01-09,0.008333333333333333
+2026-12-26,peak week inc flu hosp,,,53,pmf,2027-01-16,0.006166666666666667
+2026-12-26,peak week inc flu hosp,,,53,pmf,2027-01-23,0.0026666666666666666
+2026-12-26,peak week inc flu hosp,,,53,pmf,2027-01-30,0.0021666666666666666
+2026-12-26,peak week inc flu hosp,,,53,pmf,2027-02-06,0.001
+2026-12-26,peak week inc flu hosp,,,53,pmf,2027-02-13,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,53,pmf,2027-02-20,0.0
+2026-12-26,peak week inc flu hosp,,,53,pmf,2027-02-27,0.0
+2026-12-26,peak week inc flu hosp,,,53,pmf,2027-03-06,0.0
+2026-12-26,peak week inc flu hosp,,,53,pmf,2027-03-13,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,53,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,53,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,53,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,53,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,53,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,53,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,53,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,53,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,53,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,53,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,53,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,53,quantile,0.01,377.0
+2026-12-26,peak inc flu hosp,,,53,quantile,0.025,377.0
+2026-12-26,peak inc flu hosp,,,53,quantile,0.05,377.0
+2026-12-26,peak inc flu hosp,,,53,quantile,0.1,377.0
+2026-12-26,peak inc flu hosp,,,53,quantile,0.15,377.0
+2026-12-26,peak inc flu hosp,,,53,quantile,0.2,377.0
+2026-12-26,peak inc flu hosp,,,53,quantile,0.25,377.0
+2026-12-26,peak inc flu hosp,,,53,quantile,0.3,377.0
+2026-12-26,peak inc flu hosp,,,53,quantile,0.35,377.0
+2026-12-26,peak inc flu hosp,,,53,quantile,0.4,377.0
+2026-12-26,peak inc flu hosp,,,53,quantile,0.45,377.0
+2026-12-26,peak inc flu hosp,,,53,quantile,0.5,377.0
+2026-12-26,peak inc flu hosp,,,53,quantile,0.55,377.0
+2026-12-26,peak inc flu hosp,,,53,quantile,0.6,377.0
+2026-12-26,peak inc flu hosp,,,53,quantile,0.65,377.0
+2026-12-26,peak inc flu hosp,,,53,quantile,0.7,377.0
+2026-12-26,peak inc flu hosp,,,53,quantile,0.75,377.0
+2026-12-26,peak inc flu hosp,,,53,quantile,0.8,377.0
+2026-12-26,peak inc flu hosp,,,53,quantile,0.85,377.0
+2026-12-26,peak inc flu hosp,,,53,quantile,0.9,413.9794616699219
+2026-12-26,peak inc flu hosp,,,53,quantile,0.95,471.34974822998055
+2026-12-26,peak inc flu hosp,,,53,quantile,0.975,533.9212799072264
+2026-12-26,peak inc flu hosp,,,53,quantile,0.99,617.5204772949222
+2026-12-26,peak week inc flu hosp,,,55,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,55,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,55,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,55,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,55,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,55,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,55,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,55,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,55,pmf,2026-12-05,0.0
+2026-12-26,peak week inc flu hosp,,,55,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,55,pmf,2026-12-19,0.030333333333333334
+2026-12-26,peak week inc flu hosp,,,55,pmf,2026-12-26,0.28
+2026-12-26,peak week inc flu hosp,,,55,pmf,2027-01-02,0.07983333333333334
+2026-12-26,peak week inc flu hosp,,,55,pmf,2027-01-09,0.10283333333333333
+2026-12-26,peak week inc flu hosp,,,55,pmf,2027-01-16,0.11516666666666667
+2026-12-26,peak week inc flu hosp,,,55,pmf,2027-01-23,0.12033333333333333
+2026-12-26,peak week inc flu hosp,,,55,pmf,2027-01-30,0.10266666666666667
+2026-12-26,peak week inc flu hosp,,,55,pmf,2027-02-06,0.06416666666666666
+2026-12-26,peak week inc flu hosp,,,55,pmf,2027-02-13,0.04933333333333333
+2026-12-26,peak week inc flu hosp,,,55,pmf,2027-02-20,0.026833333333333334
+2026-12-26,peak week inc flu hosp,,,55,pmf,2027-02-27,0.016
+2026-12-26,peak week inc flu hosp,,,55,pmf,2027-03-06,0.0075
+2026-12-26,peak week inc flu hosp,,,55,pmf,2027-03-13,0.0035
+2026-12-26,peak week inc flu hosp,,,55,pmf,2027-03-20,0.0011666666666666668
+2026-12-26,peak week inc flu hosp,,,55,pmf,2027-03-27,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,55,pmf,2027-04-03,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,55,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,55,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,55,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,55,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,55,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,55,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,55,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,55,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,55,quantile,0.01,221.0
+2026-12-26,peak inc flu hosp,,,55,quantile,0.025,221.0
+2026-12-26,peak inc flu hosp,,,55,quantile,0.05,247.66655731201172
+2026-12-26,peak inc flu hosp,,,55,quantile,0.1,292.4618804931641
+2026-12-26,peak inc flu hosp,,,55,quantile,0.15,327.5228759765625
+2026-12-26,peak inc flu hosp,,,55,quantile,0.2,355.7257080078125
+2026-12-26,peak inc flu hosp,,,55,quantile,0.25,380.14925384521484
+2026-12-26,peak inc flu hosp,,,55,quantile,0.3,407.98157958984376
+2026-12-26,peak inc flu hosp,,,55,quantile,0.35,435.84679107666017
+2026-12-26,peak inc flu hosp,,,55,quantile,0.4,463.00810546875
+2026-12-26,peak inc flu hosp,,,55,quantile,0.45,490.2242599487305
+2026-12-26,peak inc flu hosp,,,55,quantile,0.5,515.9252319335938
+2026-12-26,peak inc flu hosp,,,55,quantile,0.55,541.9450622558594
+2026-12-26,peak inc flu hosp,,,55,quantile,0.6,571.2585205078125
+2026-12-26,peak inc flu hosp,,,55,quantile,0.65,604.601416015625
+2026-12-26,peak inc flu hosp,,,55,quantile,0.7,639.7784790039062
+2026-12-26,peak inc flu hosp,,,55,quantile,0.75,681.4777526855469
+2026-12-26,peak inc flu hosp,,,55,quantile,0.8,731.5082641601562
+2026-12-26,peak inc flu hosp,,,55,quantile,0.85,791.0091979980467
+2026-12-26,peak inc flu hosp,,,55,quantile,0.9,868.8648071289064
+2026-12-26,peak inc flu hosp,,,55,quantile,0.95,999.7774536132813
+2026-12-26,peak inc flu hosp,,,55,quantile,0.975,1125.7129882812499
+2026-12-26,peak inc flu hosp,,,55,quantile,0.99,1320.3382751464844
+2026-12-26,peak week inc flu hosp,,,54,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,54,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,54,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,54,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,54,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,54,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,54,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,54,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,54,pmf,2026-12-05,0.0
+2026-12-26,peak week inc flu hosp,,,54,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,54,pmf,2026-12-19,0.1205
+2026-12-26,peak week inc flu hosp,,,54,pmf,2026-12-26,0.475
+2026-12-26,peak week inc flu hosp,,,54,pmf,2027-01-02,0.07966666666666666
+2026-12-26,peak week inc flu hosp,,,54,pmf,2027-01-09,0.08583333333333333
+2026-12-26,peak week inc flu hosp,,,54,pmf,2027-01-16,0.07516666666666667
+2026-12-26,peak week inc flu hosp,,,54,pmf,2027-01-23,0.06
+2026-12-26,peak week inc flu hosp,,,54,pmf,2027-01-30,0.04666666666666667
+2026-12-26,peak week inc flu hosp,,,54,pmf,2027-02-06,0.029666666666666668
+2026-12-26,peak week inc flu hosp,,,54,pmf,2027-02-13,0.015833333333333335
+2026-12-26,peak week inc flu hosp,,,54,pmf,2027-02-20,0.008333333333333333
+2026-12-26,peak week inc flu hosp,,,54,pmf,2027-02-27,0.0026666666666666666
+2026-12-26,peak week inc flu hosp,,,54,pmf,2027-03-06,0.0005
+2026-12-26,peak week inc flu hosp,,,54,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,54,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,54,pmf,2027-03-27,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,54,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,54,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,54,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,54,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,54,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,54,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,54,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,54,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,54,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,54,quantile,0.01,141.0
+2026-12-26,peak inc flu hosp,,,54,quantile,0.025,141.0
+2026-12-26,peak inc flu hosp,,,54,quantile,0.05,141.0
+2026-12-26,peak inc flu hosp,,,54,quantile,0.1,141.0
+2026-12-26,peak inc flu hosp,,,54,quantile,0.15,149.58541717529297
+2026-12-26,peak inc flu hosp,,,54,quantile,0.2,163.1572509765625
+2026-12-26,peak inc flu hosp,,,54,quantile,0.25,176.38293838500977
+2026-12-26,peak inc flu hosp,,,54,quantile,0.3,188.7573196411133
+2026-12-26,peak inc flu hosp,,,54,quantile,0.35,199.02775955200195
+2026-12-26,peak inc flu hosp,,,54,quantile,0.4,209.22268981933593
+2026-12-26,peak inc flu hosp,,,54,quantile,0.45,221.07007446289063
+2026-12-26,peak inc flu hosp,,,54,quantile,0.5,232.79290008544922
+2026-12-26,peak inc flu hosp,,,54,quantile,0.55,244.51647567749023
+2026-12-26,peak inc flu hosp,,,54,quantile,0.6,257.9914978027344
+2026-12-26,peak inc flu hosp,,,54,quantile,0.65,270.7168334960937
+2026-12-26,peak inc flu hosp,,,54,quantile,0.7,285.0414154052734
+2026-12-26,peak inc flu hosp,,,54,quantile,0.75,303.0024948120117
+2026-12-26,peak inc flu hosp,,,54,quantile,0.8,323.1251953125
+2026-12-26,peak inc flu hosp,,,54,quantile,0.85,346.8774749755859
+2026-12-26,peak inc flu hosp,,,54,quantile,0.9,381.1427764892578
+2026-12-26,peak inc flu hosp,,,54,quantile,0.95,432.27137298583983
+2026-12-26,peak inc flu hosp,,,54,quantile,0.975,482.7562873840332
+2026-12-26,peak inc flu hosp,,,54,quantile,0.99,558.4678570556651
+2026-12-26,peak week inc flu hosp,,,56,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,56,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,56,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,56,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,56,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,56,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,56,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,56,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,56,pmf,2026-12-05,0.41633333333333333
+2026-12-26,peak week inc flu hosp,,,56,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,56,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,56,pmf,2026-12-26,0.37033333333333335
+2026-12-26,peak week inc flu hosp,,,56,pmf,2027-01-02,0.0545
+2026-12-26,peak week inc flu hosp,,,56,pmf,2027-01-09,0.04583333333333333
+2026-12-26,peak week inc flu hosp,,,56,pmf,2027-01-16,0.043666666666666666
+2026-12-26,peak week inc flu hosp,,,56,pmf,2027-01-23,0.028
+2026-12-26,peak week inc flu hosp,,,56,pmf,2027-01-30,0.019
+2026-12-26,peak week inc flu hosp,,,56,pmf,2027-02-06,0.010166666666666666
+2026-12-26,peak week inc flu hosp,,,56,pmf,2027-02-13,0.0065
+2026-12-26,peak week inc flu hosp,,,56,pmf,2027-02-20,0.0028333333333333335
+2026-12-26,peak week inc flu hosp,,,56,pmf,2027-02-27,0.0013333333333333333
+2026-12-26,peak week inc flu hosp,,,56,pmf,2027-03-06,0.0011666666666666668
+2026-12-26,peak week inc flu hosp,,,56,pmf,2027-03-13,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,56,pmf,2027-03-20,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,56,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,56,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,56,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,56,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,56,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,56,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,56,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,56,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,56,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,56,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,56,quantile,0.01,38.0
+2026-12-26,peak inc flu hosp,,,56,quantile,0.025,38.0
+2026-12-26,peak inc flu hosp,,,56,quantile,0.05,38.0
+2026-12-26,peak inc flu hosp,,,56,quantile,0.1,38.0
+2026-12-26,peak inc flu hosp,,,56,quantile,0.15,38.0
+2026-12-26,peak inc flu hosp,,,56,quantile,0.2,38.0
+2026-12-26,peak inc flu hosp,,,56,quantile,0.25,38.0
+2026-12-26,peak inc flu hosp,,,56,quantile,0.3,38.0
+2026-12-26,peak inc flu hosp,,,56,quantile,0.35,38.0
+2026-12-26,peak inc flu hosp,,,56,quantile,0.4,38.0
+2026-12-26,peak inc flu hosp,,,56,quantile,0.45,39.56880187988281
+2026-12-26,peak inc flu hosp,,,56,quantile,0.5,41.81929588317871
+2026-12-26,peak inc flu hosp,,,56,quantile,0.55,44.45746307373047
+2026-12-26,peak inc flu hosp,,,56,quantile,0.6,47.067665863037114
+2026-12-26,peak inc flu hosp,,,56,quantile,0.65,50.086602210998535
+2026-12-26,peak inc flu hosp,,,56,quantile,0.7,53.420378875732425
+2026-12-26,peak inc flu hosp,,,56,quantile,0.75,57.69628047943115
+2026-12-26,peak inc flu hosp,,,56,quantile,0.8,62.107009124755855
+2026-12-26,peak inc flu hosp,,,56,quantile,0.85,68.02653274536131
+2026-12-26,peak inc flu hosp,,,56,quantile,0.9,76.30569229125977
+2026-12-26,peak inc flu hosp,,,56,quantile,0.95,93.62840766906739
+2026-12-26,peak inc flu hosp,,,56,quantile,0.975,108.99266738891586
+2026-12-26,peak inc flu hosp,,,56,quantile,0.99,134.35962234497075
+2026-12-26,peak week inc flu hosp,,,US,pmf,2026-10-10,0.0
+2026-12-26,peak week inc flu hosp,,,US,pmf,2026-10-17,0.0
+2026-12-26,peak week inc flu hosp,,,US,pmf,2026-10-24,0.0
+2026-12-26,peak week inc flu hosp,,,US,pmf,2026-10-31,0.0
+2026-12-26,peak week inc flu hosp,,,US,pmf,2026-11-07,0.0
+2026-12-26,peak week inc flu hosp,,,US,pmf,2026-11-14,0.0
+2026-12-26,peak week inc flu hosp,,,US,pmf,2026-11-21,0.0
+2026-12-26,peak week inc flu hosp,,,US,pmf,2026-11-28,0.0
+2026-12-26,peak week inc flu hosp,,,US,pmf,2026-12-05,0.09683333333333333
+2026-12-26,peak week inc flu hosp,,,US,pmf,2026-12-12,0.0
+2026-12-26,peak week inc flu hosp,,,US,pmf,2026-12-19,0.0
+2026-12-26,peak week inc flu hosp,,,US,pmf,2026-12-26,0.6978333333333333
+2026-12-26,peak week inc flu hosp,,,US,pmf,2027-01-02,0.064
+2026-12-26,peak week inc flu hosp,,,US,pmf,2027-01-09,0.0515
+2026-12-26,peak week inc flu hosp,,,US,pmf,2027-01-16,0.0425
+2026-12-26,peak week inc flu hosp,,,US,pmf,2027-01-23,0.0275
+2026-12-26,peak week inc flu hosp,,,US,pmf,2027-01-30,0.013333333333333334
+2026-12-26,peak week inc flu hosp,,,US,pmf,2027-02-06,0.004666666666666667
+2026-12-26,peak week inc flu hosp,,,US,pmf,2027-02-13,0.0013333333333333333
+2026-12-26,peak week inc flu hosp,,,US,pmf,2027-02-20,0.0003333333333333333
+2026-12-26,peak week inc flu hosp,,,US,pmf,2027-02-27,0.00016666666666666666
+2026-12-26,peak week inc flu hosp,,,US,pmf,2027-03-06,0.0
+2026-12-26,peak week inc flu hosp,,,US,pmf,2027-03-13,0.0
+2026-12-26,peak week inc flu hosp,,,US,pmf,2027-03-20,0.0
+2026-12-26,peak week inc flu hosp,,,US,pmf,2027-03-27,0.0
+2026-12-26,peak week inc flu hosp,,,US,pmf,2027-04-03,0.0
+2026-12-26,peak week inc flu hosp,,,US,pmf,2027-04-10,0.0
+2026-12-26,peak week inc flu hosp,,,US,pmf,2027-04-17,0.0
+2026-12-26,peak week inc flu hosp,,,US,pmf,2027-04-24,0.0
+2026-12-26,peak week inc flu hosp,,,US,pmf,2027-05-01,0.0
+2026-12-26,peak week inc flu hosp,,,US,pmf,2027-05-08,0.0
+2026-12-26,peak week inc flu hosp,,,US,pmf,2027-05-15,0.0
+2026-12-26,peak week inc flu hosp,,,US,pmf,2027-05-22,0.0
+2026-12-26,peak week inc flu hosp,,,US,pmf,2027-05-29,0.0
+2026-12-26,peak inc flu hosp,,,US,quantile,0.01,23909.0
+2026-12-26,peak inc flu hosp,,,US,quantile,0.025,23909.0
+2026-12-26,peak inc flu hosp,,,US,quantile,0.05,23909.0
+2026-12-26,peak inc flu hosp,,,US,quantile,0.1,23967.9470703125
+2026-12-26,peak inc flu hosp,,,US,quantile,0.15,25312.23271484375
+2026-12-26,peak inc flu hosp,,,US,quantile,0.2,26253.082421875
+2026-12-26,peak inc flu hosp,,,US,quantile,0.25,27236.77001953125
+2026-12-26,peak inc flu hosp,,,US,quantile,0.3,28089.3185546875
+2026-12-26,peak inc flu hosp,,,US,quantile,0.35,28981.34853515625
+2026-12-26,peak inc flu hosp,,,US,quantile,0.4,29824.43125
+2026-12-26,peak inc flu hosp,,,US,quantile,0.45,30761.23544921875
+2026-12-26,peak inc flu hosp,,,US,quantile,0.5,31646.431640625
+2026-12-26,peak inc flu hosp,,,US,quantile,0.55,32507.73193359375
+2026-12-26,peak inc flu hosp,,,US,quantile,0.6,33369.81796875
+2026-12-26,peak inc flu hosp,,,US,quantile,0.65,34396.7341796875
+2026-12-26,peak inc flu hosp,,,US,quantile,0.7,35455.8609375
+2026-12-26,peak inc flu hosp,,,US,quantile,0.75,36733.3779296875
+2026-12-26,peak inc flu hosp,,,US,quantile,0.8,38123.58828125
+2026-12-26,peak inc flu hosp,,,US,quantile,0.85,40089.5623046875
+2026-12-26,peak inc flu hosp,,,US,quantile,0.9,42660.315234375004
+2026-12-26,peak inc flu hosp,,,US,quantile,0.95,47404.483789062506
+2026-12-26,peak inc flu hosp,,,US,quantile,0.975,51549.02470703125
+2026-12-26,peak inc flu hosp,,,US,quantile,0.99,57979.58406250001

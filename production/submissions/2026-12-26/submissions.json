@@ -1,0 +1,30 @@
+[
+  {
+    "hub": "flusight",
+    "path": "2026-12-26-ACCIDDA-Chromantis.csv",
+    "pull_request": "https://github.com/cdcepi/FluSight-forecast-hub/pull/4537",
+    "head": "1283eea99da217db808124cb6adccb0e70dc7197",
+    "sha256": "06be777148edac48a1f30356097a48ce5f194670518c0ce44ea076de55156285"
+  },
+  {
+    "hub": "covid",
+    "path": "covid/2026-12-26-ACCIDDA-Chromantis.parquet",
+    "pull_request": "https://github.com/CDCgov/covid19-forecast-hub/pull/2211",
+    "head": "bea7f5e99df3e4f3466b2c1b994ec2c911b5031b",
+    "sha256": "811ddd31ce0d6ffb5d701b671d1e44c244980c2d9bfbe3a0d720e59ed0450d72"
+  },
+  {
+    "hub": "rsv",
+    "path": "rsv/2026-12-26-ACCIDDA-Chromantis.parquet",
+    "pull_request": "https://github.com/CDCgov/rsv-forecast-hub/pull/855",
+    "head": "d113b544ef242d9059c453178f70a7f75b32506a",
+    "sha256": "11d0d0780edb91ccd42535a9714063a7d927aa6c1b1c527174080be4a7344f0f"
+  },
+  {
+    "hub": "metrocast",
+    "path": "metrocast/2026-12-26-ACCIDDA-Chromantis.parquet",
+    "pull_request": "https://github.com/reichlab/flu-metrocast/pull/801",
+    "head": "d9bc60592ffe60d7c9ea0d7430486dea0bf097ec",
+    "sha256": "a3b5557c9b11604e1efbb8c3c915908b1cb21dde6584d8179afdd14d0ec1fa22"
+  }
+]

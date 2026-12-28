@@ -1,0 +1,15 @@
+{
+  "definition": {
+    "note": "Keep rsv-four-cs050 admissions. Average ED quantiles equally with seven-leaf boosted trees trained on simulated preliminary histories and revised future levels for 2022-23 through 2025-26. RSV admission labels start November 2024. Match ED sample ranks to the new quantiles."
+  },
+  "issuance": "2026-12-23",
+  "rows": 92768,
+  "output_sha256": "2411eb26594489a85653b9b214a7e464c9c010b3021f5f2e7cdbda2bd623f846",
+  "operational_panel_sha256": "36e42a24d948dce10fc833e74c8c1e25420839ac28f98ab3b85ce0d440eef6ba",
+  "hub_tasks_sha256": "605cb6a160b70811aad23373a184a5e6727441d973e7ce026a5efd277ee25ee2",
+  "components": {
+    "production/output/live-20261223/rsv-four-cs050/2026-12-26-ACCIDDA-Chromantis.csv": "2a130eec9804a87e8acd7d07b278f8fd575ae44869357df8077e66775683af28"
+  },
+  "parquet_sha256": "11d0d0780edb91ccd42535a9714063a7d927aa6c1b1c527174080be4a7344f0f",
+  "tree_quantiles_sha256": "5e3f08838f7f028a2c3ef4738a1ec9af901c25252225226e9429799b5fe22490"
+}

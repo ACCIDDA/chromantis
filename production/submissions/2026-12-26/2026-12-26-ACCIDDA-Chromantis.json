@@ -1,0 +1,31 @@
+{
+  "issuance": "2026-12-23",
+  "reference_date": "2026-12-26",
+  "last_input_week": "2026-12-19",
+  "rows": 12532,
+  "output_sha256": "06be777148edac48a1f30356097a48ce5f194670518c0ce44ea076de55156285",
+  "operational_panel_sha256": "36e42a24d948dce10fc833e74c8c1e25420839ac28f98ab3b85ce0d440eef6ba",
+  "hub_tasks_sha256": "0edad2e28a00afc17b37e42790b954d561e5b2dcf238e83addf170b5bc4bda30",
+  "season_paths_sha256": "1f863158e2c98c0d29259791d4198dcb98025e21655fde20161ee88cfe06f59d",
+  "script": "production/scripts/flu_dec26.py",
+  "release_names": [
+    "b7-cs050",
+    "live16-holidays",
+    "flu-paths-1226"
+  ],
+  "definition": {
+    "note": "Frozen neural networks trained on 2022-23 through 2025-26 with simulated preliminary reports and revised future admissions and ED shares. The two holiday ensembles also reconstruct recent revised observations. Refit the ED correction tree in both holiday ensembles with absolute error on archived 2025-26 reports paired with reports 12 weeks later. Keep the original B7 ensemble. Average B7 and the earlier holiday ensemble equally for robust_previous. Average the two new holiday learning rates equally for robust_network. Blend quantiles separately at each horizon, with no shift carried forward. Update seasonal peak size and timing only when a rank-matched weekly draw exceeds the seasonal maximum."
+  },
+  "robust_previous_weights": [
+    0.5,
+    0.5,
+    0.65,
+    0.75
+  ],
+  "robust_network_weights": [
+    0.5,
+    0.5,
+    0.35,
+    0.25
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "definition": {
+    "note": "Keep covid-blend-20261202 admissions. Average ED quantiles equally with seven-leaf boosted trees trained on simulated preliminary histories and revised future levels for 2022-23 through 2025-26. RSV admission labels start November 2024. Match ED sample ranks to the new quantiles."
+  },
+  "issuance": "2026-12-23",
+  "rows": 92768,
+  "output_sha256": "77381fa0f54db9f806e2f4693a4a13e9d402ba20eba3d0c0b94773cdef018bc2",
+  "operational_panel_sha256": "36e42a24d948dce10fc833e74c8c1e25420839ac28f98ab3b85ce0d440eef6ba",
+  "hub_tasks_sha256": "e7043b5781a7f71e567e1d69a789f05fb4bed99b8ecb2ed26653daedad484776",
+  "components": {
+    "production/output/live-20261223/covid-blend-20261202/2026-12-26-ACCIDDA-Chromantis.csv": "880e68125a8c40c054681f48e9dd813223ea7ec9bc030ed27d819de0bba1a199"
+  },
+  "parquet_sha256": "811ddd31ce0d6ffb5d701b671d1e44c244980c2d9bfbe3a0d720e59ed0450d72",
+  "tree_quantiles_sha256": "2e6e9d2f6d0de23bf39311f0f0dc044af8f8a8964d0b8c7581c0f93211189e1d"
+}
