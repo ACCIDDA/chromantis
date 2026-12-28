@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=live23-metro
+#SBATCH --job-name=resp-metro
 #SBATCH --partition=general
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=42G
@@ -7,18 +7,20 @@
 #SBATCH --output=output/slurm/%x-%j.log
 set -euo pipefail
 export PYTHONPATH=src:scripts OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1
-O=$PWD/production/output/live-20261223/metro
+day=${1:?Wednesday issuance}
+O=$PWD/production/output/live-${day//-/}/metro
 LL=$(dirname "$PWD")
-REF=2026-12-26
+REF=$(date -d "$day + 3 days" +%F)
+weeks=$(( ($(date -u -d 2027-06-12 +%s) - $(date -u -d "$REF" +%s)) / 604800 + 2 ))
 mkdir -p "$O"/{winner,fullseason,california}
 cd "$LL/metrocast-20261019"
-R=data/metrocast-20261223
+R=data/metrocast-${day//-/}
 mkdir -p "$R/source"
 cp "$O"/source/{commit.json,latest-data.csv,time-series.csv,locations.csv,tasks.json} "$R/source/"
-.venv/bin/python scripts/build_metrocast.py --root "$R" --truth-day 2026-12-23
+.venv/bin/python scripts/build_metrocast.py --root "$R" --truth-day "$day"
 common=(--reference "$REF" --tasks "$R/source/tasks.json" --panel "$R/panel.npz")
 .venv/bin/python scripts/metrocast_submit_export.py -e metrocast-submit-winner --name cv_winner_r010_c08 "${common[@]}" --out "$O/winner/$REF-ACCIDDA-Chromantis.parquet"
-.venv/bin/python scripts/metrocast_submit_export.py -e metrocast-submit-fullseason --name full_season_finalist_1 "${common[@]}" --weeks 26 --out "$O/fullseason/$REF-ACCIDDA-Chromantis-fullseason.parquet"
+.venv/bin/python scripts/metrocast_submit_export.py -e metrocast-submit-fullseason --name full_season_finalist_1 "${common[@]}" --weeks "$weeks" --out "$O/fullseason/$REF-ACCIDDA-Chromantis-fullseason.parquet"
 # Isolate the California script's fixed relative paths, keeping earlier panels intact.
 CA=$LL/metrocast-ca-20261109
 mkdir -p "$O/ca-run/data/metrocast-california/source" "$O/ca-run/data/metrocast/source"

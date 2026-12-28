@@ -1,6 +1,7 @@
 """Replay each released fit in its own process so that seeds do not share Torch's RNG."""
 import json
 import os
+import multiprocessing
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import sys
@@ -33,7 +34,8 @@ if __name__ == '__main__':
     jobs = [(k,m) for k, group in release['recipes'].items() for m in group]
     members = {k:[] for k in release['recipes']}
     print(day, name, sha256(panel), len(jobs), flush=True)
-    with ProcessPoolExecutor(int(os.getenv('SLURM_CPUS_PER_TASK',4))) as pool:
+    with ProcessPoolExecutor(int(os.getenv('SLURM_CPUS_PER_TASK',4)),
+                             mp_context=multiprocessing.get_context('fork')) as pool:
         for k, folder in pool.map(predict, jobs):
             members[k].append(folder)
     print(export(release,members,HUBS[release['hub']]['clone'],out,samples=release['hub']!='flusight'))

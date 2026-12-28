@@ -7,13 +7,13 @@ from datetime import date, timedelta
 import json
 import pickle
 import sys
+from pathlib import Path
 
 from chromantis.dataset.build import load, for_hub
 from chromantis.dataset.episodes import episodes
-from chromantis.experiment.fit import fit_corrector
+from chromantis.experiment.fit import fit_corrector, forecast_labels
 from chromantis.problem import Problem
 from chromantis.model.scenario import Scenario
-from pathlib import Path
 
 import numpy as np
 from sklearn.ensemble import HistGradientBoostingRegressor
@@ -21,7 +21,6 @@ from sklearn.ensemble import HistGradientBoostingRegressor
 from chromantis.dataset import cv
 from chromantis.dataset.reporting_error import ReportingErrors
 from chromantis.evaluation.quantiles import LEVELS
-from chromantis.experiment.fit import forecast_labels
 
 STEPS = (140, 260, 520, 900)
 
