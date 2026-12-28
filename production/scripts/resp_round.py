@@ -13,7 +13,7 @@ from chromantis.evaluation.quantiles import LEVELS
 from chromantis.experiment.provenance import sha256
 from chromantis.production import ed_trees
 from chromantis.production.hubs import HUBS
-from chromantis.production.weekly import FLU_RELEASES, blend_ed, flu_weekly
+from chromantis.production.weekly import FLU_RELEASES, blend_ed, flu_weekly, match_ranks
 
 types = dict(location=str, output_type_id=str, horizon='Int64')
 
@@ -67,6 +67,40 @@ def check(d, hub, folder, ref):
                 assert set(q.columns)==set(required) and np.allclose(q.sum(axis=1),1)
 
 
+def weekly_peaks(root, ref, weekly, clone):
+    """Keep the seasonal peak unless a weekly draw exceeds it, pairing draws by rank within each week."""
+    from chromantis.production.season_peak import hub_rows, plot, HISTORY_WEEKS
+    with np.load(root/'peak/paths.npz') as f:
+        weeks, locations, paths = f['weeks'].tolist(), f['locations'].tolist(), f['paths'].astype(float)
+    codes = pd.read_csv(clone/'auxiliary-data/locations.csv',dtype=str).set_index('abbreviation').location.loc[locations]
+    now = weeks.index(ref)-1
+    assert weeks[now] == json.loads((root/'peak/manifest.json').read_text())['last_reported_week']
+    hosp = weekly[weekly.target=='wk inc flu hosp']
+    # Replacing all four weeks would create an artificial rebound when switching
+    # back to the season model in January. Change only violated path maxima.
+    maximum = paths[:,HISTORY_WEEKS:].max(axis=1)
+    for date_, group in hosp.groupby('target_end_date'):
+        if date_ not in weeks[HISTORY_WEEKS:]:
+            continue
+        i = weeks.index(date_)
+        assert i == now+1+group.horizon.iloc[0]
+        q = group.pivot(index='output_type_id',columns='location',values='value')
+        q.index = q.index.astype(float)
+        draw = match_ranks(paths[:,i].argsort(axis=0,kind='stable'),q.loc[LEVELS,codes].to_numpy())
+        paths[:,i] = np.where(draw > maximum,draw,paths[:,i])
+        maximum = np.maximum(maximum,draw)
+    rows = hub_rows(ref,weeks,locations,paths)
+    peak = rows[rows.output_type=='quantile'].pivot(index='output_type_id',columns='location',values='value')
+    high = hosp[hosp.target_end_date.isin(weeks[HISTORY_WEEKS:])].pivot_table(
+        index='output_type_id',columns='location',values='value',aggfunc='max')
+    high.index = high.index.astype(float)
+    assert (peak.loc[LEVELS,codes].to_numpy() >= high.loc[LEVELS,codes].to_numpy()).all()
+    folder = root/'review/flusight'
+    folder.mkdir(parents=True, exist_ok=True)
+    plot(folder/f'{ref}-ACCIDDA-Chromantis-flu-season-peak-size-and-week.pdf',ref,weeks,now,locations,paths,{})
+    return rows.replace({'horizon':{'':pd.NA},'target_end_date':{'':pd.NA}})
+
+
 def assemble(day, hub):
     ref = str(date.fromisoformat(day) + timedelta(days=3))
     file = ref+'-ACCIDDA-Chromantis.csv'
@@ -83,13 +117,14 @@ def assemble(day, hub):
     if hub=='flusight':
         members = {key:sorted((paths[-1].parent/'forecasts'/key).glob('s*')) for key in records[-1]['release']['recipes']}
         final, baseline = flu_weekly(paths[0], paths[1], members, clone)
-        peaks = pd.read_csv(root/'peak'/f'{ref}-peaks.csv',dtype=types)
         assert json.loads((root/'peak/manifest.json').read_text())['issuance']==day
+        peaks = weekly_peaks(root,ref,final,clone)
         final = pd.concat([final,peaks],ignore_index=True)
         final['horizon'] = final.horizon.astype('Int64')
         note = ('Holiday MLP trained on 2022-23 through 2025-26 with simulated preliminary reports and extra ED delay. '
                 'Reconstruct four revised weeks and forecast four more. Shift paths halfway to the B7/holiday week 0 '
-                'quantiles and average adjusted quantiles over both learning rates. Peak8 unchanged.')
+                'quantiles and average adjusted quantiles over both learning rates. Pair weekly admission draws with '
+                'seasonal paths by rank within each week. If a draw exceeds the seasonal peak, update its size and date.')
     else:
         source = paths[0].with_suffix('.parquet')
         assert sha256(source)==records[0]['parquet_sha256']
@@ -110,7 +145,9 @@ def assemble(day, hub):
     info = dict(definition=dict(note=note),issuance=day,rows=len(final),output_sha256=sha256(csv),
                 operational_panel_sha256=sha256(panel),hub_tasks_sha256=records[0]['hub_tasks_sha256'],
                 components={str(p):sha256(p.with_suffix('.json')) for p in paths})
-    if hub!='flusight':
+    if hub=='flusight':
+        info['season_paths_sha256'] = sha256(root/'peak/paths.npz')
+    else:
         parquet = csv.with_suffix('.parquet')
         pq.write_table(pa.Table.from_pandas(final, schema=pq.read_schema(source).remove_metadata(), preserve_index=False),parquet)
         typed = pd.read_parquet(parquet)
