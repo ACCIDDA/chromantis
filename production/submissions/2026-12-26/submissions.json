@@ -2,9 +2,9 @@
   {
     "hub": "flusight",
     "path": "2026-12-26-ACCIDDA-Chromantis.csv",
-    "pull_request": "https://github.com/cdcepi/FluSight-forecast-hub/pull/4537",
-    "head": "1283eea99da217db808124cb6adccb0e70dc7197",
-    "sha256": "06be777148edac48a1f30356097a48ce5f194670518c0ce44ea076de55156285"
+    "pull_request": "https://github.com/cdcepi/FluSight-forecast-hub/pull/4545",
+    "head": "e80f4b04d2d2ced0ee7cd5fc1295cc2a9f103d1d",
+    "sha256": "c241669d1aea17a1196e42ecdbef83847eed89f7b9810b231a7e9823e2a04692"
   },
   {
     "hub": "covid",

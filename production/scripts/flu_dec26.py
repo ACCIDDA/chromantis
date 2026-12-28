@@ -129,6 +129,26 @@ def blend(a,b,weight):
     return out
 
 
+def export_hedge(submitted, previous):
+    # The reviewed December change starts from the rounded submission.
+    # Reweighting the unrounded components would change some counts by one.
+    hedged = blend(submitted, previous, [.5, 0, 0, 0])
+    save_forecast(hedged, OUT/'hedged')
+
+
+def save_forecast(weekly_rows, folder):
+    folder.mkdir(exist_ok=True)
+    with TemporaryDirectory() as temp:
+        tmp = Path(temp)
+        (tmp/'peak').symlink_to((ROOT/'peak').resolve())
+        peaks = weekly_peaks(tmp,REF,weekly_rows,HUB)
+        copyfile(next((tmp/'review/flusight').glob('*.pdf')),folder/'peak.pdf')
+    combined = pd.concat([weekly_rows,peaks],ignore_index=True)
+    combined.horizon = combined.horizon.astype('Int64')
+    combined.to_csv(folder/FILE,index=False)
+    check(pd.read_csv(folder/FILE,dtype=types,float_precision='round_trip'),'flusight',HUB,REF)
+
+
 def main():
     torch.set_num_threads(1)
     OUT.mkdir(exist_ok=True)
@@ -173,16 +193,8 @@ def main():
         assert d[KEYS].equals(draft[KEYS]) and len(d)==9568
         print(key,d[(d.location=='US')&(d.output_type_id=='0.5')].value.to_numpy())
     pd.concat(choices,names=['method']).reset_index(level=0).to_csv(OUT/'weekly.csv',index=False)
-    # Keep the existing review package untouched, including its original seasonal paths.
-    with TemporaryDirectory() as temp:
-        tmp = Path(temp)
-        (tmp/'peak').symlink_to((ROOT/'peak').resolve())
-        peaks = weekly_peaks(tmp,REF,candidate,HUB)
-        copyfile(next((tmp/'review/flusight').glob('*.pdf')),OUT/'peak.pdf')
-    combined = pd.concat([candidate,peaks],ignore_index=True)
-    combined.horizon = combined.horizon.astype('Int64')
-    combined.to_csv(OUT/FILE,index=False)
-    check(pd.read_csv(OUT/FILE,dtype=types,float_precision='round_trip'),'flusight',HUB,REF)
+    save_forecast(candidate, OUT)
+    export_hedge(candidate, prev)
 
 
 if __name__=='__main__':
