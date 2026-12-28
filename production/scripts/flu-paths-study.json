@@ -1,0 +1,17 @@
+{
+  "description": "Production flu trajectories for 2026-27. Train on 2022-23 through 2025-26 with simulated reporting errors and extra ED delays. Learn revised recent and future admissions and ED shares. Apply the week zero half shift separately at each learning rate.",
+  "seeds": [
+    760,
+    761,
+    762,
+    763,
+    764,
+    765,
+    766,
+    767
+  ],
+  "candidates": {
+    "base.mlp-256-ordered-delay0.5": "history_source=artificial,reconstruction_labels=1,error_signals=targets,corrector_examples=real,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,season_code=4,season_trace=ordered,path_basis=levels,change_weight=2.0,weekly_noise=1,spatial=neighbors,decoder=growth,save_samples=1,width=256,epochs=240,patience=25,lr=0.0005,holiday_append=1,holiday_gain=4.0,holiday_relative=1,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=1.0,newest_mask=0.1,ed_delay=0.5",
+    "slow.mlp-256-ordered-delay0.5": "history_source=artificial,reconstruction_labels=1,error_signals=targets,corrector_examples=real,input_set=target,correction_weeks=2,correction_ed=1,joint_weight=0.1,correction_penalty=3.0,reporting_missingness=0,reporting_method=synchronous_phase_log,reconstruction_weeks=4,ed_transform=logit,season_code=4,season_trace=ordered,path_basis=levels,change_weight=2.0,weekly_noise=1,spatial=neighbors,decoder=growth,save_samples=1,width=256,epochs=240,patience=25,lr=0.00025,holiday_append=1,holiday_gain=4.0,holiday_relative=1,fit_partition=pathogen,covariate_encoder=summary,input_normalization=b0,log_loss_weight=1.0,newest_mask=0.1,ed_delay=0.5"
+  }
+}
