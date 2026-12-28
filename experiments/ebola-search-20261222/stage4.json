@@ -1,0 +1,6 @@
+{
+ "description": "Stage 4 of the BDBV forecast search (28 Dec): top098 around noise 3, bias 0.1.",
+ "candidates": {
+  "top098_r017_child04": "growth_anchor=1,lookback=6,count_transform=sqrt,geography=0,spatial=pooled,decoder=residual2,noise=local,latent=32,epochs=160,members=32,lr=0.0003,annual_calendar=0,location_embedding=8,weight_decay=0.0001,log_loss_weight=0.25,covariate_dropout=0.25,forecast_view=raw"
+ }
+}
